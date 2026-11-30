@@ -9,7 +9,7 @@ import InputNumber from '../../input-number';
 import Radio from '../../radio';
 import Form from '../index';
 
-import type { TdFormProps } from '../index';
+import type { FormInstanceFunctions, TdFormProps } from '..';
 
 const { FormItem, FormList } = Form;
 
@@ -637,6 +637,47 @@ describe('Form', () => {
   });
 
   describe('scenarios', () => {
+    test('changing the type of a field index preserves its edited value', () => {
+      const form = React.createRef<FormInstanceFunctions>();
+      const view = (index: string | number) => (
+        <Form ref={form}>
+          <FormItem name={['rows', index, 'text']} initialData="initial">
+            <Input />
+          </FormItem>
+        </Form>
+      );
+      const { getByRole, rerender } = render(view('0'));
+      fireEvent.change(getByRole('textbox'), { target: { value: 'edited' } });
+      expect(form.current.getFieldValue(['rows', 0, 'text'])).toBe('edited');
+
+      rerender(view(0));
+      expect(getByRole('textbox')).toHaveValue('edited');
+      expect(form.current.getFieldValue(['rows', 0, 'text'])).toBe('edited');
+    });
+
+    test('writing the initial value on mount keeps the field pristine', () => {
+      const onValuesChange = vi.fn();
+      const validator = vi.fn(() => true);
+      function TrimInput({ value, onChange }: { value?: string; onChange?: (v: string) => void }) {
+        useEffect(() => {
+          onChange?.(value?.trim());
+        }, [value, onChange]);
+        return <Input value={value} />;
+      }
+      const { getByRole } = render(
+        <React.StrictMode>
+          <Form onValuesChange={onValuesChange}>
+            <FormItem name="city" initialData="Paris" rules={[{ validator }]}>
+              <TrimInput />
+            </FormItem>
+          </Form>
+        </React.StrictMode>,
+      );
+      expect(getByRole('textbox')).toHaveValue('Paris');
+      expect(onValuesChange).toHaveBeenCalledTimes(0);
+      expect(validator).toHaveBeenCalledTimes(0);
+    });
+
     test('Form ignores Enter keydown without a submit handler', async () => {
       const TestForm = () => {
         return (

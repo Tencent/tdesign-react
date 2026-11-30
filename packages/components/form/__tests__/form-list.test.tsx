@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { MinusCircleIcon } from 'tdesign-icons-react';
-import { fireEvent, mockTimeout, render, vi } from '@test/utils';
+import { act, fireEvent, mockTimeout, render, vi } from '@test/utils';
 
 import Button from '../../button';
 import Input from '../../input';
@@ -8,7 +8,8 @@ import Radio from '../../radio';
 import FormList from '../FormList';
 import Form from '../index';
 
-import type { FormProps } from '../index';
+import type { FormInstanceFunctions, FormProps } from '../index';
+import type { FormListFieldOperation } from '../type';
 
 const { FormItem } = Form;
 
@@ -265,6 +266,69 @@ describe('FormList', () => {
   });
 
   describe('scenarios', () => {
+    test('keeps default values when a child adds a row on mount', () => {
+      const form = React.createRef<FormInstanceFunctions>();
+      const defaultRow = { text: 'default' };
+
+      function AddOnMount({ add }: Pick<FormListFieldOperation, 'add'>) {
+        const initialAdd = React.useRef(add);
+        useEffect(() => {
+          initialAdd.current(defaultRow);
+        }, []);
+        return null;
+      }
+
+      const { getByRole } = render(
+        <Form ref={form}>
+          <FormList name="rows">
+            {(fields, { add }) => (
+              <>
+                {fields.map(({ key, name }) => (
+                  <FormItem key={key} name={[name, 'text']}>
+                    <Input />
+                  </FormItem>
+                ))}
+                <AddOnMount add={add} />
+              </>
+            )}
+          </FormList>
+        </Form>,
+      );
+
+      expect(getByRole('textbox')).toHaveValue('default');
+      expect(form.current.getFieldValue('rows')).toEqual([defaultRow]);
+    });
+
+    test('setFieldsValue keeps values backfilled by a control effect when replacing a row', async () => {
+      const form = React.createRef<FormInstanceFunctions>();
+
+      function TrimInput({ value, onChange }: { value?: string; onChange?: (value: string) => void }) {
+        useEffect(() => {
+          if (value !== undefined && value !== value.trim()) onChange?.(value.trim());
+        }, [value, onChange]);
+        return <input readOnly value={value ?? ''} />;
+      }
+
+      const { getByRole } = render(
+        <Form ref={form}>
+          <FormList name="rows" initialData={[{ text: 'before' }]}>
+            {(fields) =>
+              fields.map(({ key, name }) => (
+                <FormItem key={key} name={[name, 'text']}>
+                  <TrimInput />
+                </FormItem>
+              ))
+            }
+          </FormList>
+        </Form>,
+      );
+
+      await act(async () => form.current.setFieldsValue({ rows: [{ text: ' after ' }] }));
+
+      expect(getByRole('textbox')).toHaveValue('after');
+      expect(form.current.getFieldValue('rows')).toEqual([{ text: 'after' }]);
+    });
+
     test('FormList reset to initial data', async () => {
       const TestView = () => {
         const [form] = Form.useForm();

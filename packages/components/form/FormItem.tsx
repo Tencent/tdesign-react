@@ -22,6 +22,7 @@ import { calcFieldValue, concatName } from './utils';
 
 import type { ReactNode } from 'react';
 import type { StyledProps } from '../common';
+import type { ListFieldBinding } from './hooks/useListFieldUpdates';
 import type {
   FieldData,
   FormInstanceFunctions,
@@ -38,13 +39,16 @@ export interface FormItemProps extends TdFormItemProps, StyledProps {
   children?: React.ReactNode | React.ReactNode[] | ((form: FormInstanceFunctions) => React.ReactElement);
 }
 
+export type RegisteredFormItem = FormItemInstance & { listField?: ListFieldBinding };
+export type FormItemMap = Map<Array<string | number>, React.RefObject<RegisteredFormItem>>;
+
 export interface FormItemInstance {
   name?: NamePath;
-  fullPath?: NamePath[];
+  fullPath?: Array<string | number>;
   value?: any;
   initialData?: any;
   isFormList?: boolean;
-  formListMapRef?: React.MutableRefObject<Map<any, any>>;
+  formListMapRef?: React.RefObject<FormItemMap>;
   getValue?: () => any;
   setValue?: (newVal: any) => void;
   setField?: (field: Omit<FieldData, 'name'>) => void;
@@ -85,13 +89,8 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
     onFormItemValueChange,
   } = useFormContext();
 
-  const {
-    name: formListName,
-    fullPath: parentFullPath,
-    rules: formListRules,
-    formListMapRef,
-    form: formOfFormList,
-  } = useFormListContext();
+  const listContext = useFormListContext();
+  const { name: formListName, rules: formListRules, form: formOfFormList } = listContext;
 
   const props = useDefaultProps<FormItemProps>(originalProps, formItemDefaultProps);
 
@@ -115,13 +114,12 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
     requiredMark = requiredMarkFromContext,
   } = props;
 
-  /* 用于处理嵌套 Form 的情况 （例如 FormList 内有一个 Dialog + Form） */
+  /* 用于处理嵌套 Form 的情况（例如 FormList 内有一个 Dialog + Form） */
   const isSameForm = useMemo(() => isEqual(form, formOfFormList), [form, formOfFormList]);
+  const parentList = isSameForm ? listContext : undefined;
 
-  const fullPath = useMemo(() => {
-    const validParentFullPath = !isNil(formListName) && isSameForm ? parentFullPath : undefined;
-    return concatName(validParentFullPath, name);
-  }, [formListName, parentFullPath, name, isSameForm]);
+  const parentPath = !isNil(parentList?.name) ? parentList.fullPath : undefined;
+  const fullPath = useMemo(() => concatName(parentPath, name), [parentPath, name]);
 
   const { defaultInitialData } = useFormItemInitialData(name, fullPath, initialData, children);
 
@@ -134,7 +132,7 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
   const [needResetField, setNeedResetField] = useState(false);
   const [formValue, setFormValue] = useState(defaultInitialData);
 
-  const formItemRef = useRef<FormItemInstance>(null); // 当前 formItem 实例
+  const formItemRef = useRef<RegisteredFormItem>(null); // 当前 FormItem 实例
   const formItemElementRef = useRef<HTMLDivElement>(null);
   const innerFormItemsRef = useRef([]);
   const shouldEmitChangeRef = useRef(false); // onChange 冒泡开关
@@ -143,7 +141,7 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
   const errorListMapRef = useRef(new Map());
 
   const snakeName = []
-    .concat(isSameForm ? formListName : undefined, name)
+    .concat(parentList?.name, name)
     .filter((item) => item !== undefined)
     .toString(); // 转化 name
 
@@ -188,6 +186,9 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
     set(form?.store, fullPath, newVal);
     setFormValue(newVal);
   };
+
+  const listField = parentList?.fieldScope?.bindField(fullPath, formItemRef.current);
+  const commitControlValue = (value: any) => updateFormValue(value, true, true);
 
   // 初始化 rules，最终以 formItem 上优先级最高
   function getInnerRules(name, formRules, formListName, formListRules): FormRule[] {
@@ -258,7 +259,7 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
         Object.keys(item).forEach((key) => {
           if (!item.message && errorMessages[key]) {
             // eslint-disable-next-line
-              item.message = parseMessage(errorMessages[key], {
+            item.message = parseMessage(errorMessages[key], {
               validate: item[key],
               name: isString(label) ? label : String(name),
             });
@@ -430,8 +431,7 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
   useEffect(() => {
     if (typeof name === 'undefined') return;
 
-    const isFormList = formListName && isSameForm;
-    const mapRef = isFormList ? formListMapRef : formMapRef;
+    const mapRef = parentList?.name ? parentList.formListMapRef : formMapRef;
     if (!mapRef?.current) return;
     const floatingFormData = floatingFormDataRef?.current;
 
@@ -442,9 +442,10 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
     shouldValidate.current = false;
     shouldEmitChangeRef.current = false;
 
-    set(form?.store, fullPath, defaultInitialData);
-    valueRef.current = defaultInitialData;
-    setFormValue(defaultInitialData);
+    const initialValue = listField?.mountChange ? listField.mountChange.value : defaultInitialData;
+    set(form?.store, fullPath, initialValue);
+    valueRef.current = initialValue;
+    setFormValue(initialValue);
 
     return () => {
       if (floatingFormData) {
@@ -502,7 +503,7 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
     resetValidate: resetHandler,
   };
   useImperativeHandle(ref, (): FormItemInstance => instance);
-  useImperativeHandle(formItemRef, (): FormItemInstance => instance);
+  useImperativeHandle(formItemRef, () => ({ ...instance, listField }));
 
   // 传入 form 实例支持自定义渲染
   if (isFunction(children)) return children(form);
@@ -561,7 +562,8 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
               [ctrlKey]: formValue,
               onChange: (value: any, ...args: any[]) => {
                 const newValue = valueFormat ? valueFormat(value) : value;
-                updateFormValue(newValue, true, true);
+                if (listField) listField.onChange(newValue, args[0]?.trigger, commitControlValue);
+                else commitControlValue(newValue);
                 childProps?.onChange?.call?.(null, value, ...args);
               },
               onBlur: (value: any, ...args: any[]) => {
