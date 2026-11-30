@@ -28,6 +28,7 @@ const Popup: React.FC<PopupProps> = (props) => {
   const {
     children,
     placement,
+    maxWidth,
     showOverlay,
     visible,
     defaultVisible,
@@ -67,13 +68,16 @@ const Popup: React.FC<PopupProps> = (props) => {
     setShow(false, PopupSourceEnum.CLOSEBTN);
   };
 
+  const hasMaxWidth = ['top', 'bottom'].includes(placement) && maxWidth !== undefined && maxWidth !== null;
+
   const contentStyle = useMemo<React.CSSProperties>(
     () => ({
       zIndex,
       display: active ? null : 'none',
       animationFillMode: 'forwards',
+      ...(hasMaxWidth ? { maxWidth } : {}),
     }),
-    [zIndex, active],
+    [zIndex, active, hasMaxWidth, maxWidth],
   );
 
   const overlayPropsWithZIndex = useMemo(
