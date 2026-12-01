@@ -13,6 +13,7 @@ import useControlled from '../hooks/useControlled';
 import useDefaultProps from '../hooks/useDefaultProps';
 import useMutationObserver from '../hooks/useMutationObserver';
 import usePopper from '../hooks/usePopper';
+import useResizeObserver from '../hooks/useResizeObserver';
 import useWindowSize from '../hooks/useWindowSize';
 import { popupDefaultProps } from './defaultProps';
 import useTrigger from './hooks/useTrigger';
@@ -148,6 +149,22 @@ const Popup = forwardRef<PopupInstanceFunctions, PopupProps>((originalProps, ref
     }
   });
   useEffect(() => () => clearTimeout(updateTimeRef.current), []);
+
+  // 父容器布局变化也可能改变触发元素的尺寸，浮层重新匹配宽度后需按新尺寸定位
+  const targets = useMemo(
+    () => (triggerEl && popupElement ? [triggerEl, popupElement] : null),
+    [triggerEl, popupElement],
+  );
+
+  useResizeObserver(
+    targets,
+    () => {
+      const update = popperRef.current?.update;
+      if (update) requestAnimationFrame(update);
+    },
+    visible,
+    'border-box',
+  );
 
   const calculateArrowStyle = () => {
     if (!triggerEl || !popupElement || !showArrow) return {};

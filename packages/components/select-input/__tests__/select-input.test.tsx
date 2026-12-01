@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, mockDelay, render, vi } from '@test/utils';
+import { act, fireEvent, mockDelay, mockElementSizes, mockResizeObserver, render, vi, waitFor } from '@test/utils';
 
 import { SelectInput } from '..';
 
@@ -42,6 +42,49 @@ function getSelectInputMultipleMount(props?: Partial<TdSelectInputProps>, events
 }
 
 describe('SelectInput', () => {
+  test('matches a resized trigger while open and after reopening', async () => {
+    let triggerWidth = 400;
+    let notifyResize: () => void;
+    const restoreObserver = mockResizeObserver(
+      {},
+      {
+        observe: (element, callback) => {
+          if (element.matches('.t-input__wrap')) notifyResize = callback;
+        },
+      },
+    );
+    const restoreSizes = mockElementSizes([
+      { selector: '.t-input__wrap', width: () => triggerWidth },
+      {
+        selector: '.t-popup',
+        width: (popup: HTMLElement) => parseFloat((popup.firstElementChild as HTMLElement).style.width) || 180,
+      },
+    ]);
+
+    try {
+      const { rerender } = render(<SelectInput popupVisible panel={<Panel />} />);
+      const content = document.querySelector('.t-popup__content');
+      await waitFor(() => expect(content).toHaveStyle({ width: '400px' }));
+
+      triggerWidth = 150;
+      act(() => notifyResize());
+      await waitFor(() => expect(content).toHaveStyle({ width: '180px' }));
+
+      triggerWidth = 360;
+      act(() => notifyResize());
+      await waitFor(() => expect(content).toHaveStyle({ width: '360px' }));
+
+      rerender(<SelectInput popupVisible={false} panel={<Panel />} />);
+      await waitFor(() => expect(content.parentElement).toHaveStyle({ display: 'none' }));
+      triggerWidth = 300;
+      rerender(<SelectInput popupVisible panel={<Panel />} />);
+      await waitFor(() => expect(content).toHaveStyle({ width: '300px' }));
+    } finally {
+      restoreSizes();
+      restoreObserver();
+    }
+  });
+
   describe('props', () => {
     test('allowInput', () => {
       const { container } = render(<SelectInput allowInput={true}></SelectInput>);
