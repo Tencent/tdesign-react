@@ -109,7 +109,15 @@ export default function THead(props: TheadProps) {
             thBorderMap.set(props.thList[j][0], true);
           }
         }
-        const thStyles = getColumnFixedStyles(col, index, rowAndColFixedPosition, classnames.tableColFixedClasses);
+        const colspan = props.isMultipleHeader ? 1 : col.colspan || 1;
+        const lastColIndex = Math.min(index + colspan - 1, row.length - 1);
+        const thStyles = getColumnFixedStyles(
+          col,
+          index,
+          rowAndColFixedPosition,
+          classnames.tableColFixedClasses,
+          row[lastColIndex],
+        );
         const colParams = {
           col,
           colIndex: index,
@@ -138,7 +146,10 @@ export default function THead(props: TheadProps) {
           },
         ];
         const withoutChildren = !col.children?.length;
-        const width = withoutChildren && thWidthList?.[col.colKey] ? `${thWidthList?.[col.colKey]}px` : undefined;
+        const columnWidth = row
+          .slice(index, lastColIndex + 1)
+          .reduce((width, column) => width + (thWidthList?.[column.colKey] || 0), 0);
+        const width = withoutChildren && columnWidth ? `${columnWidth}px` : undefined;
         const styles = { ...(thStyles.style || {}), width };
         const innerTh = renderTitle(col, index);
         if (!col.colKey) return null;
