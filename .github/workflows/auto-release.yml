@@ -25,13 +25,14 @@ jobs:
 
       - run: pnpm install
 
-      - run: pnpm exec run-p build build:aigc
+      - run: pnpm exec run-p build build:aigc build:mobile
 
       - uses: actions/setup-node@v7
         with:
           node-version: 24
 
-      - uses: TDesignOteam/flow-pilot-action@develop
+      - uses: TDesignOteam/tdesign-changelog-action@next
         with:
           token: ${{ secrets.TDESIGN_BOT_TOKEN }}
-          packages: 'tdesign-react,@tdesign-react/chat'
+          mode: monorepo
+          packages: 'tdesign-react,@tdesign-react/chat,tdesign-mobile-react'
