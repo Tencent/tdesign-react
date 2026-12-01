@@ -40,6 +40,7 @@
     "dev:mobile": "pnpm -C packages/tdesign-mobile-react/site dev",
     "site:mobile": "pnpm -C packages/tdesign-mobile-react/site build",
     "site:mobile-preview": "pnpm -C packages/tdesign-mobile-react/site preview",
+    "api:css:mobile": "pnpm -C packages/tdesign-mobile-react run api:css",
     "lint:mobile-fix": "eslint --ext .ts,.tsx ./packages/mobile-components --ignore-pattern ./packages/mobile-components/__tests__ --max-warnings 0 --fix",
     "test:mobile": "vitest run packages/mobile-components",
     "test:mobile-snap": "cross-env NODE_ENV=test-snap vitest run test/snap/mobile",
