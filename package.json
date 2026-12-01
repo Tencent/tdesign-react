@@ -125,7 +125,7 @@
     "eslint-plugin-react-hooks": "^4.0.0",
     "eslint-plugin-simple-import-sort": "^13.0.0",
     "fs-extra": "^11.3.0",
-    "glob": "^9.0.3",
+    "glob": "^14.0.6",
     "husky": "^7.0.4",
     "immer": "^10.0.0",
     "jest-canvas-mock": "^2.4.0",
