@@ -1,7 +1,8 @@
 import React from 'react';
 
-import type { FormItemInstance } from './FormItem';
+import type { FormItemMap } from './FormItem';
 import type { InternalFormInstance } from './hooks/interface';
+import type { ListFieldScope } from './hooks/useListFieldUpdates';
 import type { NamePath, TdFormListProps, TdFormProps } from './type';
 
 const FormContext = React.createContext<{
@@ -21,7 +22,7 @@ const FormContext = React.createContext<{
   readOnly: TdFormProps['readOnly'];
   rules: TdFormProps['rules'];
   errorMessage: TdFormProps['errorMessage'];
-  formMapRef: React.RefObject<Map<any, React.RefObject<FormItemInstance>>>;
+  formMapRef: React.RefObject<FormItemMap>;
   floatingFormDataRef: React.RefObject<Record<any, any>>;
   registerFormItem?: (node: HTMLElement) => () => void;
   onFormItemValueChange: (changedValue: Record<string, unknown>) => void;
@@ -55,8 +56,9 @@ export default FormContext;
 export const FormListContext = React.createContext<{
   name: NamePath;
   fullPath?: NamePath;
+  fieldScope?: ListFieldScope;
   rules: TdFormListProps['rules'];
-  formListMapRef: React.RefObject<Map<NamePath, React.RefObject<FormItemInstance>>>;
+  formListMapRef: React.RefObject<FormItemMap>;
   initialData: TdFormListProps['initialData'];
   form?: InternalFormInstance;
 }>({
