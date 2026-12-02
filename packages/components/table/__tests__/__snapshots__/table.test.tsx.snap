@@ -138,7 +138,7 @@ NodeList [
 
 exports[`Table > props > pagination > pagination.current changed 2`] = `
 <div
-  class="t-table pagination-current-changed"
+  class="t-table t-vertical-align-middle pagination-current-changed"
   style="position: relative;"
 >
   <div
