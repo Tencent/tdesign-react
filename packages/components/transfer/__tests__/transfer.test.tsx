@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { fireEvent, render, waitFor } from '@test/utils';
+import { fireEvent, render, vi, waitFor } from '@test/utils';
 
 import Tree from '../../tree';
 import Transfer from '../index';
@@ -160,5 +160,31 @@ describe('Transfer', () => {
       fireEvent.click(getByText('加入'));
       // expect(document.querySelector('.t-transfer__list-target')).toHaveTextContent('test2.1');
     });
+  });
+});
+
+test('returns the updated checked values for both transfer lists', () => {
+  const onCheckedChange = vi.fn();
+  const data = [
+    { value: 'source', label: 'Selectable source' },
+    { value: 'target', label: 'Selectable target' },
+  ];
+  const { getByText, rerender } = render(
+    <Transfer data={data} value={['target']} checked={['target']} onCheckedChange={onCheckedChange} />,
+  );
+  fireEvent.click(getByText('Selectable source'));
+  expect(onCheckedChange).toHaveBeenLastCalledWith({
+    type: 'source',
+    checked: ['source', 'target'],
+    sourceChecked: ['source'],
+    targetChecked: ['target'],
+  });
+  rerender(<Transfer data={data} value={['target']} checked={['source']} onCheckedChange={onCheckedChange} />);
+  fireEvent.click(getByText('Selectable target'));
+  expect(onCheckedChange).toHaveBeenLastCalledWith({
+    type: 'target',
+    checked: ['target', 'source'],
+    sourceChecked: ['source'],
+    targetChecked: ['target'],
   });
 });
