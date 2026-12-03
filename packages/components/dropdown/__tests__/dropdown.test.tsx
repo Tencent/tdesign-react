@@ -136,3 +136,14 @@ describe('Dropdown', () => {
     });
   });
 });
+
+test('recomputes overflow when dropdown options change', () => {
+  const options = Array.from({ length: 5 }, (_, value) => ({ value, content: String(value) }));
+  const { container, rerender } = render(<DropdownMenu maxHeight={90} options={options} />);
+  const menu = container.querySelector('.t-dropdown__menu');
+  expect(menu).toHaveClass('t-dropdown__menu--overflow');
+  rerender(<DropdownMenu maxHeight={90} options={options.slice(0, 1)} />);
+  expect(menu).not.toHaveClass('t-dropdown__menu--overflow');
+  rerender(<DropdownMenu maxHeight={90} options={options} />);
+  expect(menu).toHaveClass('t-dropdown__menu--overflow');
+});
