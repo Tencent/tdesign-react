@@ -174,6 +174,28 @@ describe('Select', () => {
   });
 
   describe('scenarios', () => {
+    test('clicking the arrow inside a label toggles the popup once', async () => {
+      const user = userEvent.setup();
+      const onPopupVisibleChange = vi.fn();
+      const { container } = render(
+        <label>
+          <Select options={options} onPopupVisibleChange={onPopupVisibleChange} />
+        </label>,
+      );
+      const arrow = container.querySelector('.t-fake-arrow path');
+      const select = container.querySelector('.t-select-input');
+
+      await user.click(arrow);
+
+      expect(onPopupVisibleChange.mock.calls.map(([visible]) => visible)).toEqual([true]);
+      expect(select).toHaveClass('t-select-input--popup-visible');
+
+      await user.click(arrow);
+
+      expect(onPopupVisibleChange.mock.calls.map(([visible]) => visible)).toEqual([true, false]);
+      expect(select).not.toHaveClass('t-select-input--popup-visible');
+    });
+
     test('collapsedItems with multiple and minCollapsedNum reveals hidden selections on hover', async () => {
       const minCollapsedNum = 1;
       const MultipleSelect = () => {
