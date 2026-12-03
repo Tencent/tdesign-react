@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { act, fireEvent, mockTimeout, render, vi, waitFor } from '@test/utils';
+import { act, fireEvent, mockElementSizes, mockResizeObserver, mockTimeout, render, vi, waitFor } from '@test/utils';
 import userEvent from '@testing-library/user-event';
 
 import Popup from '../../popup';
@@ -174,6 +174,57 @@ describe('Select', () => {
   });
 
   describe('scenarios', () => {
+    test('realigns the open popup after its trigger shrinks', async () => {
+      let triggerWidth = 400;
+      let notifyResize: () => void = vi.fn();
+      const restoreObserver = mockResizeObserver(
+        {},
+        {
+          observe: (element, callback) => {
+            if (element.matches('.t-input__wrap')) notifyResize = callback;
+          },
+        },
+      );
+      const restoreSizes = mockElementSizes([
+        { selector: '.t-input__wrap', width: () => triggerWidth, left: () => 600 - triggerWidth },
+        {
+          selector: '.t-popup',
+          width: (popup: HTMLElement) => parseFloat((popup.firstElementChild as HTMLElement).style.width) || 180,
+        },
+      ]);
+
+      try {
+        const { container } = render(
+          <Select
+            options={options}
+            popupProps={{
+              placement: 'bottom-right',
+              popperOptions: {
+                modifiers: [
+                  { name: 'flip', enabled: false },
+                  { name: 'preventOverflow', enabled: false },
+                  { name: 'computeStyles', options: { adaptive: false } },
+                ],
+              },
+            }}
+          />,
+        );
+        fireEvent.click(container.querySelector('.t-input'));
+        const popup = document.querySelector('.t-popup');
+        const content = popup.firstElementChild;
+        await waitFor(() => expect(content).toHaveStyle({ width: '400px' }));
+        // 父容器变窄后，先匹配新宽度，再按浮层的新尺寸重新对齐右边缘
+        triggerWidth = 240;
+        act(() => notifyResize());
+        await waitFor(() => expect(content).toHaveStyle({ width: '240px' }));
+        act(() => notifyResize());
+        await waitFor(() => expect(popup).toHaveStyle({ transform: 'translate(360px, 40px)' }));
+      } finally {
+        restoreSizes();
+        restoreObserver();
+      }
+    });
+
     test('collapsedItems with multiple and minCollapsedNum reveals hidden selections on hover', async () => {
       const minCollapsedNum = 1;
       const MultipleSelect = () => {

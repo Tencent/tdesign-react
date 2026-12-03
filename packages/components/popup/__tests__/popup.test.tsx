@@ -202,6 +202,35 @@ describe('Popup', () => {
       expect(queryByTestId(popupTestId)).not.toBeNull();
     });
 
+    test.each(['blur', 'pointerout'])('closes on external iframe focus (%s)', async (event) => {
+      const onVisibleChange = vi.fn();
+      const { getByRole, findByTitle, getByTitle } = render(
+        <>
+          <Popup trigger="click" onVisibleChange={onVisibleChange} content={<iframe title="inside popup" />}>
+            <button>{triggerElement}</button>
+          </Popup>
+          <iframe title="outside popup" />
+        </>,
+      );
+
+      fireEvent.click(getByRole('button', { name: triggerElement }));
+      const inside = await findByTitle('inside popup');
+      const outside = getByTitle('outside popup');
+      onVisibleChange.mockClear();
+      act(() => inside.focus());
+      fireEvent.pointerOver(outside);
+      expect(onVisibleChange).not.toHaveBeenCalled();
+
+      const focus = vi.spyOn(document, 'activeElement', 'get').mockReturnValue(outside);
+      try {
+        if (event === 'blur') fireEvent.blur(window);
+        else fireEvent.pointerOut(outside);
+        await waitFor(() => expect(onVisibleChange.mock.calls).toEqual([[false, { trigger: 'document' }]]));
+      } finally {
+        focus.mockRestore();
+      }
+    });
+
     test('trigger[focus] follows the input focus state', async () => {
       const inputPlaceholder = 'focus-trigger-input';
       const { getByPlaceholderText, queryByTestId } = render(
