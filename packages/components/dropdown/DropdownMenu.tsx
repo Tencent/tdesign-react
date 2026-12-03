@@ -46,9 +46,9 @@ const DropdownMenu: React.FC<DropdownProps> = (props) => {
         }
       });
       const menuHeight = menuChildren.length * 30;
-      if (menuHeight >= maxHeight) setIsOverMaxHeight(true);
+      setIsOverMaxHeight(menuHeight >= maxHeight);
     }
-  }, [maxHeight, panelTopContent]);
+  }, [maxHeight, options.length, panelTopContent, panelBottomContent]);
 
   const handleItemClick = (options: {
     data: DropdownOption;
