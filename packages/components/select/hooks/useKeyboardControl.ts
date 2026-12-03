@@ -130,6 +130,19 @@ export default function useKeyboardControl({
   const handleKeyDown = (_value: string, { e }: { e: React.KeyboardEvent<HTMLInputElement> }) => {
     const optionsListLength = displayOptions.length;
 
+    const findEnabledIndex = (start: number, direction: -1 | 1) => {
+      let index = start;
+      for (let remaining = optionsListLength; remaining > 0; remaining -= 1) {
+        if (index < 0 || index >= optionsListLength) {
+          if (!circular) return hoverIndex;
+          index = index < 0 ? optionsListLength - 1 : 0;
+        }
+        if (!displayOptions[index]?.[disabledKey]) return index;
+        index += direction;
+      }
+      return hoverIndex;
+    };
+
     let newIndex = hoverIndex;
 
     switch (e.code) {
@@ -141,7 +154,7 @@ export default function useKeyboardControl({
           newIndex = circular ? optionsListLength - 1 : 0;
         else newIndex -= 1;
 
-        if (displayOptions[newIndex]?.[disabledKey]) newIndex -= 1;
+        newIndex = findEnabledIndex(newIndex, -1);
 
         changeHoverIndex(newIndex);
         handleKeyboardScroll(newIndex);
@@ -156,7 +169,7 @@ export default function useKeyboardControl({
         if (hoverIndex === -1 || hoverIndex >= optionsListLength - 1) newIndex = circular ? 0 : optionsListLength - 1;
         else newIndex += 1;
 
-        if (displayOptions[newIndex]?.[disabledKey]) newIndex += 1;
+        newIndex = findEnabledIndex(newIndex, 1);
 
         if (newIndex === optionsListLength - 1 && hoverIndex === optionsListLength - 1) {
           onReachBottom?.();
@@ -171,7 +184,7 @@ export default function useKeyboardControl({
           break;
         }
 
-        if (hoverIndex === -1) return;
+        if (!displayOptions[hoverIndex] || displayOptions[hoverIndex][disabledKey]) return;
 
         if (displayOptions[hoverIndex].checkAll) {
           onCheckAllChange(!isCheckAll.current, e);
