@@ -31,7 +31,7 @@ onLinkClick | Function |  | TS 类型：`(context: { e: MouseEvent }) => void`<b
 -- | -- | --
 --td-message-bg-color | @bg-color-container | -
 --td-message-border-radius | @radius-default | -
---td-message-box-shadow | @shadow-4 | -
+--td-message-box-shadow | @shadow-1 | -
 --td-message-close-icon-color | @text-color-placeholder | -
 --td-message-content-color | @text-color-primary | -
 --td-message-error-color | @error-color | -

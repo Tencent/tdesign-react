@@ -32,6 +32,7 @@
     "site": "pnpm -C site build",
     "site:preview": "pnpm -C site preview",
     "lint:fix": "cd ../.. && eslint --ext .ts,.tsx ./packages/mobile-components --ignore-pattern ./packages/mobile-components/__tests__ --max-warnings 0 --fix",
+    "api:css": "cd ../.. && node packages/common/scripts/generate-css-vars.mjs 'Mobile(React)'",
     "prebuild": "rimraf es/* lib/* dist/* esm/* cjs/*",
     "build": "pnpm run build:rollup && pnpm run build:override && pnpm run build:tsc",
     "build:rollup": "cd ../.. && cross-env NODE_ENV=production rollup -c script/rollup.mobile.config.js",
