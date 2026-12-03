@@ -42,7 +42,7 @@ const Divider: React.FC<DividerProps> = (props) => {
   });
 
   const dividerWrapperStyle = useMemo<React.CSSProperties>(() => {
-    if (size) {
+    if (size || size === 0) {
       const margin = isHorizontal ? `${pxCompat(size)} 0` : `0 ${pxCompat(size)}`;
       return {
         margin,
