@@ -267,6 +267,13 @@ const Input = forwardRefWithStatics(
         onMouseLeave={handleMouseLeave}
         onWheel={(e) => onWheel?.({ e })}
         onClick={(e) => {
+          /* 已主动聚焦 input，避免外层 label 再派发一次点击。
+             保留自定义前后缀中链接、按钮等交互元素的默认行为。 */
+          const target = e.target as Element;
+          const label = target.closest('a[href],button,input,select,textarea,label');
+          if (label instanceof HTMLLabelElement && label.control === inputRef.current) {
+            e.preventDefault();
+          }
           inputRef.current?.focus();
           onClick?.({ e });
         }}
