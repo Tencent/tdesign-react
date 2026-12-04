@@ -1878,3 +1878,42 @@ describe('Table', () => {
     });
   });
 });
+
+describe('Table horizontal scroll listeners', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  test('does not accumulate mouseenter listeners when data changes with virtual scroll', async () => {
+    // listeners still attached per element: each stale one keeps the props (data, columns) of its render alive
+    const attached = new Map<EventTarget, Set<unknown>>();
+    const add = EventTarget.prototype.addEventListener;
+    const remove = EventTarget.prototype.removeEventListener;
+    vi.spyOn(EventTarget.prototype, 'addEventListener').mockImplementation(function (type, listener, options) {
+      if (type === 'mouseenter') attached.set(this, (attached.get(this) ?? new Set()).add(listener));
+      return add.call(this, type, listener, options);
+    });
+    vi.spyOn(EventTarget.prototype, 'removeEventListener').mockImplementation(function (type, listener, options) {
+      if (type === 'mouseenter') attached.get(this)?.delete(listener);
+      return remove.call(this, type, listener, options);
+    });
+    const mostOnOneElement = () => Math.max(0, ...Array.from(attached.values(), (set) => set.size));
+
+    const table = (round: number) => (
+      <Table
+        rowKey="id"
+        data={Array.from({ length: 200 }, (_, id) => ({ id, name: `row ${id} @${round}` }))}
+        columns={[{ colKey: 'name', title: 'Name' }]}
+        scroll={{ type: 'virtual', rowHeight: 36, isFixedRowHeight: true }}
+        maxHeight={300}
+      />
+    );
+    const { rerender } = render(table(0));
+    // the content element reaches useAffix in a later effect, listeners are attached in a timer
+    await mockDelay(10);
+    const initial = mostOnOneElement();
+    expect(initial).toBeGreaterThan(0);
+
+    for (let round = 1; round <= 10; round++) rerender(table(round));
+    await mockDelay(10);
+    expect(mostOnOneElement()).toBe(initial);
+  });
+});
