@@ -24,14 +24,11 @@ const Gradient: React.FC<Props> = (props) => {
 
   return (
     <svg
-      style={
-        pause
-          ? { animation: "none" }
-          : {
-              animation: `t-spin ${duration / 1000}s linear infinite`,
-              animationDirection: `${reverse ? "reverse" : "normal"}`,
-            }
-      }
+      style={{
+        animationPlayState: pause ? "paused" : "",
+        animationDirection: reverse ? "reverse" : "",
+        animationDuration: `${duration}ms`,
+      }}
       className={classNames(
         `${classPrefix}-loading__gradient`,
         `${classPrefix}-icon-loading`,
