@@ -42,8 +42,8 @@ cancel | String | - | 语言配置，“取消” 按钮描述文本 | N
 名称 | 类型 | 默认值 | 描述 | 必传
 -- | -- | -- | -- | --
 confirm | String | - | 语言配置，“确定” 按钮描述文本 | N
-monthTitle | String | - | 语言配置，日期月面板标题描述文本。示例：“{year} / {month}” | N
 months | Array | - | 月文本描述，默认值：['1 月', '2 月', '3 月', '4 月', '5 月', '6 月', '7 月', '8 月', '9 月', '10 月', '11 月', '12 月']。TS 类型：`string[]` | N
+monthTitle | String | - | 语言配置，日期月面板标题描述文本。示例：“{year} / {month}” | N
 title | String | - | 语言配置，组件标题“请选择日期”描述文本 | N
 weekdays | Array | - | 星期文本描述，默认值：['日', '一', '二', '三', '四', '五', '六']。TS 类型：`string[]` | N
 
@@ -60,8 +60,8 @@ title | String | - | 语言配置，组件标题“选择地址”描述文本 |
 
 名称 | 类型 | 默认值 | 描述 | 必传
 -- | -- | -- | -- | --
-collapseText | String | - | 语言配置，“收起”描述文本 | N
 collapsedText | String | - | 语言配置，折叠状态下“展开回复”描述文本 | N
+collapseText | String | - | 语言配置，“收起”描述文本 | N
 expandMoreText | String | - | 语言配置，半展开状态下“展开更多回复”描述文本 | N
 
 ### DateTimePickerConfig
@@ -91,7 +91,7 @@ reset | String | - | 语言配置，“重置” 按钮描述文本 | N
 名称 | 类型 | 默认值 | 描述 | 必传
 -- | -- | -- | -- | --
 colonText | String | - | 字段旁边的冒号，中文为“：” | N
-errorMessage | Object | - | 表单错误信息配置，示例：`{ idcard: '请输入正确的身份证号码', max: '字符长度不能超过 ${max}' }`。TS 类型：`FormErrorMessage`，[Form API Documents](./form?tab=api)。[详细类型定义](https://github.com/Tencent/tdesign-mobile-react/tree/develop/src/config-provider/type.ts) | N
+errorMessage | Object | - | 表单错误信息配置，示例：`{ idcard: '请输入正确的身份证号码', max: '字符长度不能超过 ${max}' }`。TS 类型：`FormErrorMessage`，[Form API Documents](./form?tab=api)。[详细类型定义](https://github.com/Tencent/tdesign-react/blob/develop/packages/mobile-components/config-provider/type.ts) | N
 requiredMark | Boolean | true | 是否显示必填符号（*），默认显示 | N
 requiredMarkPosition | String | left | 表单必填符号（*）显示位置。可选项：left/right | N
 
@@ -110,7 +110,7 @@ skip | String | - | 语言配置， “跳过” 描述文本 | N
 -- | -- | -- | -- | --
 errorText | String | - | 图片加载失败显示的文本，中文默认为“图片无法显示” | N
 loadingText | String | - | 图片加载中显示的文本，中文默认为“图片加载中” | N
-replaceImageSrc | Function | - | 统一替换图片 `src` 地址，参数为组件的全部属性，返回值为新的图片地址。TS 类型：`(params: ImageProps) => string`，[Image API Documents](./image?tab=api)。[详细类型定义](https://github.com/Tencent/tdesign-mobile-react/tree/develop/src/config-provider/type.ts) | N
+replaceImageSrc | Function | - | 统一替换图片 `src` 地址，参数为组件的全部属性，返回值为新的图片地址。TS 类型：`(params: ImageProps) => string`，[Image API Documents](./image?tab=api)。[详细类型定义](https://github.com/Tencent/tdesign-react/blob/develop/packages/mobile-components/config-provider/type.ts) | N
 
 ### InputConfig
 
@@ -171,8 +171,8 @@ newsAriaLabel | String | - | 语言配置，“有新的消息”描述文本 | 
 -- | -- | -- | -- | --
 clearFilterResultButtonText | String | - | 语言配置，过滤功能中，“清空筛选” 描述文本 | N
 confirmText | String | - | 语言配置，“确认” 描述文本 | N
-empty | TNode | - | 语言配置，“暂无数据” 描述文本。TS 类型：`string \| TNode`。[通用类型定义](https://github.com/Tencent/tdesign-mobile-react/blob/develop/src/common.ts) | N
-filterIcon | TElement | undefined | 过滤图标，如果没有配置，会使用组件内置的默认图标。TS 类型：`TNode`。[通用类型定义](https://github.com/Tencent/tdesign-mobile-react/blob/develop/src/common.ts) | N
+empty | TNode | - | 语言配置，“暂无数据” 描述文本。TS 类型：`string \| TNode`。[通用类型定义](https://github.com/Tencent/tdesign-react/blob/develop/packages/mobile-components/common.ts) | N
+filterIcon | TElement | undefined | 过滤图标，如果没有配置，会使用组件内置的默认图标。TS 类型：`TNode`。[通用类型定义](https://github.com/Tencent/tdesign-react/blob/develop/packages/mobile-components/common.ts) | N
 hideSortTips | Boolean | false | 隐藏排序文本提示 | N
 loadingText | String | - | 语言配置，“正在加载中，请稍后” 描述文本 | N
 resetText | String | - | 语言配置，“重置” 描述文本 | N
