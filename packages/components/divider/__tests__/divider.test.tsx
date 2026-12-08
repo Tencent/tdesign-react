@@ -57,6 +57,11 @@ describe('Divider', () => {
       expect(nodeContainer).toMatchSnapshot();
     });
 
+    test.each(['horizontal', 'vertical'] as const)('applies numeric zero spacing for %s dividers', (layout) => {
+      const { container } = render(<Divider layout={layout} size={0} />);
+      expect(container.firstElementChild).toHaveStyle({ margin: '0px' });
+    });
+
     test('size', () => {
       const text = '腾讯中content';
       const { container: numberHorizontalContainer } = render(<Divider content={text} size={20}></Divider>);
