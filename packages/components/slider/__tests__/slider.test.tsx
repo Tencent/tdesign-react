@@ -475,3 +475,18 @@ describe('Slider', () => {
     });
   });
 });
+
+test('ignores mark clicks while the slider is disabled', () => {
+  const onChange = vi.fn();
+  const onChangeEnd = vi.fn();
+  const marks = { 50: 'Middle' };
+  const { getByText, rerender } = render(
+    <Slider disabled marks={marks} value={10} onChange={onChange} onChangeEnd={onChangeEnd} />,
+  );
+  fireEvent.click(getByText('Middle'));
+  expect(onChange).not.toHaveBeenCalled();
+  expect(onChangeEnd).not.toHaveBeenCalled();
+  rerender(<Slider marks={marks} value={10} onChange={onChange} onChangeEnd={onChangeEnd} />);
+  fireEvent.click(getByText('Middle'));
+  expect(onChange).toHaveBeenCalledWith(50);
+});
