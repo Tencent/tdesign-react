@@ -4,4 +4,7 @@
 
 import type { TdSwipeCellProps } from './type';
 
-export const swipeCellDefaultProps: TdSwipeCellProps = { opened: false };
+export const swipeCellDefaultProps: TdSwipeCellProps = {
+  fullSwipe: false,
+  opened: false,
+};

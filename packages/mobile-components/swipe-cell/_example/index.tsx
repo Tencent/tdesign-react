@@ -4,6 +4,7 @@ import TDemoBlock from '../../../tdesign-mobile-react/site/mobile/components/Dem
 import TDemoHeader from '../../../tdesign-mobile-react/site/mobile/components/DemoHeader';
 import Double from './double';
 import Event from './event';
+import FullSwipe from './full-swipe';
 import Icon from './icon';
 import Left from './left';
 import Right from './right';
@@ -23,6 +24,7 @@ export default function SwipeCellDemo() {
       <Double />
       <Icon />
       <Event />
+      <FullSwipe />
     </div>
   );
 }
