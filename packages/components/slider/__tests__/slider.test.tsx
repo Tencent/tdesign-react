@@ -475,3 +475,15 @@ describe('Slider', () => {
     });
   });
 });
+
+test('ignores non-finite keys in object marks', () => {
+  const onChange = vi.fn();
+  const { getByText, queryByText } = render(
+    <Slider marks={{ 50: 'Valid mark', NaN: 'Invalid mark', Infinity: 'Infinite mark' }} onChange={onChange} />,
+  );
+
+  expect(queryByText('Invalid mark')).not.toBeInTheDocument();
+  expect(queryByText('Infinite mark')).not.toBeInTheDocument();
+  fireEvent.click(getByText('Valid mark'));
+  expect(onChange).toHaveBeenCalledWith(50);
+});
