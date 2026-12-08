@@ -1014,3 +1014,26 @@ describe('Select', () => {
     });
   });
 });
+
+test('unselects a controlled object-valued option with Enter by its value key', async () => {
+  const onChange = vi.fn();
+  const onRemove = vi.fn();
+  const { container } = render(
+    <Select
+      multiple
+      valueType="object"
+      defaultPopupVisible
+      options={[{ label: 'Apple', value: 'apple' }]}
+      value={[{ label: 'Apple', value: 'apple' }]}
+      onChange={onChange}
+      onRemove={onRemove}
+    />,
+  );
+
+  const input = container.querySelector('input')!;
+  const keyboard = userEvent.setup();
+  input.focus();
+  await keyboard.keyboard('{ArrowDown}{Enter}');
+  expect(onChange).toHaveBeenLastCalledWith([], expect.objectContaining({ trigger: 'uncheck' }));
+  expect(onRemove).toHaveBeenLastCalledWith(expect.objectContaining({ value: 'apple' }));
+});
