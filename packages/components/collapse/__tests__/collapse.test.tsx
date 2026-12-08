@@ -29,6 +29,23 @@ describe('Collapse', () => {
   });
 
   describe('scenarios', () => {
+    test('uses zero as an explicit panel value', () => {
+      const onChange = vi.fn();
+      const { getByText } = render(
+        <Collapse value={[0]} onChange={onChange}>
+          <Panel header="Zero panel" value={0}>
+            Zero content
+          </Panel>
+          <Panel header="Default panel">Default content</Panel>
+        </Collapse>,
+      );
+      expect(getByText('Zero content').closest('.t-collapse-panel__body')).not.toHaveClass(
+        't-collapse-panel__body--collapsed',
+      );
+      fireEvent.click(getByText('Zero panel'));
+      expect(onChange).toHaveBeenLastCalledWith([], expect.any(Object));
+    });
+
     test('defaultExpandAll with defaultValue toggles panel visibility', async () => {
       const CollapseTest = () => (
         <Collapse defaultExpandAll defaultValue={['default']}>
