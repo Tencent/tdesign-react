@@ -952,6 +952,27 @@ describe('Select', () => {
     });
 
     describe('disabled popup interaction', () => {
+      it('skips consecutive disabled options while navigating Select with the keyboard', async () => {
+        const onChange = vi.fn();
+        const { container } = render(
+          <Select
+            defaultPopupVisible
+            options={[
+              { label: 'First', value: 'first' },
+              { label: 'Disabled one', value: 'disabled-one', disabled: true },
+              { label: 'Disabled two', value: 'disabled-two', disabled: true },
+              { label: 'Last', value: 'last' },
+            ]}
+            onChange={onChange}
+          />,
+        );
+
+        const keyboard = userEvent.setup();
+        container.querySelector('input')!.focus();
+        await keyboard.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+        expect(onChange).toHaveBeenLastCalledWith('last', expect.objectContaining({ trigger: 'check' }));
+      });
+
       const selectableOptions = [
         { label: 'Apple', value: 'apple' },
         { label: 'Orange', value: 'orange' },
