@@ -1143,4 +1143,292 @@ describe('SwipeCell', () => {
     });
     expect(onDragend).toHaveBeenCalledTimes(1);
   });
+
+  it('full-swipe extends drag bounds to cell width', () => {
+    const { container } = render(<SwipeCell right={rightActions} content={<div>内容</div>} fullSwipe />);
+    const rightEl = container.querySelector('.t-swipe-cell__right') as HTMLElement;
+    const rootEl = container.querySelector('.t-swipe-cell') as HTMLElement;
+    Object.defineProperty(rightEl, 'clientWidth', {
+      value: 100,
+      configurable: true,
+    });
+    Object.defineProperty(rootEl, 'clientWidth', {
+      value: 300,
+      configurable: true,
+    });
+    const latest = dragStore[dragStore.length - 1];
+    const bounds = latest.opts.bounds();
+    expect(bounds.left).toBe(-300);
+    expect(bounds.right).toBe(0);
+  });
+
+  it('full-swipe triggers last action and closes when dragged beyond threshold', () => {
+    const actionOnClick = vi.fn();
+    const action = { text: '删除', onClick: actionOnClick };
+    const { container } = render(<SwipeCell right={[action]} content={<div>内容</div>} fullSwipe />);
+    const rightEl = container.querySelector('.t-swipe-cell__right') as HTMLElement;
+    const rootEl = container.querySelector('.t-swipe-cell') as HTMLElement;
+    const wrapper = container.querySelector('.t-swipe-cell__wrapper') as HTMLElement;
+    Object.defineProperty(rightEl, 'clientWidth', {
+      value: 100,
+      configurable: true,
+    });
+    Object.defineProperty(rootEl, 'clientWidth', {
+      value: 300,
+      configurable: true,
+    });
+    const latest = dragStore[dragStore.length - 1];
+    act(() => {
+      latest.handler({
+        first: true,
+        last: false,
+        offset: [0, 0],
+        lastOffset: [0, 0],
+        velocity: [0, 0],
+        direction: [1, 0],
+      });
+      latest.handler({
+        first: false,
+        last: false,
+        offset: [-280, 0],
+        lastOffset: [0, 0],
+        velocity: [0, 0],
+        direction: [-1, 0],
+      });
+    });
+    act(() => {
+      latest.handler({
+        first: false,
+        last: true,
+        offset: [-280, 0],
+        lastOffset: [0, 0],
+        velocity: [0, 0],
+        direction: [-1, 0],
+      });
+    });
+    expect(actionOnClick).toHaveBeenCalledTimes(1);
+    expect(wrapper.style.transform).toContain('translateX(0px)');
+  });
+
+  it('full-swipe below threshold does not trigger and snaps to natural menu width (even when stretched)', () => {
+    const actionOnClick = vi.fn();
+    const action = { text: '删除', onClick: actionOnClick };
+    const { container } = render(<SwipeCell right={[action]} content={<div>内容</div>} fullSwipe />);
+    const rightEl = container.querySelector('.t-swipe-cell__right') as HTMLElement;
+    const rootEl = container.querySelector('.t-swipe-cell') as HTMLElement;
+    const wrapper = container.querySelector('.t-swipe-cell__wrapper') as HTMLElement;
+    Object.defineProperty(rightEl, 'clientWidth', {
+      value: 100,
+      configurable: true,
+    });
+    Object.defineProperty(rootEl, 'clientWidth', {
+      value: 300,
+      configurable: true,
+    });
+    const latest = dragStore[dragStore.length - 1];
+    // 越过菜单宽度(100) 但未达阈值(300 * 0.9 = 270)
+    act(() => {
+      latest.handler({
+        first: true,
+        last: false,
+        offset: [0, 0],
+        lastOffset: [0, 0],
+        velocity: [0, 0],
+        direction: [1, 0],
+      });
+      latest.handler({
+        first: false,
+        last: false,
+        offset: [-150, 0],
+        lastOffset: [0, 0],
+        velocity: [0, 0],
+        direction: [-1, 0],
+      });
+    });
+    // 模拟真实浏览器：面板被拉伸后 clientWidth 变为拉伸宽度
+    Object.defineProperty(rightEl, 'clientWidth', {
+      value: 150,
+      configurable: true,
+    });
+    act(() => {
+      latest.handler({
+        first: false,
+        last: true,
+        offset: [-150, 0],
+        lastOffset: [0, 0],
+        velocity: [0, 0],
+        direction: [-1, 0],
+      });
+    });
+    expect(actionOnClick).not.toHaveBeenCalled();
+    // 回弹到自然菜单宽度 100，而非被拉伸污染的 150（避免缝隙/过度位移的错误中间态）
+    expect(wrapper.style.transform).toContain('translateX(-100px)');
+  });
+
+  it('full-swipe stretches the outermost action during drag and resets after settle', () => {
+    vi.useFakeTimers();
+    const { container } = render(<SwipeCell right={rightActions} content={<div>内容</div>} fullSwipe />);
+    const rightEl = container.querySelector('.t-swipe-cell__right') as HTMLElement;
+    const rootEl = container.querySelector('.t-swipe-cell') as HTMLElement;
+    Object.defineProperty(rightEl, 'clientWidth', {
+      value: 100,
+      configurable: true,
+    });
+    Object.defineProperty(rootEl, 'clientWidth', {
+      value: 300,
+      configurable: true,
+    });
+    const latest = dragStore[dragStore.length - 1];
+    const lastAction = rightEl.children[rightEl.children.length - 1] as HTMLElement;
+    // 拖拽越过菜单宽度：最外侧项 pin 占满，面板宽度跟随位移
+    act(() => {
+      latest.handler({
+        first: true,
+        last: false,
+        offset: [0, 0],
+        lastOffset: [0, 0],
+        velocity: [0, 0],
+        direction: [1, 0],
+      });
+      latest.handler({
+        first: false,
+        last: false,
+        offset: [-150, 0],
+        lastOffset: [0, 0],
+        velocity: [0, 0],
+        direction: [-1, 0],
+      });
+    });
+    expect(lastAction.classList.contains('t-swipe-cell__action-sliding--pin-start')).toBe(true);
+    expect(rightEl.style.width).toBe('150px');
+    // 松手未达阈值：回弹期间保持拉伸
+    act(() => {
+      latest.handler({
+        first: false,
+        last: true,
+        offset: [-150, 0],
+        lastOffset: [0, 0],
+        velocity: [0, 0],
+        direction: [-1, 0],
+      });
+    });
+    expect(lastAction.classList.contains('t-swipe-cell__action-sliding')).toBe(true);
+    expect(rightEl.style.width).toBe('150px');
+    // 回弹动画结束(.6s)后复位
+    act(() => {
+      vi.advanceTimersByTime(650);
+    });
+    expect(lastAction.classList.contains('t-swipe-cell__action-sliding')).toBe(false);
+    expect(rightEl.style.width).toBe('');
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+  });
+
+  it('full-swipe slot writing triggers the outermost element click beyond threshold', () => {
+    const onClick = vi.fn();
+    const slot = (
+      <div className="btn delete-btn" onClick={onClick}>
+        删除
+      </div>
+    );
+    const { container } = render(<SwipeCell right={slot} content={<div>内容</div>} fullSwipe />);
+    const rightEl = container.querySelector('.t-swipe-cell__right') as HTMLElement;
+    const rootEl = container.querySelector('.t-swipe-cell') as HTMLElement;
+    Object.defineProperty(rightEl, 'clientWidth', {
+      value: 100,
+      configurable: true,
+    });
+    Object.defineProperty(rootEl, 'clientWidth', {
+      value: 300,
+      configurable: true,
+    });
+    const latest = dragStore[dragStore.length - 1];
+    act(() => {
+      latest.handler({
+        first: true,
+        last: false,
+        offset: [0, 0],
+        lastOffset: [0, 0],
+        velocity: [0, 0],
+        direction: [1, 0],
+      });
+      latest.handler({
+        first: false,
+        last: false,
+        offset: [-280, 0],
+        lastOffset: [0, 0],
+        velocity: [0, 0],
+        direction: [-1, 0],
+      });
+    });
+    act(() => {
+      latest.handler({
+        first: false,
+        last: true,
+        offset: [-280, 0],
+        lastOffset: [0, 0],
+        velocity: [0, 0],
+        direction: [-1, 0],
+      });
+    });
+    // 插槽写法滑到底：派发最外侧元素的点击，不应被根节点拖拽守卫吞掉
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('full-swipe slot writing imperatively marks and clears the outermost action', () => {
+    vi.useFakeTimers();
+    const slot = (
+      <>
+        <div className="btn">收藏</div>
+        <div className="btn">删除</div>
+      </>
+    );
+    const { container } = render(<SwipeCell right={slot} content={<div>内容</div>} fullSwipe />);
+    const rightEl = container.querySelector('.t-swipe-cell__right') as HTMLElement;
+    const rootEl = container.querySelector('.t-swipe-cell') as HTMLElement;
+    Object.defineProperty(rightEl, 'clientWidth', {
+      value: 100,
+      configurable: true,
+    });
+    Object.defineProperty(rootEl, 'clientWidth', {
+      value: 300,
+      configurable: true,
+    });
+    const latest = dragStore[dragStore.length - 1];
+    const lastAction = rightEl.children[rightEl.children.length - 1] as HTMLElement;
+    // 插槽写法走 imperative applyStyle 为最外侧项加 pin 类
+    act(() => {
+      latest.handler({
+        first: true,
+        last: false,
+        offset: [0, 0],
+        lastOffset: [0, 0],
+        velocity: [0, 0],
+        direction: [1, 0],
+      });
+      latest.handler({
+        first: false,
+        last: false,
+        offset: [-150, 0],
+        lastOffset: [0, 0],
+        velocity: [0, 0],
+        direction: [-1, 0],
+      });
+    });
+    expect(lastAction.classList.contains('t-swipe-cell__action-sliding--pin-start')).toBe(true);
+    act(() => {
+      latest.handler({
+        first: false,
+        last: true,
+        offset: [-150, 0],
+        lastOffset: [0, 0],
+        velocity: [0, 0],
+        direction: [-1, 0],
+      });
+      vi.advanceTimersByTime(650);
+    });
+    expect(lastAction.classList.contains('t-swipe-cell__action-sliding')).toBe(false);
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+  });
 });
