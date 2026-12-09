@@ -265,6 +265,8 @@ export default function useAffix(props: TdBaseTableProps, { showElement }: { sho
   useEffect(() => {
     addHorizontalScrollListeners();
     onHorizontalScroll();
+    // each render creates new handlers; without this cleanup the old ones (and the props they close over) are never released
+    return removeHorizontalScrollListeners;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     props.data,
