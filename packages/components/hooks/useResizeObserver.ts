@@ -15,12 +15,13 @@ export default function useResizeObserver(
   useIsomorphicLayoutEffect(() => {
     if (!enabled || !target || !canUseDocument || !window.ResizeObserver) return;
 
+    const elements = (Array.isArray(target) ? target : [target])
+      .map((item) => ('nodeType' in item ? item : item.current))
+      .filter((element): element is Element => element?.nodeType === Node.ELEMENT_NODE);
+    if (!elements.length) return;
+
     const observer = new ResizeObserver((entries) => callbackRef.current(entries));
-    const targets = Array.isArray(target) ? target : [target];
-    targets.forEach((item) => {
-      const element = 'nodeType' in item ? item : item.current;
-      if (element?.nodeType === Node.ELEMENT_NODE) observer.observe(element, { box });
-    });
+    elements.forEach((element) => observer.observe(element, { box }));
     return () => observer.disconnect();
   }, [target, enabled, box, callbackRef]);
 }
