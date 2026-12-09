@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { act, fireEvent, mockTimeout, render, vi, waitFor } from '@test/utils';
+import { act, fireEvent, mockElementSizes, mockResizeObserver, mockTimeout, render, vi, waitFor } from '@test/utils';
 import userEvent from '@testing-library/user-event';
 
 import Popup from '../../popup';
@@ -174,6 +174,74 @@ describe('Select', () => {
   });
 
   describe('scenarios', () => {
+    test('realigns the open popup and arrow after its trigger shrinks', async () => {
+      let triggerWidth = 400;
+      const onPosition = vi.fn();
+      const notifyResize = new Map<Element, () => void>();
+      const restoreObserver = mockResizeObserver(
+        {},
+        {
+          observe: (element, callback, contentRect) => {
+            notifyResize.set(element, () => callback([{ target: element, contentRect }]));
+          },
+        },
+      );
+      const restoreSizes = mockElementSizes([
+        { selector: '.t-input__wrap', width: () => triggerWidth, left: () => 600 - triggerWidth },
+        {
+          selector: '.t-popup',
+          width: (popup: HTMLElement) => parseFloat((popup.firstElementChild as HTMLElement).style.width) || 180,
+          left: (popup: HTMLElement) => parseFloat(popup.style.transform.split('(')[1]) || 0,
+        },
+      ]);
+
+      try {
+        const { container } = render(
+          <Select
+            options={options}
+            popupProps={{
+              placement: 'bottom-right',
+              showArrow: true,
+              popperOptions: {
+                modifiers: [
+                  { name: 'flip', enabled: false },
+                  { name: 'preventOverflow', enabled: false },
+                  { name: 'computeStyles', options: { adaptive: false } },
+                  { name: 'trackPosition', enabled: true, phase: 'afterWrite', fn: onPosition },
+                ],
+              },
+            }}
+          />,
+        );
+        fireEvent.click(container.querySelector('.t-input'));
+        const trigger = container.querySelector('.t-input__wrap');
+        const popup = document.querySelector('.t-popup');
+        const content = popup.firstElementChild;
+        const arrow = popup.querySelector('.t-popup__arrow');
+        await waitFor(() => {
+          expect(content).toHaveStyle({ width: '400px' });
+          expect(arrow).toHaveStyle({ left: '196px' });
+        });
+        onPosition.mockClear();
+        // 父容器变窄后，先匹配新宽度，再按浮层的新尺寸重新对齐右边缘
+        triggerWidth = 240;
+        act(() => {
+          notifyResize.get(trigger)();
+          notifyResize.get(trigger)();
+        });
+        await waitFor(() => expect(content).toHaveStyle({ width: '240px' }));
+        expect(onPosition).toHaveBeenCalledTimes(1);
+        act(() => notifyResize.get(popup)());
+        await waitFor(() => {
+          expect(popup).toHaveStyle({ transform: 'translate(360px, 40px)' });
+          expect(arrow).toHaveStyle({ left: '116px' });
+        });
+      } finally {
+        restoreSizes();
+        restoreObserver();
+      }
+    });
+
     test('collapsedItems with multiple and minCollapsedNum reveals hidden selections on hover', async () => {
       const minCollapsedNum = 1;
       const MultipleSelect = () => {

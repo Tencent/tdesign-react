@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, mockDelay, render, vi } from '@test/utils';
+import { act, fireEvent, mockDelay, mockElementSizes, mockResizeObserver, render, vi, waitFor } from '@test/utils';
 
 import { SelectInput } from '..';
 
@@ -209,6 +209,65 @@ describe('SelectInput', () => {
     test('readonly by default', () => {
       const { container } = render(<SelectInput />);
       expect(container.querySelector('input')).toHaveAttribute('readonly');
+    });
+  });
+
+  describe('scenarios', () => {
+    test('matches the trigger or panel width while resizing and reopening with a scrollbar', async () => {
+      let triggerWidth = 120;
+      let notifyResize: () => void;
+      const scrollbarWidth = 17;
+      const getContentWidth = (popup: HTMLElement) => {
+        const content = popup.firstElementChild as HTMLElement;
+        const panel = content.firstElementChild as HTMLElement;
+        return parseFloat(content.style.width || panel.style.width);
+      };
+      const restoreObserver = mockResizeObserver(
+        {},
+        {
+          observe: (element, callback) => {
+            if (element.matches('.t-input__wrap')) notifyResize = () => callback([{ target: element }]);
+          },
+        },
+      );
+      const restoreSizes = mockElementSizes([
+        { selector: '.t-input__wrap', width: () => triggerWidth },
+        {
+          selector: '.t-popup',
+          width: (popup: HTMLElement) => getContentWidth(popup) + scrollbarWidth,
+          scrollWidth: getContentWidth,
+        },
+      ]);
+      const selectInput = (popupVisible: boolean, panelWidth: number) => (
+        <SelectInput
+          popupVisible={popupVisible}
+          panel={<div style={{ width: panelWidth }} />}
+          popupProps={{ overlayStyle: { overflowY: 'scroll' } }}
+        />
+      );
+
+      try {
+        const { rerender } = render(selectInput(true, 260));
+        const content = document.querySelector('.t-popup__content');
+        const expectWidth = (width: number) => waitFor(() => expect(content).toHaveStyle({ width: `${width}px` }));
+        await expectWidth(260);
+
+        triggerWidth = 360;
+        act(() => notifyResize());
+        await expectWidth(343);
+
+        triggerWidth = 120;
+        act(() => notifyResize());
+        await expectWidth(260);
+
+        rerender(selectInput(false, 180));
+        await waitFor(() => expect(content.parentElement).toHaveStyle({ display: 'none' }));
+        rerender(selectInput(true, 180));
+        await expectWidth(180);
+      } finally {
+        restoreSizes();
+        restoreObserver();
+      }
     });
   });
 });

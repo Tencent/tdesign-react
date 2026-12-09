@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { act, fireEvent, mockTimeout, render, vi, waitFor } from '@test/utils';
+import { act, fireEvent, mockDelay, mockTimeout, render, vi, waitFor } from '@test/utils';
 
 import Input from '../../input';
 import Popup from '../Popup';
@@ -200,6 +200,61 @@ describe('Popup', () => {
 
       // 鼠标离开，style 的 display 应该为 none
       expect(queryByTestId(popupTestId)).not.toBeNull();
+    });
+
+    describe('iframe focus', () => {
+      test.each(['blur', 'pointerout', 'iframe switch'])('closes on external iframe focus (%s)', async (event) => {
+        const onVisibleChange = vi.fn();
+        const { getByRole, findByTitle, getByTitle } = render(
+          <>
+            <Popup visible trigger="click" onVisibleChange={onVisibleChange} content={<iframe title="inside popup" />}>
+              <button>{triggerElement}</button>
+            </Popup>
+            <iframe title="outside popup" />
+          </>,
+        );
+
+        const inside = await findByTitle('inside popup');
+        const outside = getByTitle('outside popup');
+        act(() => getByRole('button', { name: triggerElement }).focus());
+        if (event === 'iframe switch') {
+          act(() => inside.focus());
+          // Let the initial iframe blur settle before switching frames.
+          await mockDelay(1);
+          fireEvent.pointerOut(inside);
+          fireEvent.pointerOver(outside);
+          expect(onVisibleChange).not.toHaveBeenCalled();
+        }
+
+        const focus = vi.spyOn(document, 'activeElement', 'get').mockReturnValue(outside);
+        try {
+          if (event === 'blur') fireEvent.blur(window);
+          if (event === 'pointerout') fireEvent.pointerOut(outside);
+          await waitFor(() => expect(onVisibleChange.mock.calls).toEqual([[false, { trigger: 'document' }]]));
+        } finally {
+          focus.mockRestore();
+        }
+      });
+
+      test('keeps the popup open when focus moves to an iframe attached within its overlay', async () => {
+        const onVisibleChange = vi.fn();
+        const { findByTitle } = render(
+          <>
+            <Popup visible onVisibleChange={onVisibleChange} content={<div id="iframe-attach-target" />}>
+              <button>{triggerElement}</button>
+            </Popup>
+            <Popup visible attach="#iframe-attach-target" content={<iframe title="attached iframe" />}>
+              <button>Attached popup trigger</button>
+            </Popup>
+          </>,
+        );
+
+        const attachedFrame = await findByTitle('attached iframe');
+        expect(attachedFrame.closest('#iframe-attach-target')).not.toBeNull();
+        act(() => attachedFrame.focus());
+        expect(attachedFrame).toHaveFocus();
+        expect(onVisibleChange).not.toHaveBeenCalled();
+      });
     });
 
     test('trigger[focus] follows the input focus state', async () => {

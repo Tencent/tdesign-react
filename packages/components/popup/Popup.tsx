@@ -1,7 +1,7 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { CSSTransition } from 'react-transition-group';
 import classNames from 'classnames';
-import { debounce, isFunction } from 'lodash-es';
+import { debounce, isEqual, isFunction } from 'lodash-es';
 
 import { canUseDocument } from '../_util/dom';
 import { getCssVarsValue } from '../_util/style';
@@ -11,8 +11,11 @@ import useAttach from '../hooks/useAttach';
 import useConfig from '../hooks/useConfig';
 import useControlled from '../hooks/useControlled';
 import useDefaultProps from '../hooks/useDefaultProps';
+import useEventCallback from '../hooks/useEventCallback';
+import useLayoutEffect from '../hooks/useLayoutEffect';
 import useMutationObserver from '../hooks/useMutationObserver';
 import usePopper from '../hooks/usePopper';
+import useResizeObserver from '../hooks/useResizeObserver';
 import useWindowSize from '../hooks/useWindowSize';
 import { popupDefaultProps } from './defaultProps';
 import useTrigger from './hooks/useTrigger';
@@ -138,17 +141,6 @@ const Popup = forwardRef<PopupInstanceFunctions, PopupProps>((originalProps, ref
 
   const triggerNode = isFunction(children) ? getTriggerNode(children({ visible })) : getTriggerNode(children);
 
-  const updateTimeRef = useRef(null);
-  // 监听 trigger 节点或内容变化动态更新 popup 定位
-  useMutationObserver(triggerEl, () => {
-    const isDisplayNone = getCssVarsValue('display', triggerEl) === 'none';
-    if (visible && !isDisplayNone) {
-      clearTimeout(updateTimeRef.current);
-      updateTimeRef.current = setTimeout(() => popperRef.current?.update?.(), 0);
-    }
-  });
-  useEffect(() => () => clearTimeout(updateTimeRef.current), []);
-
   const calculateArrowStyle = () => {
     if (!triggerEl || !popupElement || !showArrow) return {};
 
@@ -197,32 +189,58 @@ const Popup = forwardRef<PopupInstanceFunctions, PopupProps>((originalProps, ref
     return {};
   };
 
-  const updateArrowPosition = () => {
+  const updateArrowPosition = useEventCallback(() => {
     if (visible && popupElement && showArrow) {
       const newArrowStyle = calculateArrowStyle();
-      setArrowStyle(newArrowStyle);
+      if (!isEqual(arrowStyle, newArrowStyle)) setArrowStyle(newArrowStyle);
     }
-  };
+  });
 
-  // 窗口尺寸变化时调整位置
-  useEffect(() => {
-    if (visible) {
-      requestAnimationFrame(() => {
-        popperRef.current?.update?.();
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, content, windowHeight, windowWidth]);
+  const positionTargets = useMemo(
+    () => (visible && showOverlay && triggerEl && popupElement ? [triggerEl, popupElement] : null),
+    [visible, showOverlay, triggerEl, popupElement],
+  );
+  const positionFrameRef = useRef<number | null>(null);
+  const schedulePositionUpdate = useEventCallback(() => {
+    if (!positionTargets || positionFrameRef.current !== null) return;
 
-  // 下拉展开或内容变化时，调整箭头位置
-  useEffect(() => {
-    if (visible && popupElement && contentRef.current) {
-      requestAnimationFrame(() => {
-        updateArrowPosition();
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, content, popupElement]);
+    const frame = requestAnimationFrame(async () => {
+      try {
+        // Popper 提交浮层的新位置后，再读取 DOM 计算箭头位置
+        await popperRef.current?.update?.();
+        if (positionFrameRef.current === frame) updateArrowPosition();
+      } finally {
+        if (positionFrameRef.current === frame) positionFrameRef.current = null;
+      }
+    });
+    positionFrameRef.current = frame;
+  });
+
+  useLayoutEffect(
+    () => () => {
+      if (positionFrameRef.current !== null) {
+        cancelAnimationFrame(positionFrameRef.current);
+        positionFrameRef.current = null;
+      }
+    },
+    [positionTargets],
+  );
+
+  // 监听触发元素的内容变化及浮层两侧的尺寸变化。
+  useMutationObserver(positionTargets?.[0], () => {
+    if (getCssVarsValue('display', triggerEl) !== 'none') schedulePositionUpdate();
+  });
+  useResizeObserver(positionTargets, schedulePositionUpdate, true, 'border-box');
+
+  useEffect(schedulePositionUpdate, [
+    positionTargets,
+    content,
+    showArrow,
+    placement,
+    windowHeight,
+    windowWidth,
+    schedulePositionUpdate,
+  ]);
 
   // 下拉展开时，触发滚动回调
   useEffect(() => {
