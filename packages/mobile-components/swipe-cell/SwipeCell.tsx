@@ -134,8 +134,16 @@ const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>((originProps, ref) =>
 
   const isOpened = isBoolean(opened) ? opened : opened.includes(true);
   // 记录dragging和初始化expanded状态
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const ctx = useMemo(() => ({ dragging: false, lastExpanded: '', initialExpanded: isOpened }), []);
+  const ctx = useMemo(
+    () => ({
+      dragging: false,
+      triggeringActionClick: false,
+      lastExpanded: '',
+      initialExpanded: isOpened,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
   const swipeCellClass = usePrefixClass('swipe-cell');
   const onChange = (side?: SwipeSource) => {
     if (side !== ctx.lastExpanded) {
@@ -248,8 +256,12 @@ const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>((originProps, ref) =>
       if (props.onClick) props.onClick(action, side);
     } else {
       // 插槽写法：触发最后一个操作元素的点击，并自动收起
-      ctx.dragging = false;
-      actionEl?.click();
+      ctx.triggeringActionClick = true;
+      try {
+        actionEl?.click();
+      } finally {
+        ctx.triggeringActionClick = false;
+      }
       close();
     }
   };
@@ -285,9 +297,12 @@ const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>((originProps, ref) =>
       const [offsetX] = gesture.offset;
       initData.pos = offsetX;
       if (gesture.first) {
-        // 记录自然菜单宽度（此刻面板尚未被 full-swipe 拉伸）
-        initData.leftWidth = leftRef.current?.clientWidth ?? 0;
-        initData.rightWidth = rightRef.current?.clientWidth ?? 0;
+        // 新手势取消旧回弹；若仍在回弹中，保留之前记录的自然菜单宽度
+        const wasSettling = fullSwipe.cancelSettle();
+        if (!wasSettling) {
+          initData.leftWidth = leftRef.current?.clientWidth ?? 0;
+          initData.rightWidth = rightRef.current?.clientWidth ?? 0;
+        }
         setIsDragging(true);
         props.onDragstart?.();
       }
@@ -447,7 +462,7 @@ const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>((originProps, ref) =>
       ref={rootRef}
       style={style}
       onClickCapture={(e) => {
-        if (ctx.dragging) {
+        if (ctx.dragging && !ctx.triggeringActionClick) {
           e.stopPropagation();
           e.preventDefault();
         }

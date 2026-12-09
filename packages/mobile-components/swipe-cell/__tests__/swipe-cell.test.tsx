@@ -1144,70 +1144,59 @@ describe('SwipeCell', () => {
     expect(onDragend).toHaveBeenCalledTimes(1);
   });
 
-  it('full-swipe extends drag bounds to cell width', () => {
-    const { container } = render(<SwipeCell right={rightActions} content={<div>内容</div>} fullSwipe />);
-    const rightEl = container.querySelector('.t-swipe-cell__right') as HTMLElement;
-    const rootEl = container.querySelector('.t-swipe-cell') as HTMLElement;
-    Object.defineProperty(rightEl, 'clientWidth', {
-      value: 100,
-      configurable: true,
+  it('full-swipe extends bounds and triggers at the limit for different menu widths', () => {
+    const cases = [
+      { menuWidth: 100, cellWidth: 300, offsetX: -280 },
+      { menuWidth: 400, cellWidth: 300, offsetX: -400 },
+    ];
+    const actionClicks = cases.map(() => vi.fn());
+    const { container } = render(
+      <>
+        {cases.map(({ menuWidth }, index) => (
+          <SwipeCell
+            key={menuWidth}
+            right={[{ text: '删除', onClick: actionClicks[index] }]}
+            content={<div>内容</div>}
+            fullSwipe
+          />
+        ))}
+      </>,
+    );
+    const panels = container.querySelectorAll<HTMLElement>('.t-swipe-cell__right');
+    const cells = container.querySelectorAll<HTMLElement>('.t-swipe-cell');
+    const wrappers = container.querySelectorAll<HTMLElement>('.t-swipe-cell__wrapper');
+    const handlers = dragStore.slice(-cases.length);
+    cases.forEach(({ menuWidth, cellWidth }, index) => {
+      Object.defineProperty(panels[index], 'clientWidth', {
+        value: menuWidth,
+        configurable: true,
+      });
+      Object.defineProperty(cells[index], 'clientWidth', {
+        value: cellWidth,
+        configurable: true,
+      });
+      expect(handlers[index].opts.bounds().left).toBe(-Math.max(menuWidth, cellWidth));
+      expect(handlers[index].opts.bounds().right).toBe(0);
     });
-    Object.defineProperty(rootEl, 'clientWidth', {
-      value: 300,
-      configurable: true,
-    });
-    const latest = dragStore[dragStore.length - 1];
-    const bounds = latest.opts.bounds();
-    expect(bounds.left).toBe(-300);
-    expect(bounds.right).toBe(0);
-  });
 
-  it('full-swipe triggers last action and closes when dragged beyond threshold', () => {
-    const actionOnClick = vi.fn();
-    const action = { text: '删除', onClick: actionOnClick };
-    const { container } = render(<SwipeCell right={[action]} content={<div>内容</div>} fullSwipe />);
-    const rightEl = container.querySelector('.t-swipe-cell__right') as HTMLElement;
-    const rootEl = container.querySelector('.t-swipe-cell') as HTMLElement;
-    const wrapper = container.querySelector('.t-swipe-cell__wrapper') as HTMLElement;
-    Object.defineProperty(rightEl, 'clientWidth', {
-      value: 100,
-      configurable: true,
+    const gesture = (first: boolean, last: boolean, offsetX: number) => ({
+      first,
+      last,
+      offset: [offsetX, 0],
+      lastOffset: [0, 0],
+      velocity: [0, 0],
+      direction: [-1, 0],
     });
-    Object.defineProperty(rootEl, 'clientWidth', {
-      value: 300,
-      configurable: true,
-    });
-    const latest = dragStore[dragStore.length - 1];
-    act(() => {
-      latest.handler({
-        first: true,
-        last: false,
-        offset: [0, 0],
-        lastOffset: [0, 0],
-        velocity: [0, 0],
-        direction: [1, 0],
-      });
-      latest.handler({
-        first: false,
-        last: false,
-        offset: [-280, 0],
-        lastOffset: [0, 0],
-        velocity: [0, 0],
-        direction: [-1, 0],
+    cases.forEach(({ offsetX }, index) => {
+      act(() => {
+        handlers[index].handler(gesture(true, false, 0));
+        handlers[index].handler(gesture(false, false, offsetX));
+        handlers[index].handler(gesture(false, true, offsetX));
       });
     });
-    act(() => {
-      latest.handler({
-        first: false,
-        last: true,
-        offset: [-280, 0],
-        lastOffset: [0, 0],
-        velocity: [0, 0],
-        direction: [-1, 0],
-      });
-    });
-    expect(actionOnClick).toHaveBeenCalledTimes(1);
-    expect(wrapper.style.transform).toContain('translateX(0px)');
+
+    actionClicks.forEach((onClick) => expect(onClick).toHaveBeenCalledTimes(1));
+    wrappers.forEach((wrapper) => expect(wrapper.style.transform).toContain('translateX(0px)'));
   });
 
   it('full-swipe below threshold does not trigger and snaps to natural menu width (even when stretched)', () => {
@@ -1263,6 +1252,61 @@ describe('SwipeCell', () => {
     expect(actionOnClick).not.toHaveBeenCalled();
     // 回弹到自然菜单宽度 100，而非被拉伸污染的 150（避免缝隙/过度位移的错误中间态）
     expect(wrapper.style.transform).toContain('translateX(-100px)');
+  });
+
+  it('full-swipe cancels an old settle when a new drag starts and keeps natural menu width', () => {
+    vi.useFakeTimers();
+    const { container } = render(<SwipeCell right={rightActions} content={<div>内容</div>} fullSwipe />);
+    const rightEl = container.querySelector('.t-swipe-cell__right') as HTMLElement;
+    const rootEl = container.querySelector('.t-swipe-cell') as HTMLElement;
+    const wrapper = container.querySelector('.t-swipe-cell__wrapper') as HTMLElement;
+    Object.defineProperty(rightEl, 'clientWidth', {
+      value: 100,
+      configurable: true,
+    });
+    Object.defineProperty(rootEl, 'clientWidth', {
+      value: 300,
+      configurable: true,
+    });
+    const latest = dragStore[dragStore.length - 1];
+    const gesture = (first: boolean, last: boolean, offsetX: number) => ({
+      first,
+      last,
+      offset: [offsetX, 0],
+      lastOffset: [0, 0],
+      velocity: [0, 0],
+      direction: [-1, 0],
+    });
+
+    act(() => {
+      latest.handler(gesture(true, false, 0));
+      latest.handler(gesture(false, false, -150));
+      latest.handler(gesture(false, true, -150));
+    });
+    expect(rightEl.style.width).toBe('150px');
+
+    Object.defineProperty(rightEl, 'clientWidth', {
+      value: 150,
+      configurable: true,
+    });
+    act(() => {
+      latest.handler(gesture(true, false, -100));
+      latest.handler(gesture(false, false, -150));
+    });
+    act(() => {
+      vi.advanceTimersByTime(650);
+    });
+    expect(rightEl.style.width).toBe('150px');
+    expect(rightEl.lastElementChild?.classList.contains('t-swipe-cell__action-sliding')).toBe(true);
+
+    act(() => {
+      latest.handler(gesture(false, true, -150));
+    });
+    expect(wrapper.style.transform).toContain('translateX(-100px)');
+    act(() => {
+      vi.advanceTimersByTime(650);
+    });
+    expect(rightEl.style.width).toBe('');
   });
 
   it('full-swipe stretches the outermost action during drag and resets after settle', () => {
@@ -1324,66 +1368,26 @@ describe('SwipeCell', () => {
     vi.useRealTimers();
   });
 
-  it('full-swipe slot writing triggers the outermost element click beyond threshold', () => {
-    const onClick = vi.fn();
-    const slot = (
-      <div className="btn delete-btn" onClick={onClick}>
-        删除
-      </div>
-    );
-    const { container } = render(<SwipeCell right={slot} content={<div>内容</div>} fullSwipe />);
-    const rightEl = container.querySelector('.t-swipe-cell__right') as HTMLElement;
-    const rootEl = container.querySelector('.t-swipe-cell') as HTMLElement;
-    Object.defineProperty(rightEl, 'clientWidth', {
-      value: 100,
-      configurable: true,
-    });
-    Object.defineProperty(rootEl, 'clientWidth', {
-      value: 300,
-      configurable: true,
-    });
-    const latest = dragStore[dragStore.length - 1];
-    act(() => {
-      latest.handler({
-        first: true,
-        last: false,
-        offset: [0, 0],
-        lastOffset: [0, 0],
-        velocity: [0, 0],
-        direction: [1, 0],
-      });
-      latest.handler({
-        first: false,
-        last: false,
-        offset: [-280, 0],
-        lastOffset: [0, 0],
-        velocity: [0, 0],
-        direction: [-1, 0],
-      });
-    });
-    act(() => {
-      latest.handler({
-        first: false,
-        last: true,
-        offset: [-280, 0],
-        lastOffset: [0, 0],
-        velocity: [0, 0],
-        direction: [-1, 0],
-      });
-    });
-    // 插槽写法滑到底：派发最外侧元素的点击，不应被根节点拖拽守卫吞掉
-    expect(onClick).toHaveBeenCalledTimes(1);
-  });
-
-  it('full-swipe slot writing imperatively marks and clears the outermost action', () => {
+  it('full-swipe slot clicks only the last direct child, bubbles, and clears stretch styles', () => {
     vi.useFakeTimers();
+    const directChildClick = vi.fn();
+    const nestedClick = vi.fn();
+    const parentClick = vi.fn();
     const slot = (
       <>
         <div className="btn">收藏</div>
-        <div className="btn">删除</div>
+        <div className="slot-wrapper" onClick={directChildClick}>
+          <button type="button" onClick={nestedClick}>
+            删除
+          </button>
+        </div>
       </>
     );
-    const { container } = render(<SwipeCell right={slot} content={<div>内容</div>} fullSwipe />);
+    const { container } = render(
+      <div onClick={parentClick}>
+        <SwipeCell right={slot} content={<div>内容</div>} fullSwipe />
+      </div>,
+    );
     const rightEl = container.querySelector('.t-swipe-cell__right') as HTMLElement;
     const rootEl = container.querySelector('.t-swipe-cell') as HTMLElement;
     Object.defineProperty(rightEl, 'clientWidth', {
@@ -1394,40 +1398,37 @@ describe('SwipeCell', () => {
       value: 300,
       configurable: true,
     });
+    const wrapper = rightEl.lastElementChild as HTMLElement;
     const latest = dragStore[dragStore.length - 1];
-    const lastAction = rightEl.children[rightEl.children.length - 1] as HTMLElement;
-    // 插槽写法走 imperative applyStyle 为最外侧项加 pin 类
-    act(() => {
-      latest.handler({
-        first: true,
-        last: false,
-        offset: [0, 0],
-        lastOffset: [0, 0],
-        velocity: [0, 0],
-        direction: [1, 0],
-      });
-      latest.handler({
-        first: false,
-        last: false,
-        offset: [-150, 0],
-        lastOffset: [0, 0],
-        velocity: [0, 0],
-        direction: [-1, 0],
-      });
+    const gesture = (first: boolean, last: boolean, offsetX: number) => ({
+      first,
+      last,
+      offset: [offsetX, 0],
+      lastOffset: [0, 0],
+      velocity: [0, 0],
+      direction: [-1, 0],
     });
-    expect(lastAction.classList.contains('t-swipe-cell__action-sliding--pin-start')).toBe(true);
+
     act(() => {
-      latest.handler({
-        first: false,
-        last: true,
-        offset: [-150, 0],
-        lastOffset: [0, 0],
-        velocity: [0, 0],
-        direction: [-1, 0],
-      });
+      latest.handler(gesture(true, false, 0));
+      latest.handler(gesture(false, false, -150));
+    });
+    expect(wrapper.classList.contains('t-swipe-cell__action-sliding--pin-start')).toBe(true);
+    expect(rightEl.style.width).toBe('150px');
+
+    act(() => {
+      latest.handler(gesture(false, true, -280));
+    });
+    expect(directChildClick).toHaveBeenCalledTimes(1);
+    expect(nestedClick).not.toHaveBeenCalled();
+    expect(parentClick).toHaveBeenCalledTimes(1);
+    expect(wrapper.classList.contains('t-swipe-cell__action-sliding')).toBe(true);
+
+    act(() => {
       vi.advanceTimersByTime(650);
     });
-    expect(lastAction.classList.contains('t-swipe-cell__action-sliding')).toBe(false);
+    expect(wrapper.classList.contains('t-swipe-cell__action-sliding')).toBe(false);
+    expect(rightEl.style.width).toBe('');
     vi.runOnlyPendingTimers();
     vi.useRealTimers();
   });

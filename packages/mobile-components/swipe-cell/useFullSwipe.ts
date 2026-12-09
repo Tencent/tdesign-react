@@ -128,7 +128,7 @@ export function useFullSwipe(options: UseFullSwipeOptions) {
     if (state.pos < 0) target = 'right';
     else if (state.pos > 0) target = 'left';
     if (!target || !canFullSwipe(target)) return false;
-    if (getDisplacement(target, state.pos) <= Math.max(getMenuWidth(target), cellWidth * threshold)) return false;
+    if (getDisplacement(target, state.pos) < Math.max(getMenuWidth(target), cellWidth * threshold)) return false;
     state.status = 'open';
     setPos(target === 'right' ? -state.rightWidth : state.leftWidth);
     onTrigger({
@@ -140,12 +140,19 @@ export function useFullSwipe(options: UseFullSwipeOptions) {
   };
 
   /** 松手进入回弹：保持拉伸，动画结束后复位；未拉伸时立即复位 */
+  const cancelSettle = () => {
+    if (settleTimer.current === undefined) return false;
+    clearTimeout(settleTimer.current);
+    settleTimer.current = undefined;
+    return true;
+  };
+
   const startSettle = (wasSide: SwipeSource | undefined, reset: () => void) => {
+    cancelSettle();
     if (!wasSide) {
       reset();
       return;
     }
-    if (settleTimer.current) clearTimeout(settleTimer.current);
     settleTimer.current = setTimeout(() => {
       settleTimer.current = undefined;
       reset();
@@ -153,11 +160,18 @@ export function useFullSwipe(options: UseFullSwipeOptions) {
   };
 
   const dispose = () => {
-    if (settleTimer.current) clearTimeout(settleTimer.current);
-    settleTimer.current = undefined;
+    cancelSettle();
   };
 
-  useEffect(() => dispose, []);
+  useEffect(
+    () => () => {
+      if (settleTimer.current !== undefined) {
+        clearTimeout(settleTimer.current);
+        settleTimer.current = undefined;
+      }
+    },
+    [],
+  );
 
   return {
     side,
@@ -168,6 +182,7 @@ export function useFullSwipe(options: UseFullSwipeOptions) {
     clearItem,
     trigger,
     startSettle,
+    cancelSettle,
     dispose,
   };
 }
