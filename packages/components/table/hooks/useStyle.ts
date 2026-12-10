@@ -21,7 +21,7 @@ export default function useStyle(props: BaseTableProps | PrimaryTableProps) {
     () => [
       tableBaseClass.table,
       size !== 'medium' && sizeClassNames[size],
-      verticalAlign !== 'middle' && tableAlignClasses[verticalAlign],
+      tableAlignClasses[verticalAlign],
       {
         [tableBaseClass.bordered]: bordered,
         [tableBaseClass.striped]: stripe,

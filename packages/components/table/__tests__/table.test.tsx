@@ -315,7 +315,10 @@ describe('Table', () => {
       const { container: middleContainer } = render(
         <Table rowKey="index" data={data} columns={SIMPLE_COLUMNS} verticalAlign="middle"></Table>,
       );
-      expect(middleContainer.querySelector('.t-table').getAttribute('class')).toBe('t-table');
+      expect(middleContainer.querySelector('.t-table')).toHaveClass('t-vertical-align-middle');
+
+      const { container: defaultContainer } = render(<Table rowKey="index" data={data} columns={SIMPLE_COLUMNS} />);
+      expect(defaultContainer.querySelector('.t-table')).toHaveClass('t-vertical-align-middle');
 
       const { container: bottomContainer } = render(
         <Table rowKey="index" data={data} columns={SIMPLE_COLUMNS} verticalAlign="bottom"></Table>,
