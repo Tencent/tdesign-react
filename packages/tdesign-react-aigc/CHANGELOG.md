@@ -5,6 +5,12 @@ toc: false
 spline: explain
 ---
 
+## 🌈 1.2.0 `2026-11-30`
+
+### 🚀 Features
+
+- 支持 AGUI 协议的 Interrupts 特性 @LzhengH ([#4433](https://github.com/Tencent/tdesign-react/pull/4433))
+
 ## 🌈 1.1.0 `2026-09-11`
 
 ### 🚀 Features
