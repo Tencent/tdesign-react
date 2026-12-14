@@ -66,14 +66,17 @@ const Divider = forwardRef<HTMLDivElement, DividerProps>((props, ref) => {
   });
 
   const dividerWrapperStyle = useMemo<React.CSSProperties>(() => {
-    if ((!size && size !== 0) || (style && Object.prototype.hasOwnProperty.call(style, 'margin'))) {
-      return style;
-    }
+    if (!size && size !== 0) return style;
 
     const spacing = pxCompat(size);
     const verticalMargin = isHorizontal ? spacing : 0;
     const horizontalMargin = isHorizontal ? 0 : spacing;
-    if (!style || !Object.keys(style).some((property) => MARGIN_PROPERTY.test(property))) {
+    if (
+      !style ||
+      Object.prototype.hasOwnProperty.call(style, 'margin') ||
+      !Object.keys(style).some((property) => MARGIN_PROPERTY.test(property))
+    ) {
+      // 有 size 时先应用简写，再由调用方的单边边距覆盖
       return { margin: `${verticalMargin} ${horizontalMargin}`, ...style };
     }
 
@@ -97,8 +100,8 @@ const Divider = forwardRef<HTMLDivElement, DividerProps>((props, ref) => {
       return;
     }
 
-    const declarations = Object.keys(style)
-      .filter((property) => MARGIN_PROPERTY.test(property))
+    const declarations = Object.keys(dividerWrapperStyle)
+      .filter((property) => MARGIN_PROPERTY.test(property) && Object.prototype.hasOwnProperty.call(style, property))
       .map((property) => {
         const value = dividerWrapperStyle[property as keyof React.CSSProperties];
         return {
@@ -107,7 +110,7 @@ const Divider = forwardRef<HTMLDivElement, DividerProps>((props, ref) => {
         };
       });
 
-    // 重新按调用方的顺序设置边距，避免新写入的物理边距覆盖逻辑边距
+    // 重新按渲染时的声明顺序设置边距，避免新写入的物理边距覆盖逻辑边距。
     declarations.forEach(({ name }) => inlineStyle.removeProperty(name));
     declarations.forEach(({ name, value }) => inlineStyle.setProperty(name, value));
   }, [dividerWrapperStyle, style]);
