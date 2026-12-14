@@ -55,7 +55,7 @@ export default function useKeyboardControl({
   const [hoverIndex, changeHoverIndex] = useState(-1);
 
   const isObjectType = useMemo(() => valueType === 'object', [valueType]);
-  const { valueKey, disabledKey } = useMemo(() => getKeyMapping(keys), [keys]);
+  const { valueKey } = useMemo(() => getKeyMapping(keys), [keys]);
 
   // Track whether the user is actively navigating with keyboard
   const isKeyboardNavigating = useRef(false);
@@ -137,7 +137,8 @@ export default function useKeyboardControl({
           if (!circular) return hoverIndex;
           index = index < 0 ? optionsListLength - 1 : 0;
         }
-        if (!displayOptions[index]?.[disabledKey]) return index;
+        const option = displayOptions[index];
+        if (option && !option.disabled) return index;
         index += direction;
       }
       return hoverIndex;
@@ -184,15 +185,15 @@ export default function useKeyboardControl({
           break;
         }
 
-        if (!displayOptions[hoverIndex] || displayOptions[hoverIndex][disabledKey]) return;
+        const option = displayOptions[hoverIndex];
+        if (!option || option.disabled) return;
 
-        if (displayOptions[hoverIndex].checkAll) {
+        if (option.checkAll) {
           onCheckAllChange(!isCheckAll.current, e);
           return;
         }
 
-        const selectedOptions = displayOptions[hoverIndex];
-        const optionValue = isObjectType ? selectedOptions : selectedOptions[valueKey];
+        const optionValue = isObjectType ? option : option[valueKey];
 
         if (!multiple) {
           handleChange(optionValue, {
@@ -205,7 +206,7 @@ export default function useKeyboardControl({
         } else {
           const valueIndex = (value as SelectValue[]).indexOf(optionValue);
           const isSelected = valueIndex > -1;
-          const values = getSelectValueArr(value, optionValue, isSelected, valueType, keys, selectedOptions);
+          const values = getSelectValueArr(value, optionValue, isSelected, valueType, keys, option);
 
           if (max > 0 && values.length > max) return; // 如果已选达到最大值 则不处理
 
