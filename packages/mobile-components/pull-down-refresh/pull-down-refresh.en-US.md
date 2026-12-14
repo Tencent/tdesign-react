@@ -10,7 +10,7 @@ className | String | - | className of component | N
 style | Object | - | CSS(Cascading Style Sheets)，Typescript: `React.CSSProperties` | N
 disabled | Boolean | false | disabled pull down refresh | N
 loadingBarHeight | String / Number | 50 | \- | N
-loadingProps | Object | - | Typescript: `LoadingProps`，[Loading API Documents](./loading?tab=api)。[see more ts definition](https://github.com/Tencent/tdesign-mobile-react/tree/develop/src/pull-down-refresh/type.ts) | N
+loadingProps | Object | - | Typescript: `LoadingProps`，[Loading API Documents](./loading?tab=api). [see more ts definition](https://github.com/Tencent/tdesign-react/blob/develop/packages/mobile-components/pull-down-refresh/type.ts) | N
 loadingTexts | Array | [] | Typescript: `string[]` | N
 maxBarHeight | String / Number | 80 | \- | N
 refreshTimeout | Number | 3000 | \- | N

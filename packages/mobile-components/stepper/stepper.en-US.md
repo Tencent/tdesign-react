@@ -8,15 +8,15 @@ name | type | default | description | required
 -- | -- | -- | -- | --
 className | String | - | className of component | N
 style | Object | - | CSS(Cascading Style Sheets)，Typescript: `React.CSSProperties` | N
-disableInput | Boolean | false | \- | N
 disabled | Boolean | undefined | \- | N
+disableInput | Boolean | false | \- | N
 inputWidth | Number | - | \- | N
 integer | Boolean | true | \- | N
 max | Number | 100 | \- | N
 min | Number | 0 | \- | N
-size | String | medium | options: small/medium/large。Typescript: `SizeEnum`。[see more ts definition](https://github.com/Tencent/tdesign-mobile-react/blob/develop/src/common.ts) | N
+size | String | medium | options: small/medium/large. Typescript: `SizeEnum`. [see more ts definition](https://github.com/Tencent/tdesign-react/blob/develop/packages/mobile-components/common.ts) | N
 step | Number | 1 | \- | N
-theme | String | normal | stylish。options: normal/filled/outline | N
+theme | String | normal | stylish. options: normal/filled/outline | N
 value | String / Number | 0 | \- | N
 defaultValue | String / Number | 0 | uncontrolled property | N
 onBlur | Function |  | Typescript: `(value: string \| number) => void`<br/> | N
