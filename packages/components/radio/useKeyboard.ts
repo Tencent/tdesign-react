@@ -11,7 +11,7 @@ export default function useKeyboard(
   const checkRadioInGroup = (e: React.KeyboardEvent) => {
     if (CHECKED_CODE_REG.test(e.key) || CHECKED_CODE_REG.test(e.code)) {
       const inputNode = (e.target as HTMLElement).querySelector('input');
-      if (!inputNode) return;
+      if (!inputNode || inputNode.readOnly) return;
       const data = inputNode.dataset || {};
       if (inputNode.checked && data.allowUncheck) {
         setInnerValue(undefined, { e });
