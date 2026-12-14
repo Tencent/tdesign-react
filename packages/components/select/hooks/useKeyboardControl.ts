@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import useConfig from '../../hooks/useConfig';
 import { getCheckAllState, getKeyMapping, getSelectValueArr } from '../util/helper';
@@ -54,8 +54,8 @@ export default function useKeyboardControl({
   const isCheckAll = useRef(false);
   const [hoverIndex, changeHoverIndex] = useState(-1);
 
-  const isObjectType = useMemo(() => valueType === 'object', [valueType]);
-  const { valueKey } = useMemo(() => getKeyMapping(keys), [keys]);
+  const isObjectType = valueType === 'object';
+  const { valueKey } = getKeyMapping(keys);
 
   // Track whether the user is actively navigating with keyboard
   const isKeyboardNavigating = useRef(false);
@@ -193,7 +193,7 @@ export default function useKeyboardControl({
           return;
         }
 
-        const optionValue = isObjectType ? option : option[valueKey];
+        const optionValue = isObjectType ? option : option.value;
 
         if (!multiple) {
           handleChange(optionValue, {
@@ -204,8 +204,7 @@ export default function useKeyboardControl({
           changeHoverIndex(-1);
           handleKeyboardScroll(0);
         } else {
-          const valueIndex = (value as SelectValue[]).indexOf(optionValue);
-          const isSelected = valueIndex > -1;
+          const isSelected = Array.isArray(value) && value.includes(optionValue);
           const values = getSelectValueArr(value, optionValue, isSelected, valueType, keys, option);
 
           if (max > 0 && values.length > max) return; // 如果已选达到最大值 则不处理

@@ -951,6 +951,31 @@ describe('Select', () => {
       expect(document.querySelector('.t-popup')).not.toHaveTextContent('选项二');
     });
 
+    test.each([false, true])('selects by nested keys.value with the keyboard when multiple is %s', async (multiple) => {
+      const onChange = vi.fn();
+      const user = userEvent.setup();
+      const { getByRole } = render(
+        <Select
+          defaultPopupVisible
+          multiple={multiple}
+          keys={{ value: 'meta.id' }}
+          options={[{ label: 'First', meta: { id: 0 } }]}
+          onChange={onChange}
+        />,
+      );
+
+      act(() => getByRole('textbox').focus());
+      await user.keyboard('{ArrowDown}{Enter}');
+
+      expect(onChange).toHaveBeenLastCalledWith(
+        multiple ? [0] : 0,
+        expect.objectContaining({
+          trigger: 'check',
+          selectedOptions: [expect.objectContaining({ value: 0 })],
+        }),
+      );
+    });
+
     describe('disabled popup interaction', () => {
       const keyboardOptions = [
         { label: 'First', value: 'first' },
