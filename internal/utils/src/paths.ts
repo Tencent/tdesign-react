@@ -18,7 +18,7 @@ const resolvePosix = (...paths) => toPosixPath(posix.resolve(...paths));
  */
 const joinPosix = (...paths) => toPosixPath(posix.join(...paths));
 
-export { resolvePosix, joinPosix };
+export { joinPosix, resolvePosix };
 
 /**
  * 通过向上查找 pnpm-workspace.yaml 获取 workspace 根目录

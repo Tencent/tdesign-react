@@ -7,17 +7,25 @@ if (typeof global.ResizeObserver === 'undefined') {
       this.callback = callback;
     }
 
-    observe() {}
+    observe() {
+      return;
+    }
 
-    unobserve() {}
+    unobserve() {
+      return;
+    }
 
-    disconnect() {}
+    disconnect() {
+      return;
+    }
   };
 }
 
 // jsdom 未实现 Constructable Stylesheets，补齐最小实现以兼容 @tdesign/web-components (omi)
 if (typeof CSSStyleSheet !== 'undefined' && !CSSStyleSheet.prototype.replaceSync) {
-  CSSStyleSheet.prototype.replaceSync = function replaceSync() {};
+  CSSStyleSheet.prototype.replaceSync = function replaceSync() {
+    return;
+  };
   CSSStyleSheet.prototype.replace = function replace() {
     return Promise.resolve(this);
   };

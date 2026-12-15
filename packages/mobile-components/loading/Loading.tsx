@@ -119,10 +119,10 @@ const Loading: React.FC<LoadingProps> = (props) => {
       dots: dostLoading(),
     };
 
-    let renderIndicator = themeMap[theme];
+    let renderIndicator: React.ReactNode = themeMap[theme];
 
     if (indicator && typeof indicator !== 'boolean') {
-      renderIndicator = indicator as React.ReactElement;
+      renderIndicator = indicator as React.ReactNode;
     }
     return (
       <>

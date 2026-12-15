@@ -1,31 +1,7 @@
 {
   "extends": "./tsconfig",
-  "include": [
-    "./packages/components",
-    "./globals.d.ts"
-  ],
-  "exclude": [
-    "**/**/__tests__/*",
-    "**/**/_example-js/*",
-    "**/config-provider/_example/*",
-    "**/**/_usage/*",
-    "node_modules",
-    "dist",
-    "lib",
-    "esm",
-    "cjs",
-    "es"
-  ],
   "compilerOptions": {
     "declaration": false,
-    "paths": {
-      "tdesign-react": ["./packages/components"],
-      "@tdesign/internal-tests": ["./internal/tests/index.ts"],
-      "@tdesign/internal-utils": ["./internal/utils/index.ts"],
-      "@common/*": ["./packages/common/*"],
-      "@tdesign-react/chat": ["./packages/pro-components/chat"],
-    },
-    "rootDir": "packages/components",
     "noEmit": true
   }
 }

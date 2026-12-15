@@ -2,8 +2,8 @@ import React from 'react';
 import glob from 'glob';
 import MockDate from 'mockdate';
 import { vi } from 'vitest';
-import { getWorkspaceRoot, joinWorkspaceRoot } from '@tdesign/internal-utils';
 import { render } from '@tdesign/internal-tests';
+import { getWorkspaceRoot, joinWorkspaceRoot } from '@tdesign/internal-utils';
 
 // 固定时间，当使用 new Date() 时，返回固定时间，防止“当前时间”的副作用影响，导致 snapshot 变更
 MockDate.set('2020-12-28 00:00:00');
@@ -37,8 +37,8 @@ function runTest() {
       it(`csr test ${file}`, async () => {
         const demo = await import(joinWorkspaceRoot(file));
         // omi 初始化时会将 window.HTMLElement 替换为匿名函数，补回 name 以让快照 DOM 序列化器识别元素
-        if (typeof globalThis.HTMLElement === 'function' && !globalThis.HTMLElement.name) {
-          Object.defineProperty(globalThis.HTMLElement, 'name', {
+        if (typeof window.HTMLElement === 'function' && !window.HTMLElement.name) {
+          Object.defineProperty(window.HTMLElement, 'name', {
             value: 'HTMLElement',
             configurable: true,
           });

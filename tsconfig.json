@@ -14,6 +14,7 @@
     ],
     "importHelpers": true,
     "allowSyntheticDefaultImports": true,
+    "allowImportingTsExtensions": true,
     "paths": {
       "tdesign-react": [
         "./packages/components"
@@ -68,12 +69,16 @@
     "./packages/mobile-components",
     "./globals.d.ts",
     "./internal/tests",
-    "./internal/utils",
-    "**/**/__tests__/*"
+    "./internal/utils"
   ],
   "exclude": [
+    "**/__tests__/**",
+    "**/_example/**",
+    "**/_example-js/**",
     "**/*.jsx",
     "**/**/_usage/*",
+    "packages/ai-core",
+    "packages/common",
     "node_modules",
     "dist",
     "lib",

@@ -196,7 +196,7 @@ export function mockIntersectionObserver(mockData, mockFunc) {
  * @param mockFunc 可选，mock observe/unobserve/disconnect
  * @returns 恢复原始 ResizeObserver 的函数
  */
-export function mockResizeObserver(mockData = {}, mockFunc = {}) {
+export function mockResizeObserver(mockData: any = {}, mockFunc: any = {}) {
   const { contentRect = {} } = mockData;
   const { observe, unobserve, disconnect } = mockFunc;
   const OriginResizeObserver = window.ResizeObserver;

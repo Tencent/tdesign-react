@@ -38,7 +38,7 @@ function serializeCoverage(resultCoverage) {
 
 fs.readFile(COVERAGE_INDEX_PATH, 'utf8', (err, html) => {
   if (err) {
-    console.log('please execute pnpm test:unit-coverage first!', err);
+    console.info('please execute pnpm test:unit-coverage first!', err);
     return;
   }
 
@@ -67,5 +67,5 @@ fs.readFile(COVERAGE_INDEX_PATH, 'utf8', (err, html) => {
   }
 
   fs.writeFileSync(OUTPUT_PATH, serializeCoverage(resultCoverage));
-  console.log('successful re-generate coverage');
+  console.info('successful re-generate coverage');
 });
