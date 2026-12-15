@@ -4,6 +4,6 @@
   "author": "tdesign",
   "license": "MIT",
   "type": "module",
-  "main": "./index.jsx",
-  "module": "./index.jsx"
+  "main": "./index.ts",
+  "module": "./index.ts"
 }
