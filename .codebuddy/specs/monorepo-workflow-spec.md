@@ -172,7 +172,7 @@ pnpm site:aigc
 # 运行对应端测试（单元测试 + 快照）
 pnpm test:web      # PC 组件
 pnpm test:mobile   # 移动端
-pnpm test:aigc     # AIGC 组件
+pnpm test:chat     # Chat 组件
 
 # 仅单元测试
 vitest run --project @tdesign/react-test

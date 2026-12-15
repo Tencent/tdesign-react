@@ -70,8 +70,8 @@ jobs:
             script: test:web
           - scope: mobile
             script: test:mobile
-          - scope: aigc
-            script: test:aigc
+          - scope: chat
+            script: test:chat
     steps:
       - uses: actions/checkout@v7
         with:

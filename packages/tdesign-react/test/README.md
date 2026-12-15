@@ -9,8 +9,8 @@ pnpm test:web
 # 移动端组件测试（单元 + 快照）
 pnpm test:mobile
 
-# AIGC 组件测试
-pnpm test:aigc
+# Chat 组件测试
+pnpm test:chat
 ```
 
 ## 测试目录
