@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, mockDelay, render, simulateInputChange, vi } from '@test/utils';
 import userEvent from '@testing-library/user-event';
 
+import { ConfigProvider } from '../../config-provider';
 import { Input } from '..';
 
 import type { TdInputProps } from '../type';
@@ -472,6 +473,40 @@ describe('Input', () => {
   });
 
   describe('scenarios', () => {
+    test('hides the clear icon when a hovered input becomes read-only', () => {
+      const { container, rerender } = render(<Input defaultValue={InputValue} clearable />);
+      const input = container.querySelector('.t-input');
+      fireEvent.mouseEnter(input);
+      expect(container.querySelector('.t-input__suffix-clear')).toBeInTheDocument();
+
+      rerender(<Input defaultValue={InputValue} clearable readOnly />);
+      expect(container.querySelector('.t-input__suffix-clear')).not.toBeInTheDocument();
+      fireEvent.mouseLeave(input);
+      rerender(<Input defaultValue={InputValue} clearable />);
+      expect(container.querySelector('.t-input__suffix-clear')).not.toBeInTheDocument();
+    });
+
+    test.each([
+      { readonly: true, clearable: true },
+      { disabled: true, showClearIconOnEmpty: true },
+    ])('hides the clear icon on hover with %o', (props) => {
+      const { container } = render(<Input defaultValue={InputValue} {...props} />);
+      fireEvent.mouseEnter(container.querySelector('.t-input'));
+      expect(container.querySelector('.t-input__suffix-clear')).not.toBeInTheDocument();
+    });
+
+    test('respects readOnly when clearTrigger is always', () => {
+      const { container } = render(
+        <ConfigProvider globalConfig={{ input: { clearTrigger: 'always' } }}>
+          <Input defaultValue={InputValue} readOnly />
+          <Input defaultValue={InputValue} allowInput={false} />
+        </ConfigProvider>,
+      );
+      const [readOnlyInput, nonTypingInput] = container.querySelectorAll('.t-input');
+      expect(readOnlyInput.querySelector('.t-input__suffix-clear')).not.toBeInTheDocument();
+      expect(nonTypingInput.querySelector('.t-input__suffix-clear')).toBeInTheDocument();
+    });
+
     test('clearable resets the value through the clear icon', async () => {
       const clearFn = vi.fn();
       const { queryByPlaceholderText, container } = render(
