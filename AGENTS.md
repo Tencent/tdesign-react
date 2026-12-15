@@ -151,7 +151,7 @@ AIGC/Chat 组件有独立的开发规范，详见：
 | `pnpm dev:aigc` | 启动 AIGC 组件站点开发 |
 | `pnpm build` | 构建基础组件（输出 es/esm/lib/cjs/dist） |
 | `pnpm build:aigc` | 构建 AIGC 组件 |
-| `pnpm test:web / test:mobile / test:chat` | 运行 Web / 移动端 / Chat 测试 |
+| `pnpm test:web / test:mobile / test:chat` | 运行 Web / Mobile / Chat 测试 |
 | `pnpm lint` | 代码检查 |
 
 ## 6. AI Coding 资源索引

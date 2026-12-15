@@ -171,7 +171,7 @@ pnpm site:aigc
 ```bash
 # 运行对应端测试（单元测试 + 快照）
 pnpm test:web      # Web 组件
-pnpm test:mobile   # 移动端
+pnpm test:mobile   # Mobile 组件
 pnpm test:chat     # Chat 组件
 
 # 仅单元测试
@@ -195,8 +195,8 @@ pnpm test:coverage
 | 类型 | 位置 | 命名 |
 |------|------|------|
 | 单元测试 | `packages/components/<component>/__tests__/` | `vitest-*.test.tsx` |
-| CSR 快照 | `packages/tdesign-react/test/src/snap/csr.test.jsx`（移动端：`packages/tdesign-mobile-react/test/src/snap/csr.test.jsx`） | — |
-| SSR 快照 | `packages/tdesign-react/test/src/snap/ssr.test.jsx`（移动端：`packages/tdesign-mobile-react/test/src/snap/ssr.test.jsx`） | — |
+| CSR 快照 | `packages/tdesign-react/test/src/snap/csr.test.jsx`（Mobile：`packages/tdesign-mobile-react/test/src/snap/csr.test.jsx`） | — |
+| SSR 快照 | `packages/tdesign-react/test/src/snap/ssr.test.jsx`（Mobile：`packages/tdesign-mobile-react/test/src/snap/ssr.test.jsx`） | — |
 | 测试工具 | `internal/tests/` | — |
 
 ### 5.3 路径别名

@@ -6,7 +6,7 @@
 # Web 组件测试（单元 + 快照）
 pnpm test:web
 
-# 移动端组件测试（单元 + 快照）
+# Mobile 组件测试（单元 + 快照）
 pnpm test:mobile
 
 # Chat 组件测试
@@ -16,8 +16,8 @@ pnpm test:chat
 ## 测试目录
 
 - Web 组件测试配置、setup 与快照：`packages/tdesign-react/test/`
-- 移动端测试配置、setup 与快照：`packages/tdesign-mobile-react/test/`
-- AIGC Chat 测试配置：`packages/tdesign-react-aigc/test/`
+- Mobile 组件测试配置、setup 与快照：`packages/tdesign-mobile-react/test/`
+- Chat 组件测试配置：`packages/tdesign-react-aigc/test/`
 - 共享测试工具：`internal/tests/`
 - 路径工具：`internal/utils/`
 

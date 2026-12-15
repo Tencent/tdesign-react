@@ -85,7 +85,7 @@ describe("ComponentName", () => {
 
 ```bash
 pnpm test:web                                                # 运行 Web 组件测试（单元 + 快照）
-pnpm test:mobile                                             # 运行移动端组件测试（单元 + 快照）
+pnpm test:mobile                                             # 运行 Mobile 组件测试（单元 + 快照）
 pnpm test:chat                                               # 运行 Chat 组件测试
 pnpm test:coverage                                           # 生成覆盖率
 pnpm test:ui                                                 # 启动测试 UI
@@ -98,7 +98,7 @@ pnpm exec vitest run <component>                             # 运行指定组�
 
 快照测试文件：
 
-- CSR：`packages/tdesign-react/test/src/snap/csr.test.jsx`（移动端在 `packages/tdesign-mobile-react/test/src/snap/`），自动为所有 `_example/*.tsx` 生成快照。
+- CSR：`packages/tdesign-react/test/src/snap/csr.test.jsx`（Mobile 在 `packages/tdesign-mobile-react/test/src/snap/`），自动为所有 `_example/*.tsx` 生成快照。
 - SSR：`packages/tdesign-react/test/src/snap/ssr.test.jsx`。
 
 ---
