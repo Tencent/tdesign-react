@@ -57,6 +57,45 @@ describe('Transfer', () => {
     });
   });
 
+  describe('events', () => {
+    test.each([
+      {
+        type: 'source',
+        initialChecked: ['target'],
+        label: 'Selectable source',
+        checked: ['source', 'target'],
+      },
+      {
+        type: 'target',
+        initialChecked: ['source'],
+        label: 'Selectable target',
+        checked: ['target', 'source'],
+      },
+    ])(
+      'onCheckedChange reports updated checked values for the $type list',
+      ({ type, initialChecked, label, checked }) => {
+        const onCheckedChange = vi.fn();
+        const data = [
+          { value: 'source', label: 'Selectable source' },
+          { value: 'target', label: 'Selectable target' },
+        ];
+        const { getByText } = render(
+          <Transfer data={data} value={['target']} checked={initialChecked} onCheckedChange={onCheckedChange} />,
+        );
+
+        fireEvent.click(getByText(label));
+
+        expect(onCheckedChange).toHaveBeenCalledTimes(1);
+        expect(onCheckedChange).toHaveBeenLastCalledWith({
+          type,
+          checked,
+          sourceChecked: ['source'],
+          targetChecked: ['target'],
+        });
+      },
+    );
+  });
+
   describe('scenarios', () => {
     test('data and value move the selected item to the target', async () => {
       const InputPlaceholder = '请输入关键词搜索';
@@ -160,31 +199,5 @@ describe('Transfer', () => {
       fireEvent.click(getByText('加入'));
       // expect(document.querySelector('.t-transfer__list-target')).toHaveTextContent('test2.1');
     });
-  });
-});
-
-test('returns the updated checked values for both transfer lists', () => {
-  const onCheckedChange = vi.fn();
-  const data = [
-    { value: 'source', label: 'Selectable source' },
-    { value: 'target', label: 'Selectable target' },
-  ];
-  const { getByText, rerender } = render(
-    <Transfer data={data} value={['target']} checked={['target']} onCheckedChange={onCheckedChange} />,
-  );
-  fireEvent.click(getByText('Selectable source'));
-  expect(onCheckedChange).toHaveBeenLastCalledWith({
-    type: 'source',
-    checked: ['source', 'target'],
-    sourceChecked: ['source'],
-    targetChecked: ['target'],
-  });
-  rerender(<Transfer data={data} value={['target']} checked={['source']} onCheckedChange={onCheckedChange} />);
-  fireEvent.click(getByText('Selectable target'));
-  expect(onCheckedChange).toHaveBeenLastCalledWith({
-    type: 'target',
-    checked: ['target', 'source'],
-    sourceChecked: ['source'],
-    targetChecked: ['target'],
   });
 });
