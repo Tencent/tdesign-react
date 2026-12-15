@@ -84,7 +84,7 @@ describe("ComponentName", () => {
 ## 测试命令
 
 ```bash
-pnpm test:web                                                # 运行 PC 组件测试（单元 + 快照）
+pnpm test:web                                                # 运行 Web 组件测试（单元 + 快照）
 pnpm test:mobile                                             # 运行移动端组件测试（单元 + 快照）
 pnpm test:chat                                               # 运行 Chat 组件测试
 pnpm test:coverage                                           # 生成覆盖率
