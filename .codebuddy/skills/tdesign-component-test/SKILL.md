@@ -87,7 +87,9 @@ describe("ComponentName", () => {
 pnpm test:web                                                # 运行 Web 组件测试（单元 + 快照）
 pnpm test:mobile                                             # 运行 Mobile 组件测试（单元 + 快照）
 pnpm test:chat                                               # 运行 Chat 组件测试
-pnpm test:coverage                                           # 生成覆盖率
+pnpm test:coverage                                           # 生成覆盖率报告
+pnpm -C packages/tdesign-react/test generate:coverage-badge   # 生成 Web 站点覆盖率数据
+pnpm -C packages/tdesign-mobile-react/test generate:coverage-badge  # 生成 Mobile 站点覆盖率数据
 pnpm test:ui                                                 # 启动测试 UI
 pnpm test:snap                                               # 校验全部快照
 pnpm test:update                                             # 更新全部快照

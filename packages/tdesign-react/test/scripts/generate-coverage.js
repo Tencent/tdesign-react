@@ -1,25 +1,24 @@
-// TODO: move test into packages/tdesign-react
-const { execSync } = require('child_process');
-const fs = require('fs');
-const path = require('path');
-const camelCase = require('camelcase');
-
-const DomParser = require('dom-parser');
+import camelCase from 'camelcase';
+import DomParser from 'dom-parser';
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const parser = new DomParser();
 
-const OUTPUT_PATH = 'packages/tdesign-react/site/test-coverage.js';
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+const testRoot = path.resolve(scriptDir, '..');
+const workspaceRoot = path.resolve(testRoot, '../../..');
+
+const COVERAGE_INDEX_PATH = path.join(testRoot, 'coverage/index.html');
+const COMPONENTS_INDEX_PATH = path.join(workspaceRoot, 'packages/components/index.ts');
+const OUTPUT_PATH = path.join(workspaceRoot, 'packages/tdesign-react/site/test-coverage.js');
 
 const COMPONENT_COVERAGE_PATH = /(?:^|\/)components\/([a-z0-9][a-z0-9-]*)$/;
 
-function resolveCwd(...args) {
-  args.unshift(process.cwd());
-  return path.join(...args);
-}
-
 function getPublishedComponentDirNames() {
-  const indexPath = resolveCwd('packages/components/index.ts');
-  const content = fs.readFileSync(indexPath, 'utf8');
+  const content = fs.readFileSync(COMPONENTS_INDEX_PATH, 'utf8');
   const dirs = new Set();
   const exportPattern = /export\s+\*\s+from\s+['"]\.\/([^'"]+)['"]/g;
   let match = exportPattern.exec(content);
@@ -51,14 +50,14 @@ function serializeCoverage(resultCoverage) {
 
 function formatWithPrettier(filePath) {
   execSync(`npx prettier --write --single-quote "${filePath}"`, {
-    cwd: process.cwd(),
+    cwd: workspaceRoot,
     stdio: 'inherit',
   });
 }
 
-fs.readFile(resolveCwd('packages/tdesign-react/test/coverage/index.html'), 'utf8', (err, html) => {
+fs.readFile(COVERAGE_INDEX_PATH, 'utf8', (err, html) => {
   if (err) {
-    console.log('please execute npm run test:unit-coverage first!', err);
+    console.log('please execute pnpm test:unit-coverage first!', err);
     return;
   }
 
@@ -90,8 +89,7 @@ fs.readFile(resolveCwd('packages/tdesign-react/test/coverage/index.html'), 'utf8
     };
   }
 
-  const outPath = resolveCwd(OUTPUT_PATH);
-  fs.writeFileSync(outPath, serializeCoverage(resultCoverage));
-  formatWithPrettier(outPath);
+  fs.writeFileSync(OUTPUT_PATH, serializeCoverage(resultCoverage));
+  formatWithPrettier(OUTPUT_PATH);
   console.log('successful re-generate coverage');
 });

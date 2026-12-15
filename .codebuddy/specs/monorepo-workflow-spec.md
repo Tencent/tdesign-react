@@ -188,6 +188,10 @@ pnpm test:ui
 
 # 覆盖率
 pnpm test:coverage
+
+# 生成对应端站点覆盖率数据（输出到 site/test-coverage.js）
+pnpm -C packages/tdesign-react/test generate:coverage-badge
+pnpm -C packages/tdesign-mobile-react/test generate:coverage-badge
 ```
 
 ### 5.2 测试文件位置
@@ -198,6 +202,7 @@ pnpm test:coverage
 | CSR 快照 | `packages/tdesign-react/test/src/snap/csr.test.jsx`（Mobile：`packages/tdesign-mobile-react/test/src/snap/csr.test.jsx`） | — |
 | SSR 快照 | `packages/tdesign-react/test/src/snap/ssr.test.jsx`（Mobile：`packages/tdesign-mobile-react/test/src/snap/ssr.test.jsx`） | — |
 | 测试工具 | `internal/utils/` | — |
+| 覆盖率生成脚本 | `packages/tdesign-react/test/scripts/generate-coverage.js`（Mobile：`packages/tdesign-mobile-react/test/scripts/generate-coverage.js`） | — |
 
 ### 5.3 路径别名
 

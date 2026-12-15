@@ -12,7 +12,8 @@
     "test:unit-gui": "vitest --ui --coverage",
     "test:unit-coverage": "vitest run --coverage",
     "test:snap": "cross-env NODE_ENV=test-snap vitest run",
-    "test:snap-update": "cross-env NODE_ENV=test-snap vitest run -u"
+    "test:snap-update": "cross-env NODE_ENV=test-snap vitest run -u",
+    "generate:coverage-badge": "pnpm test:unit-coverage && node ./scripts/generate-coverage.js"
   },
   "devDependencies": {
     "@tdesign/internal-utils": "workspace:^",

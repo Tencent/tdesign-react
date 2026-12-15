@@ -151,6 +151,7 @@ AIGC/Chat 组件有独立的开发规范，详见：
 | `pnpm build` | 构建基础组件（输出 es/esm/lib/cjs/dist） |
 | `pnpm build:aigc` | 构建 AIGC 组件 |
 | `pnpm test:web / test:mobile / test:chat` | 运行 Web / Mobile / Chat 测试 |
+| `pnpm generate:coverage-badge` | 生成 Web 站点覆盖率数据（Mobile 使用 `pnpm -C packages/tdesign-mobile-react/test generate:coverage-badge`） |
 | `pnpm lint` | 代码检查 |
 
 ## 6. AI Coding 资源索引
