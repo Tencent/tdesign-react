@@ -40,7 +40,10 @@
         "./packages/pro-components/chat/*"
       ],
       "@test/utils": [
-        "./test/utils"
+        "./internal/tests"
+      ],
+      "@tdesign/internal-utils": [
+        "./internal/utils"
       ],
       "@common/*": [
         "./packages/common/*"
@@ -64,7 +67,8 @@
     "./packages/pro-components",
     "./packages/mobile-components",
     "./globals.d.ts",
-    "./test/config/index.d.ts",
+    "./internal/tests",
+    "./internal/utils",
     "**/**/__tests__/*"
   ],
   "exclude": [

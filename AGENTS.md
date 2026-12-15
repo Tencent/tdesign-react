@@ -71,8 +71,10 @@ tdesign-react/
 ├── script/                      # 构建脚本
 │   ├── rollup.config.js         #    基础组件构建
 │   └── rollup.aigc.config.js    #    AIGC 组件构建
-├── test/                        # 测试配置和快照
-├── vitest.config.mts            # Vitest 配置
+├── internal/                    # 内部工具包
+│   ├── tests/                   #    共享测试工具（@test/utils）
+│   └── utils/                   #    路径工具（@tdesign/internal-utils）
+├── vitest.config.ts             # Vitest 配置（projects 模式）
 ├── tsconfig.json                # TypeScript 主配置
 ├── .codebuddy/                  # AI Coding 规范和技能
 │   ├── specs/                   #    开发规范文档
@@ -149,7 +151,7 @@ AIGC/Chat 组件有独立的开发规范，详见：
 | `pnpm dev:aigc` | 启动 AIGC 组件站点开发 |
 | `pnpm build` | 构建基础组件（输出 es/esm/lib/cjs/dist） |
 | `pnpm build:aigc` | 构建 AIGC 组件 |
-| `pnpm test` | 运行所有测试 |
+| `pnpm test:web / test:mobile / test:aigc` | 运行 PC / 移动端 / AIGC 测试 |
 | `pnpm lint` | 代码检查 |
 
 ## 6. AI Coding 资源索引

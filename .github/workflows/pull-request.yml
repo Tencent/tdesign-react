@@ -73,8 +73,9 @@ jobs:
 
       - run: pnpm install
       - run: pnpm run lint
-      - run: pnpm run test
-      - run: pnpm run test:mobile-snap
+      - run: pnpm run test:web
+      - run: pnpm run test:mobile
+      - run: pnpm run test:aigc
       # upload report to codecov
       - uses: codecov/codecov-action@v2
         with:

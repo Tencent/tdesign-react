@@ -20,7 +20,7 @@
     "declaration": false,
     "paths": {
       "tdesign-react": ["./packages/components"],
-      "@test/utils": ["./test/utils"],
+      "@test/utils": ["./internal/tests"],
       "@common/*": ["./packages/common/*"],
       "@tdesign-react/chat": ["./packages/pro-components/chat"],
     },

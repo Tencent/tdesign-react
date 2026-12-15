@@ -101,7 +101,7 @@ pnpm dev
 #    编辑 packages/common/style/web/components/<component>/index.less
 
 # 4. 运行测试
-pnpm test
+pnpm test:web
 ```
 
 ### 3.2 AIGC 组件开发
@@ -169,11 +169,13 @@ pnpm site:aigc
 ### 5.1 命令
 
 ```bash
-# 运行所有测试（单元测试 + 快照）
-pnpm test
+# 运行对应端测试（单元测试 + 快照）
+pnpm test:web      # PC 组件
+pnpm test:mobile   # 移动端
+pnpm test:aigc     # AIGC 组件
 
 # 仅单元测试
-vitest run
+vitest run --project @tdesign/react-test
 
 # 仅快照测试
 pnpm test:snap    # = cross-env NODE_ENV=test-snap vitest run
@@ -193,9 +195,9 @@ pnpm test:coverage
 | 类型 | 位置 | 命名 |
 |------|------|------|
 | 单元测试 | `packages/components/<component>/__tests__/` | `vitest-*.test.tsx` |
-| CSR 快照 | `test/snap/csr.test.jsx` | — |
-| SSR 快照 | `test/snap/ssr.test.jsx` | — |
-| 测试工具 | `test/utils/` | — |
+| CSR 快照 | `packages/tdesign-react/test/src/snap/csr.test.jsx`（移动端：`packages/tdesign-mobile-react/test/src/snap/csr.test.jsx`） | — |
+| SSR 快照 | `packages/tdesign-react/test/src/snap/ssr.test.jsx`（移动端：`packages/tdesign-mobile-react/test/src/snap/ssr.test.jsx`） | — |
+| 测试工具 | `internal/tests/` | — |
 
 ### 5.3 路径别名
 
@@ -205,7 +207,7 @@ Vitest 配置了以下别名：
 |------|---------|
 | `tdesign-react` | `./packages/components` |
 | `tdesign-react/*` | `./packages/components/*` |
-| `@test/utils` | `./test/utils` |
+| `@test/utils` | `./internal/tests` |
 | `@common/js/*` | `./packages/common/js/*` |
 
 ## 6. 代码规范

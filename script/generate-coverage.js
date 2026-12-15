@@ -10,7 +10,7 @@ const parser = new DomParser();
 
 const OUTPUT_PATH = 'packages/tdesign-react/site/test-coverage.js';
 
-const COMPONENT_COVERAGE_PATH = /^tdesign-react\/packages\/components\/([a-z0-9][a-z0-9-]*)$/;
+const COMPONENT_COVERAGE_PATH = /(?:^|\/)components\/([a-z0-9][a-z0-9-]*)$/;
 
 function resolveCwd(...args) {
   args.unshift(process.cwd());
@@ -56,7 +56,7 @@ function formatWithPrettier(filePath) {
   });
 }
 
-fs.readFile(resolveCwd('test/coverage/index.html'), 'utf8', (err, html) => {
+fs.readFile(resolveCwd('packages/tdesign-react/test/coverage/index.html'), 'utf8', (err, html) => {
   if (err) {
     console.log('please execute npm run test:unit-coverage first!', err);
     return;

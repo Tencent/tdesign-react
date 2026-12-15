@@ -1,0 +1,17 @@
+{
+  "name": "@tdesign/react-aigc-test",
+  "private": true,
+  "author": "tdesign",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:update": "vitest run -u",
+    "test:unit-dev": "vitest",
+    "test:unit-coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.4"
+  }
+}

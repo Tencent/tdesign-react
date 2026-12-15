@@ -1,0 +1,22 @@
+{
+  "name": "@tdesign/react-test",
+  "private": true,
+  "author": "tdesign",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "pnpm test:unit && pnpm test:snap",
+    "test:unit": "vitest run",
+    "test:update": "vitest run -u && pnpm test:snap-update",
+    "test:unit-dev": "vitest",
+    "test:unit-gui": "vitest --ui --coverage",
+    "test:unit-coverage": "vitest run --coverage",
+    "test:snap": "cross-env NODE_ENV=test-snap vitest run",
+    "test:snap-update": "cross-env NODE_ENV=test-snap vitest run -u"
+  },
+  "devDependencies": {
+    "@tdesign/internal-utils": "workspace:^",
+    "cross-env": "^5.2.1",
+    "vitest": "^3.2.4"
+  }
+}

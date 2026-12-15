@@ -125,7 +125,7 @@ pnpm run dev:mobile
 
 ### 单元测试
 
-[组件测试文档](./test/README.md)
+[组件测试文档](./packages/tdesign-react/test/README.md)
 
 ## 子仓库相关
 

@@ -3,9 +3,11 @@ temp*
 .tmp-aigc-dts
 robotMsg.json
 .history
+.pnpm-store
 
 # node modules
 node_modules
+.pnpm-store
 
 # bundle files
 es/
@@ -18,10 +20,6 @@ dist/
 coverage
 cypress-coverage
 cy-report
-test/scripts/cypress/screenshots
-test/scripts/cypress/videos
-test/scripts/cypress/results
-test/scripts/cypress/support
 results/
 
 # site files

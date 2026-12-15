@@ -1,0 +1,13 @@
+{
+  "name": "@tdesign/internal-utils",
+  "private": true,
+  "author": "tdesign",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "module": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./*": "./src/*.js"
+  }
+}
