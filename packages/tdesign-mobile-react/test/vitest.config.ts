@@ -4,6 +4,7 @@ import { joinMobileComponentsRoot, joinTdesignMobileReactRoot, joinWorkspaceRoot
 import pkg from '../package.json';
 
 export default defineConfig({
+  root: joinWorkspaceRoot(),
   define: {
     __VERSION__: JSON.stringify(pkg.version),
   },
@@ -32,6 +33,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
+      include: ['packages/mobile-components/**/*.{ts,tsx}'],
       reportsDirectory: joinTdesignMobileReactRoot('test/coverage'),
       exclude: [
         '**/__tests__/**',

@@ -9,6 +9,7 @@ import {
 import pkg from '../../tdesign-react/package.json';
 
 export default defineConfig({
+  root: joinWorkspaceRoot(),
   define: {
     __VERSION__: JSON.stringify(pkg.version),
   },

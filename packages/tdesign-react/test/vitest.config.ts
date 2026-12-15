@@ -9,6 +9,7 @@ import {
 import pkg from '../package.json';
 
 export default defineConfig({
+  root: joinWorkspaceRoot(),
   define: {
     __VERSION__: JSON.stringify(pkg.version),
   },
@@ -38,6 +39,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
+      include: ['packages/components/**/*.{ts,tsx}'],
       reportsDirectory: joinTdesignReactRoot('test/coverage'),
       exclude: [
         '**/__tests__/**',
