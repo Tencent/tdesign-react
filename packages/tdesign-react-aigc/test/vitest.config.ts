@@ -5,6 +5,7 @@ import {
   joinTdesignReactAigcRoot,
   joinWorkspaceRoot,
 } from '@tdesign/internal-utils';
+
 import pkg from '../../tdesign-react/package.json';
 
 export default defineConfig({
