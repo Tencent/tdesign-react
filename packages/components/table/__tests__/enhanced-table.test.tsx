@@ -3,7 +3,46 @@ import { act, fireEvent, mockDelay, mockElementSizes, render, vi } from '@test/u
 
 import { EnhancedTable } from '..';
 
+const data = [
+  {
+    key: '0',
+    name: '0',
+    children: [
+      { key: '0-0', name: '0-0' },
+      { key: '0-1', name: '0-1' },
+    ],
+  },
+  {
+    key: 2,
+    name: '2',
+    children: [
+      { key: 20, name: '20' },
+      { key: 21, name: '21' },
+    ],
+  },
+  { key: 1, name: '1' },
+];
+const columns = [{ colKey: 'name', title: 'name' }];
+
 describe('EnhancedTable', () => {
+  describe('props', () => {
+    it('defaultExpandedTreeNodes[array<string | number>]', () => {
+      const { container } = render(
+        <EnhancedTable rowKey="key" data={data} columns={columns} tree={{}} defaultExpandedTreeNodes={['0', 2]} />,
+      );
+      const rows = [...container.querySelectorAll('tbody tr')].map((tr) => tr.textContent);
+      expect(rows).toEqual(['0', '0-0', '0-1', '2', '20', '21', '1']);
+    });
+
+    it('defaultSelectedRowKeys[array<string | number>]', () => {
+      const { container } = render(
+        <EnhancedTable rowKey="key" data={data} columns={columns} tree={{}} defaultSelectedRowKeys={['0', 2]} />,
+      );
+      const rows = [...container.querySelectorAll('tbody tr')].map((tr) => tr.textContent);
+      expect(rows).toEqual(['0', '2', '1']);
+    });
+  });
+
   describe('scenarios', () => {
     describe('select', () => {
       const TEnhancedTable = ({
@@ -21,7 +60,7 @@ describe('EnhancedTable', () => {
           children?: TreeRow[];
         }
 
-        const columns = [
+        const selectColumns = [
           {
             colKey: 'row-select',
             type: 'multiple' as const,
@@ -30,8 +69,8 @@ describe('EnhancedTable', () => {
           { colKey: 'key', title: 'Key' },
         ];
 
-        function getTreeData() {
-          const data: TreeRow[] = [];
+        function getSelectTreeData() {
+          const selectTreeData: TreeRow[] = [];
 
           for (let i = 0; i <= 2; i++) {
             const parentItem: TreeRow = {
@@ -54,23 +93,23 @@ describe('EnhancedTable', () => {
               parentItem.children.push(childItem);
             }
 
-            data.push(parentItem);
+            selectTreeData.push(parentItem);
           }
 
-          return data;
+          return selectTreeData;
         }
 
-        function getTreeDataWithDisabled() {
-          const data = getTreeData();
-          data[1].children[1].children[0].disabled = true;
-          return data;
+        function getSelectTreeDataWithDisabled() {
+          const selectTreeData = getSelectTreeData();
+          selectTreeData[1].children[1].children[0].disabled = true;
+          return selectTreeData;
         }
 
         return (
           <EnhancedTable
             rowKey="key"
-            data={getTreeDataWithDisabled()}
-            columns={columns}
+            data={getSelectTreeDataWithDisabled()}
+            columns={selectColumns}
             defaultSelectedRowKeys={defaultSelectedRowKeys}
             onSelectChange={onSelectChange}
             tree={{
@@ -80,7 +119,7 @@ describe('EnhancedTable', () => {
         );
       };
 
-      it('select-all with disabled rows', async () => {
+      it('select-all and disabled descendants produce an indeterminate selection', async () => {
         const onSelectChange = vi.fn();
 
         const { container } = render(<TEnhancedTable onSelectChange={onSelectChange} />);
@@ -98,7 +137,7 @@ describe('EnhancedTable', () => {
         expect(selectedKeys).not.toContain('1-1-0');
       });
 
-      it('select-all keeps preselected disabled row', async () => {
+      it('defaultSelectedRowKeys preserves disabled descendants across select-all changes', async () => {
         const onSelectChange = vi.fn();
 
         const { container } = render(
@@ -126,7 +165,7 @@ describe('EnhancedTable', () => {
         expect(selectAllCheckbox).toHaveClass('t-is-indeterminate');
       });
 
-      it('select parent[checkStrictly]', async () => {
+      it('tree.checkStrictly controls parent and descendant selection propagation', async () => {
         const onLooseSelectChange = vi.fn();
         const { container: looseContainer } = render(
           <TEnhancedTable defaultSelectedRowKeys={['1-1-0']} onSelectChange={onLooseSelectChange} />,
@@ -174,7 +213,7 @@ describe('EnhancedTable', () => {
       });
     });
 
-    it('shows children immediately after expanding a node', async () => {
+    it('expandedTreeNodes and virtual scroll reveal children without changing scroll position', async () => {
       const VIRTUAL_ROW_HEIGHT = 40;
       const TABLE_HEIGHT = 400;
       const ROOT_COUNT = 150;
@@ -189,18 +228,6 @@ describe('EnhancedTable', () => {
             name: `child-${i}-${j}`,
           })),
         }));
-      }
-
-      function mockTableScrollContainer(element: HTMLElement, scrollHeight: number, clientHeight: number) {
-        Object.defineProperty(element, 'scrollHeight', {
-          value: scrollHeight,
-          configurable: true,
-        });
-        Object.defineProperty(element, 'clientHeight', {
-          value: clientHeight,
-          configurable: true,
-        });
-        element.scrollTop = 0;
       }
 
       function ControlledVirtualTreeTable() {
@@ -227,14 +254,20 @@ describe('EnhancedTable', () => {
       }
 
       const restoreMock = mockElementSizes([
-        { selector: '.t-table__content', height: TABLE_HEIGHT, width: 800 },
+        {
+          selector: '.t-table__content',
+          height: TABLE_HEIGHT,
+          width: 800,
+          clientHeight: TABLE_HEIGHT,
+          scrollHeight: ROOT_COUNT * VIRTUAL_ROW_HEIGHT,
+        },
         { selector: 'tr', height: VIRTUAL_ROW_HEIGHT, width: 800 },
       ]);
 
       try {
         const { container } = render(<ControlledVirtualTreeTable />);
         const scrollElement = container.querySelector('.t-table__content') as HTMLElement;
-        mockTableScrollContainer(scrollElement, ROOT_COUNT * VIRTUAL_ROW_HEIGHT, TABLE_HEIGHT);
+        scrollElement.scrollTop = 0;
 
         await act(async () => {
           await mockDelay(20);
