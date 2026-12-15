@@ -1,3 +1,5 @@
+import '@testing-library/jest-dom';
+
 import { vi } from 'vitest';
 
 import ResizeObserverMock from './mocks/ResizeObserverMock.js';

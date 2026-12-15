@@ -25,7 +25,7 @@ description: This skill should be used when writing and maintaining unit tests f
 | @testing-library/user-event | 用户交互模拟       |
 | @testing-library/jest-dom   | DOM 断言扩展       |
 
-`@test/utils` 已封装常用工具，包括：
+`@tdesign/internal-utils` 已封装常用工具，包括：
 
 - `render` - 组件渲染
 - `fireEvent` - 事件触发

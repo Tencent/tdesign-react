@@ -1,5 +1,12 @@
 import React from 'react';
-import { fireEvent, mockDelay, mockIntersectionObserver, render, simulateImageEvent, vi } from '@test/utils';
+import {
+  fireEvent,
+  mockDelay,
+  mockIntersectionObserver,
+  render,
+  simulateImageEvent,
+  vi,
+} from '@tdesign/internal-utils';
 
 import Space from '../../space';
 import { Image } from '..';

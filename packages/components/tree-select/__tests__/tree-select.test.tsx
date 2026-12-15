@@ -7,7 +7,7 @@ import {
   simulateInputChange,
   simulateInputEnter,
   vi,
-} from '@test/utils';
+} from '@tdesign/internal-utils';
 
 import { TreeSelect } from '..';
 

@@ -11,7 +11,7 @@
  * - useIndex（图片切换下标）
  */
 import { DEFAULT_IMAGE_SCALE } from '@tdesign/common-js/image-viewer/transform';
-import { act, renderHook, vi } from '@test/utils';
+import { act, renderHook, vi } from '@tdesign/internal-utils';
 
 import useImageScale from '../hooks/useImageScale';
 import useIndex from '../hooks/useIndex';

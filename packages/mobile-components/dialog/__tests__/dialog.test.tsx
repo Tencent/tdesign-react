@@ -1,6 +1,17 @@
 import React, { act } from 'react';
 import Button from 'tdesign-mobile-react/button/Button';
-import { afterEach, beforeEach, cleanup, describe, expect, fireEvent, it, render, screen, vi } from '@test/utils';
+import {
+  afterEach,
+  beforeEach,
+  cleanup,
+  describe,
+  expect,
+  fireEvent,
+  it,
+  render,
+  screen,
+  vi,
+} from '@tdesign/internal-utils';
 
 import { Dialog, DialogPlugin } from '../index';
 

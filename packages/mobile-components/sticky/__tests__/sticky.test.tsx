@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, describe, expect, it, render, vi, waitFor } from '@test/utils';
+import { act, describe, expect, it, render, vi, waitFor } from '@tdesign/internal-utils';
 
 import Sticky from '../Sticky';
 

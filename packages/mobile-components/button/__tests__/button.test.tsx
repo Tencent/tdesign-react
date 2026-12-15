@@ -1,6 +1,6 @@
 import React from 'react';
 import { AppIcon } from 'tdesign-icons-react';
-import { describe, expect, fireEvent, it, render, vi } from '@test/utils';
+import { describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-utils';
 
 import Button from '../Button';
 

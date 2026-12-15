@@ -1,5 +1,5 @@
 import React from 'react';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from '@test/utils';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from '@tdesign/internal-utils';
 import { cleanup, render } from '@testing-library/react';
 
 import Watermark from '../index';

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { cleanup, fireEvent, mockTimeout, render, vi } from '@test/utils';
+import { cleanup, fireEvent, mockTimeout, render, vi } from '@tdesign/internal-utils';
 
 import Slider from '../Slider';
 

@@ -7,7 +7,7 @@ import {
   InfoCircleFilledIcon,
   LoadingIcon,
 } from 'tdesign-icons-react';
-import { fireEvent, mockTimeout, render, vi, waitFor } from '@test/utils';
+import { fireEvent, mockTimeout, render, vi, waitFor } from '@tdesign/internal-utils';
 
 import Message, { MessagePlugin } from '../index';
 

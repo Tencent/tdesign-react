@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, render, vi, waitFor } from '@test/utils';
+import { act, render, vi, waitFor } from '@tdesign/internal-utils';
 
 import Menu from '../index';
 

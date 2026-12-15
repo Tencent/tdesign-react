@@ -1,6 +1,6 @@
 import React from 'react';
 import { range } from 'lodash-es';
-import { act, beforeEach, describe, expect, it, render, renderHook, vi, waitFor } from '@test/utils';
+import { act, beforeEach, describe, expect, it, render, renderHook, vi, waitFor } from '@tdesign/internal-utils';
 
 import { PullDownRefresh } from '../index';
 import { easeDistance, isReachTop, useTouch } from '../useTouch';

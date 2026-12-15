@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, render, vi } from '@test/utils';
+import { act, render, vi } from '@tdesign/internal-utils';
 
 import Skeleton from '../index';
 

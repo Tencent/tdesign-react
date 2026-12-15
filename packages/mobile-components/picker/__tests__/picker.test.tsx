@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, afterEach, beforeEach, describe, expect, fireEvent, it, render, vi } from '@test/utils';
+import { act, afterEach, beforeEach, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-utils';
 
 import { DEFAULT_WHEEL_CONFIG } from '../constants';
 // 引入 index.ts 以覆盖该文件

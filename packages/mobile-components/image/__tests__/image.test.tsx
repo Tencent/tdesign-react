@@ -2,7 +2,7 @@ import '@testing-library/jest-dom';
 
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { afterEach, fireEvent, render, waitFor } from '@test/utils';
+import { afterEach, fireEvent, render, waitFor } from '@tdesign/internal-utils';
 
 import Image from '../Image';
 

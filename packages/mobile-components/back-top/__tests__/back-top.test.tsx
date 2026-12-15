@@ -2,7 +2,7 @@ import React from 'react';
 import { useScroll } from 'ahooks';
 import { AppIcon } from 'tdesign-icons-react';
 import { vi } from 'vitest';
-import { afterEach, beforeEach, describe, expect, fireEvent, render, test } from '@test/utils';
+import { afterEach, beforeEach, describe, expect, fireEvent, render, test } from '@tdesign/internal-utils';
 
 import { canUseDOM } from '../../_util/dom';
 import BackTop from '../Backtop';

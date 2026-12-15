@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import MockDate from 'mockdate';
-import { fireEvent, mockDelay, render, vi, waitFor } from '@test/utils';
+import { fireEvent, mockDelay, render, vi, waitFor } from '@tdesign/internal-utils';
 
 import { TimeRangePicker } from '../index';
 

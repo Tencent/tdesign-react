@@ -18,7 +18,6 @@ pnpm test:chat
 - Web 组件测试配置、setup 与快照：`packages/tdesign-react/test/`
 - Mobile 组件测试配置、setup 与快照：`packages/tdesign-mobile-react/test/`
 - Chat 组件测试配置：`packages/tdesign-react-aigc/test/`
-- 共享测试工具：`internal/tests/`
-- 路径工具：`internal/utils/`
+- 共享测试工具与路径工具：`internal/utils/`
 
 各包的单元测试仍放在对应组件目录的 `__tests__/` 下；快照测试放在各包 `test/src/snap/` 下。

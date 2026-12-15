@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, mockTimeout, render, screen, waitFor } from '@test/utils';
+import { fireEvent, mockTimeout, render, screen, waitFor } from '@tdesign/internal-utils';
 
 import Tooltip from '../Tooltip';
 

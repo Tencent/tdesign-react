@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, describe, expect, fireEvent, it, render, screen, vi, waitFor } from '@test/utils';
+import { act, describe, expect, fireEvent, it, render, screen, vi, waitFor } from '@tdesign/internal-utils';
 
 import { Table } from '../index';
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Icon } from 'tdesign-icons-react';
 import { Image, StepItem, Steps } from 'tdesign-mobile-react';
-import { describe, expect, fireEvent, it, render, vi } from '@test/utils';
+import { describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-utils';
 
 import { StepsContext } from '../StepsContext';
 

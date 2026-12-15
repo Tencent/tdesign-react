@@ -1,5 +1,16 @@
 import React from 'react';
-import { act, afterEach, beforeEach, describe, expect, fireEvent, it, render, screen, vi } from '@test/utils';
+import {
+  act,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  fireEvent,
+  it,
+  render,
+  screen,
+  vi,
+} from '@tdesign/internal-utils';
 
 import Input from '../Input';
 

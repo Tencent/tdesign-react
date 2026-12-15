@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, it, vi } from '@test/utils';
+import { describe, expect, it, vi } from '@tdesign/internal-utils';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import Textarea from '../index';

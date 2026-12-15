@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { fireEvent, mockDelay, mockTimeout, render, userEvent, vi } from '@test/utils';
+import { fireEvent, mockDelay, mockTimeout, render, userEvent, vi } from '@tdesign/internal-utils';
 
 import Tag from '../../tag';
 import Cascader from '../index';

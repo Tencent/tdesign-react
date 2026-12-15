@@ -1,3 +1,5 @@
+import '@testing-library/jest-dom';
+
 // jsdom 未实现 ResizeObserver，补齐最小实现
 if (typeof global.ResizeObserver === 'undefined') {
   global.ResizeObserver = class ResizeObserver {

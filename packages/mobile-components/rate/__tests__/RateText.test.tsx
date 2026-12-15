@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, it, render, screen } from '@test/utils';
+import { describe, expect, it, render, screen } from '@tdesign/internal-utils';
 
 import { RateText } from '../RateText';
 

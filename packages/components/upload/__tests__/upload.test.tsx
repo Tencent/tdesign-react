@@ -7,7 +7,7 @@ import {
   simulateDragFileChange,
   simulateFileChange,
   vi,
-} from '@test/utils';
+} from '@tdesign/internal-utils';
 
 import { Upload } from '..';
 import { getUploadServer } from './request';

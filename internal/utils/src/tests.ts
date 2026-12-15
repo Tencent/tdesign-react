@@ -1,10 +1,8 @@
-import '@testing-library/jest-dom';
-
 import { vi } from 'vitest';
 import { act, createEvent, fireEvent } from '@testing-library/react';
 import _userEvent from '@testing-library/user-event';
 
-import { EVENTS_MAP } from './events';
+import { EVENTS_MAP } from './events.ts';
 
 export * from '@testing-library/react';
 export * from 'vitest';

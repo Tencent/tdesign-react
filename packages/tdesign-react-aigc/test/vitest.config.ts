@@ -20,7 +20,7 @@ export default defineConfig({
       'tdesign-react/es': joinComponentsRoot(),
       'tdesign-react': joinComponentsRoot(),
       '@tdesign-react/chat': joinProComponentsChatRoot(),
-      '@test/utils': joinWorkspaceRoot('internal/tests'),
+      '@tdesign/internal-utils': joinWorkspaceRoot('internal/utils/tests.ts'),
     },
   },
   test: {

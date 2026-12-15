@@ -4,10 +4,10 @@
   "author": "tdesign",
   "license": "MIT",
   "type": "module",
-  "main": "./index.js",
-  "module": "./index.js",
+  "main": "./index.ts",
+  "module": "./index.ts",
   "exports": {
-    ".": "./index.js",
-    "./*": "./src/*.js"
+    ".": "./index.ts",
+    "./tests": "./tests.ts"
   }
 }

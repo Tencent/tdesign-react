@@ -1,9 +1,8 @@
 import React from 'react';
-import { render } from '@test/utils';
 import glob from 'glob';
 import MockDate from 'mockdate';
 import { vi } from 'vitest';
-import { getWorkspaceRoot, joinWorkspaceRoot } from '@tdesign/internal-utils';
+import { getWorkspaceRoot, joinWorkspaceRoot, render } from '@tdesign/internal-utils';
 import { IGNORE_ASYNC_EXAMPLE_LIST } from './ssr.test';
 
 // 固定时间，当使用 new Date() 时，返回固定时间，防止“当前时间”的副作用影响，导致 snapshot 变更，mockDate 插件见 https://github.com/boblauer/MockDate

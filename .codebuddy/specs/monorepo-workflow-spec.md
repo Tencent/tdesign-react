@@ -197,7 +197,7 @@ pnpm test:coverage
 | 单元测试 | `packages/components/<component>/__tests__/` | `vitest-*.test.tsx` |
 | CSR 快照 | `packages/tdesign-react/test/src/snap/csr.test.jsx`（Mobile：`packages/tdesign-mobile-react/test/src/snap/csr.test.jsx`） | — |
 | SSR 快照 | `packages/tdesign-react/test/src/snap/ssr.test.jsx`（Mobile：`packages/tdesign-mobile-react/test/src/snap/ssr.test.jsx`） | — |
-| 测试工具 | `internal/tests/` | — |
+| 测试工具 | `internal/utils/` | — |
 
 ### 5.3 路径别名
 
@@ -207,7 +207,7 @@ Vitest 配置了以下别名：
 |------|---------|
 | `tdesign-react` | `./packages/components` |
 | `tdesign-react/*` | `./packages/components/*` |
-| `@test/utils` | `./internal/tests` |
+| `@tdesign/internal-utils` | `./internal/utils` |
 | `@common/js/*` | `./packages/common/js/*` |
 
 ## 6. 代码规范

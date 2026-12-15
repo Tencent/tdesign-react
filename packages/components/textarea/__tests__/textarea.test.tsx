@@ -1,6 +1,6 @@
 import React from 'react';
 import { vi } from 'vitest';
-import { act, fireEvent, mockDelay, mockResizeObserver, render } from '@test/utils';
+import { act, fireEvent, mockDelay, mockResizeObserver, render } from '@tdesign/internal-utils';
 
 import { ConfigProvider } from '../../config-provider';
 import { Textarea } from '..';

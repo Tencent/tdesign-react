@@ -1,6 +1,6 @@
 import React from 'react';
 import { vi } from 'vitest';
-import { describe, expect, fireEvent, it, render, screen, waitFor } from '@test/utils';
+import { describe, expect, fireEvent, it, render, screen, waitFor } from '@tdesign/internal-utils';
 
 import Rate from '../Rate';
 

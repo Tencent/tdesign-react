@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, mockTimeout, render, vi } from '@test/utils';
+import { describe, mockTimeout, render, vi } from '@tdesign/internal-utils';
 
 import Affix from '../index';
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import dayjs from 'dayjs';
-import { fireEvent, render, vi } from '@test/utils';
+import { fireEvent, render, vi } from '@tdesign/internal-utils';
 
 import { DatePickerPanel } from '..';
 

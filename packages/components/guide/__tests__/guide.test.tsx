@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, mockDelay, render, vi } from '@test/utils';
+import { fireEvent, mockDelay, render, vi } from '@tdesign/internal-utils';
 
 import Button from '../../button';
 import { Row } from '../../grid';

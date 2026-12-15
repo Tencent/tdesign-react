@@ -1,6 +1,6 @@
 import React from 'react';
 import { UserIcon } from 'tdesign-icons-react';
-import { fireEvent, render, vi, waitFor } from '@test/utils';
+import { fireEvent, render, vi, waitFor } from '@tdesign/internal-utils';
 
 import Menu from '../index';
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { vi } from 'vitest';
-import { act, describe, expect, fireEvent, it, render, waitFor } from '@test/utils';
+import { act, describe, expect, fireEvent, it, render, waitFor } from '@tdesign/internal-utils';
 
 import Upload from '../Upload';
 

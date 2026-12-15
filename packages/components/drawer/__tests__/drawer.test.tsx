@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { fireEvent, mockTimeout, render, vi, waitFor } from '@test/utils';
+import { fireEvent, mockTimeout, render, vi, waitFor } from '@tdesign/internal-utils';
 
 import Drawer from '../index';
 import { DrawerPlugin } from '../plugin';

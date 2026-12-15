@@ -1,6 +1,6 @@
 import React from 'react';
 import { getCircleStokeWidth } from '@tdesign/common-js/progress/utils';
-import { describe, expect, it, render, waitFor } from '@test/utils';
+import { describe, expect, it, render, waitFor } from '@tdesign/internal-utils';
 
 import getBackgroundColor from '../../_util/linearGradient';
 import Progress from '../index';

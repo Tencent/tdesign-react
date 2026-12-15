@@ -1,4 +1,4 @@
-import { renderHook, vi } from '@test/utils';
+import { renderHook, vi } from '@tdesign/internal-utils';
 
 import useRowspanAndColspan from '../hooks/useRowspanAndColspan';
 

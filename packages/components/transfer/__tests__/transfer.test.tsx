@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { fireEvent, render, waitFor } from '@test/utils';
+import { fireEvent, render, waitFor } from '@tdesign/internal-utils';
 
 import Tree from '../../tree';
 import Transfer from '../index';

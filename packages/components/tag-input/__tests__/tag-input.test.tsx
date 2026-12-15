@@ -1,5 +1,13 @@
 import React from 'react';
-import { act, fireEvent, mockDelay, render, simulateInputChange, simulateInputEnter, vi } from '@test/utils';
+import {
+  act,
+  fireEvent,
+  mockDelay,
+  render,
+  simulateInputChange,
+  simulateInputEnter,
+  vi,
+} from '@tdesign/internal-utils';
 
 import { TagInput } from '..';
 

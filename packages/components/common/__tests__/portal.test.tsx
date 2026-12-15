@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@test/utils';
+import { render } from '@tdesign/internal-utils';
 
 import Portal from '../Portal';
 

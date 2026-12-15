@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen, vi } from '@test/utils';
+import { fireEvent, render, screen, vi } from '@tdesign/internal-utils';
 
 import Link from '../Link';
 

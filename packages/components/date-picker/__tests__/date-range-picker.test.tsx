@@ -1,7 +1,7 @@
 import React from 'react';
 import dayjs from 'dayjs';
 import { BrowseIcon, LockOnIcon } from 'tdesign-icons-react';
-import { act, fireEvent, render, vi } from '@test/utils';
+import { act, fireEvent, render, vi } from '@tdesign/internal-utils';
 
 import { DateRangePicker } from '..';
 

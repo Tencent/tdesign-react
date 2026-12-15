@@ -1,6 +1,6 @@
 import React from 'react';
 import { UserAddIcon } from 'tdesign-icons-react';
-import { describe, expect, fireEvent, it, render, vi } from '@test/utils';
+import { describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-utils';
 
 import Avatar from '../Avatar';
 import AvatarGroup from '../AvatarGroup';

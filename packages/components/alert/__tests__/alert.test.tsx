@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, fireEvent, mockTimeout, render, vi, waitFor } from '@test/utils';
+import { act, fireEvent, mockTimeout, render, vi, waitFor } from '@tdesign/internal-utils';
 
 import Alert from '../Alert';
 

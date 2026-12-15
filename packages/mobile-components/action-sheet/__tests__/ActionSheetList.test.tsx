@@ -1,5 +1,5 @@
 import React from 'react';
-import { beforeEach, describe, expect, fireEvent, it, render, vi } from '@test/utils';
+import { beforeEach, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-utils';
 
 import { ActionSheetList } from '../ActionSheetList';
 

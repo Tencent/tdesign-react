@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, describe, expect, it, render, vi } from '@test/utils';
+import { act, describe, expect, it, render, vi } from '@tdesign/internal-utils';
 
 import { Checkbox, CheckboxGroup } from '../index';
 

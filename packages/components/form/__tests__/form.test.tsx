@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { HelpCircleIcon } from 'tdesign-icons-react';
-import { fireEvent, mockDelay, mockTimeout, render, vi } from '@test/utils';
+import { fireEvent, mockDelay, mockTimeout, render, vi } from '@tdesign/internal-utils';
 
 import Button from '../../button';
 import Checkbox from '../../checkbox';

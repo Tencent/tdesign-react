@@ -1,6 +1,17 @@
 import React from 'react';
 import { AddIcon } from 'tdesign-icons-react';
-import { act, afterEach, beforeEach, describe, expect, fireEvent, it, render, vi, waitFor } from '@test/utils';
+import {
+  act,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  fireEvent,
+  it,
+  render,
+  vi,
+  waitFor,
+} from '@tdesign/internal-utils';
 
 import Fab from '../index';
 

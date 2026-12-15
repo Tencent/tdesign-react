@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { render } from "@test/utils";
+import { render } from "@tdesign/internal-utils";
 import React from "react";
 
 import Empty from "../index";
