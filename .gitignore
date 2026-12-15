@@ -3,7 +3,6 @@ temp*
 .tmp-aigc-dts
 robotMsg.json
 .history
-.pnpm-store
 
 # node modules
 node_modules
