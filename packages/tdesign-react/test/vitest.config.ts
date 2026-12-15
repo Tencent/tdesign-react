@@ -36,7 +36,7 @@ export default defineConfig({
     },
     setupFiles: [joinTdesignReactRoot('test/src/setup.js')],
     coverage: {
-      provider: 'istanbul',
+      provider: 'v8',
       reporter: ['text', 'json', 'html'],
       reportsDirectory: joinTdesignReactRoot('test/coverage'),
       exclude: [

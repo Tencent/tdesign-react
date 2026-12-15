@@ -30,7 +30,7 @@ export default defineConfig({
     },
     setupFiles: [joinTdesignMobileReactRoot('test/src/setup.js')],
     coverage: {
-      provider: 'istanbul',
+      provider: 'v8',
       reporter: ['text', 'json', 'html'],
       reportsDirectory: joinTdesignMobileReactRoot('test/coverage'),
       exclude: [
