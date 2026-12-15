@@ -3,11 +3,56 @@ import { fireEvent, render, vi } from '@test/utils';
 
 import { Collapse } from '..';
 
+import type { CollapseValue } from '..';
+
 const { Panel } = Collapse;
 
 const panelContent = '这部分是每个折叠面板折叠或展开的内容';
 
 describe('Collapse', () => {
+  describe('props', () => {
+    test('value[array<string>/array<number>/array<string | number>]', () => {
+      const panelValues = [0, 3, '', '0', 'panel'];
+      const values: CollapseValue[] = [[], [0], [3], [''], ['0'], ['panel'], [0, '0', 'panel']];
+
+      values.forEach((value) => {
+        const onChange = vi.fn();
+        const { getByText, unmount } = render(
+          <Collapse value={value} onChange={onChange}>
+            {panelValues.map((panelValue, index) => (
+              <Panel key={`${typeof panelValue}-${panelValue}`} header={`Panel ${index}`} value={panelValue}>
+                {`Content ${index}`}
+              </Panel>
+            ))}
+            <Panel header="Default panel">Default content</Panel>
+          </Collapse>,
+        );
+
+        panelValues.forEach((panelValue, index) => {
+          const body = getByText(`Content ${index}`).closest('.t-collapse-panel__body');
+          if (value.includes(panelValue)) {
+            expect(body).not.toHaveClass('t-collapse-panel__body--collapsed');
+          } else {
+            expect(body).toHaveClass('t-collapse-panel__body--collapsed');
+          }
+        });
+        expect(getByText('Default content').closest('.t-collapse-panel__body')).toHaveClass(
+          't-collapse-panel__body--collapsed',
+        );
+
+        const clickedValue = value[0] ?? panelValues[0];
+        const nextValue = value.includes(clickedValue)
+          ? value.filter((item) => item !== clickedValue)
+          : [...value, clickedValue];
+        fireEvent.click(getByText(`Panel ${panelValues.indexOf(clickedValue)}`));
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(onChange).toHaveBeenCalledWith(nextValue, expect.any(Object));
+
+        unmount();
+      });
+    });
+  });
+
   describe('events', () => {
     test('onChange', async () => {
       const onChange = vi.fn();
@@ -29,23 +74,6 @@ describe('Collapse', () => {
   });
 
   describe('scenarios', () => {
-    test('uses zero as an explicit panel value', () => {
-      const onChange = vi.fn();
-      const { getByText } = render(
-        <Collapse value={[0]} onChange={onChange}>
-          <Panel header="Zero panel" value={0}>
-            Zero content
-          </Panel>
-          <Panel header="Default panel">Default content</Panel>
-        </Collapse>,
-      );
-      expect(getByText('Zero content').closest('.t-collapse-panel__body')).not.toHaveClass(
-        't-collapse-panel__body--collapsed',
-      );
-      fireEvent.click(getByText('Zero panel'));
-      expect(onChange).toHaveBeenLastCalledWith([], expect.any(Object));
-    });
-
     test('defaultExpandAll with defaultValue toggles panel visibility', async () => {
       const CollapseTest = () => (
         <Collapse defaultExpandAll defaultValue={['default']}>
