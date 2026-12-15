@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { fireEvent, render, vi } from '@tdesign/internal-utils';
+import { fireEvent, render, vi } from '@tdesign/internal-tests';
 
 import ColorPickerPanel from '../ColorPickerPanel';
 

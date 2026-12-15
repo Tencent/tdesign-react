@@ -8,7 +8,7 @@ import {
   render,
   fireEvent,
   act,
-} from "@tdesign/internal-utils";
+} from "@tdesign/internal-tests";
 import Form from "../Form";
 import { requestSubmit } from "../Form";
 import FormItem from "../FormItem";

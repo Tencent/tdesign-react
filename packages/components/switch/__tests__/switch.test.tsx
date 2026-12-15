@@ -1,6 +1,6 @@
 import React from 'react';
 import log from '@tdesign/common-js/log/index';
-import { fireEvent, render, vi } from '@tdesign/internal-utils';
+import { fireEvent, render, vi } from '@tdesign/internal-tests';
 
 import noop from '../../_util/noop';
 import Switch from '../Switch';

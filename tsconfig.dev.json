@@ -20,7 +20,8 @@
     "declaration": false,
     "paths": {
       "tdesign-react": ["./packages/components"],
-      "@tdesign/internal-utils": ["./internal/utils/tests.ts"],
+      "@tdesign/internal-tests": ["./internal/tests/index.ts"],
+      "@tdesign/internal-utils": ["./internal/utils/index.ts"],
       "@common/*": ["./packages/common/*"],
       "@tdesign-react/chat": ["./packages/pro-components/chat"],
     },

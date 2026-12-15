@@ -14,7 +14,7 @@ export default defineConfig({
     alias: {
       'tdesign-mobile-react/es': joinMobileComponentsRoot(),
       'tdesign-mobile-react': joinMobileComponentsRoot(),
-      '@tdesign/internal-utils': joinWorkspaceRoot('internal/utils/tests.ts'),
+      '@tdesign/internal-tests': joinWorkspaceRoot('internal/tests/index.ts'),
     },
   },
   test: {

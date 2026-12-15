@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, simulateInputChange, vi } from '@tdesign/internal-utils';
+import { render, simulateInputChange, vi } from '@tdesign/internal-tests';
 
 import Input from '../../input';
 import InputAdornment from '../index';

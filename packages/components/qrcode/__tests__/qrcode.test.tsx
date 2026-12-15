@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, waitFor } from '@tdesign/internal-utils';
+import { render, waitFor } from '@tdesign/internal-tests';
 
 import QRCode from '../QRCode';
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, vi, waitFor } from '@tdesign/internal-utils';
+import { fireEvent, render, vi, waitFor } from '@tdesign/internal-tests';
 
 import Steps from '../Steps';
 

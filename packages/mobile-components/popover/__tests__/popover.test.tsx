@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, fireEvent, render, test, vi, waitFor } from '@tdesign/internal-utils';
+import { describe, expect, fireEvent, render, test, vi, waitFor } from '@tdesign/internal-tests';
 
 import Popover from '../index';
 

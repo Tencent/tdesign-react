@@ -39,8 +39,11 @@
       "@tdesign-react/chat/*": [
         "./packages/pro-components/chat/*"
       ],
+      "@tdesign/internal-tests": [
+        "./internal/tests/index.ts"
+      ],
       "@tdesign/internal-utils": [
-        "./internal/utils/tests.ts"
+        "./internal/utils/index.ts"
       ],
       "@common/*": [
         "./packages/common/*"
@@ -64,6 +67,7 @@
     "./packages/pro-components",
     "./packages/mobile-components",
     "./globals.d.ts",
+    "./internal/tests",
     "./internal/utils",
     "**/**/__tests__/*"
   ],

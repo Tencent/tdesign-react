@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, fireEvent, mockTimeout, render, vi } from '@tdesign/internal-utils';
+import { act, fireEvent, mockTimeout, render, vi } from '@tdesign/internal-tests';
 
 import Dropdown from '../Dropdown';
 

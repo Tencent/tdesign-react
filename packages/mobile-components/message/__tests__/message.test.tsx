@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, beforeEach, describe, expect, fireEvent, render, test, vi } from '@tdesign/internal-utils';
+import { act, beforeEach, describe, expect, fireEvent, render, test, vi } from '@tdesign/internal-tests';
 
 import Message from '../index';
 

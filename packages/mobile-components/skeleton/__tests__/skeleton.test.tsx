@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render } from '@tdesign/internal-utils';
+import { render } from '@tdesign/internal-tests';
 import { act } from '@testing-library/react';
 
 import Skeleton from '../index';

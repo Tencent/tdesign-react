@@ -72,7 +72,8 @@ tdesign-react/
 │   ├── rollup.config.js         #    基础组件构建
 │   └── rollup.aigc.config.js    #    AIGC 组件构建
 ├── internal/                    # 内部工具包
-│   └── utils/                   #    路径工具 + 共享测试工具（@tdesign/internal-utils）
+│   ├── tests/                   #    共享测试工具（@tdesign/internal-tests）
+│   └── utils/                   #    路径工具（@tdesign/internal-utils）
 ├── vitest.config.ts             # Vitest 配置（projects 模式）
 ├── tsconfig.json                # TypeScript 主配置
 ├── .codebuddy/                  # AI Coding 规范和技能

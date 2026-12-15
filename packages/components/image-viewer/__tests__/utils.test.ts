@@ -7,7 +7,7 @@
  */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { downloadImage, formatImages } from '@tdesign/common-js/image-viewer/utils';
-import { act } from '@tdesign/internal-utils';
+import { act } from '@tdesign/internal-tests';
 
 import type { ImageInfo } from '../type';
 

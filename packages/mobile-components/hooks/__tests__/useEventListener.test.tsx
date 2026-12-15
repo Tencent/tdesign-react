@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { describe, expect, it, vi } from '@tdesign/internal-utils';
+import { describe, expect, it, vi } from '@tdesign/internal-tests';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import useEventListener from '../useEventListener';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { mockDelay, render, vi } from '@tdesign/internal-utils';
+import { mockDelay, render, vi } from '@tdesign/internal-tests';
 
 import Watermark from '../Watermark';
 

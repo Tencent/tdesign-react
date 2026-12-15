@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render } from '@tdesign/internal-utils';
+import { fireEvent, render } from '@tdesign/internal-tests';
 
 import { ConfigContext } from '../../config-provider';
 import { defaultGlobalConfig } from '../../config-provider/ConfigContext';

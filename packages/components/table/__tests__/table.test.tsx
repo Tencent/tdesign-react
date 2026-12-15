@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { act, createEvent, fireEvent, mockDelay, mockElementSizes, render, vi, waitFor } from '@tdesign/internal-utils';
+import { act, createEvent, fireEvent, mockDelay, mockElementSizes, render, vi, waitFor } from '@tdesign/internal-tests';
 
 import { Table } from '..';
 

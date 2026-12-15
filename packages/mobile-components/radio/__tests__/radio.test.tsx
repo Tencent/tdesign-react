@@ -1,6 +1,6 @@
 import React from 'react';
 import { CheckCircleIcon, CircleIcon } from 'tdesign-icons-react';
-import { describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-utils';
+import { describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-tests';
 
 import Radio, { RadioContext } from '../Radio';
 import RadioGroup from '../RadioGroup';

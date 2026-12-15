@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@tdesign/internal-utils';
+import { render } from '@tdesign/internal-tests';
 
 import Col from '../Col';
 import Row from '../Row';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, vi } from '@tdesign/internal-utils';
+import { render, vi } from '@tdesign/internal-tests';
 
 import PaginationMini from '../PaginationMini';
 

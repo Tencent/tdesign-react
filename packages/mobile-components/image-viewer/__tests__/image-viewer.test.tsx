@@ -1,6 +1,6 @@
 import React from 'react';
 import { vi } from 'vitest';
-import { act, afterEach, beforeEach, describe, expect, fireEvent, it, render } from '@tdesign/internal-utils';
+import { act, afterEach, beforeEach, describe, expect, fireEvent, it, render } from '@tdesign/internal-tests';
 
 import { ImageViewer } from '../index';
 

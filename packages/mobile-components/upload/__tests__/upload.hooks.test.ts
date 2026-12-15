@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { act, renderHook } from '@tdesign/internal-utils';
+import { act, renderHook } from '@tdesign/internal-tests';
 
 import useUpload from '../hooks/useUpload';
 

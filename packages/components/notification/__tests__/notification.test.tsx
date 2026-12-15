@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, mockTimeout, render } from '@tdesign/internal-utils';
+import { fireEvent, mockTimeout, render } from '@tdesign/internal-tests';
 
 import { Notification, NotificationPlugin } from '../index';
 

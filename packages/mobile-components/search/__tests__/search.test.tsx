@@ -1,5 +1,5 @@
 import React from 'react';
-import { cleanup, describe, expect, it, vi } from '@tdesign/internal-utils';
+import { cleanup, describe, expect, it, vi } from '@tdesign/internal-tests';
 import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 
 import Search from '../index';

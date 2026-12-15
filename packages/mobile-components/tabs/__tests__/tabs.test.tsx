@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, beforeEach, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-utils';
+import { act, beforeEach, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-tests';
 
 import { TabPanel, Tabs } from '../index';
 

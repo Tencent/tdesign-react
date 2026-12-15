@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, test, vi } from '@tdesign/internal-utils';
+import { describe, expect, test, vi } from '@tdesign/internal-tests';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { Stepper } from '../index';

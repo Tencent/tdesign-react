@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@tdesign/internal-utils';
+import { describe, expect, it } from '@tdesign/internal-tests';
 
 import * as ActionSheetMethod from '../ActionSheetMethod';
 import ActionSheet from '../index';

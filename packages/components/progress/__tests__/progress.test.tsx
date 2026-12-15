@@ -1,6 +1,6 @@
 import React from 'react';
 import { vi } from 'vitest';
-import { render, waitFor } from '@tdesign/internal-utils';
+import { render, waitFor } from '@tdesign/internal-tests';
 
 import Progress from '../Progress';
 

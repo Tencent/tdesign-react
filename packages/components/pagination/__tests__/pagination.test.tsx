@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, vi } from '@tdesign/internal-utils';
+import { fireEvent, render, vi } from '@tdesign/internal-tests';
 
 import Pagination from '../index';
 

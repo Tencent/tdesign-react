@@ -11,7 +11,7 @@ import {
   render,
   vi,
   waitFor,
-} from '@tdesign/internal-utils';
+} from '@tdesign/internal-tests';
 
 describe('Collapse', () => {
   describe('props', () => {

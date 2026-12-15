@@ -6,7 +6,7 @@ import {
   render,
   simulateImageEvent,
   vi,
-} from '@tdesign/internal-utils';
+} from '@tdesign/internal-tests';
 
 import Space from '../../space';
 import { Image } from '..';

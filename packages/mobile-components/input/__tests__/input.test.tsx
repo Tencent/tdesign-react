@@ -10,7 +10,7 @@ import {
   render,
   screen,
   vi,
-} from '@tdesign/internal-utils';
+} from '@tdesign/internal-tests';
 
 import Input from '../Input';
 

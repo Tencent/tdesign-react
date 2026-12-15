@@ -11,7 +11,7 @@ import {
   render,
   screen,
   vi,
-} from '@tdesign/internal-utils';
+} from '@tdesign/internal-tests';
 
 import { Dialog, DialogPlugin } from '../index';
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { UserIcon } from 'tdesign-icons-react';
-import { act, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-utils';
+import { act, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-tests';
 
 import { Avatar } from '../index';
 

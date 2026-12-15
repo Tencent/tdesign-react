@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, it, render, screen } from '@tdesign/internal-utils';
+import { describe, expect, it, render, screen } from '@tdesign/internal-tests';
 
 import Empty from '../Empty';
 

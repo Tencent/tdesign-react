@@ -11,7 +11,7 @@ import {
   screen,
   vi,
   waitFor,
-} from '@tdesign/internal-utils';
+} from '@tdesign/internal-tests';
 
 import Drawer from '../Drawer';
 import { DrawerPlugin } from '../plugin';

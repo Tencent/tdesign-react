@@ -7,7 +7,7 @@ import {
   simulateInputChange,
   simulateKeydownEvent,
   vi,
-} from '@tdesign/internal-utils';
+} from '@tdesign/internal-tests';
 
 import { AutoComplete } from '..';
 

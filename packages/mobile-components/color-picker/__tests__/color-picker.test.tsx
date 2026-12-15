@@ -1,6 +1,6 @@
 import React from 'react';
 import { Color, getColorObject } from '@tdesign/common-js/color-picker/index';
-import { act, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-utils';
+import { act, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-tests';
 
 import ColorPicker from '../index';
 

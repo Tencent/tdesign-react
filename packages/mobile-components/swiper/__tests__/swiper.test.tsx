@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { act, afterEach, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-utils';
+import { act, afterEach, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-tests';
 
 import Swiper from '../index';
 

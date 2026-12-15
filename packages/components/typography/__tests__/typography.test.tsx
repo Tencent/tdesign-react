@@ -1,6 +1,6 @@
 import React from 'react';
 import { AngryIcon, SmileIcon } from 'tdesign-icons-react';
-import { fireEvent, mockDelay, render, vi } from '@tdesign/internal-utils';
+import { fireEvent, mockDelay, render, vi } from '@tdesign/internal-tests';
 
 import { Typography } from '..';
 

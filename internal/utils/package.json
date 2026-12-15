@@ -7,7 +7,6 @@
   "main": "./index.ts",
   "module": "./index.ts",
   "exports": {
-    ".": "./index.ts",
-    "./tests": "./tests.ts"
+    ".": "./index.ts"
   }
 }

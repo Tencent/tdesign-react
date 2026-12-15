@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-utils';
+import { act, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-tests';
 
 import ConfigProvider from '../../config-provider';
 import Comment from '../Comment';

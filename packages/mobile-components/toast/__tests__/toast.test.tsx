@@ -1,7 +1,7 @@
 import React from 'react';
 import { AppIcon } from 'tdesign-icons-react';
 import { vi } from 'vitest';
-import { act, afterEach, beforeEach, describe, expect, it } from '@tdesign/internal-utils';
+import { act, afterEach, beforeEach, describe, expect, it } from '@tdesign/internal-tests';
 
 import Toast from '../index';
 

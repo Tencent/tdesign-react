@@ -1,6 +1,6 @@
 import React from 'react';
 import { AppIcon } from 'tdesign-icons-react';
-import { describe, expect, it, vi } from '@tdesign/internal-utils';
+import { describe, expect, it, vi } from '@tdesign/internal-tests';
 import { fireEvent, render } from '@testing-library/react';
 
 import { Tag, TagCheck } from '../index';
