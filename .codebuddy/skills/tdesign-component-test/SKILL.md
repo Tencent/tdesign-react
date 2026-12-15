@@ -87,12 +87,13 @@ describe("ComponentName", () => {
 pnpm test:web                                                # 运行 Web 组件测试（单元 + 快照）
 pnpm test:mobile                                             # 运行 Mobile 组件测试（单元 + 快照）
 pnpm test:chat                                               # 运行 Chat 组件测试
-pnpm test:coverage                                           # 生成覆盖率报告
+pnpm test:web:update                                         # 更新 Web 测试快照
+pnpm test:mobile:update                                      # 更新 Mobile 测试快照
+pnpm test:chat:update                                        # 更新 Chat 测试快照
+pnpm -C packages/tdesign-react/test test:unit-coverage       # 生成 Web 覆盖率报告
+pnpm -C packages/tdesign-mobile-react/test test:unit-coverage # 生成 Mobile 覆盖率报告
 pnpm -C packages/tdesign-react/test generate:coverage-badge   # 生成 Web 站点覆盖率数据
 pnpm -C packages/tdesign-mobile-react/test generate:coverage-badge  # 生成 Mobile 站点覆盖率数据
-pnpm test:ui                                                 # 启动测试 UI
-pnpm test:snap                                               # 校验全部快照
-pnpm test:update                                             # 更新全部快照
 pnpm exec vitest run <component>                             # 运行指定组件的测试
 ```
 
@@ -113,4 +114,4 @@ A: 使用 `mockDelay`、`mockTimeout`、`waitFor` 或 `act`，在断言前等待
 
 ### Q: 快照测试失败怎么办？
 
-A: 首先检查变更是否预期内。如果是预期变更，用上面的 `pnpm test:update` 或带 `-u` 的组件命令更新快照。
+A: 首先检查变更是否预期内。如果是预期变更，用对应端的 `pnpm test:<scope>:update`（如 `pnpm test:web:update`）或带 `-u` 的组件命令更新快照。

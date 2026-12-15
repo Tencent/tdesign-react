@@ -174,20 +174,17 @@ pnpm test:web      # Web 组件
 pnpm test:mobile   # Mobile 组件
 pnpm test:chat     # Chat 组件
 
+# 更新对应端快照
+pnpm test:web:update
+pnpm test:mobile:update
+pnpm test:chat:update
+
 # 仅单元测试
 vitest run --project @tdesign/react-test
 
-# 仅快照测试
-pnpm test:snap    # = cross-env NODE_ENV=test-snap vitest run
-
-# 更新快照
-pnpm test:update
-
-# 交互式 UI
-pnpm test:ui
-
-# 覆盖率
-pnpm test:coverage
+# 覆盖率报告
+pnpm -C packages/tdesign-react/test test:unit-coverage
+pnpm -C packages/tdesign-mobile-react/test test:unit-coverage
 
 # 生成对应端站点覆盖率数据（输出到 site/test-coverage.js）
 pnpm -C packages/tdesign-react/test generate:coverage-badge
