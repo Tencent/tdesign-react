@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { MinusCircleIcon } from 'tdesign-icons-react';
 import { act, fireEvent, mockTimeout, render, vi } from '@test/utils';
 
 import Button from '../../button';
 import Input from '../../input';
 import Radio from '../../radio';
+import Select from '../../select';
 import FormList from '../FormList';
 import Form from '../index';
 
@@ -266,56 +267,145 @@ describe('FormList', () => {
   });
 
   describe('scenarios', () => {
-    test('keeps default values when a child adds a row on mount', () => {
+    test('submit reports the first invalid field before an invalid list', async () => {
       const form = React.createRef<FormInstanceFunctions>();
-      const defaultRow = { text: 'default' };
+      const onSubmit = vi.fn();
+      render(
+        <Form ref={form} onSubmit={onSubmit}>
+          <FormItem name="title" rules={[{ required: true, message: 'Title required' }]}>
+            <Input />
+          </FormItem>
+          <FormList name="rows" initialData={['']}>
+            {() => (
+              <FormItem name={0} rules={[{ required: true, message: 'Row required' }]}>
+                <Input />
+              </FormItem>
+            )}
+          </FormList>
+        </Form>,
+      );
+      await act(async () => form.current.submit());
+      expect(onSubmit.mock.lastCall[0].firstError).toBe('Title required');
+    });
+
+    test('remounting only the Input still reports a length correction', () => {
+      const onValuesChange = vi.fn();
+      const view = (limit: number) => (
+        <Form onValuesChange={onValuesChange}>
+          <FormList name="rows" initialData={['abcdef']}>
+            {() => (
+              <FormItem name={0}>
+                <Input key={limit} maxlength={limit} />
+              </FormItem>
+            )}
+          </FormList>
+        </Form>
+      );
+      const { getByRole, rerender } = render(view(10));
+      rerender(view(3));
+      expect(getByRole('textbox')).toHaveValue('abc');
+      expect(onValuesChange).toHaveBeenCalledTimes(1);
+      expect(onValuesChange).toHaveBeenCalledWith({ rows: ['abc'] }, { rows: ['abc'] });
+    });
+
+    test.each([false, true])('mount and manual add keep the Select default (StrictMode: %s)', (strict) => {
+      const form = React.createRef<FormInstanceFunctions>();
+      const onValuesChange = vi.fn();
+      const variable = { Name: '', Type: 'string' };
+
+      function AddVariable({ add }: Pick<FormListFieldOperation, 'add'>) {
+        const initialAdd = useRef(add);
+        useEffect(() => initialAdd.current(variable), []);
+        return <Button onClick={() => add(variable)}>Add variable</Button>;
+      }
+
+      const view = (
+        <Form ref={form} onValuesChange={onValuesChange}>
+          <FormList name="outputVariables">
+            {(fields, { add }) => (
+              <>
+                {fields.map(({ key, name }) => (
+                  <FormItem key={key} name={[name, 'Type']}>
+                    <Select options={[{ label: 'String', value: 'string' }]} />
+                  </FormItem>
+                ))}
+                <AddVariable add={add} />
+              </>
+            )}
+          </FormList>
+        </Form>
+      );
+      const { getByText, getAllByDisplayValue } = render(strict ? <React.StrictMode>{view}</React.StrictMode> : view);
+
+      expect(form.current.getFieldsValue(true)).toEqual({
+        outputVariables: [variable],
+      });
+      expect(onValuesChange.mock.lastCall[1]).toEqual({
+        outputVariables: [variable],
+      });
+      expect(getAllByDisplayValue('String')).toHaveLength(1);
+      fireEvent.click(getByText('Add variable'));
+      expect(form.current.getFieldsValue(true)).toEqual({
+        outputVariables: [variable, variable],
+      });
+      expect(getAllByDisplayValue('String')).toHaveLength(2);
+    });
+
+    test('add on mount preserves nested defaults and reports the full list', () => {
+      const onValuesChange = vi.fn();
 
       function AddOnMount({ add }: Pick<FormListFieldOperation, 'add'>) {
-        const initialAdd = React.useRef(add);
-        useEffect(() => {
-          initialAdd.current(defaultRow);
-        }, []);
+        const initialAdd = useRef(add);
+        useEffect(() => initialAdd.current('default'), []);
         return null;
       }
 
       const { getByRole } = render(
-        <Form ref={form}>
-          <FormList name="rows">
-            {(fields, { add }) => (
-              <>
-                {fields.map(({ key, name }) => (
-                  <FormItem key={key} name={[name, 'text']}>
-                    <Input />
-                  </FormItem>
-                ))}
-                <AddOnMount add={add} />
-              </>
+        <Form onValuesChange={onValuesChange}>
+          <FormList name="groups" initialData={[{ id: 1, rows: [] }]}>
+            {() => (
+              <FormList name={[0, 'rows']}>
+                {(fields, { add }) => (
+                  <>
+                    <AddOnMount add={add} />
+                    {fields.map(({ key, name }) => (
+                      <FormItem key={key} name={name}>
+                        <Input />
+                      </FormItem>
+                    ))}
+                  </>
+                )}
+              </FormList>
             )}
           </FormList>
         </Form>,
       );
 
       expect(getByRole('textbox')).toHaveValue('default');
-      expect(form.current.getFieldValue('rows')).toEqual([defaultRow]);
+      expect(onValuesChange.mock.lastCall[1]).toEqual({
+        groups: [{ id: 1, rows: ['default'] }],
+      });
     });
 
-    test('setFieldsValue keeps values backfilled by a control effect when replacing a row', async () => {
+    test('setFieldsValue preserves the value backfilled by a new row', () => {
       const form = React.createRef<FormInstanceFunctions>();
+      const onValuesChange = vi.fn();
 
-      function TrimInput({ value, onChange }: { value?: string; onChange?: (value: string) => void }) {
+      function ColumnInput({ value, onChange }: { value?: string; onChange?: (v: string) => void }) {
+        const initial = useRef({ value, onChange });
         useEffect(() => {
-          if (value !== undefined && value !== value.trim()) onChange?.(value.trim());
-        }, [value, onChange]);
+          if (!initial.current.value) initial.current.onChange('score');
+        }, []);
         return <input readOnly value={value ?? ''} />;
       }
 
       const { getByRole } = render(
-        <Form ref={form}>
-          <FormList name="rows" initialData={[{ text: 'before' }]}>
+        <Form ref={form} onValuesChange={onValuesChange}>
+          <FormList name="rows" initialData={['existing']}>
             {(fields) =>
               fields.map(({ key, name }) => (
-                <FormItem key={key} name={[name, 'text']}>
-                  <TrimInput />
+                <FormItem key={key} name={name}>
+                  <ColumnInput />
                 </FormItem>
               ))
             }
@@ -323,10 +413,88 @@ describe('FormList', () => {
         </Form>,
       );
 
-      await act(async () => form.current.setFieldsValue({ rows: [{ text: ' after ' }] }));
+      act(() => form.current.setFieldsValue({ rows: [''] }));
 
-      expect(getByRole('textbox')).toHaveValue('after');
-      expect(form.current.getFieldValue('rows')).toEqual([{ text: 'after' }]);
+      expect(getByRole('textbox')).toHaveValue('score');
+      expect(onValuesChange).toHaveBeenLastCalledWith({ rows: ['score'] }, { rows: ['score'] });
+    });
+
+    test('switching output types backfills each replacement row from its own argument', () => {
+      const args = ['response2', 'score', 'is_pass'];
+      const form = React.createRef<FormInstanceFunctions>();
+      type Context = { Type: string; Column: { Name?: string } };
+
+      function Column({ arg, value, onChange }: { arg: string; value?: Context; onChange?: (v: Context) => void }) {
+        useEffect(() => {
+          if (value?.Type === 'NEW_COLUMN' && !value.Column.Name) onChange({ ...value, Column: { Name: arg } });
+        }, [arg, value, onChange]);
+        return <Input value={value?.Column.Name || ''} readOnly />;
+      }
+
+      const { getAllByRole } = render(
+        <Form ref={form}>
+          <FormList name="Outputs">
+            {(fields) =>
+              fields.map(({ key, name }) => (
+                <FormItem key={key} name={[name, 'Context']}>
+                  <Column arg={form.current.getFieldValue('Outputs')[name].Arg} />
+                </FormItem>
+              ))
+            }
+          </FormList>
+        </Form>,
+      );
+
+      act(() => form.current.setFieldsValue({ Outputs: args.map((Arg) => ({ Arg })) }));
+      for (const Type of ['NEW_COLUMN', 'COLUMN', 'NEW_COLUMN']) {
+        const Outputs = args.map((Arg) => ({
+          Arg,
+          Context: { Type, Column: { Name: '' } },
+        }));
+        act(() => form.current.setFieldsValue({ Outputs }));
+        const expected = args.map((arg) => (Type === 'NEW_COLUMN' ? arg : ''));
+        expect(getAllByRole('textbox').map((input: HTMLInputElement) => input.value)).toEqual(expected);
+        expect(form.current.getFieldsValue(true).Outputs.map((row) => row.Context.Column.Name)).toEqual(expected);
+      }
+    });
+
+    test('a replaced row stays editable after Suspense resumes', () => {
+      const form = React.createRef<FormInstanceFunctions>();
+      const pending = new Promise<never>(() => {
+        // 保持加载状态，直到下次渲染
+      });
+      function Pending(): never {
+        throw pending;
+      }
+
+      const view = (loading: boolean) => (
+        <Form ref={form}>
+          <Suspense fallback="Loading">
+            <FormList name="rows" initialData={['before']}>
+              {(fields) =>
+                fields.map(({ key, name }) => (
+                  <FormItem key={key} name={name}>
+                    <Input />
+                  </FormItem>
+                ))
+              }
+            </FormList>
+            {loading && <Pending />}
+          </Suspense>
+        </Form>
+      );
+      const { getByRole, rerender } = render(view(false));
+      act(() => form.current.setFieldsValue({ rows: ['replacement'] }));
+      fireEvent.change(getByRole('textbox'), {
+        target: { value: 'before suspend' },
+      });
+      rerender(view(true));
+      rerender(view(false));
+
+      expect(getByRole('textbox')).toHaveValue('before suspend');
+      expect(form.current.getFieldValue('rows')).toEqual(['before suspend']);
+      fireEvent.change(getByRole('textbox'), { target: { value: 'edited' } });
+      expect(form.current.getFieldValue('rows')).toEqual(['edited']);
     });
 
     test('FormList reset to initial data', async () => {

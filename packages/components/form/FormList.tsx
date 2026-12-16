@@ -2,13 +2,15 @@ import React, { useEffect, useImperativeHandle, useMemo, useRef, useState } from
 import { castArray, cloneDeep, get, isEqual, merge, set, unset } from 'lodash-es';
 import log from '@tdesign/common-js/log/index';
 
+import useLayoutEffect from '../hooks/useLayoutEffect';
 import { FormListContext, useFormContext, useFormListContext } from './FormContext';
 import { HOOK_MARK } from './hooks/useForm';
-import { createListField, useListFieldUpdates } from './hooks/useListFieldUpdates';
 import { calcFieldValue, concatName, convertNameToArray, swap } from './utils';
 
-import type { FormItemInstance, FormItemMap } from './FormItem';
-import type { FormListField, FormListFieldOperation, TdFormListProps } from './type';
+import type { FormItemInstance } from './FormItem';
+import type { FormListField, FormListFieldOperation, NamePath, TdFormListProps } from './type';
+
+let globalKey = 0;
 
 const FormList: React.FC<TdFormListProps> = (props) => {
   const { name, rules, children } = props;
@@ -20,12 +22,7 @@ const FormList: React.FC<TdFormListProps> = (props) => {
     initialData: initialDataFromForm,
     resetType: resetTypeFromContext,
   } = useFormContext();
-  const {
-    fullPath: parentFullPath,
-    fieldScope: parentScope,
-    initialData: parentInitialData,
-    form: formOfParentFormList,
-  } = useFormListContext();
+  const { fullPath: parentFullPath, initialData: parentInitialData, form: formOfParentFormList } = useFormListContext();
 
   const isSameForm = useMemo(() => isEqual(form, formOfParentFormList), [form, formOfParentFormList]);
   const validParentFullPath = isSameForm ? parentFullPath : undefined;
@@ -45,48 +42,51 @@ const FormList: React.FC<TdFormListProps> = (props) => {
     return cloneDeep(propsInitialData || []);
   }, [props.initialData, fullPath, validParentFullPath, parentInitialData, initialDataFromForm]);
 
-  const [formListValue, setFormListValue] = useState(() => get(form?.store, fullPath) || cloneDeep(initialData));
+  const [formListValue, setFormListValue] = useState(() => get(form?.store, fullPath) || initialData);
 
   const [fields, setFields] = useState<FormListField[]>(() =>
     formListValue.map((data, index) => ({
       data: { ...data },
-      ...createListField(index),
+      key: (globalKey += 1),
+      name: index,
+      isListField: true,
     })),
-  );
-
-  const lastWrittenListRef = useRef<any[]>();
-  const { fieldScope, startUpdate, cancelUpdate } = useListFieldUpdates(
-    fullPath,
-    fields,
-    formListValue,
-    isSameForm ? parentScope : undefined,
   );
 
   // 暴露给 Form 的当前 FormList 实例
   const formListRef = useRef<FormItemInstance>(null);
+  const initializedPath = useRef<string>();
+  const mountChange = useRef<FormListField[]>();
   // 存储当前 FormList 下所有的 FormItem 实例
-  const formListMapRef = useRef<FormItemMap>(new Map());
+  const formListMapRef = useRef<Map<NamePath, React.RefObject<FormItemInstance>>>(new Map());
 
   const snakeName = []
     .concat(name)
     .filter((item) => item !== undefined)
     .toString(); // 转化 name
 
-  const updateFormList = (newFields: FormListField[], newFormListValue: any[], changedValue = newFormListValue) => {
-    cancelUpdate(newFields);
-    // React 17 的异步更新不会自动批处理，新行首次渲染前先同步 store
-    lastWrittenListRef.current = newFormListValue;
+  const updateFormList = (newFields: any, newFormListValue: any) => {
+    // 先更新 store，避免 React 17 非批量更新时新挂载的表单项读到旧值
     set(form?.store, fullPath, newFormListValue);
     setFields(newFields);
     setFormListValue(newFormListValue);
-    onFormItemValueChange?.(calcFieldValue(fullPath, changedValue));
+    // 挂载时等父子列表都注册完毕再通知，保证 getFieldsValue 能读到完整表单
+    if (initializedPath.current !== snakeName || mountChange.current) {
+      mountChange.current = newFields;
+    } else {
+      onFormItemValueChange?.(calcFieldValue(fullPath, newFormListValue));
+    }
   };
 
   const operation: FormListFieldOperation = {
     add(defaultValue?: any, insertIndex?: number) {
       const newFields = [...fields];
       const index = insertIndex ?? newFields.length;
-      newFields.splice(index, 0, createListField(index));
+      newFields.splice(index, 0, {
+        key: (globalKey += 1),
+        name: index,
+        isListField: true,
+      });
       // 重新计算插入位置之后所有元素的 name 索引
       newFields.forEach((field, index) => Object.assign(field, { name: index }));
       const newFormListValue = [...formListValue];
@@ -112,24 +112,41 @@ const FormList: React.FC<TdFormListProps> = (props) => {
   };
 
   function setListFields(fieldData: any[], callback: Function) {
-    const update = startUpdate(fieldData);
-    if (!update) return;
+    if (isEqual(formListValue, fieldData)) return;
+    const newFieldData = [...fieldData];
+    const newFields = newFieldData.map((_, index) => {
+      const currField = fields[index];
+      const oldItem = formListValue[index];
+      const newItem = newFieldData[index];
+      const noChange = currField && isEqual(oldItem, newItem);
+      return {
+        key: noChange ? currField.key : (globalKey += 1),
+        name: index,
+        isListField: true,
+      };
+    });
+
     Array.from(formListMapRef.current.values()).forEach((formItemRef) => {
       if (!formItemRef.current) return;
       const { name: childName } = formItemRef.current;
-      const data = get(update.value, childName);
+      const data = get(newFieldData, childName);
       if (data !== undefined) callback(formItemRef, data);
     });
-    updateFormList(update.fields, update.value, fieldData);
+
+    updateFormList(newFields, newFieldData);
   }
+
+  // 在子组件的 useEffect 调用 add 前初始化数据，注册仍与 FormItem 同步以保留校验顺序
+  useLayoutEffect(() => {
+    if (!name || !formMapRef || initializedPath.current === snakeName) return;
+    set(form?.store, fullPath, formListValue);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [snakeName]);
 
   useEffect(() => {
     if (!name || !formMapRef) return;
+    initializedPath.current = snakeName;
     formMapRef.current.set(fullPath, formListRef);
-    const lastWrittenList = lastWrittenListRef.current;
-    if (!lastWrittenList || get(form?.store, fullPath) !== lastWrittenList) {
-      set(form?.store, fullPath, formListValue);
-    }
     return () => {
       // eslint-disable-next-line react-hooks/exhaustive-deps
       formMapRef.current.delete(fullPath);
@@ -138,6 +155,10 @@ const FormList: React.FC<TdFormListProps> = (props) => {
   }, [snakeName]);
 
   useEffect(() => {
+    if (mountChange.current === fields) {
+      mountChange.current = undefined;
+      onFormItemValueChange?.(calcFieldValue(fullPath, formListValue));
+    }
     // fields 变化通知 watch 事件
     form?.getInternalHooks?.(HOOK_MARK)?.notifyWatch?.(name);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -191,16 +212,16 @@ const FormList: React.FC<TdFormListProps> = (props) => {
     },
     resetField: (type) => {
       const resetType = type || resetTypeFromContext;
-      const hadPendingUpdate = cancelUpdate();
       if (resetType === 'initial') {
         const currentData = get(form?.store, fullPath);
-        if (!hadPendingUpdate && isEqual(currentData, initialData)) return;
-        const resetValue = cloneDeep(initialData);
-        set(form?.store, fullPath, resetValue);
-        setFormListValue(resetValue);
+        if (isEqual(currentData, initialData)) return;
+        set(form?.store, fullPath, initialData);
+        setFormListValue(initialData);
         const newFields = initialData?.map((data, index) => ({
           data: { ...data },
-          ...createListField(index),
+          key: (globalKey += 1),
+          name: index,
+          isListField: true,
         }));
         setFields(newFields);
       } else {
@@ -237,7 +258,6 @@ const FormList: React.FC<TdFormListProps> = (props) => {
       value={{
         name,
         fullPath,
-        fieldScope,
         rules,
         formListMapRef,
         initialData,

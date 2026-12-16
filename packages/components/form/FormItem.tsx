@@ -22,7 +22,6 @@ import { calcFieldValue, concatName } from './utils';
 
 import type { ReactNode } from 'react';
 import type { StyledProps } from '../common';
-import type { ListFieldBinding } from './hooks/useListFieldUpdates';
 import type {
   FieldData,
   FormInstanceFunctions,
@@ -39,16 +38,13 @@ export interface FormItemProps extends TdFormItemProps, StyledProps {
   children?: React.ReactNode | React.ReactNode[] | ((form: FormInstanceFunctions) => React.ReactElement);
 }
 
-export type RegisteredFormItem = FormItemInstance & { listField?: ListFieldBinding };
-export type FormItemMap = Map<Array<string | number>, React.RefObject<RegisteredFormItem>>;
-
 export interface FormItemInstance {
   name?: NamePath;
-  fullPath?: Array<string | number>;
+  fullPath?: NamePath[];
   value?: any;
   initialData?: any;
   isFormList?: boolean;
-  formListMapRef?: React.RefObject<FormItemMap>;
+  formListMapRef?: React.MutableRefObject<Map<any, any>>;
   getValue?: () => any;
   setValue?: (newVal: any) => void;
   setField?: (field: Omit<FieldData, 'name'>) => void;
@@ -89,8 +85,13 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
     onFormItemValueChange,
   } = useFormContext();
 
-  const listContext = useFormListContext();
-  const { name: formListName, rules: formListRules, form: formOfFormList } = listContext;
+  const {
+    name: formListName,
+    fullPath: parentFullPath,
+    rules: formListRules,
+    formListMapRef,
+    form: formOfFormList,
+  } = useFormListContext();
 
   const props = useDefaultProps<FormItemProps>(originalProps, formItemDefaultProps);
 
@@ -114,12 +115,13 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
     requiredMark = requiredMarkFromContext,
   } = props;
 
-  /* 用于处理嵌套 Form 的情况（例如 FormList 内有一个 Dialog + Form） */
+  /* 用于处理嵌套 Form 的情况 （例如 FormList 内有一个 Dialog + Form） */
   const isSameForm = useMemo(() => isEqual(form, formOfFormList), [form, formOfFormList]);
-  const parentList = isSameForm ? listContext : undefined;
 
-  const parentPath = !isNil(parentList?.name) ? parentList.fullPath : undefined;
-  const fullPath = useMemo(() => concatName(parentPath, name), [parentPath, name]);
+  const fullPath = useMemo(() => {
+    const validParentFullPath = !isNil(formListName) && isSameForm ? parentFullPath : undefined;
+    return concatName(validParentFullPath, name);
+  }, [formListName, parentFullPath, name, isSameForm]);
 
   const { defaultInitialData } = useFormItemInitialData(name, fullPath, initialData, children);
 
@@ -132,7 +134,8 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
   const [needResetField, setNeedResetField] = useState(false);
   const [formValue, setFormValue] = useState(defaultInitialData);
 
-  const formItemRef = useRef<RegisteredFormItem>(null); // 当前 FormItem 实例
+  const registered = useRef(false);
+  const formItemRef = useRef<FormItemInstance>(null); // 当前 formItem 实例
   const formItemElementRef = useRef<HTMLDivElement>(null);
   const innerFormItemsRef = useRef([]);
   const shouldEmitChangeRef = useRef(false); // onChange 冒泡开关
@@ -141,9 +144,14 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
   const errorListMapRef = useRef(new Map());
 
   const snakeName = []
-    .concat(parentList?.name, name)
+    .concat(isSameForm ? formListName : undefined, name)
     .filter((item) => item !== undefined)
     .toString(); // 转化 name
+
+  const isFormList = formListName && isSameForm;
+
+  // 子控件的挂载 effect 可能先于字段注册回填，此时 valueRef 已更新，formValue 仍是旧值
+  const hasPendingListChange = () => isFormList && shouldEmitChangeRef.current && !isEqual(valueRef.current, formValue);
 
   const errorMessages = useMemo(() => errorMessage ?? globalFormConfig.errorMessage, [errorMessage, globalFormConfig]);
 
@@ -186,9 +194,6 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
     set(form?.store, fullPath, newVal);
     setFormValue(newVal);
   };
-
-  const listField = parentList?.fieldScope?.bindField(fullPath, formItemRef.current);
-  const commitControlValue = (value: any) => updateFormValue(value, true, true);
 
   // 初始化 rules，最终以 formItem 上优先级最高
   function getInnerRules(name, formRules, formListName, formListRules): FormRule[] {
@@ -259,7 +264,7 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
         Object.keys(item).forEach((key) => {
           if (!item.message && errorMessages[key]) {
             // eslint-disable-next-line
-            item.message = parseMessage(errorMessages[key], {
+              item.message = parseMessage(errorMessages[key], {
               validate: item[key],
               name: isString(label) ? label : String(name),
             });
@@ -431,23 +436,24 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
   useEffect(() => {
     if (typeof name === 'undefined') return;
 
-    const mapRef = parentList?.name ? parentList.formListMapRef : formMapRef;
+    const mapRef = isFormList ? formListMapRef : formMapRef;
     if (!mapRef?.current) return;
     const floatingFormData = floatingFormDataRef?.current;
 
     // 注册实例
     mapRef.current.set(fullPath, formItemRef);
+    registered.current = true;
 
-    // 初始化，避免跨 remount 场景下会残留上一次的 true
-    shouldValidate.current = false;
-    shouldEmitChangeRef.current = false;
-
-    const initialValue = listField?.mountChange ? listField.mountChange.value : defaultInitialData;
-    set(form?.store, fullPath, initialValue);
-    valueRef.current = initialValue;
-    setFormValue(initialValue);
+    if (!hasPendingListChange()) {
+      shouldValidate.current = false;
+      shouldEmitChangeRef.current = false;
+      set(form?.store, fullPath, defaultInitialData);
+      valueRef.current = defaultInitialData;
+      setFormValue(defaultInitialData);
+    }
 
     return () => {
+      registered.current = false;
       if (floatingFormData) {
         unset(floatingFormData, fullPath);
       }
@@ -462,8 +468,8 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
     // value 变化通知 watch 事件
     form?.getInternalHooks?.(HOOK_MARK)?.notifyWatch?.(name);
 
-    // 控制是否需要校验
-    if (!shouldValidate.current) return;
+    // 子控件已回填但本次渲染仍是旧值，等新值渲染后再通知和校验。
+    if (!shouldValidate.current || hasPendingListChange()) return;
 
     if (typeof name !== 'undefined' && shouldEmitChangeRef.current) {
       const fieldValue = calcFieldValue(fullPath, formValue);
@@ -503,7 +509,7 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
     resetValidate: resetHandler,
   };
   useImperativeHandle(ref, (): FormItemInstance => instance);
-  useImperativeHandle(formItemRef, () => ({ ...instance, listField }));
+  useImperativeHandle(formItemRef, (): FormItemInstance => instance);
 
   // 传入 form 实例支持自定义渲染
   if (isFunction(children)) return children(form);
@@ -562,8 +568,10 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
               [ctrlKey]: formValue,
               onChange: (value: any, ...args: any[]) => {
                 const newValue = valueFormat ? valueFormat(value) : value;
-                if (listField) listField.onChange(newValue, args[0]?.trigger, commitControlValue);
-                else commitControlValue(newValue);
+                // 仅忽略字段注册前的 Input 初始长度修正，控件单独重挂载时仍需通知。
+                if (!isFormList || registered.current || args[0]?.trigger !== 'initial') {
+                  updateFormValue(newValue, true, true);
+                }
                 childProps?.onChange?.call?.(null, value, ...args);
               },
               onBlur: (value: any, ...args: any[]) => {
