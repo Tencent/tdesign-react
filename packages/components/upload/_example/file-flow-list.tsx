@@ -65,7 +65,7 @@ export default function FileFlowList() {
       <Upload
         files={fileList}
         onChange={setFileList}
-        action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+        action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
         placeholder="支持批量上传文件，文件格式不限，最多只能上传 10 份文件"
         theme="file-flow"
         multiple

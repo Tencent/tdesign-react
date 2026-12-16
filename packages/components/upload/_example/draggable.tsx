@@ -74,7 +74,7 @@ export default function UploadExample() {
           autoUpload={autoUpload}
           data={{ extraData: 123, fileName: 'certificate' }}
           draggable
-          action="//service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+          action="//1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
           files={files}
           formatResponse={formatResponse}
           onChange={setFiles}
@@ -89,7 +89,7 @@ export default function UploadExample() {
           autoUpload={autoUpload}
           data={{ extraData: 123, fileName: 'certificate' }}
           draggable
-          action="//service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+          action="//1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
           files={files2}
           formatResponse={formatResponse}
           onChange={setFiles2}

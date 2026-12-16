@@ -109,12 +109,12 @@ export default function TUploadImageFlow() {
 
       <br />
 
-      {/* <!-- action 上传地址，使用组件内部上传逻辑，action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo" --> */}
+      {/* <!-- action 上传地址，使用组件内部上传逻辑，action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo" --> */}
       {/* <!-- requestMethod 自定义上传方法，自定义上传逻辑 --> */}
       <Upload
         files={files}
         onChange={setFiles}
-        // action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+        // action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
         requestMethod={requestMethod1}
         placeholder="支持批量上传图片文件"
         theme="image-flow"
@@ -132,7 +132,7 @@ export default function TUploadImageFlow() {
       {/* <Upload
         files={files2}
         onChange={setFiles2}
-        // action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+        // action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
         requestMethod={requestMethod2}
         placeholder="支持批量上传图片文件"
         theme="image-flow"
