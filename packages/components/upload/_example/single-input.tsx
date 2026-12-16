@@ -44,7 +44,7 @@ const UploadSingleInput = () => {
         files={files}
         onChange={setFiles}
         abridgeName={[8, 6]}
-        action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+        action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
         theme="file-input"
         placeholder="请选择文件"
         autoUpload={autoUpload}
