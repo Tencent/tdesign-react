@@ -56,6 +56,7 @@ export * from './grid';
 export * from './image';
 export * from './image-viewer';
 export * from './list';
+export * from './masonry';
 export * from './progress';
 export * from './qrcode';
 export * from './result';

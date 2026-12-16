@@ -1,0 +1,166 @@
+
+.masonry-demo {
+  // 通用卡片：图片 + 描述 + 用户信息
+  &-card {
+    overflow: hidden;
+    border-radius: var(--td-radius-default, 6px);
+    background-color: var(--td-bg-color-container, #fff);
+
+    &__image {
+      display: block;
+      width: 100%;
+    }
+
+    &__content {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px;
+    }
+
+    &__desc {
+      margin: 0;
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      font-size: 12px;
+      line-height: 20px;
+      color: var(--td-text-color-primary, rgba(0, 0, 0, 0.9));
+      word-break: break-word;
+    }
+
+    &__footer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      line-height: 16px;
+      color: var(--td-text-color-secondary, rgba(0, 0, 0, 0.6));
+    }
+
+    &__user {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+
+      // 消除头像内部行内元素的基线留白，保持 16px 高度
+      .t-avatar__badge {
+        display: flex;
+      }
+    }
+
+    &__name {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    &__like {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: 2px;
+    }
+  }
+
+  // 纯图片
+  &-image {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--td-radius-default, 6px);
+  }
+
+  // 图片带文案
+  &-cover {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--td-radius-default, 6px);
+
+    &__image {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    &__text {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      height: 80px;
+      padding: 12px;
+      box-sizing: border-box;
+      color: var(--td-text-color-anti, #fff);
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.4) 100%);
+    }
+
+    &__title {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 20px;
+    }
+
+    &__subtitle {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 10px;
+      line-height: 16px;
+    }
+
+    .t-swiper,
+    .t-swiper-item--image-host {
+      height: 100%;
+    }
+  }
+
+  // 卡片带按钮
+  &-search {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    border-radius: var(--td-radius-default, 6px);
+    background-color: var(--td-bg-color-container, #fff);
+
+    &__title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 22px;
+      color: var(--td-text-color-primary, rgba(0, 0, 0, 0.9));
+    }
+
+    &__item {
+      display: flex;
+      align-items: center;
+      padding: 8px;
+      border-radius: var(--td-radius-default, 6px);
+      background-color: var(--td-bg-color-secondarycontainer, #f3f3f3);
+    }
+  }
+
+  // 组件状态
+  &-status {
+    padding: 0 16px;
+
+    &__label {
+      margin: 24px 0 16px;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--td-text-color-secondary, rgba(0, 0, 0, 0.6));
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+  }
+}

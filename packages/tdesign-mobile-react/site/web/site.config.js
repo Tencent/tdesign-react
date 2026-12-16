@@ -432,6 +432,14 @@ export const docs = [
         componentEn: () => import('tdesign-mobile-react/list/list.en-US.md'),
       },
       {
+        title: 'Masonry 瀑布流',
+        titleEn: 'Masonry',
+        name: 'masonry',
+        path: '/mobile-react/components/masonry',
+        component: () => import('tdesign-mobile-react/masonry/masonry.md'),
+        componentEn: () => import('tdesign-mobile-react/masonry/masonry.en-US.md'),
+      },
+      {
         title: 'Progress 进度条',
         titleEn: 'Progress',
         name: 'progress',
