@@ -175,7 +175,7 @@ const TreeSelect = forwardRef<TreeSelectRefType, TreeSelectProps>((originalProps
 
   const handleSingleChange = usePersistFn<TreeProps['onActive']>((value, context) => {
     const $value = Array.isArray(value) && value.length ? value[0] : undefined;
-    if ($value) {
+    if ($value || $value === 0 || typeof $value === 'bigint') {
       onChange(formatValue($value, context.node.label), {
         ...context,
         data: context.node.data,
@@ -211,6 +211,7 @@ const TreeSelect = forwardRef<TreeSelectRefType, TreeSelectProps>((originalProps
   });
 
   const onInnerPopupVisibleChange: SelectInputProps['onPopupVisibleChange'] = (visible, ctx) => {
+    if (disabled && visible) return;
     setPopupVisible(visible, { e: ctx.e });
     if (!visible) {
       setFilterInput('', { trigger: 'blur' });
@@ -335,7 +336,7 @@ const TreeSelect = forwardRef<TreeSelectRefType, TreeSelectProps>((originalProps
         tagProps: props.tagProps,
       }}
       placeholder={placeholder}
-      popupVisible={popupVisible && !disabled}
+      popupVisible={popupVisible}
       onInputChange={handleFilterChange}
       onPopupVisibleChange={onInnerPopupVisibleChange}
       onFocus={useMergeFn(handleFocus)}
