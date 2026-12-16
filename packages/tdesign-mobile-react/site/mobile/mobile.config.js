@@ -434,5 +434,11 @@ export default {
       name: 'comment',
       component: () => import('tdesign-mobile-react/comment/_example/index.tsx'),
     },
+    {
+      title: 'Masonry 瀑布流',
+      titleEn: 'Masonry',
+      name: 'masonry',
+      component: () => import('tdesign-mobile-react/masonry/_example/index.tsx'),
+    },
   ],
 };
