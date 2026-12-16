@@ -1,17 +1,10 @@
 import React, { useState } from 'react';
-import { vi } from 'vitest';
-import { createPopper } from '@popperjs/core';
-import { fireEvent, render, waitFor } from '@test/utils';
+import { fireEvent, render, vi, waitFor } from '@test/utils';
 
 import { Table } from '..';
 
 import type { BaseTableProps } from '../interface';
-import type { FilterType, FilterValue, PrimaryTableCol, TableRowData } from '../type';
-
-vi.mock('@popperjs/core', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@popperjs/core')>();
-  return { ...actual, createPopper: vi.fn(actual.createPopper) };
-});
+import type { PrimaryTableCol, TableColumnFilter, TableRowData } from '../type';
 
 type TestTableRow = TableRowData & {
   index: number;
@@ -1045,268 +1038,233 @@ describe('Table', () => {
     });
 
     describe('filterable', () => {
-      const ROW_COUNT = 200;
-      const LIST = ['主机', '配件'];
+      const rows = Array.from({ length: 120 }, (_, id) => ({
+        id,
+        category: id < 20 ? '配件' : '主机',
+      }));
+      const onFirstUpdate = vi.fn();
 
-      function getFilterData(): TableRowData[] {
-        return new Array(ROW_COUNT).fill(null).map((_, index) => ({
-          id: index,
-          name: `name-${index}`,
-          // 前 20 条为 “配件”，筛选后数据量会低于虚拟滚动阈值 100
-          category: index < 20 ? LIST[1] : LIST[0],
-        }));
+      function CustomFilter({ onChange }: { onChange?: (value: boolean) => void }) {
+        return <input type="checkbox" onChange={(e) => onChange(e.target.checked)} />;
       }
 
-      const ALL_DATA = getFilterData();
-
-      function CustomFilter(props: { defaultSelected?: string[]; onChange?: (val: string[]) => void }) {
-        const { defaultSelected = [], onChange } = props;
-        const [selected, setSelected] = useState<string[]>(defaultSelected);
-        return (
-          <div className="custom-filter">
-            {LIST.map((item) => (
-              <label key={item}>
-                <input
-                  type="checkbox"
-                  data-value={item}
-                  checked={selected.includes(item)}
-                  onChange={() => {
-                    const next = selected.includes(item) ? selected.filter((v) => v !== item) : [...selected, item];
-                    setSelected(next);
-                    onChange?.(next);
-                  }}
-                />
-                {item}
-              </label>
-            ))}
-          </div>
-        );
-      }
-
-      function VirtualFilterTable(props: { headerAffixedTop?: boolean }) {
-        const [filterValue, setFilterValue] = useState<FilterValue>({});
-        const data = ALL_DATA.filter((row) => {
-          const val = (filterValue.category as string[]) || [];
-          return !val.length || val.includes(row.category as string);
-        });
+      function VirtualFilterTable(props: { headerAffixedTop?: boolean; popupProps?: TableColumnFilter['popupProps'] }) {
+        const [filtered, setFiltered] = useState(false);
         const columns: PrimaryTableCol[] = [
-          { colKey: 'name', title: 'Name', width: 100 },
           {
             colKey: 'category',
             title: 'Category',
-            width: 100,
             filter: {
-              type: 'custom' as FilterType,
               component: CustomFilter,
-              props: {
-                defaultSelected: (filterValue.category as string[]) || [],
+              popupProps: {
+                popperOptions: { onFirstUpdate },
+                ...props.popupProps,
               },
-              resetValue: [],
             },
           },
         ];
         return (
           <Table
             rowKey="id"
-            data={data}
+            data={filtered ? rows.filter((row) => row.category === '配件') : rows}
             columns={columns}
             maxHeight={200}
             scroll={{ type: 'virtual' }}
             headerAffixedTop={props.headerAffixedTop}
-            filterValue={filterValue}
-            onFilterChange={(val) => setFilterValue(val)}
+            onFilterChange={(val) => setFiltered(val.category)}
           />
         );
       }
 
       const getPopups = () => document.querySelectorAll('.t-table__filter-pop-content');
+      const getReference = () => onFirstUpdate.mock.lastCall?.[0].elements.reference;
+      const getAffixedIcon = (container: HTMLElement) =>
+        container.querySelector<HTMLElement>('.t-table__affixed-header-elm .t-table__filter-icon > div');
+      const getRegularIcon = (container: HTMLElement) =>
+        container.querySelector<HTMLElement>('.t-table__content .t-table__filter-icon > div');
+
+      async function clickFilter(container: HTMLElement) {
+        await waitFor(() => expect(getAffixedIcon(container)).toBeTruthy());
+        const icon = getAffixedIcon(container);
+        fireEvent.mouseDown(icon);
+        fireEvent.click(icon);
+      }
 
       describe('with virtual scroll', () => {
-        const descriptors: Array<[string, PropertyDescriptor]> = [];
-        const { scrollTo } = HTMLElement.prototype;
-
-        function mockSize(prop: string, value: number) {
-          const origin = Object.getOwnPropertyDescriptor(HTMLElement.prototype, prop);
-          if (origin) descriptors.push([prop, origin]);
-          Object.defineProperty(HTMLElement.prototype, prop, {
-            configurable: true,
-            get: () => value,
-          });
-        }
-
         beforeAll(() => {
-          mockSize('clientWidth', 800);
-          mockSize('clientHeight', 200);
-          mockSize('scrollHeight', 4000);
-          mockSize('scrollWidth', 800);
-          // jsdom 未实现 Element.scrollTo
-          HTMLElement.prototype.scrollTo = function scrollTo() {
-            // do nothing
-          };
-          HTMLElement.prototype.getBoundingClientRect = function getBoundingClientRect() {
-            return {
-              width: 800,
-              height: 200,
-              top: 0,
-              left: 0,
-              right: 800,
-              bottom: 200,
-              x: 0,
-              y: 0,
-            } as DOMRect;
+          // jsdom 没有实际布局，虚拟表头需要非零宽度和纵向溢出
+          const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(800);
+          const height = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(200);
+          const scrollHeight = vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(4000);
+          const { scrollTo } = HTMLElement.prototype;
+          HTMLElement.prototype.scrollTo = vi.fn();
+          return () => {
+            width.mockRestore();
+            height.mockRestore();
+            scrollHeight.mockRestore();
+            HTMLElement.prototype.scrollTo = scrollTo;
           };
         });
 
-        afterAll(() => {
-          descriptors.forEach(([prop, descriptor]) => Object.defineProperty(HTMLElement.prototype, prop, descriptor));
-          HTMLElement.prototype.scrollTo = scrollTo;
+        beforeEach(() => {
+          onFirstUpdate.mockClear();
         });
 
-        it('renders only one filter popup even though the affixed header duplicates THead', async () => {
+        it('opens one popup at the virtual header and closes it without recreating Popper', async () => {
           const { container } = render(<VirtualFilterTable />);
+          await clickFilter(container);
+          await waitFor(() => expect(getReference()).toBe(getAffixedIcon(container)));
+          expect(getPopups()).toHaveLength(1);
+          expect(getRegularIcon(container)).toHaveClass('t-popup-open');
 
-          await waitFor(() => {
-            expect(container.querySelectorAll('thead').length).toBe(2);
-          });
-
-          const icons = container.querySelectorAll('.t-table__filter-icon');
-          expect(icons.length).toBe(2);
-
-          // 模拟用户点击视觉上位于最顶层的吸顶表头筛选图标
-          fireEvent.click(icons[0].firstChild as Element);
-
-          await waitFor(() => {
-            expect(document.querySelectorAll('.t-table__filter-pop-content').length).toBe(1);
-          });
+          await clickFilter(container);
+          await waitFor(() => expect(getPopups()).toHaveLength(0));
+          expect(onFirstUpdate).toHaveBeenCalledTimes(1);
         });
 
-        it('keeps the popup open and in sync when filtering crosses the virtual scroll threshold', async () => {
+        it('switches anchors without remounting the filter when crossing the virtual scroll threshold', async () => {
           const { container } = render(<VirtualFilterTable />);
-
-          await waitFor(() => {
-            expect(container.querySelectorAll('thead').length).toBe(2);
-          });
-
-          const icons = container.querySelectorAll('.t-table__filter-icon');
-          fireEvent.click(icons[0].firstChild as Element);
-
-          await waitFor(() => {
-            expect(document.querySelectorAll('.t-table__filter-pop-content').length).toBe(1);
-          });
+          await clickFilter(container);
+          await waitFor(() => expect(getReference()).toBe(getAffixedIcon(container)));
           const popup = getPopups()[0];
+          const checkbox = popup.querySelector('input');
 
-          const checkbox = document.querySelector('.custom-filter input[data-value="配件"]') as HTMLInputElement;
+          // 120 → 20 → 120 行，吸顶表头销毁后重建，浮层和筛选状态应保留
+          fireEvent.touchEnd(checkbox);
           fireEvent.click(checkbox);
-
-          // 数据量降到阈值以下，吸顶表头被销毁
-          await waitFor(() => {
-            expect(container.querySelectorAll('thead').length).toBe(1);
-          });
-
-          expect(getPopups().length).toBe(1);
-          // 浮层未被重新挂载，否则会重新播放进场动画导致闪烁
+          await waitFor(() => expect(getReference()).toBe(getRegularIcon(container)));
+          expect(getAffixedIcon(container)).toBeNull();
           expect(getPopups()[0]).toBe(popup);
-          const checkedBoxes = document.querySelectorAll('.custom-filter input:checked');
-          expect(checkedBoxes.length).toBe(1);
-          expect((checkedBoxes[0] as HTMLInputElement).dataset.value).toBe('配件');
+          expect(popup.querySelector('input')).toBeChecked();
 
-          // 取消筛选，数据量回到阈值之上，吸顶表头重建，浮层仍然只有一个
-          fireEvent.click(document.querySelector('.custom-filter input[data-value="配件"]'));
-          await waitFor(() => {
-            expect(container.querySelectorAll('thead').length).toBe(2);
-          });
-          expect(getPopups().length).toBe(1);
+          fireEvent.click(checkbox);
+          await waitFor(() => expect(getReference()).toBe(getAffixedIcon(container)));
+          expect(getPopups()).toHaveLength(1);
           expect(getPopups()[0]).toBe(popup);
+          expect(checkbox).not.toBeChecked();
         });
 
-        it('closes the popup when clicking the affixed header filter icon again', async () => {
-          const { container } = render(<VirtualFilterTable />);
+        it('respects popupProps.visible and forwards each visibility request once', async () => {
+          const onVisibleChange = vi.fn();
+          const table = (visible: boolean, disabled = false) => (
+            <VirtualFilterTable popupProps={{ visible, disabled, onVisibleChange }} />
+          );
+          const { container, rerender } = render(table(false, true));
+          await clickFilter(container);
+          expect(onVisibleChange).not.toHaveBeenCalled();
 
-          await waitFor(() => {
-            expect(container.querySelectorAll('thead').length).toBe(2);
-          });
+          // 外部直接打开；同列图标的 mousedown 不应额外触发 document 关闭
+          rerender(table(true));
+          await waitFor(() => expect(getReference()).toBe(getAffixedIcon(container)));
+          await clickFilter(container);
+          rerender(table(false));
+          await waitFor(() => expect(getPopups()).toHaveLength(0));
 
-          const affixedIcon = container.querySelectorAll('.t-table__filter-icon')[0].firstChild as Element;
-          fireEvent.click(affixedIcon);
-          await waitFor(() => {
-            expect(getPopups().length).toBe(1);
-          });
-
-          // document mousedown 点在同一列筛选图标上不应先关闭浮层，导致随后 click 再次打开
-          fireEvent.mouseDown(affixedIcon);
-          fireEvent.click(affixedIcon);
-          await waitFor(() => {
-            expect(getPopups().length).toBe(0);
-          });
+          // 外部未接受打开请求时，再次点击仍应请求打开
+          await clickFilter(container);
+          await clickFilter(container);
+          expect(getPopups()).toHaveLength(0);
+          rerender(table(true));
+          await waitFor(() => expect(getPopups()).toHaveLength(1));
+          fireEvent.mouseDown(document.body);
+          expect(onVisibleChange.mock.calls.map(([next, ctx]) => [next, ctx.trigger])).toEqual([
+            [false, 'trigger-element-click'],
+            [true, 'trigger-element-click'],
+            [true, 'trigger-element-click'],
+            [false, 'document'],
+          ]);
         });
 
-        it('closes the popup when clicking the same colKey filter icon of another table', async () => {
+        it('requests a controlled popup close once per confirm, reset or Enter', async () => {
+          const onVisibleChange = vi.fn();
+          const onFilterChange = vi.fn();
+          const filter: TableColumnFilter = {
+            type: 'input',
+            showConfirmAndReset: true,
+            confirmEvents: ['onEnter'],
+            popupProps: { visible: true, onVisibleChange },
+          };
+          const columns = [{ colKey: 'category', title: 'Category', filter }];
           const { container } = render(
+            <Table
+              rowKey="id"
+              data={rows}
+              columns={columns}
+              maxHeight={200}
+              scroll={{ type: 'virtual' }}
+              onFilterChange={onFilterChange}
+            />,
+          );
+
+          // 外部保持 visible=true，三种操作都应请求关闭，但不能自行关闭受控浮层
+          await waitFor(() => expect(getPopups()).toHaveLength(1));
+          const popup = getPopups()[0];
+          const [reset, confirm] = popup.querySelectorAll('button');
+          const input = popup.querySelector('input');
+          fireEvent.change(input, { target: { value: '配件' } });
+          expect(onVisibleChange).not.toHaveBeenCalled();
+          fireEvent.click(confirm);
+          expect(onVisibleChange).toHaveBeenCalledTimes(1);
+          fireEvent.click(reset);
+          expect(onVisibleChange).toHaveBeenCalledTimes(2);
+          fireEvent.keyDown(input, { key: 'Enter' });
+
+          expect(onVisibleChange.mock.calls.map(([visible]) => visible)).toEqual([false, false, false]);
+          expect(onFilterChange.mock.calls.map(([, ctx]) => ctx.trigger)).toEqual(['confirm', 'reset', 'confirm']);
+          expect(getRegularIcon(container)).toHaveClass('t-popup-open');
+        });
+
+        it('isolates filter icons and popups across tables with the same colKey', async () => {
+          const { container, rerender } = render(
             <>
               <VirtualFilterTable />
               <VirtualFilterTable />
             </>,
           );
 
-          await waitFor(() => {
-            expect(container.querySelectorAll('thead').length).toBe(4);
-          });
+          const tables = container.querySelectorAll<HTMLElement>('.t-table');
+          await clickFilter(tables[0]);
+          await waitFor(() => expect(getReference()).toBe(getAffixedIcon(tables[0])));
+          const firstPopup = getPopups()[0];
+          await clickFilter(tables[1]);
+          await waitFor(() => expect(firstPopup).not.toBeInTheDocument());
+          expect(getPopups()).toHaveLength(1);
+          expect(getReference()).toBe(getAffixedIcon(tables[1]));
 
-          const tables = container.querySelectorAll('.t-table');
-          const iconOf = (tableIndex: number) =>
-            tables[tableIndex].querySelectorAll('.t-table__filter-icon')[0].firstChild as Element;
-
-          fireEvent.click(iconOf(0));
-          await waitFor(() => {
-            expect(getPopups().length).toBe(1);
-          });
-
-          // 另一个表格的同名列图标不属于当前表格，应正常关闭当前浮层并打开自己的浮层
-          fireEvent.mouseDown(iconOf(1));
-          fireEvent.click(iconOf(1));
-          await waitFor(() => {
-            expect(getPopups().length).toBe(1);
-          });
+          // 两张表同时受控打开时，点击第二张表的筛选内容只应通知第一张表关闭。
+          const secondPopup = getPopups()[0];
+          const firstChange = vi.fn();
+          const secondChange = vi.fn();
+          const controlledTables = (firstVisible: boolean) => (
+            <>
+              <VirtualFilterTable
+                popupProps={{
+                  visible: firstVisible,
+                  onVisibleChange: firstChange,
+                }}
+              />
+              <VirtualFilterTable popupProps={{ visible: true, onVisibleChange: secondChange }} />
+            </>
+          );
+          rerender(controlledTables(true));
+          await waitFor(() => expect(getPopups()).toHaveLength(2));
+          const checkbox = secondPopup.querySelector('input');
+          fireEvent.mouseDown(checkbox);
+          fireEvent.mouseUp(checkbox);
+          expect(firstChange).toHaveBeenCalledTimes(1);
+          expect(firstChange).toHaveBeenCalledWith(false, expect.objectContaining({ trigger: 'document' }));
+          expect(secondChange).not.toHaveBeenCalled();
+          rerender(controlledTables(false));
+          await waitFor(() => expect(getPopups()).toHaveLength(1));
+          expect(getPopups()[0]).toBe(secondPopup);
         });
 
         it('lets the affixed header own the popup when headerAffixedTop is enabled', async () => {
           const { container } = render(<VirtualFilterTable headerAffixedTop />);
-
-          await waitFor(() => {
-            expect(container.querySelectorAll('thead').length).toBe(2);
-          });
-
-          const affixedIcon = container.querySelectorAll('.t-table__filter-icon')[0].firstChild as Element;
-          fireEvent.click(affixedIcon);
-
-          await waitFor(() => {
-            expect(getPopups().length).toBe(1);
-          });
-          // 浮层挂在吸顶表头的图标上，保证滚动吸顶后浮层定位正确
-          const icons = container.querySelectorAll('.t-table__filter-icon');
-          expect((icons[0].firstChild as Element).classList.contains('t-popup-open')).toBe(true);
-          expect((icons[1].firstChild as Element).classList.contains('t-popup-open')).toBe(false);
-        });
-
-        it('anchors the popup to the affixed header icon under virtual scroll without headerAffixedTop', async () => {
-          const { container } = render(<VirtualFilterTable />);
-
-          await waitFor(() => {
-            expect(container.querySelectorAll('thead').length).toBe(2);
-          });
-
-          const affixedIcon = container.querySelectorAll('.t-table__filter-icon')[0].firstChild as Element;
-          vi.mocked(createPopper).mockClear();
-          fireEvent.click(affixedIcon);
-
-          await waitFor(() => {
-            expect(getPopups().length).toBe(1);
-          });
-          // 常规表头会随虚拟滚动内容滚出可视区域，浮层需以常驻的吸顶表头图标作为定位参照
-          await waitFor(() => {
-            const { calls } = vi.mocked(createPopper).mock;
-            expect(calls[calls.length - 1][0]).toBe(affixedIcon);
-          });
+          await clickFilter(container);
+          await waitFor(() => expect(getReference()).toBe(getAffixedIcon(container)));
+          expect(getAffixedIcon(container)).toHaveClass('t-popup-open');
+          expect(getRegularIcon(container)).not.toHaveClass('t-popup-open');
         });
       });
     });

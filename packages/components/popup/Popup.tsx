@@ -218,7 +218,7 @@ const Popup = forwardRef<PopupInstanceFunctions, PopupProps>((originalProps, ref
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, content, windowHeight, windowWidth]);
 
-  // 下拉展开或内容变化时，调整箭头位置
+  // 下拉展开、内容或定位参照变化时，调整箭头位置
   useEffect(() => {
     if (visible && popupElement && contentRef.current) {
       requestAnimationFrame(() => {
@@ -226,7 +226,7 @@ const Popup = forwardRef<PopupInstanceFunctions, PopupProps>((originalProps, ref
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, content, popupElement]);
+  }, [visible, content, popupElement, referenceEl]);
 
   // 下拉展开时，触发滚动回调
   useEffect(() => {

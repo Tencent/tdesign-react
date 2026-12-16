@@ -8,6 +8,7 @@ import { parseContentTNode } from '../_util/parseTNode';
 import TButton from '../button';
 import Checkbox from '../checkbox';
 import useConfig from '../hooks/useConfig';
+import useEventCallback from '../hooks/useEventCallback';
 import useGlobalIcon from '../hooks/useGlobalIcon';
 import useLayoutEffect from '../hooks/useLayoutEffect';
 import Input from '../input';
@@ -70,18 +71,21 @@ function TableFilterController(props: TableFilterControllerProps) {
   const { classPrefix } = useConfig();
 
   const triggerElementRef = useRef<HTMLDivElement>(null);
+  const popupContentRef = useRef<HTMLDivElement>(null);
 
   const currentHeader: FilterPopupOwner = useIsAffixedHeader() ? 'affixed' : 'default';
   // 同一列的两份表头中，只有持有浮层的那一份渲染 Popup，另一份仅渲染图标并把点击转交给浮层持有者
   const isPopupOwner = popupOwner === currentHeader;
-  const filterPopupVisible = isPopupOwner && visible;
+  const popupVisible = props.popupProps?.visible ?? visible;
+  const filterPopupVisible = isPopupOwner && popupVisible;
 
   /* 常规表头持有浮层时，虚拟滚动的常规表头会随内容滚出可视区域，
      若存在吸顶表头，以其中同一列的图标作为定位参照，浮层实例本身不随吸顶表头的创建和销毁而重新挂载 */
   const [referenceEl, setReferenceEl] = useState<HTMLElement | null>(null);
 
-  const handleFilterPopupVisible = (visible: boolean) => {
+  const handleFilterPopupVisible = (visible: boolean, ctx: PopupVisibleChangeContext = {}) => {
     props.onVisibleChange?.(visible, column.colKey, currentHeader);
+    props.popupProps?.onVisibleChange?.(visible, ctx);
   };
 
   const getAffixedHeaderIcon = (): HTMLElement | null => {
@@ -97,8 +101,10 @@ function TableFilterController(props: TableFilterControllerProps) {
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
+    if (!filterPopupVisible || currentHeader !== 'default') return;
+
     // 吸顶表头是否存在取决于 DOM 而非 props；仅在参照元素变化时更新，不会循环
-    const next = filterPopupVisible && currentHeader === 'default' ? getAffixedHeaderIcon() : null;
+    const next = getAffixedHeaderIcon();
     if (next !== referenceEl) setReferenceEl(next);
   });
 
@@ -113,16 +119,22 @@ function TableFilterController(props: TableFilterControllerProps) {
     return Boolean(selfTable) && selfTable === icon.closest(tableSelector);
   };
 
-  const onFilterVisibleChange = (visible: boolean, ctx: PopupVisibleChangeContext) => {
+  const onFilterVisibleChange = useEventCallback((visible: boolean, ctx: PopupVisibleChangeContext) => {
     const isDocClick = ctx?.trigger === 'document' && ctx?.e?.target;
     if (isDocClick && !visible) {
       const el = ctx.e.target as HTMLElement;
-      /** 过滤后的数据量在跨越虚拟滚动的 threshold 时
-          表头重建导致原始点击的元素被误判为不属于 Popup 内部从而触发关闭 */
-      const isInsideFilter = el.closest(`.${tableFilterClasses.popupContent}`) !== null;
-      if (isInsideFilter || isSameColumnFilterIcon(el)) return;
+      // 只忽略当前浮层的内部点击，其他表格的筛选内容仍属于外部
+      if (popupContentRef.current?.contains(el) || isSameColumnFilterIcon(el)) return;
     }
-    handleFilterPopupVisible(visible);
+    handleFilterPopupVisible(visible, ctx);
+  });
+
+  const onFilterIconClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (props.popupProps?.disabled) return;
+    onFilterVisibleChange(!popupVisible, {
+      e,
+      trigger: 'trigger-element-click',
+    });
   };
 
   const getFilterContent = (column: PrimaryTableCol) => {
@@ -205,7 +217,7 @@ function TableFilterController(props: TableFilterControllerProps) {
   // false is a valid filter value
   const isValueExist = ![null, undefined, ''].includes(filterValue) && typeof filterValue !== 'object';
   const filterIconNode = (
-    <div ref={triggerElementRef} onClick={isPopupOwner ? undefined : () => handleFilterPopupVisible(!visible)}>
+    <div ref={triggerElementRef} onClick={isPopupOwner ? undefined : onFilterIconClick}>
       {parseContentTNode(props.filterIcon, {
         col: column,
         colIndex: props.colIndex,
@@ -216,21 +228,21 @@ function TableFilterController(props: TableFilterControllerProps) {
     <div className={classNames([tableFilterClasses.icon, { [isFocusClass]: isObjectTrue || isValueExist }])}>
       {isPopupOwner ? (
         <Popup
-          visible={filterPopupVisible}
           destroyOnClose
           trigger="click"
           placement="bottom-right"
           showArrow
           overlayClassName={tableFilterClasses.popup}
           referenceElement={referenceEl}
-          onVisibleChange={onFilterVisibleChange}
           content={
-            <div className={tableFilterClasses.popupContent}>
+            <div ref={popupContentRef} className={tableFilterClasses.popupContent}>
               {getFilterContent(column)}
               {getBottomButtons(column)}
             </div>
           }
           {...props.popupProps}
+          visible={filterPopupVisible}
+          onVisibleChange={onFilterVisibleChange}
         >
           {filterIconNode}
         </Popup>
