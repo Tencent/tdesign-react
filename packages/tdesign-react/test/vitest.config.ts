@@ -26,7 +26,7 @@ export default defineConfig({
   test: {
     name: '@tdesign/react-test',
     include:
-      process.env.NODE_ENV === 'test-snap'
+      process.env.TEST_TARGET === 'snap'
         ? [joinTdesignReactRoot('test/src/snap/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}')]
         : [joinComponentsRoot('**/__tests__/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}')],
     globals: true,

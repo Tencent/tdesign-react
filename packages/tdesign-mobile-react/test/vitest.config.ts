@@ -20,7 +20,7 @@ export default defineConfig({
   test: {
     name: '@tdesign/mobile-react-test',
     include:
-      process.env.NODE_ENV === 'test-snap'
+      process.env.TEST_TARGET === 'snap'
         ? [joinTdesignMobileReactRoot('test/src/snap/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}')]
         : [joinMobileComponentsRoot('**/__tests__/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}')],
     globals: true,

@@ -26,7 +26,7 @@ export default defineConfig({
   test: {
     name: '@tdesign/react-aigc-test',
     include:
-      process.env.NODE_ENV === 'test-snap'
+      process.env.TEST_TARGET === 'snap'
         ? [joinTdesignReactAigcRoot('test/src/snap/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}')]
         : [joinProComponentsChatRoot('**/__tests__/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}')],
     globals: true,
