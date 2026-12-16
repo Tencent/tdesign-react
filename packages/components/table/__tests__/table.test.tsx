@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { createRef, useState } from 'react';
 import { act, createEvent, fireEvent, mockDelay, mockElementSizes, render, vi, waitFor } from '@test/utils';
 
 import { Table } from '..';
 
-import type { BaseTableProps, PrimaryTableProps } from '../interface';
+import type { BaseTableProps, PrimaryTableProps, PrimaryTableRef } from '../interface';
 import type { FilterType, FilterValue, PrimaryTableCol, TableRowData } from '../type';
 
 type TestTableRow = TableRowData & {
@@ -917,6 +917,133 @@ describe('Table', () => {
       expect(fn.mock.calls[0][1]).toEqual({
         currentRowData: data[0],
         expandedRowData: [data[0], data[1]],
+      });
+    });
+  });
+
+  describe('instanceFunctions', () => {
+    describe('scrollToElement', () => {
+      const HEADER_HEIGHT = 47;
+      const ROW_HEIGHT = 40;
+      const VIEWPORT_HEIGHT = 160;
+      const columns = [{ colKey: 'id', title: 'ID' }];
+      const scroll = { type: 'virtual', rowHeight: ROW_HEIGHT, bufferSize: 2, threshold: 10 } as const;
+
+      function getRowTop(row: HTMLTableRowElement) {
+        const body = row.parentElement;
+        const table = body.parentElement;
+        const translateY = Number(body.style.transform.match(/translateY\((-?\d+)px\)/)?.[1] ?? 0);
+        let top = HEADER_HEIGHT + translateY - table.parentElement.scrollTop;
+        for (let sibling = row.previousElementSibling; sibling; sibling = sibling.previousElementSibling) {
+          top += (sibling as HTMLElement).offsetHeight;
+        }
+        return top;
+      }
+
+      let restoreSizes: () => void;
+
+      beforeEach(() => {
+        vi.useFakeTimers({
+          toFake: ['setTimeout', 'clearTimeout', 'Date', 'requestAnimationFrame', 'cancelAnimationFrame'],
+        });
+        restoreSizes = mockElementSizes([
+          {
+            selector: '.t-table__content',
+            height: VIEWPORT_HEIGHT,
+            clientHeight: VIEWPORT_HEIGHT,
+            scrollHeight: 6000,
+          },
+          { selector: 'thead', height: HEADER_HEIGHT },
+          {
+            selector: 'tbody > tr',
+            height: (row: HTMLTableRowElement) => Number(row.dataset.height ?? ROW_HEIGHT),
+            top: getRowTop,
+          },
+        ]);
+      });
+
+      afterEach(() => {
+        restoreSizes();
+        vi.useRealTimers();
+      });
+
+      it('aligns a fixed-height data row when the table has a leading full row', () => {
+        const ref = createRef<PrimaryTableRef>();
+        const data = Array.from({ length: 100 }, (_, id) => ({ id: id + 1 }));
+        render(
+          <Table
+            ref={ref}
+            rowKey="id"
+            columns={columns}
+            data={data}
+            height={VIEWPORT_HEIGHT}
+            firstFullRow="Full row"
+            scroll={{ ...scroll, isFixedRowHeight: true }}
+          />,
+        );
+        const scrollTo = vi.fn();
+        ref.current.tableContentElement.scrollTo = scrollTo;
+
+        ref.current.scrollToElement({ index: 70, top: HEADER_HEIGHT });
+        expect(scrollTo).toHaveBeenCalledTimes(1);
+        expect(scrollTo).toHaveBeenCalledWith({ top: 71 * ROW_HEIGHT, behavior: 'auto' });
+      });
+
+      it('aligns a variable-height row using its measured position after smooth scrolling ends', async () => {
+        const ref = createRef<PrimaryTableRef>();
+        const targetIndex = 70;
+        const tallRowHeight = 80;
+        const data = Array.from({ length: 100 }, (_, index) => ({
+          id: String(index),
+          height: index < 2 || index === targetIndex - 1 ? tallRowHeight : ROW_HEIGHT,
+        }));
+        render(
+          <Table
+            ref={ref}
+            rowKey="id"
+            columns={columns}
+            data={data}
+            height={VIEWPORT_HEIGHT}
+            scroll={scroll}
+            rowAttributes={({ row }) => ({
+              'data-id': String(row.id),
+              'data-height': String(row.height),
+            })}
+          />,
+        );
+        const { tableContentElement: viewport, tableHtmlElement: table } = ref.current;
+        const scrollTo = vi.fn((optionsOrX?: ScrollToOptions | number, y?: number) => {
+          const { top, behavior }: ScrollToOptions = typeof optionsOrX === 'number' ? { top: y } : (optionsOrX ?? {});
+          if (top === undefined || behavior === 'smooth') return;
+          viewport.scrollTop = top;
+          fireEvent.scroll(viewport);
+        });
+        viewport.scrollTo = scrollTo;
+        const advanceFrame = () => act(() => vi.advanceTimersByTimeAsync(32));
+        await advanceFrame();
+
+        const estimatedTop = targetIndex * ROW_HEIGHT + 2 * (tallRowHeight - ROW_HEIGHT);
+        ref.current.scrollToElement({ index: targetIndex, top: HEADER_HEIGHT, time: 60, behavior: 'smooth' });
+        expect(scrollTo).toHaveBeenNthCalledWith(1, { top: estimatedTop, behavior: 'smooth' });
+
+        // Keep the native animation in progress past the requested measurement delay.
+        const move = async (scrollTop: number) => {
+          viewport.scrollTop = scrollTop;
+          fireEvent.scroll(viewport);
+          await advanceFrame();
+        };
+        await move(400);
+        await move(1000);
+        await move(estimatedTop);
+        expect(scrollTo).toHaveBeenCalledTimes(1);
+
+        fireEvent(viewport, new Event('scrollend'));
+        await vi.waitFor(async () => {
+          await advanceFrame();
+          const target = table.querySelector<HTMLTableRowElement>(`tbody [data-id="${targetIndex}"]`);
+          expect(target?.getBoundingClientRect().top).toBe(HEADER_HEIGHT);
+        });
+        expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'instant' }));
       });
     });
   });

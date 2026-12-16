@@ -26,7 +26,7 @@ import { getAffixProps } from './utils';
 
 import type { RefAttributes } from 'react';
 import type { AffixRef } from '../affix';
-import type { Styles } from '../common';
+import type { ScrollToElementParams, Styles } from '../common';
 import type { BaseTableProps, BaseTableRef } from './interface';
 import type { TableBodyProps } from './TBody';
 import type { TheadProps } from './THead';
@@ -238,6 +238,19 @@ const BaseTable = forwardRef<BaseTableRef, BaseTableProps>((originalProps, ref) 
   }, [data, props.firstFullRow, props.lastFullRow, props.scroll, props.fixedRows]);
 
   const virtualConfig = useVirtualScroll(tableContentRef, virtualScrollParams);
+  const scrollToElement = ({ index, ...params }: ScrollToElementParams) => {
+    const table = tableElmRef.current;
+    if (!table || index >= data.length) return;
+
+    const virtualIndex = index >= 0 && props.firstFullRow ? index + 1 : index;
+    virtualConfig.scrollToElement(
+      { ...params, index: virtualIndex },
+      {
+        getRowsOffset: () => table.tHead?.offsetHeight ?? 0,
+        getRenderedRows: () => Array.from(table.tBodies[0]?.rows ?? []),
+      },
+    );
+  };
 
   useEffect(() => {
     // 仅处理「初始化 data 数量已达到虚拟滚动阈值」的场景（此时 visibleData 为 []）
@@ -296,7 +309,7 @@ const BaseTable = forwardRef<BaseTableRef, BaseTableProps>((originalProps, ref) 
     affixHeaderElement: affixHeaderRef.current,
     onAffixHeaderMount,
     refreshTable,
-    scrollToElement: virtualConfig.scrollToElement,
+    scrollToElement,
     scrollColumnIntoView,
     updateTableWidthOnColumnChange,
   }));
