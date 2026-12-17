@@ -156,10 +156,10 @@ pnpm build:chat
 
 ```bash
 # 基础组件官网
-pnpm site
+pnpm site:web
 
-# AIGC 组件官网
-pnpm site:aigc
+# Chat 组件官网
+pnpm site:chat
 ```
 
 ## 5. 测试流程
