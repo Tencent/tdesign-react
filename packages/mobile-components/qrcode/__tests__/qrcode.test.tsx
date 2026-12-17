@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, afterEach, cleanup, describe, expect, fireEvent, it, render, vi, waitFor } from '@test/utils';
+import { act, afterEach, cleanup, describe, expect, fireEvent, it, render, vi, waitFor } from '@tdesign/internal-tests';
 
 import QRCode from '../QRCode';
 import { QRCodeSVG } from '../QRCodeSVG';

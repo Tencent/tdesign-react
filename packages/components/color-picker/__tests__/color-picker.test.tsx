@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, mockTimeout, render, userEvent } from '@test/utils';
+import { fireEvent, mockTimeout, render, userEvent } from '@tdesign/internal-tests';
 
 import ColorPicker from '../ColorPicker';
 

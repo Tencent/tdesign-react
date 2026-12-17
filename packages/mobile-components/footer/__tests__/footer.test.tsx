@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, test } from 'vitest';
-import { render } from '@test/utils';
+import { render } from '@tdesign/internal-tests';
 
 import Footer from '../Footer';
 

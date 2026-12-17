@@ -1,5 +1,5 @@
 import React from 'react';
-import { mockDelay, render, simulateImageEvent, vi } from '@test/utils';
+import { mockDelay, render, simulateImageEvent, vi } from '@tdesign/internal-tests';
 
 import { Avatar } from '..';
 

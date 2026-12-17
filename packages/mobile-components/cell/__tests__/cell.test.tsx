@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, fireEvent, it, render, screen, vi } from '@test/utils';
+import { describe, expect, fireEvent, it, render, screen, vi } from '@tdesign/internal-tests';
 
 import Cell from '../Cell';
 

@@ -17,7 +17,7 @@ if (!fs.existsSync(esDir)) {
 
 // 检查分析报告
 const analysisFiles = ['stats-es.html', 'stats-es-sunburst.html', 'stats-es-network.html'];
-const existingFiles = analysisFiles.filter(file => fs.existsSync(path.join(analysisDir, file)));
+const existingFiles = analysisFiles.filter((file) => fs.existsSync(path.join(analysisDir, file)));
 
 if (existingFiles.length === 0) {
   console.log('❌ 未找到分析报告，请运行: ANALYZE=true npm run build:aigc');

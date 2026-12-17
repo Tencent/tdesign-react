@@ -1,6 +1,6 @@
 import React from 'react';
 import { CheckCircleIcon, CloseCircleIcon, InfoCircleIcon } from 'tdesign-icons-react';
-import { describe, expect, it, render } from '@test/utils';
+import { describe, expect, it, render } from '@tdesign/internal-tests';
 
 import { Result } from '..';
 

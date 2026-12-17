@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { fireEvent, render } from '@test/utils';
+import { fireEvent, render } from '@tdesign/internal-tests';
 
 import { CascaderPanel } from '../index';
 

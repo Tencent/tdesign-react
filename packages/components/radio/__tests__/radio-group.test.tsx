@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { act, fireEvent, mockElementSizes, mockIntersectionObserver, render, vi } from '@test/utils';
+import { act, fireEvent, mockElementSizes, mockIntersectionObserver, render, vi } from '@tdesign/internal-tests';
 
 import Radio, { RadioGroup } from '..';
 
