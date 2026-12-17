@@ -1,8 +1,20 @@
 import React, { useState } from 'react';
-import { act, fireEvent, mockDelay, mockTimeout, render, vi, waitFor } from '@tdesign/internal-tests';
+import {
+  act,
+  fireEvent,
+  mockDelay,
+  mockElementSizes,
+  mockResizeObserver,
+  mockTimeout,
+  render,
+  vi,
+  waitFor,
+} from '@tdesign/internal-tests';
 
 import Input from '../../input';
 import Popup from '../Popup';
+
+import type { PopupInstanceFunctions } from '../type';
 
 describe('Popup', () => {
   const popupText = '弹出层内容';
@@ -128,6 +140,77 @@ describe('Popup', () => {
   });
 
   describe('scenarios', () => {
+    test('tracks a separate positioning reference when it resizes, mutates, or changes', async () => {
+      let referenceWidth = 80;
+      let notifyResize: () => void;
+      const observe = vi.fn((element, callback) => {
+        if (element.matches('.popup-reference')) notifyResize = () => callback([{ target: element }]);
+      });
+      const restoreObserver = mockResizeObserver({}, { observe });
+      const restoreSizes = mockElementSizes([
+        {
+          selector: '.popup-reference',
+          width: () => referenceWidth,
+          left: 100,
+        },
+        { selector: '.popup-reference-next', width: 60, left: 100 },
+        { selector: '.t-popup', width: 160, height: 80, left: 100 },
+      ]);
+      const reference = document.createElement('div');
+      const nextReference = document.createElement('div');
+      reference.className = 'popup-reference';
+      nextReference.className = 'popup-reference-next';
+      document.body.append(reference, nextReference);
+      const popupRef = React.createRef<PopupInstanceFunctions>();
+      const popup = (referenceElement: HTMLElement) => (
+        <Popup
+          ref={popupRef}
+          visible
+          showArrow
+          placement="bottom-left"
+          referenceElement={referenceElement}
+          content={popupText}
+        >
+          <button>{triggerElement}</button>
+        </Popup>
+      );
+
+      try {
+        const { getByRole, rerender, unmount } = render(popup(reference));
+        const arrow = document.querySelector('.t-popup__arrow');
+        const expectPosition = (element: HTMLElement, width: number) =>
+          waitFor(() => {
+            const { state } = popupRef.current.getPopper();
+            expect(state.elements.reference).toBe(element);
+            expect(state.rects.reference.width).toBe(width);
+            expect(arrow).toHaveStyle({ left: `${width / 2 - 4}px` });
+          });
+        await expectPosition(reference, 80);
+        expect(observe).toHaveBeenCalledWith(reference, expect.any(Function), expect.any(Object));
+
+        getByRole('button', { name: triggerElement }).style.display = 'none';
+        referenceWidth = 120;
+        act(() => notifyResize());
+        await expectPosition(reference, 120);
+
+        act(() => {
+          referenceWidth = 100;
+          reference.textContent = 'Updated reference';
+        });
+        await expectPosition(reference, 100);
+
+        rerender(popup(nextReference));
+        await expectPosition(nextReference, 60);
+        expect(observe).toHaveBeenCalledWith(nextReference, expect.any(Function), expect.any(Object));
+        unmount();
+      } finally {
+        reference.remove();
+        nextReference.remove();
+        restoreSizes();
+        restoreObserver();
+      }
+    });
+
     test('trigger[hover] opens and closes the popup', async () => {
       const { getByText, queryByTestId } = render(
         <Popup placement="top" content={<div data-testid={popupTestId}>{popupText}</div>}>
@@ -219,7 +302,7 @@ describe('Popup', () => {
         act(() => getByRole('button', { name: triggerElement }).focus());
         if (event === 'iframe switch') {
           act(() => inside.focus());
-          // Let the initial iframe blur settle before switching frames.
+          // 等待初始 iframe 失焦事件处理完成后，再切换焦点
           await mockDelay(1);
           fireEvent.pointerOut(inside);
           fireEvent.pointerOver(outside);

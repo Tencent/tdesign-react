@@ -2,6 +2,7 @@ import React, { useEffect, useImperativeHandle, useMemo, useRef, useState } from
 import { castArray, cloneDeep, get, isEqual, merge, set, unset } from 'lodash-es';
 import log from '@tdesign/common-js/log/index';
 
+import useLayoutEffect from '../hooks/useLayoutEffect';
 import { FormListContext, useFormContext, useFormListContext } from './FormContext';
 import { HOOK_MARK } from './hooks/useForm';
 import { calcFieldValue, concatName, convertNameToArray, swap } from './utils';
@@ -54,6 +55,8 @@ const FormList: React.FC<TdFormListProps> = (props) => {
 
   // 暴露给 Form 的当前 FormList 实例
   const formListRef = useRef<FormItemInstance>(null);
+  const initializedPath = useRef<string>();
+  const mountChange = useRef<FormListField[]>();
   // 存储当前 FormList 下所有的 FormItem 实例
   const formListMapRef = useRef<Map<NamePath, React.RefObject<FormItemInstance>>>(new Map());
 
@@ -63,15 +66,16 @@ const FormList: React.FC<TdFormListProps> = (props) => {
     .toString(); // 转化 name
 
   const updateFormList = (newFields: any, newFormListValue: any) => {
-    // Sync store before setState to ensure conditional FormItems read correct values on mount
-    // This is critical in React 17, where updates outside React event handlers are not batched
-    // (e.g. setTimeout, Promise callbacks). Without this, multiple
-    // setState calls may trigger intermediate renders with stale store values.
+    // 先更新 store，避免 React 17 非批量更新时新挂载的表单项读到旧值
     set(form?.store, fullPath, newFormListValue);
     setFields(newFields);
     setFormListValue(newFormListValue);
-    const changeValue = calcFieldValue(fullPath, newFormListValue);
-    onFormItemValueChange?.(changeValue);
+    // 挂载时等父子列表都注册完毕再通知，保证 getFieldsValue 能读到完整表单
+    if (initializedPath.current !== snakeName || mountChange.current) {
+      mountChange.current = newFields;
+    } else {
+      onFormItemValueChange?.(calcFieldValue(fullPath, newFormListValue));
+    }
   };
 
   const operation: FormListFieldOperation = {
@@ -132,11 +136,17 @@ const FormList: React.FC<TdFormListProps> = (props) => {
     updateFormList(newFields, newFieldData);
   }
 
+  // 在子组件的 useEffect 调用 add 前初始化数据，注册仍与 FormItem 同步以保留校验顺序
+  useLayoutEffect(() => {
+    if (!name || !formMapRef || initializedPath.current === snakeName) return;
+    set(form?.store, fullPath, formListValue);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [snakeName]);
+
   useEffect(() => {
     if (!name || !formMapRef) return;
-    // 初始化
+    initializedPath.current = snakeName;
     formMapRef.current.set(fullPath, formListRef);
-    set(form?.store, fullPath, formListValue);
     return () => {
       // eslint-disable-next-line react-hooks/exhaustive-deps
       formMapRef.current.delete(fullPath);
@@ -145,6 +155,10 @@ const FormList: React.FC<TdFormListProps> = (props) => {
   }, [snakeName]);
 
   useEffect(() => {
+    if (mountChange.current === fields) {
+      mountChange.current = undefined;
+      onFormItemValueChange?.(calcFieldValue(fullPath, formListValue));
+    }
     // fields 变化通知 watch 事件
     form?.getInternalHooks?.(HOOK_MARK)?.notifyWatch?.(name);
     // eslint-disable-next-line react-hooks/exhaustive-deps
