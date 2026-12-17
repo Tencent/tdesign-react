@@ -39,5 +39,6 @@ jobs:
         with:
           build-script: ${{ matrix.build-script }}
           repo-token: '${{ secrets.GITHUB_TOKEN }}'
+          install-script: bash -c "git submodule update --init --recursive && pnpm install --no-frozen-lockfile"
           pattern: ${{ matrix.pattern }}
           comment-key: ${{ matrix.scope }}
