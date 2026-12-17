@@ -1,5 +1,4 @@
 import fs from 'fs-extra';
-import { globSync } from 'glob';
 import { join } from 'node:path';
 import { rollup } from 'rollup';
 import analyzer from 'rollup-plugin-analyzer';
@@ -20,9 +19,11 @@ import replace from '@rollup/plugin-replace';
 import url from '@rollup/plugin-url';
 import { joinCommonRoot, joinComponentsRoot, joinTdesignReactRoot, joinWorkspaceRoot } from '@tdesign/internal-utils';
 
+import { fixCssMapSources, fixEsmStylePaths } from '../post-build';
+
 import type { Plugin } from 'rollup';
 
-const { copy, readFile, readJsonSync, remove, writeFile } = fs;
+const { copy, readJsonSync, remove } = fs;
 const staticImport = staticImportPlugin.default;
 
 const componentsRoot = joinComponentsRoot();
@@ -359,17 +360,6 @@ export const buildComponents = async () => {
   await buildResetCss();
   await buildAdapter();
 
-  // 替代 bundle-override.js：修正 esm 产物中 common 样式的相对路径
-  const styleFiles = globSync(joinTdesignReactRoot('esm/**/style/index.js'));
-  const stylePathReg = /packages\/tdesign-react\/esm\/style/;
-  await Promise.all(
-    styleFiles.map(async (filePath) => {
-      const content = await readFile(filePath, 'utf8');
-      const isStylePath = stylePathReg.test(filePath);
-      const rewritten = isStylePath
-        ? content.replace(/\.\.\/\.\.\/common/g, '../common')
-        : content.replace(/\.\.\/\.\.\/\.\.\/common/g, '../../common');
-      await writeFile(filePath, rewritten, 'utf8');
-    }),
-  );
+  await fixEsmStylePaths(joinTdesignReactRoot('esm'), 'tdesign-react');
+  await fixCssMapSources(joinTdesignReactRoot('dist'), 'web');
 };
