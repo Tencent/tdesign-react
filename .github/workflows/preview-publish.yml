@@ -7,6 +7,10 @@ on:
     types:
       - completed
 
+permissions:
+  actions: read
+  contents: read
+
 jobs:
   preview-context:
     if: github.event.workflow_run.conclusion == 'success'
@@ -26,19 +30,31 @@ jobs:
 
       - name: Set pr id
         id: pr
-        run: echo "id=$(cat pr-id.txt)" >> $GITHUB_OUTPUT
+        run: |
+          pr_id=$(cat pr-id.txt)
+          if ! [[ "$pr_id" =~ ^[0-9]+$ ]]; then
+            echo "::error::Invalid PR id in pr-id.txt: expected digits only"
+            exit 1
+          fi
+          echo "id=$pr_id" >> "$GITHUB_OUTPUT"
 
       - name: tdesign-react-domain
         id: tdesign-react-domain
-        run: echo "tdesign_react_domain=https://preview-pr-${{ steps.pr.outputs.id }}-tdesign-react.surge.sh" >> $GITHUB_OUTPUT
+        env:
+          PR_ID: ${{ steps.pr.outputs.id }}
+        run: echo "tdesign_react_domain=https://preview-pr-${PR_ID}-tdesign-react.surge.sh" >> "$GITHUB_OUTPUT"
 
       - name: tdesign-react-chat-domain
         id: tdesign-react-chat-domain
-        run: echo "tdesign_react_chat_domain=https://preview-pr-${{ steps.pr.outputs.id }}-tdesign-react-chat.surge.sh" >> $GITHUB_OUTPUT
+        env:
+          PR_ID: ${{ steps.pr.outputs.id }}
+        run: echo "tdesign_react_chat_domain=https://preview-pr-${PR_ID}-tdesign-react-chat.surge.sh" >> "$GITHUB_OUTPUT"
 
       - name: tdesign-mobile-react-domain
         id: tdesign-mobile-react-domain
-        run: echo "tdesign_mobile_react_domain=https://preview-pr-${{ steps.pr.outputs.id }}-tdesign-mobile-react.surge.sh" >> $GITHUB_OUTPUT
+        env:
+          PR_ID: ${{ steps.pr.outputs.id }}
+        run: echo "tdesign_mobile_react_domain=https://preview-pr-${PR_ID}-tdesign-mobile-react.surge.sh" >> "$GITHUB_OUTPUT"
 
   tdesign-react:
     if: github.event.workflow_run.conclusion == 'success'
@@ -50,9 +66,12 @@ jobs:
           workflow: ${{ github.event.workflow_run.workflow_id }}
           run_id: ${{ github.event.workflow_run.id }}
           name: tdesign-react-site
-      - run: |
-          export DEPLOY_DOMAIN=${{ needs.preview-context.outputs.tdesign_react_domain }}
-          npx surge --project ./ --domain $DEPLOY_DOMAIN --token ${{ secrets.TDESIGN_SURGE_TOKEN }}
+          path: site
+      - name: Deploy preview
+        env:
+          DEPLOY_DOMAIN: ${{ needs.preview-context.outputs.tdesign_react_domain }}
+          SURGE_TOKEN: ${{ secrets.TDESIGN_SURGE_TOKEN }}
+        run: npx surge --project ./site --domain "$DEPLOY_DOMAIN" --token "$SURGE_TOKEN"
 
   tdesign-react-chat:
     if: github.event.workflow_run.conclusion == 'success'
@@ -64,9 +83,12 @@ jobs:
           workflow: ${{ github.event.workflow_run.workflow_id }}
           run_id: ${{ github.event.workflow_run.id }}
           name: tdesign-react-chat-site
-      - run: |
-          export DEPLOY_DOMAIN=${{ needs.preview-context.outputs.tdesign_react_chat_domain }}
-          npx surge --project ./ --domain $DEPLOY_DOMAIN --token ${{ secrets.TDESIGN_SURGE_TOKEN }}
+          path: site
+      - name: Deploy preview
+        env:
+          DEPLOY_DOMAIN: ${{ needs.preview-context.outputs.tdesign_react_chat_domain }}
+          SURGE_TOKEN: ${{ secrets.TDESIGN_SURGE_TOKEN }}
+        run: npx surge --project ./site --domain "$DEPLOY_DOMAIN" --token "$SURGE_TOKEN"
 
   tdesign-mobile-react:
     if: github.event.workflow_run.conclusion == 'success'
@@ -78,9 +100,12 @@ jobs:
           workflow: ${{ github.event.workflow_run.workflow_id }}
           run_id: ${{ github.event.workflow_run.id }}
           name: tdesign-mobile-react-site
-      - run: |
-          export DEPLOY_DOMAIN=${{ needs.preview-context.outputs.tdesign_mobile_react_domain }}
-          npx surge --project ./ --domain $DEPLOY_DOMAIN --token ${{ secrets.TDESIGN_SURGE_TOKEN }}
+          path: site
+      - name: Deploy preview
+        env:
+          DEPLOY_DOMAIN: ${{ needs.preview-context.outputs.tdesign_mobile_react_domain }}
+          SURGE_TOKEN: ${{ secrets.TDESIGN_SURGE_TOKEN }}
+        run: npx surge --project ./site --domain "$DEPLOY_DOMAIN" --token "$SURGE_TOKEN"
 
   preview-comment:
     if: always()
@@ -90,16 +115,24 @@ jobs:
       - tdesign-react-chat
       - tdesign-mobile-react
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      issues: write
     steps:
       - name: jobs report
         id: report
         uses: actions/github-script@v9
+        env:
+          PR_ID: ${{ needs.preview-context.outputs.pr_id }}
+          TDESIGN_REACT_DOMAIN: ${{ needs.preview-context.outputs.tdesign_react_domain }}
+          TDESIGN_REACT_CHAT_DOMAIN: ${{ needs.preview-context.outputs.tdesign_react_chat_domain }}
+          TDESIGN_MOBILE_REACT_DOMAIN: ${{ needs.preview-context.outputs.tdesign_mobile_react_domain }}
         with:
           script: |
-            const pr_id = ${{ needs.preview-context.outputs.pr_id }};
-            const tdesign_react_domain = "${{ needs.preview-context.outputs.tdesign_react_domain }}";
-            const tdesign_react_chat_domain = "${{ needs.preview-context.outputs.tdesign_react_chat_domain }}";
-            const tdesign_mobile_react_domain = "${{ needs.preview-context.outputs.tdesign_mobile_react_domain }}";
+            const pr_id = Number(process.env.PR_ID);
+            const tdesign_react_domain = process.env.TDESIGN_REACT_DOMAIN;
+            const tdesign_react_chat_domain = process.env.TDESIGN_REACT_CHAT_DOMAIN;
+            const tdesign_mobile_react_domain = process.env.TDESIGN_MOBILE_REACT_DOMAIN;
 
             const { data: { jobs } } = await github.rest.actions.listJobsForWorkflowRun({
               owner: context.repo.owner,
@@ -162,7 +195,7 @@ jobs:
       - name: comment
         uses: TDesignOteam/workflows/actions/maintain-one-comment@main
         with:
-          token: ${{ secrets.TDESIGN_BOT_TOKEN }}
-          number: ${{needs.preview-context.outputs.pr_id}}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          number: ${{ needs.preview-context.outputs.pr_id }}
           body: ${{ steps.report.outputs.comment }}
           body-include: '<!-- AUTO_PREVIEW_HOOK -->'
