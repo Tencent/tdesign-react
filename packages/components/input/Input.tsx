@@ -131,10 +131,11 @@ const Input = forwardRefWithStatics(
 
     // 组件内部 input 原生控件是否处于 readonly 状态，当整个组件 readonly 时，或者处于不可输入时
     const isInnerInputReadonly = readOnlyProp || !allowInput;
-    const isValueEnabled = value && !disabled;
     const alwaysShowClearIcon = inputConfig?.clearTrigger === 'always';
     const isShowClearIcon =
-      (((clearable && isValueEnabled) || showClearIconOnEmpty) && isHover) || (isValueEnabled && alwaysShowClearIcon);
+      !disabled &&
+      !readOnlyProp &&
+      ((isHover && (showClearIconOnEmpty || (clearable && value))) || (alwaysShowClearIcon && value));
 
     const prefixIconContent = renderIcon(classPrefix, 'prefix', parseTNode(prefixIcon));
     let suffixIconNew = suffixIcon;
@@ -267,6 +268,13 @@ const Input = forwardRefWithStatics(
         onMouseLeave={handleMouseLeave}
         onWheel={(e) => onWheel?.({ e })}
         onClick={(e) => {
+          /* 已主动聚焦 input，避免外层 label 再派发一次点击。
+             保留自定义前后缀中链接、按钮等交互元素的默认行为。 */
+          const target = e.target as Element;
+          const label = target.closest('a[href],button,input,select,textarea,label');
+          if (label instanceof HTMLLabelElement && label.control === inputRef.current) {
+            e.preventDefault();
+          }
           inputRef.current?.focus();
           onClick?.({ e });
         }}
@@ -389,12 +397,12 @@ const Input = forwardRefWithStatics(
     }
 
     function handleMouseEnter(e: React.MouseEvent<HTMLDivElement>) {
-      !readOnly && toggleIsHover(true);
+      toggleIsHover(true);
       onMouseenter?.({ e });
     }
 
     function handleMouseLeave(e: React.MouseEvent<HTMLDivElement>) {
-      !readOnly && toggleIsHover(false);
+      toggleIsHover(false);
       onMouseleave?.({ e });
     }
 

@@ -74,7 +74,7 @@ export default function CustomDrag() {
       <Upload
         ref={uploadDom}
         files={files}
-        action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+        action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
         draggable
         theme="custom"
         dragContent={customDraggerRender}

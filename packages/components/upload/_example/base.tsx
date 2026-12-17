@@ -190,7 +190,7 @@ export default function UploadExample() {
             console.log(val, ctx);
             setFiles1(val);
           }}
-          action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+          action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
           placeholder={multiple ? '文件数量不超过 5 个' : '要求文件大小在 1M 以内'}
           multiple={multiple}
           autoUpload={autoUpload}
@@ -220,7 +220,7 @@ export default function UploadExample() {
           isBatchUpload={isBatchUpload}
           triggerButtonProps={{ theme: 'primary', variant: 'base' }}
           placeholder="这是一段没有文件时的占位文本"
-          action="//service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+          action="//1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
           style={{ marginLeft: '40px' }}
           onFail={handleFail}
         ></Upload>
@@ -237,7 +237,7 @@ export default function UploadExample() {
           isBatchUpload={isBatchUpload}
           formatResponse={formatResponse}
           placeholder="文件上传失败示例"
-          action="//service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+          action="//1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
           style={{ marginLeft: '60px' }}
           // fileListDisplay={fileListDisplay}
           onFail={handleFail}
