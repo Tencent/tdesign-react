@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { fireEvent, mockTimeout, render, vi } from '@test/utils';
+import { fireEvent, mockTimeout, render, vi } from '@tdesign/internal-tests';
 import userEvent from '@testing-library/user-event';
 
 import { ConfigContext } from '../../config-provider';

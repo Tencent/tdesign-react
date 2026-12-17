@@ -14,5 +14,9 @@ temp*
 static/
 packages/common
 packages/ai-core
+packages/**/_usage
+packages/**/_example-js
+packages/**/site
+**/coverage
 site/engineering/static
 packages/components/**/type.ts 

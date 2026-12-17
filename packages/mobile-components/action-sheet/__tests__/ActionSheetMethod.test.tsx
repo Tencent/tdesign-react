@@ -1,4 +1,4 @@
-import { act, afterEach, describe, expect, it } from '@test/utils';
+import { act, afterEach, describe, expect, it } from '@tdesign/internal-tests';
 
 import { close, show } from '../ActionSheetMethod';
 

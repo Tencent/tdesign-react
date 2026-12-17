@@ -14,6 +14,7 @@
     ],
     "importHelpers": true,
     "allowSyntheticDefaultImports": true,
+    "allowImportingTsExtensions": true,
     "paths": {
       "tdesign-react": [
         "./packages/components"
@@ -39,8 +40,11 @@
       "@tdesign-react/chat/*": [
         "./packages/pro-components/chat/*"
       ],
-      "@test/utils": [
-        "./test/utils"
+      "@tdesign/internal-tests": [
+        "./internal/tests/index.ts"
+      ],
+      "@tdesign/internal-utils": [
+        "./internal/utils/index.ts"
       ],
       "@common/*": [
         "./packages/common/*"
@@ -64,12 +68,17 @@
     "./packages/pro-components",
     "./packages/mobile-components",
     "./globals.d.ts",
-    "./test/config/index.d.ts",
-    "**/**/__tests__/*"
+    "./internal/tests",
+    "./internal/utils"
   ],
   "exclude": [
+    "**/__tests__/**",
+    "**/_example/**",
+    "**/_example-js/**",
     "**/*.jsx",
     "**/**/_usage/*",
+    "packages/ai-core",
+    "packages/common",
     "node_modules",
     "dist",
     "lib",

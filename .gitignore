@@ -6,6 +6,8 @@ robotMsg.json
 
 # node modules
 node_modules
+.pnpm-store
+.eslintcache
 
 # bundle files
 es/
@@ -18,10 +20,6 @@ dist/
 coverage
 cypress-coverage
 cy-report
-test/scripts/cypress/screenshots
-test/scripts/cypress/videos
-test/scripts/cypress/results
-test/scripts/cypress/support
 results/
 
 # site files

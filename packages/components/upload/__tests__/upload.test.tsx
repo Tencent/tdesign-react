@@ -7,7 +7,7 @@ import {
   simulateDragFileChange,
   simulateFileChange,
   vi,
-} from '@test/utils';
+} from '@tdesign/internal-tests';
 
 import { Upload } from '..';
 import { getUploadServer } from './request';
@@ -993,7 +993,7 @@ describe('Upload', () => {
       const { container } = render(
         <Upload
           files={files}
-          action="//service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+          action="//1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
           theme="image"
           accept="image/*"
           imageProps={{

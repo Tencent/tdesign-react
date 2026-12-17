@@ -1,5 +1,5 @@
 import React from 'react';
-import { beforeEach, describe, expect, it, vi } from '@test/utils';
+import { beforeEach, describe, expect, it, vi } from '@tdesign/internal-tests';
 import { fireEvent, render } from '@testing-library/react';
 
 const defaultProps = {

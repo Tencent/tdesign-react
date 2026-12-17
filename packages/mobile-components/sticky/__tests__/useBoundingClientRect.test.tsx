@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, renderHook, vi } from '@test/utils';
+import { beforeEach, describe, expect, it, renderHook, vi } from '@tdesign/internal-tests';
 
 import useBoundingClientRect from '../hooks/useBoundingClientRect';
 

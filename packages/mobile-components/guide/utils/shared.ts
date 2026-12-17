@@ -1,7 +1,7 @@
 const trim = (str: string): string => (str || '').replace(/^[\s\uFEFF]+|[\s\uFEFF]+$/g, '');
 
 export const getSSRAttach = () => {
-  if (process.env.NODE_ENV === 'test-snap') return 'body';
+  if (process.env.TEST_TARGET === 'snap') return 'body';
 };
 
 export function stopPropagation(event: Event) {

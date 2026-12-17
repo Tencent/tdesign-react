@@ -1,7 +1,7 @@
 import React from 'react';
 import dayjs from 'dayjs';
 import { BrowseIcon, LockOnIcon } from 'tdesign-icons-react';
-import { fireEvent, mockResizeObserver, render, vi, waitFor } from '@test/utils';
+import { fireEvent, mockResizeObserver, render, vi, waitFor } from '@tdesign/internal-tests';
 
 import DatePicker from '..';
 

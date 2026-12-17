@@ -657,7 +657,7 @@ module.exports = {
       const panelList = [{ label: 'upload', value: 'upload' }];
     `,
     usageStr: `
-      const defaultProps = { action: 'https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo' };
+      const defaultProps = { action: 'https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo' };
       useEffect(() => {
         setRenderComp(<Upload {...defaultProps} {...changedProps} />);
       }, [changedProps]);

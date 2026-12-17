@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { act, fireEvent, render } from '@test/utils';
+import { act, fireEvent, render } from '@tdesign/internal-tests';
 
 import Popup from '../Popup';
 

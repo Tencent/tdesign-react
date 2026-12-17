@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, afterEach, beforeEach, describe, expect, fireEvent, it, render, vi } from '@test/utils';
+import { act, afterEach, beforeEach, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-tests';
 
 import { NoticeBar } from '../index';
 
