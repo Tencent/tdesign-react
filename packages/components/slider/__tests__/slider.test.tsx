@@ -60,6 +60,21 @@ describe('Slider', () => {
       expect(View(['']).querySelectorAll('.t-slider__mark')).toHaveLength(1);
     });
 
+    test('marks[object] ignores non-finite keys', () => {
+      const marks = {
+        50: 'Middle',
+        invalid: 'Invalid mark',
+        Infinity: 'Infinite mark',
+        '-Infinity': 'Negative infinite mark',
+      };
+      const { container } = render(<Slider marks={marks} />);
+
+      const markLabels = container.querySelectorAll('.t-slider__mark-text');
+      expect(markLabels).toHaveLength(1);
+      expect(markLabels[0]).toHaveTextContent('Middle');
+      expect(container.querySelectorAll('.t-slider__stop')).toHaveLength(1);
+    });
+
     test('label[string]', async () => {
       const SliderView = () => {
         const [value, setValue] = useState(10);

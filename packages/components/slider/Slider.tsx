@@ -96,7 +96,7 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>((originalProps, ref
       const result = [];
       Object.keys(marks).forEach((key) => {
         const numberKey = Number(key);
-        if (typeof numberKey !== 'number') {
+        if (!Number.isFinite(numberKey)) {
           console.warn('The props "marks" key only support number!');
         } else {
           result.push({
