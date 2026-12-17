@@ -7,6 +7,13 @@ import type { TdDividerProps } from '../type';
 
 describe('Divider', () => {
   describe('props', () => {
+    test('forwards ref to the divider element', () => {
+      const ref = React.createRef<HTMLDivElement>();
+      const { container } = render(<Divider ref={ref} />);
+
+      expect(ref.current).toBe(container.firstElementChild);
+    });
+
     (['left', 'right', 'center'] as TdDividerProps['align'][]).forEach((item) => {
       test(`align[${item}]`, () => {
         const { container } = render(<Divider align={item}>Text</Divider>);
@@ -57,6 +64,11 @@ describe('Divider', () => {
       expect(nodeContainer).toMatchSnapshot();
     });
 
+    test.each(['horizontal', 'vertical'] as const)('applies numeric zero spacing for %s dividers', (layout) => {
+      const { container } = render(<Divider layout={layout} size={0} />);
+      expect(container.firstElementChild).toHaveStyle({ margin: '0px' });
+    });
+
     test('size', () => {
       const text = '腾讯中content';
       const { container: numberHorizontalContainer } = render(<Divider content={text} size={20}></Divider>);
@@ -71,6 +83,23 @@ describe('Divider', () => {
       expect(numberVerticalContainer.querySelector('.t-divider')).toHaveStyle({
         margin: '0 20px',
       });
+    });
+  });
+
+  describe('scenarios', () => {
+    test('preserves custom margins on mount and when size changes', () => {
+      const { container, rerender } = render(<Divider size={16} style={{ marginTop: 12, margin: '4px' }} />);
+      const divider = container.querySelector('div');
+      expect(divider).toHaveStyle({ marginTop: '12px', marginBottom: '4px' });
+
+      const style = { marginLeft: 12, marginBlockStart: 16 };
+      rerender(<Divider style={style} />);
+      rerender(<Divider size={0} style={style} />);
+      expect(divider).toHaveStyle({ marginLeft: '12px', marginBottom: '0px' });
+      expect(Array.from(divider.style).at(-1)).toBe('margin-block-start');
+
+      rerender(<Divider style={style} />);
+      expect(divider).toHaveStyle({ marginLeft: '12px' });
     });
   });
 });
