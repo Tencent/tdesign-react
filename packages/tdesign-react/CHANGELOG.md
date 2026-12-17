@@ -5,6 +5,35 @@ toc: false
 spline: explain
 ---
 
+## 🌈 1.19.1 `2026-12-17`
+
+### 🐞 Bug Fixes
+
+- `Collapse`: 修复受控模式下 `value` 为 0 的面板无法展开的问题 @lanqing431 ([#4530](https://github.com/Tencent/tdesign-react/pull/4530))
+- `Divider`: 修复 `size={0}` 不生效，并在动态切换 `size` 时自定义边距丢失的问题 @RylanBot @lanqing431 ([#4535](https://github.com/Tencent/tdesign-react/pull/4535))
+- `FormList`: 
+  - 修复挂载时调用 `add` 导致默认值丢失的问题 @RylanBot ([#4510](https://github.com/Tencent/tdesign-react/pull/4510))
+  - 修复替换列表项时，子组件回填值被覆盖的问题 @RylanBot ([#4510](https://github.com/Tencent/tdesign-react/pull/4510))
+- `Input`: 修复在 `readOnly` 或 `disabled` 状态下仍可通过 `clearable` 按钮清空输入的问题 @luo6667 ([#4543](https://github.com/Tencent/tdesign-react/pull/4543))
+- `RadioGroup`: 
+  - 修复键盘选择时丢失字符串值中的单引号、将布尔值 `false` 回传为字符串的问题 @lanqing431 ([#4531](https://github.com/Tencent/tdesign-react/pull/4531))
+  - 修复 `readOnly` 时仍可通过键盘切换选项或取消选中并触发 `onChange` 的问题 @RylanBot @lanqing431 ([#4531](https://github.com/Tencent/tdesign-react/pull/4531))
+- `Select`: 
+  - 修复开启 `multiple` 和 `filterable` 时，切换搜索关键词后全选异常的问题 @RylanBot ([#4419](https://github.com/Tencent/tdesign-react/pull/4419))
+  - 修复键盘导航遇到连续禁用项时，仍能高亮禁用项并通过 Enter 选中的问题 @lanqing431 ([#4534](https://github.com/Tencent/tdesign-react/pull/4534))
+  - 修复嵌套 `keys.value` 取值错误和空值多选时 Enter 报错的问题 @RylanBot @lanqing431 ([#4534](https://github.com/Tencent/tdesign-react/pull/4534))
+  - 修复组件被原生 `label` 包裹时，点击下拉图标，弹层打开后立即关闭的问题 @RylanBot ([#4536](https://github.com/Tencent/tdesign-react/pull/4536))
+- `Slider`: 
+  - 修复 `disabled` 时仍能通过点击刻度修改数值的问题 @lanqing431 ([#4528](https://github.com/Tencent/tdesign-react/pull/4528))
+  - 修复 `marks` 为对象时，键转换为 NaN 或无穷大后仍会渲染无效刻度的问题 @lanqing431 ([#4532](https://github.com/Tencent/tdesign-react/pull/4532))
+- `Table`: 
+  - 修复开启虚拟滚动时，列头筛选浮层错位或点击无响应的问题 @RylanBot ([#4421](https://github.com/Tencent/tdesign-react/pull/4421))
+  - 修复使用 `columns.colspan` 合并表头并设置固定列时，固定列定位异常的问题 @RylanBot ([#4516](https://github.com/Tencent/tdesign-react/pull/4516))
+  - 修复开启虚拟滚动或吸顶、吸底的表格时，更新 `data` 或 `columns` 导致的内存泄漏问题 @kairyou ([#4537](https://github.com/Tencent/tdesign-react/pull/4537))
+  - 修复选中背景使用透明主题色时，固定列透出滚动内容的问题 @remeovo ([common#2807](https://github.com/Tencent/tdesign-common/pull/2807))
+  - 修复表格在弹窗等动画容器内打开或容器尺寸变化后，固定列错位的问题 @cdevq ([#4552](https://github.com/Tencent/tdesign-react/pull/4552))
+- `Transfer`: 修复受控时，`onCheckedChange` 回调中的 `sourceChecked` 或 `targetChecked` 未同步为最新勾选值的问题 @lanqing431 ([#4527](https://github.com/Tencent/tdesign-react/pull/4527))
+
 ## 🌈 1.19.0 `2026-11-26`
 
 ### 🚀 Features
