@@ -2,7 +2,7 @@ import React from 'react';
 import glob from 'glob';
 import MockDate from 'mockdate';
 import { vi } from 'vitest';
-import { render } from '@tdesign/internal-tests';
+import { normalizeIconMaskIds, render } from '@tdesign/internal-tests';
 import { getWorkspaceRoot, joinWorkspaceRoot } from '@tdesign/internal-utils';
 
 import { IGNORE_ASYNC_EXAMPLE_LIST } from './ssr.test';
@@ -34,33 +34,6 @@ class ResizeObserver {
   disconnect() {
     return this;
   }
-}
-
-function normalizeIconMaskIds(container) {
-  const instanceIndexes = new Map();
-  const maskIdReplacements = new Map();
-
-  container.querySelectorAll('mask[id*="-instance-"][id*="-overlap-"]').forEach((mask) => {
-    const matched = /^(t-icon-.+)-instance-([a-zA-Z0-9_]+)(-overlap-.+)$/.exec(mask.id);
-    if (!matched) return;
-
-    const instanceKey = `${matched[1]}-instance-${matched[2]}`;
-    if (!instanceIndexes.has(instanceKey)) {
-      instanceIndexes.set(instanceKey, instanceIndexes.size);
-    }
-
-    const normalizedId = `${matched[1]}-instance-snapshot${instanceIndexes.get(instanceKey)}${matched[3]}`;
-    maskIdReplacements.set(mask.id, normalizedId);
-    mask.id = normalizedId;
-  });
-
-  container.querySelectorAll('[mask]').forEach((element) => {
-    const maskReference = /^url\(#(.+)\)$/.exec(element.getAttribute('mask') || '');
-    const normalizedId = maskReference && maskIdReplacements.get(maskReference[1]);
-    if (normalizedId) {
-      element.setAttribute('mask', `url(#${normalizedId})`);
-    }
-  });
 }
 
 function runTest() {

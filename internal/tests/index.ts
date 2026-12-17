@@ -9,6 +9,38 @@ export * from 'vitest';
 
 export const userEvent = _userEvent;
 
+/**
+ * React.useId() 的结果受前序用例影响，
+ * 按当前快照中图标的出现顺序统一替换遮罩 ID 和引用。
+ */
+export function normalizeIconMaskIds(container: ParentNode) {
+  const instanceIndexes = new Map<string, number>();
+  const maskIdReplacements = new Map<string, string>();
+
+  container.querySelectorAll('mask[id*="-instance-"][id*="-overlap-"]').forEach((mask) => {
+    const matched = /^(t-icon-.+)-instance-([a-zA-Z0-9_]+)(-overlap-.+)$/.exec(mask.id);
+    if (!matched) return;
+
+    const [, icon, instanceId, suffix] = matched;
+    const instanceKey = `${icon}-instance-${instanceId}`;
+    if (!instanceIndexes.has(instanceKey)) {
+      instanceIndexes.set(instanceKey, instanceIndexes.size);
+    }
+
+    const normalizedId = `${icon}-instance-snapshot${instanceIndexes.get(instanceKey)}${suffix}`;
+    maskIdReplacements.set(mask.id, normalizedId);
+    mask.id = normalizedId;
+  });
+
+  container.querySelectorAll('[mask]').forEach((element) => {
+    const maskReference = /^url\(#(.+)\)$/.exec(element.getAttribute('mask') || '');
+    const normalizedId = maskReference && maskIdReplacements.get(maskReference[1]);
+    if (normalizedId) {
+      element.setAttribute('mask', `url(#${normalizedId})`);
+    }
+  });
+}
+
 // 延迟判断
 export function mockTimeout(callback, timeout = 300) {
   return new Promise((resolve) => {

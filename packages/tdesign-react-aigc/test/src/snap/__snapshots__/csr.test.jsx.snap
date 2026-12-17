@@ -1399,7 +1399,7 @@ exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_
                 <defs>
                   <mask
                     height="24"
-                    id="t-icon-internet-instance-r1-overlap-fill1"
+                    id="t-icon-internet-instance-snapshot0-overlap-fill1"
                     mask-type="luminance"
                     maskContentUnits="userSpaceOnUse"
                     maskUnits="userSpaceOnUse"
@@ -1436,7 +1436,7 @@ exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_
                   </mask>
                   <mask
                     height="24"
-                    id="t-icon-internet-instance-r1-overlap-fill2"
+                    id="t-icon-internet-instance-snapshot0-overlap-fill2"
                     mask-type="luminance"
                     maskContentUnits="userSpaceOnUse"
                     maskUnits="userSpaceOnUse"
@@ -1468,7 +1468,7 @@ exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_
                   </mask>
                   <mask
                     height="24"
-                    id="t-icon-internet-instance-r1-overlap-stroke1"
+                    id="t-icon-internet-instance-snapshot0-overlap-stroke1"
                     mask-type="luminance"
                     maskContentUnits="userSpaceOnUse"
                     maskUnits="userSpaceOnUse"
@@ -1499,18 +1499,18 @@ exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_
                     d="M12 2C6.47715 2 2 6.47715 2 12C2 17.5229 6.47715 22 12 22C17.5228 22 22 17.5229 22 12C22 6.47715 17.5228 2 12 2Z"
                     fill="transparent"
                     id="fill1"
-                    mask="url(#t-icon-internet-instance-r1-overlap-fill1)"
+                    mask="url(#t-icon-internet-instance-snapshot0-overlap-fill1)"
                   />
                   <path
                     d="M11.4987 21.9877C11.6646 21.9959 11.8315 22 11.9994 22C12.1673 22 12.3342 21.9959 12.5 21.9877C17.113 16.2216 17.1129 7.77835 12.4999 2.01231C12.3341 2.00414 12.1672 2 11.9994 2C11.8315 2 11.6646 2.00414 11.4988 2.01231C6.88584 7.77835 6.88581 16.2216 11.4987 21.9877Z"
                     fill="transparent"
                     id="fill2"
-                    mask="url(#t-icon-internet-instance-r1-overlap-fill2)"
+                    mask="url(#t-icon-internet-instance-snapshot0-overlap-fill2)"
                   />
                   <path
                     d="M3 12H21M2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5229 17.5228 22 12 22C6.47715 22 2 17.5229 2 12Z"
                     id="stroke1"
-                    mask="url(#t-icon-internet-instance-r1-overlap-stroke1)"
+                    mask="url(#t-icon-internet-instance-snapshot0-overlap-stroke1)"
                     stroke="currentColor"
                     stroke-linecap="square"
                     stroke-width="2"
@@ -1677,7 +1677,7 @@ exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_
                 <defs>
                   <mask
                     height="24"
-                    id="t-icon-transform-1-instance-r3-overlap-fill2"
+                    id="t-icon-transform-1-instance-snapshot0-overlap-fill2"
                     mask-type="luminance"
                     maskContentUnits="userSpaceOnUse"
                     maskUnits="userSpaceOnUse"
@@ -1705,7 +1705,7 @@ exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_
                 >
                   <g
                     id="fill2"
-                    mask="url(#t-icon-transform-1-instance-r3-overlap-fill2)"
+                    mask="url(#t-icon-transform-1-instance-snapshot0-overlap-fill2)"
                   >
                     <path
                       d="M21 7H17V3H21V7Z"
@@ -1757,7 +1757,7 @@ exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_
                 <defs>
                   <mask
                     height="24"
-                    id="t-icon-filter-3-instance-r4-overlap-fill1"
+                    id="t-icon-filter-3-instance-snapshot1-overlap-fill1"
                     mask-type="luminance"
                     maskContentUnits="userSpaceOnUse"
                     maskUnits="userSpaceOnUse"
@@ -1787,7 +1787,7 @@ exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_
                     d="M12 3L14.7365 9.2635L21 12L14.7365 14.7365L12 21L9.2635 14.7365L3 12L9.2635 9.2635L12 3Z"
                     fill="transparent"
                     id="fill1"
-                    mask="url(#t-icon-filter-3-instance-r4-overlap-fill1)"
+                    mask="url(#t-icon-filter-3-instance-snapshot1-overlap-fill1)"
                   />
                   <path
                     d="M12 3L14.7365 9.2635L21 12L14.7365 14.7365L12 21L9.2635 14.7365L3 12L9.2635 9.2635L12 3Z"
@@ -3656,7 +3656,7 @@ exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_exam
                 <defs>
                   <mask
                     height="24"
-                    id="t-icon-internet-instance-ra-overlap-fill1"
+                    id="t-icon-internet-instance-snapshot0-overlap-fill1"
                     mask-type="luminance"
                     maskContentUnits="userSpaceOnUse"
                     maskUnits="userSpaceOnUse"
@@ -3693,7 +3693,7 @@ exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_exam
                   </mask>
                   <mask
                     height="24"
-                    id="t-icon-internet-instance-ra-overlap-fill2"
+                    id="t-icon-internet-instance-snapshot0-overlap-fill2"
                     mask-type="luminance"
                     maskContentUnits="userSpaceOnUse"
                     maskUnits="userSpaceOnUse"
@@ -3725,7 +3725,7 @@ exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_exam
                   </mask>
                   <mask
                     height="24"
-                    id="t-icon-internet-instance-ra-overlap-stroke1"
+                    id="t-icon-internet-instance-snapshot0-overlap-stroke1"
                     mask-type="luminance"
                     maskContentUnits="userSpaceOnUse"
                     maskUnits="userSpaceOnUse"
@@ -3756,18 +3756,18 @@ exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_exam
                     d="M12 2C6.47715 2 2 6.47715 2 12C2 17.5229 6.47715 22 12 22C17.5228 22 22 17.5229 22 12C22 6.47715 17.5228 2 12 2Z"
                     fill="transparent"
                     id="fill1"
-                    mask="url(#t-icon-internet-instance-ra-overlap-fill1)"
+                    mask="url(#t-icon-internet-instance-snapshot0-overlap-fill1)"
                   />
                   <path
                     d="M11.4987 21.9877C11.6646 21.9959 11.8315 22 11.9994 22C12.1673 22 12.3342 21.9959 12.5 21.9877C17.113 16.2216 17.1129 7.77835 12.4999 2.01231C12.3341 2.00414 12.1672 2 11.9994 2C11.8315 2 11.6646 2.00414 11.4988 2.01231C6.88584 7.77835 6.88581 16.2216 11.4987 21.9877Z"
                     fill="transparent"
                     id="fill2"
-                    mask="url(#t-icon-internet-instance-ra-overlap-fill2)"
+                    mask="url(#t-icon-internet-instance-snapshot0-overlap-fill2)"
                   />
                   <path
                     d="M3 12H21M2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5229 17.5228 22 12 22C6.47715 22 2 17.5229 2 12Z"
                     id="stroke1"
-                    mask="url(#t-icon-internet-instance-ra-overlap-stroke1)"
+                    mask="url(#t-icon-internet-instance-snapshot0-overlap-stroke1)"
                     stroke="currentColor"
                     stroke-linecap="square"
                     stroke-width="2"
@@ -4053,7 +4053,7 @@ exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_exam
                 <defs>
                   <mask
                     height="24"
-                    id="t-icon-transform-1-instance-rd-overlap-fill2"
+                    id="t-icon-transform-1-instance-snapshot0-overlap-fill2"
                     mask-type="luminance"
                     maskContentUnits="userSpaceOnUse"
                     maskUnits="userSpaceOnUse"
@@ -4081,7 +4081,7 @@ exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_exam
                 >
                   <g
                     id="fill2"
-                    mask="url(#t-icon-transform-1-instance-rd-overlap-fill2)"
+                    mask="url(#t-icon-transform-1-instance-snapshot0-overlap-fill2)"
                   >
                     <path
                       d="M21 7H17V3H21V7Z"
@@ -4133,7 +4133,7 @@ exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_exam
                 <defs>
                   <mask
                     height="24"
-                    id="t-icon-filter-3-instance-re-overlap-fill1"
+                    id="t-icon-filter-3-instance-snapshot1-overlap-fill1"
                     mask-type="luminance"
                     maskContentUnits="userSpaceOnUse"
                     maskUnits="userSpaceOnUse"
@@ -4163,7 +4163,7 @@ exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_exam
                     d="M12 3L14.7365 9.2635L21 12L14.7365 14.7365L12 21L9.2635 14.7365L3 12L9.2635 9.2635L12 3Z"
                     fill="transparent"
                     id="fill1"
-                    mask="url(#t-icon-filter-3-instance-re-overlap-fill1)"
+                    mask="url(#t-icon-filter-3-instance-snapshot1-overlap-fill1)"
                   />
                   <path
                     d="M12 3L14.7365 9.2635L21 12L14.7365 14.7365L12 21L9.2635 14.7365L3 12L9.2635 9.2635L12 3Z"
