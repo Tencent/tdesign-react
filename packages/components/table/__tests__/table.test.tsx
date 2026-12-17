@@ -3,7 +3,7 @@ import { act, createEvent, fireEvent, mockDelay, mockElementSizes, render, vi, w
 
 import { Table } from '..';
 
-import type { BaseTableProps, PrimaryTableProps } from '../interface';
+import type { BaseTableProps, PrimaryTableProps, PrimaryTableRef } from '../interface';
 import type { FilterType, FilterValue, PrimaryTableCol, TableRowData } from '../type';
 
 type TestTableRow = TableRowData & {
@@ -1005,6 +1005,260 @@ describe('Table', () => {
       } finally {
         resetElementMock();
       }
+    });
+
+    describe('fixed column position recalculation', () => {
+      const fixedData = [
+        {
+          id: 1,
+          name: 'Name',
+          status: 'Status',
+          detail: 'Detail',
+          action: 'Edit',
+        },
+      ];
+
+      const fixedColumns: PrimaryTableCol[] = [
+        { colKey: 'row-select', type: 'multiple', fixed: 'left', width: 46 },
+        { colKey: 'name', title: 'Name', fixed: 'left', width: 120 },
+        { colKey: 'status', title: 'Status', width: 200 },
+        { colKey: 'detail', title: 'Detail', fixed: 'right', width: 120 },
+        { colKey: 'action', title: 'Action', fixed: 'right', width: 80 },
+      ];
+
+      const createColumnWidthMock = (columnWidths: Record<string, number>) =>
+        mockElementSizes([
+          {
+            selector: '.t-table__content',
+            width: 300,
+            height: 200,
+            clientWidth: 300,
+            clientHeight: 200,
+            scrollWidth: 600,
+            scrollHeight: 200,
+          },
+          {
+            selector: 'th',
+            width: (element: HTMLElement) => columnWidths[element.dataset.colkey] ?? 100,
+            height: 40,
+          },
+          { selector: '*', width: 600, height: 200 },
+        ]);
+
+      const stubResizeObserver = () => {
+        const callbacks: ResizeObserverCallback[] = [];
+        const observe = vi.fn();
+        const unobserve = vi.fn();
+        const disconnect = vi.fn();
+        const constructorSpy = vi.fn(function ResizeObserverMock(cb: ResizeObserverCallback) {
+          callbacks.push(cb);
+          return {
+            observe,
+            unobserve,
+            disconnect,
+          };
+        });
+        vi.stubGlobal('ResizeObserver', constructorSpy);
+        return {
+          callbacks,
+          constructorSpy,
+          observe,
+          unobserve,
+          disconnect,
+        };
+      };
+
+      it('recalculates fixed column offsets on ancestor animationend with latest fixed state', async () => {
+        const columnWidths: Record<string, number> = {
+          'row-select': 32.8,
+          name: 85.6,
+          status: 142,
+          detail: 85.6,
+          action: 57,
+        };
+        const resetElementMock = createColumnWidthMock(columnWidths);
+        stubResizeObserver();
+
+        try {
+          const { container, getByTestId } = render(
+            <div>
+              <div data-testid="outside-node" />
+              <div data-testid="dialog-wrapper">
+                <Table rowKey="id" data={fixedData} columns={fixedColumns} tableLayout="fixed" />
+              </div>
+            </div>,
+          );
+
+          const getNameTh = () => container.querySelector('th[data-colkey="name"]') as HTMLElement;
+          const getDetailTh = () => container.querySelector('th[data-colkey="detail"]') as HTMLElement;
+          const getNameTd = () => container.querySelector('tbody tr td:nth-child(2)') as HTMLElement;
+
+          await waitFor(() => {
+            expect(getNameTh()).toHaveStyle({ left: '32.8px' });
+            expect(getNameTd()).toHaveStyle({ left: '32.8px' });
+            expect(getDetailTh()).toHaveStyle({ right: '57px' });
+          });
+
+          columnWidths['row-select'] = 46;
+          columnWidths.name = 120;
+          columnWidths.status = 200;
+          columnWidths.detail = 120;
+          columnWidths.action = 80;
+
+          // 非祖先节点的 animationend 不应触发重新计算
+          await act(async () => {
+            getByTestId('outside-node').dispatchEvent(new Event('animationend', { bubbles: true }));
+          });
+          expect(getNameTh()).toHaveStyle({ left: '32.8px' });
+          expect(getDetailTh()).toHaveStyle({ right: '57px' });
+
+          // 祖先容器动画结束（如 Dialog 缩放动画）后应使用最新的 isFixedColumn 重新计算偏移量
+          await act(async () => {
+            getByTestId('dialog-wrapper').dispatchEvent(new Event('animationend', { bubbles: true }));
+          });
+
+          await waitFor(() => {
+            expect(getNameTh()).toHaveStyle({ left: '46px' });
+            expect(getNameTd()).toHaveStyle({ left: '46px' });
+            expect(getDetailTh()).toHaveStyle({ right: '80px' });
+          });
+        } finally {
+          vi.unstubAllGlobals();
+          resetElementMock();
+        }
+      });
+
+      it('recalculates fixed column offsets on ResizeObserver without recreating observer', async () => {
+        const columnWidths: Record<string, number> = {
+          'row-select': 32.8,
+          name: 85.6,
+          status: 142,
+          detail: 85.6,
+          action: 57,
+        };
+        const resetElementMock = createColumnWidthMock(columnWidths);
+        const { callbacks, constructorSpy, observe, unobserve, disconnect } = stubResizeObserver();
+        const tableRef = React.createRef<PrimaryTableRef>();
+
+        try {
+          const { container, unmount } = render(
+            <Table ref={tableRef} rowKey="id" data={fixedData} columns={fixedColumns} tableLayout="fixed" />,
+          );
+
+          const cachedRefreshTable = tableRef.current.refreshTable;
+          const getNameTh = () => container.querySelector('th[data-colkey="name"]') as HTMLElement;
+          const getDetailTh = () => container.querySelector('th[data-colkey="detail"]') as HTMLElement;
+
+          await waitFor(() => {
+            expect(getNameTh()).toHaveStyle({ left: '32.8px' });
+            expect(getDetailTh()).toHaveStyle({ right: '57px' });
+          });
+
+          expect(constructorSpy).toHaveBeenCalledTimes(1);
+          expect(observe).toHaveBeenCalledTimes(1);
+          expect(callbacks).toHaveLength(1);
+
+          columnWidths['row-select'] = 46;
+          columnWidths.name = 120;
+          columnWidths.detail = 120;
+          columnWidths.action = 80;
+
+          await act(async () => {
+            callbacks[0]([], {} as ResizeObserver);
+          });
+
+          await waitFor(() => {
+            expect(getNameTh()).toHaveStyle({ left: '46px' });
+            expect(getDetailTh()).toHaveStyle({ right: '80px' });
+          });
+
+          // 更新固定列位置后不应重建 ResizeObserver，且缓存的 ref.refreshTable 保持稳定并使用最新状态
+          expect(constructorSpy).toHaveBeenCalledTimes(1);
+          expect(observe).toHaveBeenCalledTimes(1);
+          expect(tableRef.current.refreshTable).toBe(cachedRefreshTable);
+
+          columnWidths['row-select'] = 54;
+          columnWidths.action = 92;
+
+          await act(async () => {
+            cachedRefreshTable();
+          });
+
+          await waitFor(() => {
+            expect(getNameTh()).toHaveStyle({ left: '54px' });
+            expect(getDetailTh()).toHaveStyle({ right: '92px' });
+          });
+
+          unmount();
+          expect(unobserve).toHaveBeenCalledTimes(1);
+          expect(disconnect).toHaveBeenCalledTimes(1);
+        } finally {
+          vi.unstubAllGlobals();
+          resetElementMock();
+        }
+      });
+
+      it('recalculates fixed column offsets on window resize fallback with latest columns', async () => {
+        const columnWidths: Record<string, number> = {
+          'row-select': 46,
+          name: 120,
+          status: 100,
+          detail: 200,
+        };
+        const resetElementMock = createColumnWidthMock(columnWidths);
+        vi.stubGlobal('ResizeObserver', undefined);
+
+        const initialColumns: PrimaryTableCol[] = [
+          { colKey: 'row-select', type: 'multiple', fixed: 'left', width: 46 },
+          { colKey: 'name', title: 'Name', fixed: 'left', width: 120 },
+          { colKey: 'status', title: 'Status', width: 100 },
+          { colKey: 'detail', title: 'Detail', width: 200 },
+        ];
+        const updatedColumns: PrimaryTableCol[] = [
+          { colKey: 'row-select', type: 'multiple', fixed: 'left', width: 46 },
+          { colKey: 'name', title: 'Name', fixed: 'left', width: 120 },
+          { colKey: 'status', title: 'Status', fixed: 'left', width: 100 },
+          { colKey: 'detail', title: 'Detail', width: 200 },
+        ];
+
+        try {
+          const { container, rerender } = render(
+            <Table rowKey="id" data={fixedData} columns={initialColumns} tableLayout="fixed" />,
+          );
+
+          const getNameTh = () => container.querySelector('th[data-colkey="name"]') as HTMLElement;
+          const getStatusTh = () => container.querySelector('th[data-colkey="status"]') as HTMLElement;
+
+          await waitFor(() => {
+            expect(getNameTh()).toHaveStyle({ left: '46px' });
+          });
+
+          rerender(<Table rowKey="id" data={fixedData} columns={updatedColumns} tableLayout="fixed" />);
+
+          await waitFor(() => {
+            expect(getStatusTh()).toHaveStyle({ left: '166px' });
+            expect(getStatusTh()).toHaveClass('t-table__cell--fixed-left-last');
+            expect(getNameTh()).not.toHaveClass('t-table__cell--fixed-left-last');
+          });
+
+          columnWidths['row-select'] = 60;
+          columnWidths.name = 140;
+
+          await act(async () => {
+            window.dispatchEvent(new Event('resize'));
+          });
+
+          await waitFor(() => {
+            expect(getNameTh()).toHaveStyle({ left: '60px' });
+            expect(getStatusTh()).toHaveStyle({ left: '200px' });
+            expect(getStatusTh()).toHaveClass('t-table__cell--fixed-left-last');
+            expect(getNameTh()).not.toHaveClass('t-table__cell--fixed-left-last');
+          });
+        } finally {
+          vi.unstubAllGlobals();
+          resetElementMock();
+        }
+      });
     });
 
     describe('columns[row-select] with selectedRowKeys state', () => {
