@@ -1,6 +1,6 @@
 import { execaCommand } from 'execa';
 
-import { getWorkspaceRoot } from './paths';
+import { getWorkspaceRoot } from './paths.ts';
 
 import type { Options } from 'execa';
 
