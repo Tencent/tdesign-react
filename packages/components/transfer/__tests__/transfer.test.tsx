@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { fireEvent, render, waitFor } from '@tdesign/internal-tests';
+import { fireEvent, render, vi, waitFor } from '@tdesign/internal-tests';
 
 import Tree from '../../tree';
 import Transfer from '../index';
@@ -55,6 +55,45 @@ describe('Transfer', () => {
       expect(getByText('点击test0')).toBeInTheDocument();
       expect(getByText('点击test1')).toBeInTheDocument();
     });
+  });
+
+  describe('events', () => {
+    test.each([
+      {
+        type: 'source',
+        initialChecked: ['target'],
+        label: 'Selectable source',
+        checked: ['source', 'target'],
+      },
+      {
+        type: 'target',
+        initialChecked: ['source'],
+        label: 'Selectable target',
+        checked: ['target', 'source'],
+      },
+    ])(
+      'onCheckedChange reports updated checked values for the $type list',
+      ({ type, initialChecked, label, checked }) => {
+        const onCheckedChange = vi.fn();
+        const data = [
+          { value: 'source', label: 'Selectable source' },
+          { value: 'target', label: 'Selectable target' },
+        ];
+        const { getByText } = render(
+          <Transfer data={data} value={['target']} checked={initialChecked} onCheckedChange={onCheckedChange} />,
+        );
+
+        fireEvent.click(getByText(label));
+
+        expect(onCheckedChange).toHaveBeenCalledTimes(1);
+        expect(onCheckedChange).toHaveBeenLastCalledWith({
+          type,
+          checked,
+          sourceChecked: ['source'],
+          targetChecked: ['target'],
+        });
+      },
+    );
   });
 
   describe('scenarios', () => {
