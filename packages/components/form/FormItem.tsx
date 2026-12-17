@@ -134,6 +134,7 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
   const [needResetField, setNeedResetField] = useState(false);
   const [formValue, setFormValue] = useState(defaultInitialData);
 
+  const registered = useRef(false);
   const formItemRef = useRef<FormItemInstance>(null); // 当前 formItem 实例
   const formItemElementRef = useRef<HTMLDivElement>(null);
   const innerFormItemsRef = useRef([]);
@@ -146,6 +147,11 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
     .concat(isSameForm ? formListName : undefined, name)
     .filter((item) => item !== undefined)
     .toString(); // 转化 name
+
+  const isFormList = formListName && isSameForm;
+
+  // 子控件的挂载 effect 可能先于字段注册回填，此时 valueRef 已更新，formValue 仍是旧值
+  const hasPendingListChange = () => isFormList && shouldEmitChangeRef.current && !isEqual(valueRef.current, formValue);
 
   const errorMessages = useMemo(() => errorMessage ?? globalFormConfig.errorMessage, [errorMessage, globalFormConfig]);
 
@@ -430,23 +436,24 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
   useEffect(() => {
     if (typeof name === 'undefined') return;
 
-    const isFormList = formListName && isSameForm;
     const mapRef = isFormList ? formListMapRef : formMapRef;
     if (!mapRef?.current) return;
     const floatingFormData = floatingFormDataRef?.current;
 
     // 注册实例
     mapRef.current.set(fullPath, formItemRef);
+    registered.current = true;
 
-    // 初始化，避免跨 remount 场景下会残留上一次的 true
-    shouldValidate.current = false;
-    shouldEmitChangeRef.current = false;
-
-    set(form?.store, fullPath, defaultInitialData);
-    valueRef.current = defaultInitialData;
-    setFormValue(defaultInitialData);
+    if (!hasPendingListChange()) {
+      shouldValidate.current = false;
+      shouldEmitChangeRef.current = false;
+      set(form?.store, fullPath, defaultInitialData);
+      valueRef.current = defaultInitialData;
+      setFormValue(defaultInitialData);
+    }
 
     return () => {
+      registered.current = false;
       if (floatingFormData) {
         unset(floatingFormData, fullPath);
       }
@@ -461,8 +468,8 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
     // value 变化通知 watch 事件
     form?.getInternalHooks?.(HOOK_MARK)?.notifyWatch?.(name);
 
-    // 控制是否需要校验
-    if (!shouldValidate.current) return;
+    // 子控件已回填但本次渲染仍是旧值，等新值渲染后再通知和校验。
+    if (!shouldValidate.current || hasPendingListChange()) return;
 
     if (typeof name !== 'undefined' && shouldEmitChangeRef.current) {
       const fieldValue = calcFieldValue(fullPath, formValue);
@@ -561,7 +568,10 @@ const FormItem = forwardRef<FormItemInstance, FormItemProps>((originalProps, ref
               [ctrlKey]: formValue,
               onChange: (value: any, ...args: any[]) => {
                 const newValue = valueFormat ? valueFormat(value) : value;
-                updateFormValue(newValue, true, true);
+                // 仅忽略字段注册前的 Input 初始长度修正，控件单独重挂载时仍需通知。
+                if (!isFormList || registered.current || args[0]?.trigger !== 'initial') {
+                  updateFormValue(newValue, true, true);
+                }
                 childProps?.onChange?.call?.(null, value, ...args);
               },
               onBlur: (value: any, ...args: any[]) => {
