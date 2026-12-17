@@ -149,13 +149,15 @@ AIGC/Chat 组件有独立的开发规范，详见：
 |------|------|
 | `pnpm install` | 安装依赖 |
 | `pnpm run init` | 初始化 git submodule |
-| `pnpm dev:web` | 启动基础组件站点开发 |
-| `pnpm dev:mobile` | 启动移动端组件站点开发 |
-| `pnpm dev:chat` | 启动 Chat 组件站点开发 |
-| `pnpm build:web` | 构建基础组件（输出 es/esm/lib/cjs/dist） |
-| `pnpm build:mobile` | 构建移动端组件 |
-| `pnpm build:chat` | 构建 AIGC 组件 |
-| `pnpm test:web / test:mobile / test:chat` | 运行 Web / Mobile / Chat 测试 |
+| `pnpm dev:web` | 启动 Web 站点 |
+| `pnpm dev:mobile` | 启动 Mobile 站点 |
+| `pnpm dev:chat` | 启动 Chat 站点 |
+| `pnpm build:web` | 构建 Web 组件 |
+| `pnpm build:mobile` | 构建 Mobile 组件 |
+| `pnpm build:chat` | 构建 Chat 组件 |
+| `pnpm test:web` | 运行 Web 测试 |
+| `pnpm test:mobile` | 运行 Mobile 测试 |
+| `pnpm test:chat` | 运行 Chat 测试 |
 | `pnpm lint` | 代码检查 |
 
 ## 6. AI Coding 资源索引
