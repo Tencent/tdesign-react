@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
-import { act, createEvent, fireEvent, mockDelay, mockElementSizes, render, vi, waitFor } from '@tdesign/internal-tests';
+import {
+  act,
+  createEvent,
+  fireEvent,
+  mockDelay,
+  mockElementSizes,
+  mockResizeObserver,
+  render,
+  vi,
+  waitFor,
+} from '@tdesign/internal-tests';
 
 import { Table } from '..';
 
@@ -1003,6 +1013,81 @@ describe('Table', () => {
           expect(getStatusTh()).toHaveStyle({ left: '120px' });
         });
       } finally {
+        resetElementMock();
+      }
+    });
+
+    test('fixed columns recalculate offsets after ancestor animationend and ResizeObserver resize', async () => {
+      const columns: PrimaryTableCol[] = [
+        { colKey: 'row-select', type: 'multiple', fixed: 'left', width: 46 },
+        { colKey: 'name', title: 'Name', fixed: 'left', width: 120 },
+        { colKey: 'status', title: 'Status', width: 200 },
+        { colKey: 'detail', title: 'Detail', fixed: 'right', width: 120 },
+        { colKey: 'action', title: 'Action', fixed: 'right', width: 80 },
+      ];
+      const fixedData = [
+        {
+          id: 1,
+          name: 'Name',
+          status: 'Status',
+          detail: 'Detail',
+          action: 'Edit',
+        },
+      ];
+
+      let scale = 0.5;
+      const resetElementMock = mockElementSizes([
+        {
+          selector: '.t-table__content',
+          width: 300,
+          height: 200,
+          clientWidth: 300,
+          clientHeight: 200,
+          scrollWidth: 600,
+          scrollHeight: 200,
+        },
+        {
+          selector: 'th',
+          width: (element: HTMLElement) =>
+            (columns.find((col) => col.colKey === element.dataset.colkey).width as number) * scale,
+          height: 40,
+        },
+        { selector: '*', width: 600, height: 200 },
+      ]);
+      let onResize: () => void;
+      const restoreResizeObserver = mockResizeObserver(
+        {},
+        {
+          observe: (_element: HTMLElement, callback: () => void) => {
+            onResize = callback;
+          },
+        },
+      );
+      const { container, getByTestId, unmount } = render(
+        <div data-testid="dialog-wrapper">
+          <Table rowKey="id" data={fixedData} columns={columns} tableLayout="fixed" />
+        </div>,
+      );
+
+      try {
+        const expectOffsets = (left: string, right: string) =>
+          waitFor(() => {
+            expect(container.querySelector('th[data-colkey="name"]')).toHaveStyle({ left });
+            expect(container.querySelector('tbody tr td:nth-child(2)')).toHaveStyle({ left });
+            expect(container.querySelector('th[data-colkey="detail"]')).toHaveStyle({ right });
+          });
+        await expectOffsets('23px', '40px');
+
+        scale = 1;
+        fireEvent.animationEnd(getByTestId('dialog-wrapper'));
+        await expectOffsets('46px', '80px');
+
+        scale = 1.5;
+        act(() => onResize());
+        await expectOffsets('69px', '120px');
+      } finally {
+        unmount();
+        restoreResizeObserver();
         resetElementMock();
       }
     });

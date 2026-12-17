@@ -7,6 +7,7 @@ import { getIEVersion } from '@tdesign/common-js/utils/helper';
 import { off, on } from '../../_util/listener';
 import useDeepEffect from '../../hooks/useDeepEffect';
 import useLayoutEffect from '../../hooks/useLayoutEffect';
+import { usePersistFn } from '../../hooks/usePersistFn';
 import usePrevious from '../../hooks/usePrevious';
 import { resizeObserverElement } from '../utils';
 
@@ -529,7 +530,7 @@ export default function useFixed(
     ],
   );
 
-  const refreshTable = () => {
+  const refreshTable = usePersistFn(() => {
     updateThWidthListHandler();
     updateFixedHeader();
     updateTableWidth();
@@ -541,14 +542,13 @@ export default function useFixed(
         skipScrollLimit: true,
       });
     }
-  };
+  });
 
   useEffect(() => {
     if (!tableContentRef.current) return;
     // IE 11 以上使用 ResizeObserver
     return resizeObserverElement(tableContentRef.current, refreshTable);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [refreshTable]);
 
   useDeepEffect(() => {
     const scrollWidth = getScrollbarWidthWithCSS();
@@ -586,8 +586,7 @@ export default function useFixed(
     return () => {
       off(document, 'animationend', onAnimationEnd, { capture: true });
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [refreshTable]);
 
   const updateTableAfterColumnResize = () => {
     setLayoutId((id) => id + 1);
