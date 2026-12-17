@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, describe, expect, fireEvent, it, render, vi } from '@test/utils';
+import { act, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-tests';
 
 import Ellipsis from '../Ellipsis';
 import { TypographyText } from '../index';

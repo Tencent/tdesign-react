@@ -1,5 +1,13 @@
 import React from 'react';
-import { act, fireEvent, mockDelay, render, simulateInputChange, simulateKeydownEvent, vi } from '@test/utils';
+import {
+  act,
+  fireEvent,
+  mockDelay,
+  render,
+  simulateInputChange,
+  simulateKeydownEvent,
+  vi,
+} from '@tdesign/internal-tests';
 
 import { AutoComplete } from '..';
 

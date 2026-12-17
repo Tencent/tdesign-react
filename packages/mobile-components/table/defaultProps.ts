@@ -21,16 +21,16 @@ export const baseTableDefaultProps: TdBaseTableProps = {
 export const primaryTableDefaultProps: Pick<
   TdPrimaryTableProps,
   | 'columns'
-  | 'expandIcon'
   | 'defaultExpandedRowKeys'
+  | 'expandIcon'
   | 'multipleSort'
   | 'reserveSelectedRowOnPaginate'
   | 'defaultSelectedRowKeys'
   | 'showSortColumnBgColor'
 > = {
   columns: [],
-  expandIcon: true,
   defaultExpandedRowKeys: [],
+  expandIcon: true,
   multipleSort: false,
   reserveSelectedRowOnPaginate: true,
   defaultSelectedRowKeys: [],

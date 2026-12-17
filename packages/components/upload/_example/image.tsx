@@ -95,7 +95,7 @@ export default function UploadExample() {
             ref={uploadRef1}
             files={files1}
             onChange={setFiles1}
-            action="//service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+            action="//1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
             theme="image"
             tips="请选择单张图片文件上传（上传成功状态演示）"
             accept="image/*"
@@ -112,7 +112,7 @@ export default function UploadExample() {
           />
 
           <Upload
-            action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+            action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
             theme="image"
             tips="单张图片文件上传（上传失败状态演示）"
             accept="image/*"
@@ -124,7 +124,7 @@ export default function UploadExample() {
           ref={uploadRef2}
           files={files2}
           onChange={setFiles2}
-          action="//service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+          action="//1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
           theme="image"
           accept="image/*"
           disabled={disabled}
@@ -137,7 +137,7 @@ export default function UploadExample() {
           ref={uploadRef3}
           files={files3}
           onChange={setFiles3}
-          action="//service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+          action="//1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
           theme="image"
           tips="允许选择多张图片文件上传，最多只能上传 3 张图片"
           accept="image/*"

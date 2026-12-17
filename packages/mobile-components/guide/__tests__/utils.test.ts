@@ -284,16 +284,16 @@ describe('shared utils', () => {
   });
 
   describe('getSSRAttach', () => {
-    it('should return body in test-snap environment', async () => {
-      const originalEnv = process.env.NODE_ENV;
-      process.env.NODE_ENV = 'test-snap';
+    it('should return body in snap environment', async () => {
+      const originalEnv = process.env.TEST_TARGET;
+      process.env.TEST_TARGET = 'snap';
 
       // Dynamic import to force re-evaluation with new env
       const module = await import('../utils/shared');
       const result = module.getSSRAttach();
       expect(result).toBe('body');
 
-      process.env.NODE_ENV = originalEnv;
+      process.env.TEST_TARGET = originalEnv;
     });
   });
 

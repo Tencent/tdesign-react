@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { act, fireEvent, mockDelay, mockElementSizes, render, vi } from '@test/utils';
+import { act, fireEvent, mockDelay, mockElementSizes, render, vi } from '@tdesign/internal-tests';
 
 import { EnhancedTable } from '..';
 

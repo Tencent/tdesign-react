@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { act, fireEvent, mockDelay, mockTimeout, render, vi, waitFor } from '@test/utils';
+import { act, fireEvent, mockDelay, mockTimeout, render, vi, waitFor } from '@tdesign/internal-tests';
 
 import Input from '../../input';
 import Popup from '../Popup';

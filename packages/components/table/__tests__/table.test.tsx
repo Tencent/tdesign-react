@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
-import { act, createEvent, fireEvent, mockDelay, mockElementSizes, render, vi, waitFor } from '@test/utils';
+import {
+  act,
+  createEvent,
+  fireEvent,
+  mockDelay,
+  mockElementSizes,
+  mockResizeObserver,
+  render,
+  vi,
+  waitFor,
+} from '@tdesign/internal-tests';
 
 import { Table } from '..';
 
@@ -1007,6 +1017,81 @@ describe('Table', () => {
       }
     });
 
+    test('fixed columns recalculate offsets after ancestor animationend and ResizeObserver resize', async () => {
+      const columns: PrimaryTableCol[] = [
+        { colKey: 'row-select', type: 'multiple', fixed: 'left', width: 46 },
+        { colKey: 'name', title: 'Name', fixed: 'left', width: 120 },
+        { colKey: 'status', title: 'Status', width: 200 },
+        { colKey: 'detail', title: 'Detail', fixed: 'right', width: 120 },
+        { colKey: 'action', title: 'Action', fixed: 'right', width: 80 },
+      ];
+      const fixedData = [
+        {
+          id: 1,
+          name: 'Name',
+          status: 'Status',
+          detail: 'Detail',
+          action: 'Edit',
+        },
+      ];
+
+      let scale = 0.5;
+      const resetElementMock = mockElementSizes([
+        {
+          selector: '.t-table__content',
+          width: 300,
+          height: 200,
+          clientWidth: 300,
+          clientHeight: 200,
+          scrollWidth: 600,
+          scrollHeight: 200,
+        },
+        {
+          selector: 'th',
+          width: (element: HTMLElement) =>
+            (columns.find((col) => col.colKey === element.dataset.colkey).width as number) * scale,
+          height: 40,
+        },
+        { selector: '*', width: 600, height: 200 },
+      ]);
+      let onResize: () => void;
+      const restoreResizeObserver = mockResizeObserver(
+        {},
+        {
+          observe: (_element: HTMLElement, callback: () => void) => {
+            onResize = callback;
+          },
+        },
+      );
+      const { container, getByTestId, unmount } = render(
+        <div data-testid="dialog-wrapper">
+          <Table rowKey="id" data={fixedData} columns={columns} tableLayout="fixed" />
+        </div>,
+      );
+
+      try {
+        const expectOffsets = (left: string, right: string) =>
+          waitFor(() => {
+            expect(container.querySelector('th[data-colkey="name"]')).toHaveStyle({ left });
+            expect(container.querySelector('tbody tr td:nth-child(2)')).toHaveStyle({ left });
+            expect(container.querySelector('th[data-colkey="detail"]')).toHaveStyle({ right });
+          });
+        await expectOffsets('23px', '40px');
+
+        scale = 1;
+        fireEvent.animationEnd(getByTestId('dialog-wrapper'));
+        await expectOffsets('46px', '80px');
+
+        scale = 1.5;
+        act(() => onResize());
+        await expectOffsets('69px', '120px');
+      } finally {
+        unmount();
+        restoreResizeObserver();
+        resetElementMock();
+      }
+    });
+
     describe('columns[row-select] with selectedRowKeys state', () => {
       const selectColumns = [
         {
@@ -1804,6 +1889,41 @@ describe('Table', () => {
         scroll(body, 300);
         expect(header.scrollLeft).toBe(300);
         expect(footer.scrollLeft).toBe(300);
+      });
+
+      it('releases horizontal scroll listeners when data and columns change with virtual scroll', async () => {
+        // listeners still attached per element: each stale one keeps the props (data, columns) of its render alive
+        const attached = new Map<EventTarget, Set<unknown>>();
+        const add = EventTarget.prototype.addEventListener;
+        const remove = EventTarget.prototype.removeEventListener;
+        vi.spyOn(EventTarget.prototype, 'addEventListener').mockImplementation(function (type, listener, options) {
+          if (type === 'mouseenter') attached.set(this, (attached.get(this) ?? new Set()).add(listener));
+          return add.call(this, type, listener, options);
+        });
+        vi.spyOn(EventTarget.prototype, 'removeEventListener').mockImplementation(function (type, listener, options) {
+          if (type === 'mouseenter') attached.get(this)?.delete(listener);
+          return remove.call(this, type, listener, options);
+        });
+        const mostOnOneElement = () => Math.max(0, ...Array.from(attached.values(), (set) => set.size));
+
+        const table = (round: number) => (
+          <Table
+            rowKey="id"
+            data={Array.from({ length: 200 }, (_, id) => ({ id, name: `row ${id} @${round}` }))}
+            columns={[{ colKey: 'name', title: 'Name' }]}
+            scroll={{ type: 'virtual', rowHeight: 36, isFixedRowHeight: true }}
+            maxHeight={300}
+          />
+        );
+        const { rerender } = render(table(0));
+        // the content element reaches useAffix in a later effect, listeners are attached in a timer
+        await mockDelay(10);
+        const initial = mostOnOneElement();
+        expect(initial).toBeGreaterThan(0);
+
+        for (let round = 1; round <= 10; round++) rerender(table(round));
+        await mockDelay(10);
+        expect(mostOnOneElement()).toBe(initial);
       });
 
       describe('virtual full rows and cell spans', () => {

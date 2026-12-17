@@ -1,0 +1,12 @@
+{
+  "name": "@tdesign/internal-tests",
+  "private": true,
+  "author": "tdesign",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.ts",
+  "module": "./index.ts",
+  "exports": {
+    ".": "./index.ts"
+  }
+}

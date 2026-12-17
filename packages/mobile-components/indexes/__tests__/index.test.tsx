@@ -1,6 +1,6 @@
 import React, { Fragment } from 'react';
 import { vi } from 'vitest';
-import { act, describe, expect, fireEvent, it, render } from '@test/utils';
+import { act, describe, expect, fireEvent, it, render } from '@tdesign/internal-tests';
 
 import { Cell, CellGroup } from '../../cell';
 import { Indexes, IndexesAnchor } from '../index';

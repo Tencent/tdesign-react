@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { afterEach, beforeEach, vi } from 'vitest';
-import { act, describe, expect, fireEvent, it, render } from '@test/utils';
+import { act, describe, expect, fireEvent, it, render } from '@tdesign/internal-tests';
 
 import SwipeCell, { syncOpenedState } from '../SwipeCell';
 

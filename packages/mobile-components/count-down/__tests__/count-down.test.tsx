@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, afterEach, beforeEach, describe, expect, render, test, vi } from '@test/utils';
+import { act, afterEach, beforeEach, describe, expect, render, test, vi } from '@tdesign/internal-tests';
 
 import CountDown from '../CountDown';
 

@@ -1,5 +1,14 @@
 import React from 'react';
-import { act, fireEvent, mockDelay, mockElementSizes, mockResizeObserver, render, vi, waitFor } from '@test/utils';
+import {
+  act,
+  fireEvent,
+  mockDelay,
+  mockElementSizes,
+  mockResizeObserver,
+  render,
+  vi,
+  waitFor,
+} from '@tdesign/internal-tests';
 
 import { SelectInput } from '..';
 

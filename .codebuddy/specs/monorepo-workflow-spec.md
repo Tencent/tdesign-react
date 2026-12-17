@@ -101,7 +101,7 @@ pnpm dev
 #    编辑 packages/common/style/web/components/<component>/index.less
 
 # 4. 运行测试
-pnpm test
+pnpm test:web
 ```
 
 ### 3.2 AIGC 组件开发
@@ -169,23 +169,26 @@ pnpm site:aigc
 ### 5.1 命令
 
 ```bash
-# 运行所有测试（单元测试 + 快照）
-pnpm test
+# 运行对应端测试（单元测试 + 快照）
+pnpm test:web      # Web 组件
+pnpm test:mobile   # Mobile 组件
+pnpm test:chat     # Chat 组件
+
+# 更新对应端快照
+pnpm test:web:update
+pnpm test:mobile:update
+pnpm test:chat:update
 
 # 仅单元测试
-vitest run
+vitest run --project @tdesign/react-test
 
-# 仅快照测试
-pnpm test:snap    # = cross-env NODE_ENV=test-snap vitest run
+# 覆盖率报告
+pnpm -C packages/tdesign-react/test test:unit-coverage
+pnpm -C packages/tdesign-mobile-react/test test:unit-coverage
 
-# 更新快照
-pnpm test:update
-
-# 交互式 UI
-pnpm test:ui
-
-# 覆盖率
-pnpm test:coverage
+# 生成对应端站点覆盖率数据（输出到 site/test-coverage.js）
+pnpm -C packages/tdesign-react/test generate:coverage-badge
+pnpm -C packages/tdesign-mobile-react/test generate:coverage-badge
 ```
 
 ### 5.2 测试文件位置
@@ -193,9 +196,11 @@ pnpm test:coverage
 | 类型 | 位置 | 命名 |
 |------|------|------|
 | 单元测试 | `packages/components/<component>/__tests__/` | `vitest-*.test.tsx` |
-| CSR 快照 | `test/snap/csr.test.jsx` | — |
-| SSR 快照 | `test/snap/ssr.test.jsx` | — |
-| 测试工具 | `test/utils/` | — |
+| CSR 快照 | `packages/tdesign-react/test/src/snap/csr.test.jsx`（Mobile：`packages/tdesign-mobile-react/test/src/snap/csr.test.jsx`） | — |
+| SSR 快照 | `packages/tdesign-react/test/src/snap/ssr.test.jsx`（Mobile：`packages/tdesign-mobile-react/test/src/snap/ssr.test.jsx`） | — |
+| 测试工具 | `internal/tests/` | — |
+| 路径工具 | `internal/utils/` | — |
+| 覆盖率生成脚本 | `packages/tdesign-react/test/scripts/generate-coverage.js`（Mobile：`packages/tdesign-mobile-react/test/scripts/generate-coverage.js`） | — |
 
 ### 5.3 路径别名
 
@@ -205,7 +210,8 @@ Vitest 配置了以下别名：
 |------|---------|
 | `tdesign-react` | `./packages/components` |
 | `tdesign-react/*` | `./packages/components/*` |
-| `@test/utils` | `./test/utils` |
+| `@tdesign/internal-tests` | `./internal/tests` |
+| `@tdesign/internal-utils` | `./internal/utils` |
 | `@common/js/*` | `./packages/common/js/*` |
 
 ## 6. 代码规范

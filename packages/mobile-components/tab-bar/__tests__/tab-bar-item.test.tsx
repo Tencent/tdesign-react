@@ -1,6 +1,6 @@
 import React from 'react';
 import { AppIcon, ChatIcon, HomeIcon, UserIcon } from 'tdesign-icons-react';
-import { describe, expect, fireEvent, it, render, vi } from '@test/utils';
+import { describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-tests';
 
 import { TabBar, TabBarItem } from '..';
 
