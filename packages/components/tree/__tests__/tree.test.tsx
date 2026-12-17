@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, mockDelay, mockTimeout, render, vi, waitFor } from '@test/utils';
+import { fireEvent, mockDelay, mockTimeout, render, vi, waitFor } from '@tdesign/internal-tests';
 
 import Button from '../../button';
 import Tree from '../Tree';

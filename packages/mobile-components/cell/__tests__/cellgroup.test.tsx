@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, it, render } from '@test/utils';
+import { describe, expect, it, render } from '@tdesign/internal-tests';
 
 import Cell from '../Cell';
 import CellGroup from '../CellGroup';

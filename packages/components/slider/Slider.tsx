@@ -222,6 +222,7 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>((originalProps, ref
 
   const handleClickMarks = (event: React.MouseEvent, value: number) => {
     event.stopPropagation();
+    if (disabled) return;
     nearbyValueChange(value, true);
   };
 

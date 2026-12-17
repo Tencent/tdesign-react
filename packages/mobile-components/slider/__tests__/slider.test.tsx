@@ -1,5 +1,5 @@
 import React from 'react';
-import { beforeEach, describe, expect, it, test, vi } from '@test/utils';
+import { beforeEach, describe, expect, it, test, vi } from '@tdesign/internal-tests';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import Slider from '../index';

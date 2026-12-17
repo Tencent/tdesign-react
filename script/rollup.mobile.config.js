@@ -1,7 +1,7 @@
 import { resolve } from 'path';
 
-import copy from 'rollup-plugin-copy';
 import analyzer from 'rollup-plugin-analyzer';
+import copy from 'rollup-plugin-copy';
 import esbuild from 'rollup-plugin-esbuild';
 import ignoreImport from 'rollup-plugin-ignore-import';
 import multiInput from 'rollup-plugin-multi-input';

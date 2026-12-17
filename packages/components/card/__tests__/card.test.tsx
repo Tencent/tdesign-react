@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@test/utils';
+import { render } from '@tdesign/internal-tests';
 
 import Avatar from '../../avatar';
 import Card from '../Card';

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { cleanup, fireEvent, mockTimeout, render, vi } from '@test/utils';
+import { cleanup, fireEvent, mockTimeout, render, vi } from '@tdesign/internal-tests';
 
 import Slider from '../Slider';
 
@@ -155,6 +155,36 @@ describe('Slider', () => {
 
       fireEvent.click(document.querySelector('.t-slider__mark'));
       expect(document.querySelector('#slider_value').textContent).toBe('1');
+    });
+
+    describe('mark clicks', () => {
+      const marks = { 50: 'Middle' };
+
+      test('emits onChange for a different mark only when enabled', () => {
+        const onChange = vi.fn();
+        const { getByText, rerender } = render(<Slider disabled marks={marks} value={10} onChange={onChange} />);
+
+        fireEvent.click(getByText('Middle'));
+        expect(onChange).not.toHaveBeenCalled();
+
+        rerender(<Slider marks={marks} value={10} onChange={onChange} />);
+        fireEvent.click(getByText('Middle'));
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(onChange).toHaveBeenCalledWith(50);
+      });
+
+      test('emits onChangeEnd for the current mark only when enabled', () => {
+        const onChangeEnd = vi.fn();
+        const { getByText, rerender } = render(<Slider disabled marks={marks} value={50} onChangeEnd={onChangeEnd} />);
+
+        fireEvent.click(getByText('Middle'));
+        expect(onChangeEnd).not.toHaveBeenCalled();
+
+        rerender(<Slider marks={marks} value={50} onChangeEnd={onChangeEnd} />);
+        fireEvent.click(getByText('Middle'));
+        expect(onChangeEnd).toHaveBeenCalledTimes(1);
+        expect(onChangeEnd).toHaveBeenCalledWith(50);
+      });
     });
   });
 

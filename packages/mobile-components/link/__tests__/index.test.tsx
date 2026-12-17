@@ -1,6 +1,6 @@
 import React from 'react';
 import { JumpIcon } from 'tdesign-icons-react';
-import { describe, expect, fireEvent, it, render, vi } from '@test/utils';
+import { describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-tests';
 
 import Link from '../Link';
 

@@ -1,6 +1,17 @@
 import React from 'react';
 import { Collapse, CollapsePanel } from 'tdesign-mobile-react';
-import { act, afterEach, beforeEach, describe, expect, fireEvent, it, render, vi, waitFor } from '@test/utils';
+import {
+  act,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  fireEvent,
+  it,
+  render,
+  vi,
+  waitFor,
+} from '@tdesign/internal-tests';
 
 describe('Collapse', () => {
   describe('props', () => {

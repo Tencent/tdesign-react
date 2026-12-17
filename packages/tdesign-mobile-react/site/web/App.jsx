@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 
 import packageJson from '@/package.json';
+
 import siteConfig from './site.config';
 import { filterVersions, getRoute } from './utils';
 
@@ -14,8 +15,7 @@ const docsMap = {
   en: enDocs,
 };
 
-const registryUrl =
-  'https://service-edbzjd6y-1257786608.hk.apigw.tencentcs.com/release/npm/versions/tdesign-mobile-react';
+const registryUrl = 'https://1257786608-b35pypm2bf.ap-hongkong.tencentscf.com/npm/versions/tdesign-mobile-react';
 const currentVersion = packageJson.version.replace(/\./g, '_');
 
 // eslint-disable-next-line import/no-named-as-default-member
