@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import useConfig from '../../hooks/useConfig';
 import { getCheckAllState, getKeyMapping, getSelectValueArr } from '../util/helper';
@@ -54,8 +54,8 @@ export default function useKeyboardControl({
   const isCheckAll = useRef(false);
   const [hoverIndex, changeHoverIndex] = useState(-1);
 
-  const isObjectType = useMemo(() => valueType === 'object', [valueType]);
-  const { valueKey, disabledKey } = useMemo(() => getKeyMapping(keys), [keys]);
+  const isObjectType = valueType === 'object';
+  const { valueKey } = getKeyMapping(keys);
 
   // Track whether the user is actively navigating with keyboard
   const isKeyboardNavigating = useRef(false);
@@ -130,6 +130,20 @@ export default function useKeyboardControl({
   const handleKeyDown = (_value: string, { e }: { e: React.KeyboardEvent<HTMLInputElement> }) => {
     const optionsListLength = displayOptions.length;
 
+    const findEnabledIndex = (start: number, direction: -1 | 1) => {
+      let index = start;
+      for (let remaining = optionsListLength; remaining > 0; remaining -= 1) {
+        if (index < 0 || index >= optionsListLength) {
+          if (!circular) return hoverIndex;
+          index = index < 0 ? optionsListLength - 1 : 0;
+        }
+        const option = displayOptions[index];
+        if (option && !option.disabled) return index;
+        index += direction;
+      }
+      return hoverIndex;
+    };
+
     let newIndex = hoverIndex;
 
     switch (e.code) {
@@ -141,7 +155,7 @@ export default function useKeyboardControl({
           newIndex = circular ? optionsListLength - 1 : 0;
         else newIndex -= 1;
 
-        if (displayOptions[newIndex]?.[disabledKey]) newIndex -= 1;
+        newIndex = findEnabledIndex(newIndex, -1);
 
         changeHoverIndex(newIndex);
         handleKeyboardScroll(newIndex);
@@ -156,7 +170,7 @@ export default function useKeyboardControl({
         if (hoverIndex === -1 || hoverIndex >= optionsListLength - 1) newIndex = circular ? 0 : optionsListLength - 1;
         else newIndex += 1;
 
-        if (displayOptions[newIndex]?.[disabledKey]) newIndex += 1;
+        newIndex = findEnabledIndex(newIndex, 1);
 
         if (newIndex === optionsListLength - 1 && hoverIndex === optionsListLength - 1) {
           onReachBottom?.();
@@ -171,15 +185,15 @@ export default function useKeyboardControl({
           break;
         }
 
-        if (hoverIndex === -1) return;
+        const option = displayOptions[hoverIndex];
+        if (!option || option.disabled) return;
 
-        if (displayOptions[hoverIndex].checkAll) {
+        if (option.checkAll) {
           onCheckAllChange(!isCheckAll.current, e);
           return;
         }
 
-        const selectedOptions = displayOptions[hoverIndex];
-        const optionValue = isObjectType ? selectedOptions : selectedOptions[valueKey];
+        const optionValue = isObjectType ? option : option.value;
 
         if (!multiple) {
           handleChange(optionValue, {
@@ -190,9 +204,8 @@ export default function useKeyboardControl({
           changeHoverIndex(-1);
           handleKeyboardScroll(0);
         } else {
-          const valueIndex = (value as SelectValue[]).indexOf(optionValue);
-          const isSelected = valueIndex > -1;
-          const values = getSelectValueArr(value, optionValue, isSelected, valueType, keys, selectedOptions);
+          const isSelected = Array.isArray(value) && value.includes(optionValue);
+          const values = getSelectValueArr(value, optionValue, isSelected, valueType, keys, option);
 
           if (max > 0 && values.length > max) return; // 如果已选达到最大值 则不处理
 
