@@ -143,7 +143,7 @@ const Popup = forwardRef<PopupInstanceFunctions, PopupProps>((originalProps, ref
   const triggerNode = isFunction(children) ? getTriggerNode(children({ visible })) : getTriggerNode(children);
 
   const updateTimeRef = useRef(null);
-  // 监听 trigger 节点或内容变化动态更新 popup 定位
+  // 监听定位参照节点或内容的变化动态更新 popup 定位
   useMutationObserver(referenceEl, () => {
     const isDisplayNone = getCssVarsValue('display', referenceEl) === 'none';
     if (visible && !isDisplayNone) {
