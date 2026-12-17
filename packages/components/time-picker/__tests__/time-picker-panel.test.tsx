@@ -1,6 +1,6 @@
 import React from 'react';
 import MockDate from 'mockdate';
-import { render, vi } from '@test/utils';
+import { render, vi } from '@tdesign/internal-tests';
 
 import { TimePickerPanel } from '../index';
 

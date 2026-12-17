@@ -48,7 +48,9 @@ function genUsage() {
     try {
       const fileFolderPath = path.resolve(__dirname, `../../packages/components/${name}/_usage`);
       fs.mkdirSync(fileFolderPath);
-    } catch {}
+    } catch {
+      // ignore mkdir errors when directory already exists
+    }
 
     try {
       const data = renderUsageStr(config[name]);

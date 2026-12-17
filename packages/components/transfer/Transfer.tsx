@@ -189,16 +189,16 @@ const Transfer: React.FunctionComponent<TransferProps> = (originalProps) => {
   };
 
   const handleCheckChange = (value: Array<TransferValue>, type: TransferListType) => {
-    const { source: sourceChecked, target: targetChecked } = checkeds;
+    const nextChecked = { ...checkeds, [type]: value };
     const inverseMap = { source: 'target', target: 'source' };
     isCheckedControlled
       ? onCheckedChange?.({
           type,
           checked: value.concat(checkeds[inverseMap[type]]),
-          sourceChecked,
-          targetChecked,
+          sourceChecked: nextChecked.source,
+          targetChecked: nextChecked.target,
         })
-      : setCheckeds({ ...checkeds, [type]: value });
+      : setCheckeds(nextChecked);
   };
 
   // value 受控

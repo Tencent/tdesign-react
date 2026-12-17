@@ -1,6 +1,6 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { MinusCircleIcon } from 'tdesign-icons-react';
-import { act, fireEvent, mockTimeout, render, vi } from '@test/utils';
+import { act, fireEvent, mockTimeout, render, vi } from '@tdesign/internal-tests';
 
 import Button from '../../button';
 import Input from '../../input';

@@ -42,7 +42,7 @@ const CollapsePanel: React.FC<CollapsePanelProps> = (props) => {
 
   const { classPrefix } = useConfig();
   const componentName = `${classPrefix}-collapse-panel`;
-  const innerValue = value || index;
+  const innerValue = value ?? index;
   const finalExpandIcon = (expandIcon === undefined ? expandIconAll : expandIcon) || null;
   const headRef = useRef(null);
   const iconRef = useRef(null);

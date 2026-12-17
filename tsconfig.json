@@ -14,6 +14,7 @@
     ],
     "importHelpers": true,
     "allowSyntheticDefaultImports": true,
+    "allowImportingTsExtensions": true,
     "paths": {
       "tdesign-react": [
         "./packages/components"
@@ -24,14 +25,26 @@
       "tdesign-react/es/locale/*": [
         "./packages/components/locale/*"
       ],
+      "tdesign-mobile-react": [
+        "./packages/mobile-components"
+      ],
+      "tdesign-mobile-react/*": [
+        "./packages/mobile-components/*"
+      ],
+      "tdesign-mobile-react/es/locale/*": [
+        "./packages/mobile-components/locale/*"
+      ],
       "@tdesign-react/chat": [
         "./packages/pro-components/chat"
       ],
       "@tdesign-react/chat/*": [
         "./packages/pro-components/chat/*"
       ],
-      "@test/utils": [
-        "./test/utils"
+      "@tdesign/internal-tests": [
+        "./internal/tests/index.ts"
+      ],
+      "@tdesign/internal-utils": [
+        "./internal/utils/index.ts"
       ],
       "@common/*": [
         "./packages/common/*"
@@ -53,13 +66,19 @@
   "include": [
     "./packages/components",
     "./packages/pro-components",
+    "./packages/mobile-components",
     "./globals.d.ts",
-    "./test/config/index.d.ts",
-    "**/**/__tests__/*"
+    "./internal/tests",
+    "./internal/utils"
   ],
   "exclude": [
+    "**/__tests__/**",
+    "**/_example/**",
+    "**/_example-js/**",
     "**/*.jsx",
     "**/**/_usage/*",
+    "packages/ai-core",
+    "packages/common",
     "node_modules",
     "dist",
     "lib",

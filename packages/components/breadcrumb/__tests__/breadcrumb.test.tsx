@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, vi } from '@test/utils';
+import { render, vi } from '@tdesign/internal-tests';
 
 import Breadcrumb from '../Breadcrumb';
 
