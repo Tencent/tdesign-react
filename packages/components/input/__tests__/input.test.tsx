@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, mockDelay, render, simulateInputChange, vi } from '@test/utils';
+import { fireEvent, mockDelay, render, simulateInputChange, vi } from '@tdesign/internal-tests';
 import userEvent from '@testing-library/user-event';
 
 import { ConfigProvider } from '../../config-provider';

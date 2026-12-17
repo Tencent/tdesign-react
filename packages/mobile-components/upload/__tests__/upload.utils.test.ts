@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@test/utils';
+import { describe, expect, it } from '@tdesign/internal-tests';
 
 import { getIndex, getNewestUidFactory, removeProperty, removePropertyAtArray, urlCreator } from '../util';
 

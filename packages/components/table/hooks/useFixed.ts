@@ -7,6 +7,7 @@ import { getIEVersion } from '@tdesign/common-js/utils/helper';
 import { off, on } from '../../_util/listener';
 import useDeepEffect from '../../hooks/useDeepEffect';
 import useLayoutEffect from '../../hooks/useLayoutEffect';
+import { usePersistFn } from '../../hooks/usePersistFn';
 import usePrevious from '../../hooks/usePrevious';
 import { resizeObserverElement } from '../utils';
 
@@ -22,18 +23,20 @@ export function getColumnFixedStyles(
   index: number,
   rowAndColFixedPosition: RowAndColFixedPosition,
   tableColFixedClasses: TableColFixedClasses,
+  lastCol = col,
 ): { style?: Styles; classes?: ClassName } {
   const fixedPos = rowAndColFixedPosition?.get(col.colKey || index);
   if (!fixedPos) return {};
+  const lastFixedPos = rowAndColFixedPosition.get(lastCol.colKey || index);
   const thClasses = {
     [tableColFixedClasses.left]: col.fixed === 'left',
     [tableColFixedClasses.right]: col.fixed === 'right',
-    [tableColFixedClasses.lastLeft]: col.fixed === 'left' && fixedPos.lastLeftFixedCol,
+    [tableColFixedClasses.lastLeft]: col.fixed === 'left' && lastFixedPos?.lastLeftFixedCol,
     [tableColFixedClasses.firstRight]: col.fixed === 'right' && fixedPos.firstRightFixedCol,
   };
   const thStyles = {
     left: col.fixed === 'left' ? `${fixedPos.left}px` : undefined,
-    right: col.fixed === 'right' ? `${fixedPos.right}px` : undefined,
+    right: col.fixed === 'right' ? `${lastFixedPos?.right}px` : undefined,
   };
   return {
     style: thStyles,
@@ -231,6 +234,19 @@ export default function useFixed(
     }
   };
 
+  // 单行合并表头的 th 宽度包含多列，使用 colgroup 获取各叶子列的实际宽度
+  const getColspanWidthList = () => {
+    const widthMap: { [colKey: string]: number } = {};
+    if (!finalColumns.some((col) => col.colspan > 1)) return widthMap;
+    const colList = tableElmRef.current?.querySelector('colgroup')?.children;
+    finalColumns.forEach((col, index) => {
+      if (colList?.[index]) {
+        widthMap[col.colKey] = colList[index].getBoundingClientRect().width;
+      }
+    });
+    return widthMap;
+  };
+
   // 获取固定列位置信息。先获取节点宽度，再计算
   const setFixedColPosition = (trList: HTMLCollection, initialColumnMap: RowAndColFixedPosition) => {
     if (!trList) return;
@@ -251,6 +267,12 @@ export default function useFixed(
         }
       }
     }
+    Object.entries(getColspanWidthList()).forEach(([colKey, width]) => {
+      const colInfo = initialColumnMap.get(colKey);
+      if (colInfo?.col?.fixed) {
+        colInfo.width = width;
+      }
+    });
     setFixedLeftPos(columns, initialColumnMap);
     setFixedRightPos(columns, initialColumnMap);
   };
@@ -414,7 +436,7 @@ export default function useFixed(
         widthMap[colKey] = th.getBoundingClientRect().width;
       }
     }
-    return widthMap;
+    return { ...widthMap, ...getColspanWidthList() };
   };
 
   const updateThWidthList = (trList: HTMLCollection | { [colKey: string]: number }) => {
@@ -529,7 +551,7 @@ export default function useFixed(
     ],
   );
 
-  const refreshTable = () => {
+  const refreshTable = usePersistFn(() => {
     updateThWidthListHandler();
     updateFixedHeader();
     updateTableWidth();
@@ -541,14 +563,13 @@ export default function useFixed(
         skipScrollLimit: true,
       });
     }
-  };
+  });
 
   useEffect(() => {
     if (!tableContentRef.current) return;
     // IE 11 以上使用 ResizeObserver
     return resizeObserverElement(tableContentRef.current, refreshTable);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [refreshTable]);
 
   useDeepEffect(() => {
     const scrollWidth = getScrollbarWidthWithCSS();
@@ -586,8 +607,7 @@ export default function useFixed(
     return () => {
       off(document, 'animationend', onAnimationEnd, { capture: true });
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [refreshTable]);
 
   const updateTableAfterColumnResize = () => {
     setLayoutId((id) => id + 1);

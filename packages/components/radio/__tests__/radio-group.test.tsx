@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { act, fireEvent, mockElementSizes, mockIntersectionObserver, render, vi } from '@test/utils';
+import { act, fireEvent, mockElementSizes, mockIntersectionObserver, render, vi } from '@tdesign/internal-tests';
 
 import Radio, { RadioGroup } from '..';
 
@@ -182,6 +182,13 @@ describe('RadioGroup', () => {
   });
 
   describe('events', () => {
+    test.each(["O'Reilly", false, '42', 42])('preserves the option value %s on keyboard selection', (value) => {
+      const onChange = vi.fn();
+      const { getByText } = render(<Radio.Group options={[{ label: 'Choice', value }]} onChange={onChange} />);
+      fireEvent.keyDown(getByText('Choice').closest('label'), { key: 'Enter' });
+      expect(onChange).toHaveBeenLastCalledWith(value, expect.any(Object));
+    });
+
     test('onChange', () => {
       const fn = vi.fn();
       const { container } = render(

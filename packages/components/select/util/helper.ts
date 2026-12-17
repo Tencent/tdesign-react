@@ -294,17 +294,19 @@ export const getSelectedOptions = (
   if (multiple) {
     currentSelectedOptions = isObjectType
       ? (value as Array<SelectValue>)
-      : tmpPropOptions?.filter?.((v) => (value as Array<string | number>).includes?.(v[valueKey]));
+      : tmpPropOptions?.filter?.((v) => (value as Array<string | number>).includes?.(get(v, valueKey)));
 
-    allSelectedValue = isObjectType ? currentSelectedOptions : currentSelectedOptions?.map((v) => v[valueKey]);
+    allSelectedValue = isObjectType ? currentSelectedOptions : currentSelectedOptions?.map((v) => get(v, valueKey));
 
     currentOption = isObjectType
-      ? (value as Array<SelectValue>).find((v) => v[valueKey] === selectedValue)
-      : currentSelectedOptions?.find((option) => option[valueKey] === selectedValue);
+      ? (value as Array<SelectValue>).find((v) => get(v, valueKey) === selectedValue)
+      : currentSelectedOptions?.find((option) => get(option, valueKey) === selectedValue);
   } else {
-    currentSelectedOptions = isObjectType ? [value] : tmpPropOptions?.filter?.((v) => value === v[valueKey]) || [];
+    currentSelectedOptions = isObjectType ? [value] : tmpPropOptions?.filter?.((v) => value === get(v, valueKey)) || [];
     allSelectedValue = currentSelectedOptions;
-    currentOption = isObjectType ? value : currentSelectedOptions?.find((option) => option[valueKey] === selectedValue);
+    currentOption = isObjectType
+      ? value
+      : currentSelectedOptions?.find((option) => get(option, valueKey) === selectedValue);
   }
 
   return { currentSelectedOptions, currentOption, allSelectedValue };

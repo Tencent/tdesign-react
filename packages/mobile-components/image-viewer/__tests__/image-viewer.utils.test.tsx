@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, beforeEach, vi } from 'vitest';
-import { act, describe, expect, it, render } from '@test/utils';
+import { act, describe, expect, it, render } from '@tdesign/internal-tests';
 
 import getFixScaleEleTransPosition from '../getFixScaleEleTransPosition';
 import wrapperRaf from '../raf';

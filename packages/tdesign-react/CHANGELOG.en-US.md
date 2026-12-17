@@ -5,6 +5,35 @@ toc: false
 spline: explain
 ---
 
+## 🌈 1.19.1 `2026-12-17`
+
+### 🐞 Bug Fixes
+
+- `Collapse`: Fixed an issue where a panel with `value` set to `0` could not be expanded in controlled mode @lanqing431 ([#4530](https://github.com/Tencent/tdesign-react/pull/4530))
+- `Divider`: Fixed an issue where `size={0}` had no effect and changing `size` caused the divider to lose its custom margins @RylanBot @lanqing431 ([#4535](https://github.com/Tencent/tdesign-react/pull/4535))
+- `FormList`:
+  - Fixed an issue where calling `add` on mount caused the list to lose its default values @RylanBot ([#4510](https://github.com/Tencent/tdesign-react/pull/4510))
+  - Fixed an issue where replacing a list item overwrote values populated by its child components @RylanBot ([#4510](https://github.com/Tencent/tdesign-react/pull/4510))
+- `Input`: Fixed an issue where clicking the clear button provided by `clearable` could clear the input even when `readOnly` or `disabled` was set @luo6667 ([#4543](https://github.com/Tencent/tdesign-react/pull/4543))
+- `RadioGroup`:
+  - Fixed an issue where selecting an option with the keyboard stripped single quotes from string values and returned the boolean `false` as the string `"false"` @lanqing431 ([#4531](https://github.com/Tencent/tdesign-react/pull/4531))
+  - Fixed an issue where keyboard input could change or clear the selection and trigger `onChange` in `readOnly` mode @RylanBot @lanqing431 ([#4531](https://github.com/Tencent/tdesign-react/pull/4531))
+- `Select`:
+  - Fixed an issue where Select All produced an incorrect selection after the search term changed with both `multiple` and `filterable` enabled @RylanBot ([#4419](https://github.com/Tencent/tdesign-react/pull/4419))
+  - Fixed an issue where keyboard navigation could highlight a disabled option among consecutive disabled options, allowing `Enter` to select it @lanqing431 ([#4534](https://github.com/Tencent/tdesign-react/pull/4534))
+  - Fixed an issue where `Select` read the wrong value from a nested `keys.value` path, and a related issue where pressing `Enter` with an empty value in `multiple` mode caused an error @RylanBot @lanqing431 ([#4534](https://github.com/Tencent/tdesign-react/pull/4534))
+  - Fixed an issue where clicking the dropdown icon opened and immediately closed the popup when `Select` was wrapped in a native `label` element @RylanBot ([#4536](https://github.com/Tencent/tdesign-react/pull/4536))
+- `Slider`:
+  - Fixed an issue where clicking a tick could change the value even when `disabled` was set @lanqing431 ([#4528](https://github.com/Tencent/tdesign-react/pull/4528))
+  - Fixed an issue where `Slider` rendered invalid ticks when keys in a `marks` object evaluated to `NaN` or infinity after numeric conversion @lanqing431 ([#4532](https://github.com/Tencent/tdesign-react/pull/4532))
+- `Table`:
+  - Fixed an issue where the column header filter popup was misaligned or unresponsive to clicks when virtual scrolling was enabled @RylanBot ([#4421](https://github.com/Tencent/tdesign-react/pull/4421))
+  - Fixed an issue where fixed columns were positioned incorrectly when `columns.colspan` was used to merge column headers @RylanBot ([#4516](https://github.com/Tencent/tdesign-react/pull/4516))
+  - Fixed an issue where updating `data` or `columns` caused a memory leak in tables with virtual scrolling, sticky headers, or sticky footers @kairyou ([#4537](https://github.com/Tencent/tdesign-react/pull/4537))
+  - Fixed an issue where scrolling content showed through fixed columns when selected rows used a transparent theme color for their background @remeovo ([common#2807](https://github.com/Tencent/tdesign-common/pull/2807))
+  - Fixed an issue where fixed columns were misaligned when a table was displayed in an animated container such as a modal, or after the container was resized @cdevq ([#4552](https://github.com/Tencent/tdesign-react/pull/4552))
+- `Transfer`: Fixed an issue where the `onCheckedChange` callback received outdated `sourceChecked` or `targetChecked` values in controlled mode @lanqing431 ([#4527](https://github.com/Tencent/tdesign-react/pull/4527))
+
 ## 🌈 1.19.0 `2026-11-26`
 
 ### 🚀 Features

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { act, fireEvent, mockTimeout, render, vi, waitFor } from '@test/utils';
+import { act, fireEvent, mockTimeout, render, vi, waitFor } from '@tdesign/internal-tests';
 import userEvent from '@testing-library/user-event';
 
 import Popup from '../../popup';
@@ -973,7 +973,76 @@ describe('Select', () => {
       expect(document.querySelector('.t-popup')).not.toHaveTextContent('选项二');
     });
 
+    test.each([false, true])('selects by nested keys.value with the keyboard when multiple is %s', async (multiple) => {
+      const onChange = vi.fn();
+      const user = userEvent.setup();
+      const { getByRole } = render(
+        <Select
+          defaultPopupVisible
+          multiple={multiple}
+          keys={{ value: 'meta.id' }}
+          options={[{ label: 'First', meta: { id: 0 } }]}
+          onChange={onChange}
+        />,
+      );
+
+      act(() => getByRole('textbox').focus());
+      await user.keyboard('{ArrowDown}{Enter}');
+
+      expect(onChange).toHaveBeenLastCalledWith(
+        multiple ? [0] : 0,
+        expect.objectContaining({
+          trigger: 'check',
+          selectedOptions: [expect.objectContaining({ value: 0 })],
+        }),
+      );
+    });
+
     describe('disabled popup interaction', () => {
+      const keyboardOptions = [
+        { label: 'First', value: 'first' },
+        { label: 'Disabled one', value: 'disabled-one', disabled: true },
+        { label: 'Disabled two', value: 'disabled-two', disabled: true },
+        { label: 'Last', value: 'last' },
+      ];
+
+      test.each([
+        { field: 'disabled', options: keyboardOptions },
+        {
+          field: 'nested keys.disabled',
+          keys: { disabled: 'meta.disabled' },
+          options: keyboardOptions.map(({ disabled, ...option }) => ({ ...option, meta: { disabled } })),
+        },
+      ])(
+        'skips consecutive options disabled by $field when navigating with the keyboard',
+        async ({ keys, options }) => {
+          const onChange = vi.fn();
+          const user = userEvent.setup();
+          const { getByRole } = render(
+            <Select defaultPopupVisible keys={keys} options={options} onChange={onChange} />,
+          );
+
+          act(() => getByRole('textbox').focus());
+          await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+          expect(onChange).toHaveBeenLastCalledWith('last', expect.objectContaining({ trigger: 'check' }));
+        },
+      );
+
+      test('ignores Enter when the active option becomes disabled', async () => {
+        const onChange = vi.fn();
+        const user = userEvent.setup();
+        const option = { label: 'First', value: 'first' };
+        const props = { defaultPopupVisible: true, keys: { disabled: 'meta.disabled' }, onChange };
+        const { getByRole, rerender } = render(<Select {...props} options={[option]} />);
+
+        act(() => getByRole('textbox').focus());
+        await user.keyboard('{ArrowDown}');
+        rerender(<Select {...props} options={[{ ...option, meta: { disabled: true } }]} />);
+        await user.keyboard('{Enter}');
+
+        expect(onChange).not.toHaveBeenCalled();
+      });
+
       const selectableOptions = [
         { label: 'Apple', value: 'apple' },
         { label: 'Orange', value: 'orange' },

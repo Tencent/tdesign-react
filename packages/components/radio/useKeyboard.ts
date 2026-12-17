@@ -11,7 +11,7 @@ export default function useKeyboard(
   const checkRadioInGroup = (e: React.KeyboardEvent) => {
     if (CHECKED_CODE_REG.test(e.key) || CHECKED_CODE_REG.test(e.code)) {
       const inputNode = (e.target as HTMLElement).querySelector('input');
-      if (!inputNode) return;
+      if (!inputNode || inputNode.readOnly) return;
       const data = inputNode.dataset || {};
       if (inputNode.checked && data.allowUncheck) {
         setInnerValue(undefined, { e });
@@ -19,9 +19,11 @@ export default function useKeyboard(
         // Number
         let value: number | string | boolean = !isNaN(Number(data.value)) ? Number(data.value) : data.value;
         // Boolean
-        value = (typeof value === 'string' && { true: true, false: false }[value]) || value;
-        // String
-        value = typeof value === 'string' && value[0] === "'" ? value.replace(/'/g, '') : value;
+        if (value === 'true' || value === 'false') {
+          value = value === 'true';
+        } else if (typeof value === 'string' && value.startsWith("'") && value.endsWith("'")) {
+          value = value.slice(1, -1);
+        }
         setInnerValue(value, { e });
       }
     }

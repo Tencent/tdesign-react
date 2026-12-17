@@ -1,5 +1,5 @@
 import React from 'react';
-import { beforeAll, describe, expect, fireEvent, it, render, screen, vi } from '@test/utils';
+import { beforeAll, describe, expect, fireEvent, it, render, screen, vi } from '@tdesign/internal-tests';
 
 import Calendar from '../index';
 

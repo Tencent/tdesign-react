@@ -1,0 +1,4628 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-actionbar/_example/action-bar.tsx 1`] = `
+<div>
+  <t-chat-action
+    actionbar="replay,copy,good,bad,share"
+    comment=""
+    copy-text="它叫 McMurdo Station ATM，是美国富国银行安装在南极洲最大科学中心麦克默多站的一台自动提款机。"
+  />
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-actionbar/_example/base.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-horizontal"
+    style="gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <t-chat-action
+        action-bar="undefined"
+        comment="good"
+        copy-text="这是一段文字"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-actionbar/_example/custom.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-horizontal"
+    style="gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <t-chat-action
+        action-custom-heart-icon-inactiveslot="[object Object]"
+        actionbar="good,share,[object Object]"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-actionbar/_example/style.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-horizontal"
+    style="gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <t-chat-action
+        action-bar="undefined"
+        comment="good"
+        copy-text="这是一段文字"
+        tooltipprops="[object Object]"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui.tsx 1`] = `
+<div>
+  <div
+    style="height: 600px; display: flex; flex-direction: column;"
+  >
+    <div
+      style="padding: 12px; border-bottom: 1px solid rgb(231, 231, 231); background-color: rgb(250, 250, 250);"
+    >
+      <div
+        class="t-space t-space-horizontal"
+        style="gap: 16px;"
+      >
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-primary t-button--variant-base t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              加载历史消息
+            </span>
+          </button>
+        </div>
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-text t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              清空消息
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <t-chat-list
+      innerref="[object Object]"
+    />
+    <t-chat-sender
+      innerref="[object Object]"
+      loading="false"
+      placeholder="请输入内容"
+      value="AG-UI协议的作用是什么"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui-a2ui-form.tsx 1`] = `
+<div>
+  <div
+    style="height: 600px; display: flex; flex-direction: column;"
+  >
+    <div
+      style="flex: 1 1 0%; overflow: auto; display: flex; flex-direction: column;"
+    >
+      <t-chat-list
+        innerref="[object Object]"
+      />
+    </div>
+    <t-chat-sender
+      loading="false"
+      placeholder="发送任意消息开始，随后在表单中填写并「提交预约」"
+      value="开始预约会议"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui-activity.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-vertical"
+    style="width: 100%; gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <div
+        style="margin-bottom: 16px; padding: 12px; background: var(--td-bg-color-secondarycontainer); border-radius: 4px;"
+      >
+        <div
+          style="margin-bottom: 8px; font-size: 14px; font-weight: 500;"
+        >
+          示例说明：
+        </div>
+        <p
+          style="margin: 8px 0px; font-size: 14px; color: rgb(102, 102, 102);"
+        >
+          演示多个不同 activityType 的 Activity 同时流式更新：
+        </p>
+        <ul
+          style="margin: 8px 0px; font-size: 13px; color: rgb(102, 102, 102); padding-left: 20px;"
+        >
+          <li>
+            plan-todo: 规划步骤列表，逐步打钩完成
+          </li>
+          <li>
+            travel-progress: 整体进度条，同步更新百分比
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <div
+        style="display: flex; flex-direction: column; height: 500px;"
+      >
+        <t-chat-list
+          innerref="[object Object]"
+        />
+        <t-chat-sender
+          innerref="[object Object]"
+          loading="false"
+          placeholder="输入规划需求，例如：帮我规划一次北京三日游"
+          value="帮我规划一次北京三日游"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui-activity-delta-test.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-vertical"
+    style="width: 100%; gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <div
+        style="margin-bottom: 16px; padding: 12px; background: var(--td-bg-color-secondarycontainer); border-radius: 4px;"
+      >
+        <div
+          style="margin-bottom: 8px; font-size: 14px; font-weight: 500;"
+        >
+          纯增量模式验证：
+        </div>
+        <p
+          style="margin: 8px 0px; font-size: 14px; color: rgb(102, 102, 102);"
+        >
+          验证没有 ACTIVITY_SNAPSHOT，只有 ACTIVITY_DELTA 的情况下，event-mapper 是否能正确处理
+        </p>
+        <p
+          style="margin: 8px 0px; font-size: 14px; color: rgb(102, 102, 102);"
+        >
+          基于 text.txt 中的真实数据，包含节点生命周期和中断事件
+        </p>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <div
+        style="display: flex; flex-direction: column; height: 500px;"
+      >
+        <t-chat-list
+          innerref="[object Object]"
+        />
+        <t-chat-sender
+          innerref="[object Object]"
+          loading="false"
+          placeholder="输入任意内容开始测试纯增量模式"
+          value="测试纯增量模式"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui-activity-test.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-vertical"
+    style="width: 100%; gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <div
+        style="margin-bottom: 16px; padding: 12px; background: var(--td-bg-color-secondarycontainer); border-radius: 4px;"
+      >
+        <div
+          style="margin-bottom: 8px; font-size: 14px; font-weight: 500;"
+        >
+          示例说明：
+        </div>
+        <p
+          style="margin: 8px 0px; font-size: 14px; color: rgb(102, 102, 102);"
+        >
+          演示 Activity 事件的流式更新：先列出规划步骤，然后逐步打钩完成
+        </p>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <div
+        style="display: flex; flex-direction: column; height: 500px;"
+      >
+        <t-chat-list
+          innerref="[object Object]"
+        />
+        <t-chat-sender
+          innerref="[object Object]"
+          loading="false"
+          placeholder="输入规划需求，例如：帮我规划一次北京三日游"
+          value="帮我规划一次北京三日游"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui-basic.tsx 1`] = `
+<div>
+  <div
+    style="height: 500px; display: flex; flex-direction: column;"
+  >
+    <t-chat-list
+      innerref="[object Object]"
+    />
+    <t-chat-sender
+      loading="false"
+      placeholder="请输入内容，体验 AG-UI 协议"
+      value="AG-UI协议的作用是什么"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui-chunk.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-vertical"
+    style="width: 100%; gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <div
+        class="t-card t-card--bordered"
+        style="margin-bottom: 16px;"
+      >
+        <div
+          class="t-card__body"
+        >
+          <div
+            class="t-space t-space-vertical"
+            style="width: 100%; gap: 16px;"
+          >
+            <div
+              class="t-space-item"
+            >
+              <div
+                style="margin-bottom: 8px; font-size: 14px; font-weight: 500;"
+              >
+                示例说明：
+              </div>
+            </div>
+            <div
+              class="t-space-item"
+            >
+              <p
+                style="margin: 8px 0px; font-size: 13px; color: rgb(102, 102, 102);"
+              >
+                演示 AG-UI 协议的简化 Chunk 模式，服务端仅发送 Chunk 事件，客户端自动补全完整生命周期。
+              </p>
+            </div>
+            <div
+              class="t-space-item"
+            >
+              <div
+                style="margin-top: 12px;"
+              >
+                <span
+                  style="font-size: 13px; margin-right: 12px;"
+                >
+                  测试模式：
+                </span>
+                <div
+                  class="t-radio-group t-size-m t-radio-group--filled"
+                >
+                  <label
+                    class="t-radio-button"
+                    tabindex="0"
+                  >
+                    <input
+                      class="t-radio-button__former"
+                      data-value="'text'"
+                      tabindex="-1"
+                      type="radio"
+                      value="text"
+                    />
+                    <span
+                      class="t-radio-button__input"
+                    />
+                    <span
+                      class="t-radio-button__label"
+                    >
+                      纯文本 Chunk
+                    </span>
+                  </label>
+                  <label
+                    class="t-radio-button"
+                    tabindex="0"
+                  >
+                    <input
+                      class="t-radio-button__former"
+                      data-value="'toolcall'"
+                      tabindex="-1"
+                      type="radio"
+                      value="toolcall"
+                    />
+                    <span
+                      class="t-radio-button__input"
+                    />
+                    <span
+                      class="t-radio-button__label"
+                    >
+                      工具调用 Chunk
+                    </span>
+                  </label>
+                  <label
+                    class="t-radio-button t-is-checked"
+                    tabindex="0"
+                  >
+                    <input
+                      checked=""
+                      class="t-radio-button__former"
+                      data-value="'mixed'"
+                      tabindex="-1"
+                      type="radio"
+                      value="mixed"
+                    />
+                    <span
+                      class="t-radio-button__input"
+                    />
+                    <span
+                      class="t-radio-button__label"
+                    >
+                      混合模式
+                    </span>
+                  </label>
+                  <div
+                    class="t-radio-group__bg-block"
+                    style="width: 0px; height: 0px; left: 0px; top: 0px;"
+                  />
+                </div>
+              </div>
+            </div>
+            <div
+              class="t-space-item"
+            >
+              <div
+                style="margin-top: 12px; padding: 12px; background: var(--td-bg-color-secondarycontainer); border-radius: 4px;"
+              >
+                <div
+                  style="font-size: 12px; color: rgb(102, 102, 102);"
+                >
+                  <strong>
+                    混合模式：
+                  </strong>
+                  <br />
+                  同时使用 TEXT_MESSAGE_CHUNK 和 TOOL_CALL_CHUNK 简化模式。
+                  <br />
+                  展示文本输出 → 工具调用 → 工具结果 → 继续文本输出的完整流程。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <div
+        style="display: flex; flex-direction: column; height: 400px;"
+      >
+        <t-chat-list
+          innerref="[object Object]"
+        >
+          <t-chat-item
+            message="[object Object]"
+            placement="left"
+          >
+            <div
+              slot="actionbar"
+            >
+              <t-chat-loading
+                animation="dots"
+              />
+            </div>
+          </t-chat-item>
+        </t-chat-list>
+        <t-chat-sender
+          innerref="[object Object]"
+          loading="false"
+          placeholder="发送消息测试简化 Chunk 模式"
+          value="测试简化 Chunk 模式"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui-comprehensive.tsx 1`] = `
+<div>
+  <div
+    style="display: flex; flex-direction: column; height: 100%; position: relative;"
+  >
+    <div
+      style="flex: 1 1 0%; display: flex; flex-direction: column;"
+    >
+      <t-chat-list
+        innerref="[object Object]"
+      />
+      <t-chat-sender
+        innerref="[object Object]"
+        loading="false"
+        placeholder="请输入您的旅游需求，例如：请为我规划一个北京3日游行程"
+        value="请为我规划一个北京3日游行程"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui-error.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-vertical"
+    style="width: 100%; gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <div
+        class="t-card t-card--bordered"
+        style="margin-bottom: 16px;"
+      >
+        <div
+          class="t-card__body"
+        >
+          <div
+            class="t-space t-space-vertical"
+            style="width: 100%; gap: 16px;"
+          >
+            <div
+              class="t-space-item"
+            >
+              <div
+                style="margin-bottom: 8px; font-size: 14px; font-weight: 500;"
+              >
+                示例说明：
+              </div>
+            </div>
+            <div
+              class="t-space-item"
+            >
+              <p
+                style="margin: 8px 0px; font-size: 13px; color: rgb(102, 102, 102);"
+              >
+                演示 AG-UI 协议 RUN_ERROR 事件的默认渲染和自定义渲染实现。
+              </p>
+            </div>
+            <div
+              class="t-space-item"
+            >
+              <div
+                style="margin-top: 12px;"
+              >
+                <span
+                  style="font-size: 13px; margin-right: 12px;"
+                >
+                  错误类型：
+                </span>
+                <div
+                  class="t-radio-group t-size-m t-radio-group--filled"
+                >
+                  <label
+                    class="t-radio-button t-is-checked"
+                    tabindex="0"
+                  >
+                    <input
+                      checked=""
+                      class="t-radio-button__former"
+                      data-value="'default'"
+                      tabindex="-1"
+                      type="radio"
+                      value="default"
+                    />
+                    <span
+                      class="t-radio-button__input"
+                    />
+                    <span
+                      class="t-radio-button__label"
+                    >
+                      默认错误
+                    </span>
+                  </label>
+                  <label
+                    class="t-radio-button"
+                    tabindex="0"
+                  >
+                    <input
+                      class="t-radio-button__former"
+                      data-value="'timeout'"
+                      tabindex="-1"
+                      type="radio"
+                      value="timeout"
+                    />
+                    <span
+                      class="t-radio-button__input"
+                    />
+                    <span
+                      class="t-radio-button__label"
+                    >
+                      请求超时
+                    </span>
+                  </label>
+                  <label
+                    class="t-radio-button"
+                    tabindex="0"
+                  >
+                    <input
+                      class="t-radio-button__former"
+                      data-value="'rate_limit'"
+                      tabindex="-1"
+                      type="radio"
+                      value="rate_limit"
+                    />
+                    <span
+                      class="t-radio-button__input"
+                    />
+                    <span
+                      class="t-radio-button__label"
+                    >
+                      频率限制
+                    </span>
+                  </label>
+                  <label
+                    class="t-radio-button"
+                    tabindex="0"
+                  >
+                    <input
+                      class="t-radio-button__former"
+                      data-value="'auth'"
+                      tabindex="-1"
+                      type="radio"
+                      value="auth"
+                    />
+                    <span
+                      class="t-radio-button__input"
+                    />
+                    <span
+                      class="t-radio-button__label"
+                    >
+                      认证失败
+                    </span>
+                  </label>
+                  <label
+                    class="t-radio-button"
+                    tabindex="0"
+                  >
+                    <input
+                      class="t-radio-button__former"
+                      data-value="'network'"
+                      tabindex="-1"
+                      type="radio"
+                      value="network"
+                    />
+                    <span
+                      class="t-radio-button__input"
+                    />
+                    <span
+                      class="t-radio-button__label"
+                    >
+                      网络异常
+                    </span>
+                  </label>
+                  <label
+                    class="t-radio-button"
+                    tabindex="0"
+                  >
+                    <input
+                      class="t-radio-button__former"
+                      data-value="'model'"
+                      tabindex="-1"
+                      type="radio"
+                      value="model"
+                    />
+                    <span
+                      class="t-radio-button__input"
+                    />
+                    <span
+                      class="t-radio-button__label"
+                    >
+                      模型不可用
+                    </span>
+                  </label>
+                  <label
+                    class="t-radio-button"
+                    tabindex="0"
+                  >
+                    <input
+                      class="t-radio-button__former"
+                      data-value="'content_filter'"
+                      tabindex="-1"
+                      type="radio"
+                      value="content_filter"
+                    />
+                    <span
+                      class="t-radio-button__input"
+                    />
+                    <span
+                      class="t-radio-button__label"
+                    >
+                      内容审核
+                    </span>
+                  </label>
+                  <label
+                    class="t-radio-button"
+                    tabindex="0"
+                  >
+                    <input
+                      class="t-radio-button__former"
+                      data-value="'quota'"
+                      tabindex="-1"
+                      type="radio"
+                      value="quota"
+                    />
+                    <span
+                      class="t-radio-button__input"
+                    />
+                    <span
+                      class="t-radio-button__label"
+                    >
+                      配额用完
+                    </span>
+                  </label>
+                  <label
+                    class="t-radio-button"
+                    tabindex="0"
+                  >
+                    <input
+                      class="t-radio-button__former"
+                      data-value="'custom'"
+                      tabindex="-1"
+                      type="radio"
+                      value="custom"
+                    />
+                    <span
+                      class="t-radio-button__input"
+                    />
+                    <span
+                      class="t-radio-button__label"
+                    >
+                      自定义错误
+                    </span>
+                  </label>
+                  <div
+                    class="t-radio-group__bg-block"
+                    style="width: 0px; height: 0px; left: 0px; top: 0px;"
+                  />
+                </div>
+              </div>
+            </div>
+            <div
+              class="t-space-item"
+            >
+              <div
+                style="margin-top: 8px;"
+              >
+                <span
+                  style="font-size: 13px; margin-right: 12px;"
+                >
+                  渲染模式：
+                </span>
+                <div
+                  class="t-radio-group t-size-m t-radio-group--filled"
+                >
+                  <label
+                    class="t-radio-button"
+                    tabindex="0"
+                  >
+                    <input
+                      class="t-radio-button__former"
+                      data-value="'default'"
+                      tabindex="-1"
+                      type="radio"
+                      value="default"
+                    />
+                    <span
+                      class="t-radio-button__input"
+                    />
+                    <span
+                      class="t-radio-button__label"
+                    >
+                      默认渲染
+                    </span>
+                  </label>
+                  <label
+                    class="t-radio-button t-is-checked"
+                    tabindex="0"
+                  >
+                    <input
+                      checked=""
+                      class="t-radio-button__former"
+                      data-value="'custom'"
+                      tabindex="-1"
+                      type="radio"
+                      value="custom"
+                    />
+                    <span
+                      class="t-radio-button__input"
+                    />
+                    <span
+                      class="t-radio-button__label"
+                    >
+                      自定义渲染
+                    </span>
+                  </label>
+                  <div
+                    class="t-radio-group__bg-block"
+                    style="width: 0px; height: 0px; left: 0px; top: 0px;"
+                  />
+                </div>
+              </div>
+            </div>
+            <div
+              class="t-space-item"
+            >
+              <div
+                style="margin-top: 8px; font-size: 12px; color: rgb(153, 153, 153);"
+              >
+                提示：默认渲染使用内置 text+error 状态，自定义渲染通过 onMessage 拦截返回 custom-error 类型
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <div
+        style="display: flex; flex-direction: column; height: 400px;"
+      >
+        <t-chat-list
+          innerref="[object Object]"
+        >
+          <t-chat-item
+            message="[object Object]"
+            placement="left"
+          />
+        </t-chat-list>
+        <t-chat-sender
+          innerref="[object Object]"
+          loading="false"
+          placeholder="发送消息触发错误"
+          value="触发一个错误"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui-history-test.tsx 1`] = `
+<div>
+  <div
+    style="padding: 16px; max-width: 1400px; margin: 0px auto;"
+  >
+    <div
+      class="t-card t-card--bordered"
+    >
+      <div
+        class="t-card__body"
+      >
+        <div
+          class="t-space t-space-vertical"
+          style="width: 100%; gap: 16px;"
+        >
+          <div
+            class="t-space-item"
+          >
+            <div>
+              <h2>
+                AG-UI 历史消息转换测试
+              </h2>
+              <p
+                style="color: rgb(102, 102, 102);"
+              >
+                测试 AGUIAdapter.convertHistoryMessages 方法对 Activity 和 Custom 消息的转换逻辑
+              </p>
+              <div
+                style="font-size: 14px; color: rgb(153, 153, 153);"
+              >
+                测试场景：包含 STEP_FINISHED、STEP_STARTED、CUSTOM、plan-todo 等多种 Activity 类型
+              </div>
+            </div>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <button
+              class="t-button t-button--theme-primary t-button--variant-base"
+              type="button"
+            >
+              <span
+                class="t-button__text"
+              >
+                执行转换测试
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui-interrupt.tsx 1`] = `
+<div>
+  <div
+    style="height: 700px; display: flex; flex-direction: column;"
+  >
+    <div
+      style="padding: 12px; border-bottom: 1px solid rgb(231, 231, 231); background-color: rgb(250, 250, 250);"
+    >
+      <div
+        class="t-space t-space-align-center t-space-horizontal"
+        style="gap: 16px;"
+      >
+        <div
+          class="t-space-item"
+        >
+          <div
+            class="t-tag t-tag--default t-tag--dark t-size-s"
+          >
+            <span
+              title="空闲"
+            >
+              空闲
+            </span>
+          </div>
+        </div>
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-text t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              清空消息
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      style="flex: 1 1 0%; display: flex; flex-direction: column; min-height: 0;"
+    >
+      <t-chat-list
+        innerref="[object Object]"
+      />
+      <t-chat-sender
+        loading="false"
+        placeholder="请输入您的需求，例如：帮我规划并预订一个北京 3 日游"
+        value="帮我规划并预订一个北京 3 日游"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui-json-render.tsx 1`] = `
+<div>
+  <div
+    style="height: 800px; display: flex; flex-direction: column;"
+  >
+    <div
+      style="margin-bottom: 16px; padding: 12px; background: rgb(245, 245, 245); border-radius: 4px;"
+    >
+      <h3
+        style="margin: 0px; font-size: 16px;"
+      >
+        AG-UI + json-render 集成演示
+      </h3>
+      <p
+        style="margin: 4px 0px 0px; font-size: 12px; color: var(--td-text-color-secondary);"
+      >
+        使用 json-render 渲染动态 UI，支持流式更新和增量渲染
+      </p>
+    </div>
+    <t-chat-list
+      innerref="[object Object]"
+      style="flex:1;overflow:auto"
+    />
+    <t-chat-sender
+      loading="false"
+      placeholder="输入消息，例如：创建用户信息表单 / 创建用户信息卡片"
+      value="使用 json-render 创建一个用户信息表单"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui-json-render-external-panel.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-vertical"
+    style="gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <div
+        class="t-space t-space-vertical"
+        style="gap: 16px;"
+      >
+        <div
+          class="t-space-item"
+        >
+          <div
+            class="t-card t-card--bordered"
+          >
+            <div
+              class="t-card__header"
+            >
+              <div
+                style="font-weight: 600;"
+              >
+                发送请求
+              </div>
+            </div>
+            <div
+              class="t-card__body"
+            >
+              <div
+                class="t-space t-space-vertical"
+                style="width: 100%; gap: 24px;"
+              >
+                <div
+                  class="t-space-item"
+                >
+                  <div
+                    class="t-input__wrap"
+                    spellcheck="false"
+                    value="创建一个任务进度表单，包含状态卡片和进度条"
+                  >
+                    <div
+                      class="t-input t-align-left"
+                    >
+                      <input
+                        class="t-input__inner"
+                        placeholder="输入你的需求..."
+                        type="text"
+                        value="创建一个任务进度表单，包含状态卡片和进度条"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="t-space-item"
+                >
+                  <div
+                    class="t-space t-space-horizontal"
+                    style="gap: 16px;"
+                  >
+                    <div
+                      class="t-space-item"
+                    >
+                      <button
+                        class="t-button t-button--theme-primary t-button--variant-base"
+                        type="button"
+                      >
+                        <span
+                          class="t-button__text"
+                        >
+                          🚀 发送请求
+                        </span>
+                      </button>
+                    </div>
+                    <div
+                      class="t-space-item"
+                    >
+                      <div
+                        class="t-button t-button--theme-default t-button--variant-base t-is-disabled"
+                        disabled=""
+                        type="button"
+                      >
+                        <span
+                          class="t-button__text"
+                        >
+                          ⏸️ 停止生成
+                        </span>
+                      </div>
+                    </div>
+                    <div
+                      class="t-space-item"
+                    >
+                      <button
+                        class="t-button t-button--theme-default t-button--variant-outline"
+                        type="button"
+                      >
+                        <span
+                          class="t-button__text"
+                        >
+                          🗑️ 清空面板
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <div
+        class="t-card t-card--bordered"
+        style="display: flex; flex-direction: column; border: 2px solid var(--td-brand-color); overflow: hidden;"
+      >
+        <div
+          class="t-card__header"
+        >
+          <div
+            style="display: flex; justify-content: space-between; align-items: center;"
+          >
+            <div>
+              <div
+                style="font-size: 16px; font-weight: 600; color: var(--td-brand-color);"
+              >
+                ⚡ 外部渲染面板
+              </div>
+              <div
+                style="font-size: 12px; color: var(--td-text-color-secondary); margin-top: 2px;"
+              >
+                独立于对话框的 UI 渲染区域
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="t-card__body"
+        >
+          <div
+            style="min-height: 400px; max-height: 600px; overflow: auto;"
+          >
+            <div
+              style="text-align: center; padding: 40px 20px; color: var(--td-text-color-placeholder);"
+            >
+              <div
+                style="font-size: 48px; margin-bottom: 16px;"
+              >
+                📭
+              </div>
+              <div
+                style="font-size: 14px;"
+              >
+                等待 Activity 事件...
+              </div>
+              <div
+                style="font-size: 12px; margin-top: 8px;"
+              >
+                发送消息后，生成的 UI 将在此渲染
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui-json-render-full-custom.tsx 1`] = `
+<div>
+  <div
+    style="height: 600px; display: flex; flex-direction: column;"
+  >
+    <div
+      style="margin-bottom: 16px; padding: 12px; background: rgb(245, 245, 245); border-radius: 4px;"
+    >
+      <h3
+        style="margin: 0px; font-size: 16px;"
+      >
+        完整自定义组件 + json-render 演示
+      </h3>
+      <p
+        style="margin: 4px 0px 0px; font-size: 12px; color: var(--td-text-color-secondary);"
+      >
+        AI 生成符合 Catalog 约束的 JSON → json-render 引擎解析 → Registry 查找组件实现 → 渲染真实 UI
+      </p>
+    </div>
+    <t-chat-list
+      innerref="[object Object]"
+      style="flex:1;overflow:auto"
+    />
+    <t-chat-sender
+      loading="false"
+      placeholder="试试：测试深层嵌套更新、创建任务进度表单"
+      value="测试深层嵌套更新"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui-resume.tsx 1`] = `
+<div>
+  <div
+    style="height: 600px; display: flex; flex-direction: column;"
+  >
+    <div
+      style="padding: 12px; border-bottom: 1px solid rgb(231, 231, 231); background-color: rgb(250, 250, 250);"
+    >
+      <div
+        class="t-space t-space-align-center t-space-horizontal"
+        style="gap: 16px;"
+      >
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-primary t-button--variant-base t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              模拟断点恢复
+            </span>
+          </button>
+        </div>
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-text t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              清空消息
+            </span>
+          </button>
+        </div>
+        <div
+          class="t-space-item"
+        >
+          <div
+            class="t-tag t-tag--default t-tag--dark t-size-s"
+          >
+            <span
+              title="未开始"
+            >
+              未开始
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <t-chat-list
+      innerref="[object Object]"
+      style="width:100%;flex:1"
+    />
+    <t-chat-sender
+      loading="false"
+      placeholder="点击「模拟断点恢复」开始演示"
+      value=""
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui-test.tsx 1`] = `
+<div>
+  <div
+    style="height: 500px; display: flex; flex-direction: column;"
+  >
+    <t-chat-list
+      innerref="[object Object]"
+    />
+    <t-chat-sender
+      loading="false"
+      placeholder="请输入内容，体验 AG-UI 协议"
+      value="AG-UI协议的作用是什么"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui-toolcall.tsx 1`] = `
+<div>
+  <div
+    style="max-height: 600px; display: flex; flex-direction: column;"
+  >
+    <t-chat-list
+      innerref="[object Object]"
+    />
+    <t-chat-sender
+      loading="false"
+      placeholder="请描述您想要生成的图片，例如：赛博朋克风格的城市夜景"
+      value="请帮我生成一张赛博朋克风格的城市夜景图片"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/agui-videoclip.tsx 1`] = `
+<div>
+  <div
+    class="videoclip-agent-container"
+  >
+    <div
+      class="chat-content"
+    >
+      <t-chat-list
+        innerref="[object Object]"
+      />
+      <t-chat-sender
+        innerref="[object Object]"
+        loading="false"
+        placeholder="请输入您的视频剪辑需求，例如：请帮我剪辑一段李雪琴大笑的视频片段"
+        value="请帮我剪辑一段李雪琴大笑的视频片段"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/basic.tsx 1`] = `
+<div>
+  <div
+    style="display: flex; flex-direction: column;"
+  >
+    <t-chat-list />
+    <t-chat-sender
+      loading="false"
+      placeholder="请输入内容"
+      value=""
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/comprehensive.tsx 1`] = `
+<div>
+  <div
+    style="height: 600px; display: flex; flex-direction: column;"
+  >
+    <t-chat-list>
+      <t-chat-item
+        chatcontentprops="[object Object]"
+        handleactions="[object Object]"
+        message="[object Object]"
+        placement="left"
+      >
+        <t-chat-loading
+          animation="dots"
+        />
+      </t-chat-item>
+    </t-chat-list>
+    <t-chat-sender
+      loading="false"
+      placeholder="有问题，尽管问～ Enter 发送，Shift+Enter 换行"
+      value=""
+    >
+      <div
+        slot="footer-prefix"
+      >
+        <div
+          class="t-space t-space-align-center t-space-horizontal"
+          style="gap: 8px;"
+        >
+          <div
+            class="t-space-item"
+          >
+            <button
+              class="t-button t-button--theme-primary t-button--variant-outline t-button--shape-round t-size-s"
+              type="button"
+            >
+              <span
+                class="t-button__text"
+              >
+                R1.深度思考
+              </span>
+            </button>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <button
+              class="t-button t-button--theme-primary t-button--variant-outline t-button--shape-round t-size-s"
+              type="button"
+            >
+              <svg
+                class="t-icon t-icon-internet"
+                fill="none"
+                height="1em"
+                style="fill: none;"
+                viewBox="0 0 24 24"
+                width="1em"
+              >
+                <defs>
+                  <mask
+                    height="24"
+                    id="t-icon-internet-instance-snapshot0-overlap-fill1"
+                    mask-type="luminance"
+                    maskContentUnits="userSpaceOnUse"
+                    maskUnits="userSpaceOnUse"
+                    width="24"
+                    x="0"
+                    y="0"
+                  >
+                    <rect
+                      fill="#fff"
+                      height="24"
+                      width="24"
+                      x="0"
+                      y="0"
+                    />
+                    <path
+                      d="M11.4987 21.9877C11.6646 21.9959 11.8315 22 11.9994 22C12.1673 22 12.3342 21.9959 12.5 21.9877C17.113 16.2216 17.1129 7.77835 12.4999 2.01231C12.3341 2.00414 12.1672 2 11.9994 2C11.8315 2 11.6646 2.00414 11.4988 2.01231C6.88584 7.77835 6.88581 16.2216 11.4987 21.9877Z"
+                      fill="#000"
+                      stroke="none"
+                    />
+                    <path
+                      d="M3 12H21M2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5229 17.5228 22 12 22C6.47715 22 2 17.5229 2 12Z"
+                      fill="none"
+                      stroke="#000"
+                      stroke-linecap="square"
+                      stroke-width="2"
+                    />
+                    <path
+                      d="M11.4987 21.9877C11.6646 21.9959 11.8315 22 11.9994 22C12.1673 22 12.3342 21.9959 12.5 21.9877C17.113 16.2216 17.1129 7.77835 12.4999 2.01231C12.3341 2.00414 12.1672 2 11.9994 2C11.8315 2 11.6646 2.00414 11.4988 2.01231C6.88584 7.77835 6.88581 16.2216 11.4987 21.9877Z"
+                      fill="none"
+                      stroke="#000"
+                      stroke-linecap="square"
+                      stroke-width="2"
+                    />
+                  </mask>
+                  <mask
+                    height="24"
+                    id="t-icon-internet-instance-snapshot0-overlap-fill2"
+                    mask-type="luminance"
+                    maskContentUnits="userSpaceOnUse"
+                    maskUnits="userSpaceOnUse"
+                    width="24"
+                    x="0"
+                    y="0"
+                  >
+                    <rect
+                      fill="#fff"
+                      height="24"
+                      width="24"
+                      x="0"
+                      y="0"
+                    />
+                    <path
+                      d="M3 12H21M2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5229 17.5228 22 12 22C6.47715 22 2 17.5229 2 12Z"
+                      fill="none"
+                      stroke="#000"
+                      stroke-linecap="square"
+                      stroke-width="2"
+                    />
+                    <path
+                      d="M11.4987 21.9877C11.6646 21.9959 11.8315 22 11.9994 22C12.1673 22 12.3342 21.9959 12.5 21.9877C17.113 16.2216 17.1129 7.77835 12.4999 2.01231C12.3341 2.00414 12.1672 2 11.9994 2C11.8315 2 11.6646 2.00414 11.4988 2.01231C6.88584 7.77835 6.88581 16.2216 11.4987 21.9877Z"
+                      fill="none"
+                      stroke="#000"
+                      stroke-linecap="square"
+                      stroke-width="2"
+                    />
+                  </mask>
+                  <mask
+                    height="24"
+                    id="t-icon-internet-instance-snapshot0-overlap-stroke1"
+                    mask-type="luminance"
+                    maskContentUnits="userSpaceOnUse"
+                    maskUnits="userSpaceOnUse"
+                    width="24"
+                    x="0"
+                    y="0"
+                  >
+                    <rect
+                      fill="#fff"
+                      height="24"
+                      width="24"
+                      x="0"
+                      y="0"
+                    />
+                    <path
+                      d="M11.4987 21.9877C11.6646 21.9959 11.8315 22 11.9994 22C12.1673 22 12.3342 21.9959 12.5 21.9877C17.113 16.2216 17.1129 7.77835 12.4999 2.01231C12.3341 2.00414 12.1672 2 11.9994 2C11.8315 2 11.6646 2.00414 11.4988 2.01231C6.88584 7.77835 6.88581 16.2216 11.4987 21.9877Z"
+                      fill="none"
+                      stroke="#000"
+                      stroke-linecap="square"
+                      stroke-width="2"
+                    />
+                  </mask>
+                </defs>
+                <g
+                  id="internet"
+                >
+                  <path
+                    d="M12 2C6.47715 2 2 6.47715 2 12C2 17.5229 6.47715 22 12 22C17.5228 22 22 17.5229 22 12C22 6.47715 17.5228 2 12 2Z"
+                    fill="transparent"
+                    id="fill1"
+                    mask="url(#t-icon-internet-instance-snapshot0-overlap-fill1)"
+                  />
+                  <path
+                    d="M11.4987 21.9877C11.6646 21.9959 11.8315 22 11.9994 22C12.1673 22 12.3342 21.9959 12.5 21.9877C17.113 16.2216 17.1129 7.77835 12.4999 2.01231C12.3341 2.00414 12.1672 2 11.9994 2C11.8315 2 11.6646 2.00414 11.4988 2.01231C6.88584 7.77835 6.88581 16.2216 11.4987 21.9877Z"
+                    fill="transparent"
+                    id="fill2"
+                    mask="url(#t-icon-internet-instance-snapshot0-overlap-fill2)"
+                  />
+                  <path
+                    d="M3 12H21M2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5229 17.5228 22 12 22C6.47715 22 2 17.5229 2 12Z"
+                    id="stroke1"
+                    mask="url(#t-icon-internet-instance-snapshot0-overlap-stroke1)"
+                    stroke="currentColor"
+                    stroke-linecap="square"
+                    stroke-width="2"
+                  />
+                  <path
+                    d="M11.4987 21.9877C11.6646 21.9959 11.8315 22 11.9994 22C12.1673 22 12.3342 21.9959 12.5 21.9877C17.113 16.2216 17.1129 7.77835 12.4999 2.01231C12.3341 2.00414 12.1672 2 11.9994 2C11.8315 2 11.6646 2.00414 11.4988 2.01231C6.88584 7.77835 6.88581 16.2216 11.4987 21.9877Z"
+                    id="stroke2"
+                    stroke="currentColor"
+                    stroke-linecap="square"
+                    stroke-width="2"
+                  />
+                </g>
+              </svg>
+              <span
+                class="t-button__text"
+              >
+                联网查询
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </t-chat-sender>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/custom-a2ui.tsx 1`] = `
+<div>
+  <div
+    style="height: 600px; display: flex; flex-direction: column;"
+  >
+    <div
+      style="padding: 12px 16px; border-bottom: 1px solid var(--td-component-stroke); background-color: var(--td-bg-color-container);"
+    >
+      <h3
+        style="margin: 0px; font-size: 16px;"
+      >
+        自定义协议 + A2UI 示例
+      </h3>
+      <p
+        style="margin: 4px 0px 0px; font-size: 12px; color: var(--td-text-color-secondary);"
+      >
+        不依赖 AG-UI，使用自定义 SSE 协议配合 useA2UISurface（基于 json-render adapter）实现动态表单
+      </p>
+    </div>
+    <div
+      style="flex: 1 1 0%; overflow: auto;"
+    >
+      <t-chat-list
+        innerref="[object Object]"
+      />
+    </div>
+    <t-chat-sender
+      loading="false"
+      placeholder="输入消息，例如：帮我创建一个用户表单"
+      value="帮我创建一个用户信息表单"
+    />
+    <div
+      style="padding: 8px 16px; border-top: 1px solid var(--td-component-stroke); display: flex; gap: 8px; flex-wrap: wrap;"
+    >
+      <button
+        style="padding: 4px 12px; font-size: 12px; border: 1px solid var(--td-component-stroke); border-radius: 4px; background-color: var(--td-bg-color-container); cursor: pointer;"
+      >
+        创建表单
+      </button>
+      <button
+        style="padding: 4px 12px; font-size: 12px; border: 1px solid var(--td-component-stroke); border-radius: 4px; background-color: var(--td-bg-color-container); cursor: pointer;"
+      >
+        协议对比
+      </button>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/custom-content.tsx 1`] = `
+<div>
+  <div
+    style="height: 400px; display: flex; flex-direction: column;"
+  >
+    <div
+      style="flex: 1 1 0%; overflow: auto;"
+    >
+      <t-chat-list>
+        <t-chat-item
+          message="[object Object]"
+          placement="left"
+          variant="text"
+        />
+      </t-chat-list>
+    </div>
+    <t-chat-sender
+      attachmentsprops="[object Object]"
+      innerref="[object Object]"
+      loading="false"
+      placeholder="描述你的生图需求~"
+      uploadprops="[object Object]"
+      value="请为 TDesign 设计三张品牌宣传图"
+    >
+      <div
+        slot="footer-prefix"
+      >
+        <div
+          class="t-space t-space-align-center t-space-horizontal"
+          style="gap: 8px;"
+        >
+          <div
+            class="t-space-item"
+          >
+            <button
+              class="t-button t-button--theme-default t-button--variant-outline t-button--shape-round t-size-s"
+              type="button"
+            >
+              <svg
+                class="t-icon t-icon-image-add"
+                fill="none"
+                height="1em"
+                style="fill: none;"
+                viewBox="0 0 24 24"
+                width="1em"
+              >
+                <g
+                  id="image-add"
+                >
+                  <path
+                    d="M21 11V3H3V21H11M13 14L9 10L3.5 15.5M17.75 8.25C17.75 9.35457 16.8546 10.25 15.75 10.25C14.6454 10.25 13.75 9.35457 13.75 8.25C13.75 7.14543 14.6454 6.25 15.75 6.25C16.8546 6.25 17.75 7.14543 17.75 8.25Z"
+                    id="stroke1"
+                    stroke="currentColor"
+                    stroke-linecap="square"
+                    stroke-width="2"
+                  />
+                  <path
+                    d="M19 15V19M19 19V23M19 19H15M19 19H23"
+                    id="stroke2"
+                    stroke="currentColor"
+                    stroke-linecap="square"
+                    stroke-width="2"
+                  />
+                </g>
+              </svg>
+              <span
+                class="t-button__text"
+              >
+                参考图
+              </span>
+            </button>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <button
+              class="t-button t-button--theme-default t-button--variant-outline t-button--shape-round t-size-s"
+              type="button"
+            >
+              <svg
+                class="t-icon t-icon-transform-1"
+                fill="none"
+                height="1em"
+                style="fill: none;"
+                viewBox="0 0 24 24"
+                width="1em"
+              >
+                <defs>
+                  <mask
+                    height="24"
+                    id="t-icon-transform-1-instance-snapshot0-overlap-fill2"
+                    mask-type="luminance"
+                    maskContentUnits="userSpaceOnUse"
+                    maskUnits="userSpaceOnUse"
+                    width="24"
+                    x="0"
+                    y="0"
+                  >
+                    <rect
+                      fill="#fff"
+                      height="24"
+                      width="24"
+                      x="0"
+                      y="0"
+                    />
+                    <path
+                      d="M5 17V7M5 17H3V21H7V19M5 17H7V19M5 7L3 7L3.00001 3H7V5M5 7L7 7V5M7 5H17M17 5L17 7L19 7M17 5L17 3H21V7L19 7M19 7V17M19 17H17L17 19M19 17H21V21H17L17 19M17 19H7"
+                      fill="none"
+                      stroke="#000"
+                      stroke-width="2"
+                    />
+                  </mask>
+                </defs>
+                <g
+                  id="transform-1"
+                >
+                  <g
+                    id="fill2"
+                    mask="url(#t-icon-transform-1-instance-snapshot0-overlap-fill2)"
+                  >
+                    <path
+                      d="M21 7H17V3H21V7Z"
+                      fill="transparent"
+                    />
+                    <path
+                      d="M7 7H3L3.00001 3H7V7Z"
+                      fill="transparent"
+                    />
+                    <path
+                      d="M21 21H17V17H21V21Z"
+                      fill="transparent"
+                    />
+                    <path
+                      d="M7 21H3V17H7V21Z"
+                      fill="transparent"
+                    />
+                  </g>
+                  <path
+                    d="M5 17V7M5 17H3V21H7V19M5 17H7V19M5 7L3 7L3.00001 3H7V5M5 7L7 7V5M7 5H17M17 5L17 7L19 7M17 5L17 3H21V7L19 7M19 7V17M19 17H17L17 19M19 17H21V21H17L17 19M17 19H7"
+                    id="stroke1"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                </g>
+              </svg>
+              <span
+                class="t-button__text"
+              >
+                比例
+              </span>
+            </button>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <button
+              class="t-button t-button--theme-default t-button--variant-outline t-button--shape-round t-size-s"
+              type="button"
+            >
+              <svg
+                class="t-icon t-icon-filter-3"
+                fill="none"
+                height="1em"
+                style="fill: none;"
+                viewBox="0 0 24 24"
+                width="1em"
+              >
+                <defs>
+                  <mask
+                    height="24"
+                    id="t-icon-filter-3-instance-snapshot1-overlap-fill1"
+                    mask-type="luminance"
+                    maskContentUnits="userSpaceOnUse"
+                    maskUnits="userSpaceOnUse"
+                    width="24"
+                    x="0"
+                    y="0"
+                  >
+                    <rect
+                      fill="#fff"
+                      height="24"
+                      width="24"
+                      x="0"
+                      y="0"
+                    />
+                    <path
+                      d="M12 3L14.7365 9.2635L21 12L14.7365 14.7365L12 21L9.2635 14.7365L3 12L9.2635 9.2635L12 3Z"
+                      fill="none"
+                      stroke="#000"
+                      stroke-width="2"
+                    />
+                  </mask>
+                </defs>
+                <g
+                  id="filter-3"
+                >
+                  <path
+                    d="M12 3L14.7365 9.2635L21 12L14.7365 14.7365L12 21L9.2635 14.7365L3 12L9.2635 9.2635L12 3Z"
+                    fill="transparent"
+                    id="fill1"
+                    mask="url(#t-icon-filter-3-instance-snapshot1-overlap-fill1)"
+                  />
+                  <path
+                    d="M12 3L14.7365 9.2635L21 12L14.7365 14.7365L12 21L9.2635 14.7365L3 12L9.2635 9.2635L12 3Z"
+                    id="stroke1"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <g
+                    id="stroke2"
+                  >
+                    <path
+                      d="M21.125 4L21.1665 4.08346L21.25 4.125L21.1665 4.16654L21.125 4.25L21.0835 4.16654L21 4.125L21.0835 4.08346L21.125 4Z M19.75 18L20.3316 19.1684L21.5 19.75L20.3316 20.3316L19.75 21.5L19.1684 20.3316L18 19.75L19.1684 19.1684L19.75 18Z"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    />
+                  </g>
+                </g>
+              </svg>
+              <span
+                class="t-button__text"
+              >
+                风格
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </t-chat-sender>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/headless-eventbus.tsx 1`] = `
+<div>
+  <div
+    style="padding: 16px;"
+  >
+    <div
+      class="t-card t-card--bordered"
+    >
+      <div
+        class="t-card__header"
+      >
+        <div
+          class="t-card__header-wrapper"
+        >
+          <div>
+            <div
+              class="t-card__title"
+            >
+              Headless 事件总线示例
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        class="t-card__body"
+      >
+        <div
+          class="t-space t-space-vertical"
+          style="width: 100%; gap: 16px;"
+        >
+          <div
+            class="t-space-item"
+          >
+            <div
+              style="display: flex; gap: 16px; align-items: center;"
+            >
+              <span>
+                引擎状态:
+                <div
+                  class="t-tag t-tag--default t-tag--dark"
+                  style="margin-left: 8px;"
+                >
+                  <span
+                    title="未初始化"
+                  >
+                    未初始化
+                  </span>
+                </div>
+              </span>
+              <span>
+                当前状态:
+                <div
+                  class="t-tag t-tag--primary t-tag--dark"
+                  style="margin-left: 8px;"
+                >
+                  <span
+                    title="idle"
+                  >
+                    idle
+                  </span>
+                </div>
+              </span>
+              <span>
+                消息数量:
+                <div
+                  class="t-tag t-tag--warning t-tag--dark"
+                  style="margin-left: 8px;"
+                >
+                  <span>
+                    0
+                  </span>
+                </div>
+              </span>
+            </div>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-divider t-divider--horizontal"
+            />
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-space t-space-horizontal"
+              style="gap: 16px;"
+            >
+              <div
+                class="t-space-item"
+              >
+                <button
+                  class="t-button t-button--theme-primary t-button--variant-base"
+                  type="button"
+                >
+                  <span
+                    class="t-button__text"
+                  >
+                    初始化引擎
+                  </span>
+                </button>
+              </div>
+              <div
+                class="t-space-item"
+              >
+                <div
+                  class="t-button t-button--theme-primary t-button--variant-base t-is-disabled"
+                  disabled=""
+                  type="button"
+                >
+                  <span
+                    class="t-button__text"
+                  >
+                    发送消息
+                  </span>
+                </div>
+              </div>
+              <div
+                class="t-space-item"
+              >
+                <div
+                  class="t-button t-button--theme-warning t-button--variant-base t-is-disabled"
+                  disabled=""
+                  type="button"
+                >
+                  <span
+                    class="t-button__text"
+                  >
+                    中止请求
+                  </span>
+                </div>
+              </div>
+              <div
+                class="t-space-item"
+              >
+                <div
+                  class="t-button t-button--theme-primary t-button--variant-base t-is-disabled"
+                  disabled=""
+                  type="button"
+                >
+                  <span
+                    class="t-button__text"
+                  >
+                    清空消息
+                  </span>
+                </div>
+              </div>
+              <div
+                class="t-space-item"
+              >
+                <div
+                  class="t-button t-button--theme-danger t-button--variant-base t-is-disabled"
+                  disabled=""
+                  type="button"
+                >
+                  <span
+                    class="t-button__text"
+                  >
+                    销毁引擎
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-space t-space-horizontal"
+              style="gap: 16px;"
+            >
+              <div
+                class="t-space-item"
+              >
+                <div
+                  class="t-button t-button--theme-default t-button--variant-outline t-is-disabled"
+                  disabled=""
+                  type="button"
+                >
+                  <span
+                    class="t-button__text"
+                  >
+                    等待完成事件
+                  </span>
+                </div>
+              </div>
+              <div
+                class="t-space-item"
+              >
+                <div
+                  class="t-button t-button--theme-default t-button--variant-outline t-is-disabled"
+                  disabled=""
+                  type="button"
+                >
+                  <span
+                    class="t-button__text"
+                  >
+                    发布自定义事件
+                  </span>
+                </div>
+              </div>
+              <div
+                class="t-space-item"
+              >
+                <div
+                  class="t-button t-button--theme-default t-button--variant-outline t-is-disabled"
+                  disabled=""
+                  type="button"
+                >
+                  <span
+                    class="t-button__text"
+                  >
+                    查看事件历史
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-divider t-divider--horizontal"
+            />
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div>
+              <h4>
+                事件日志（最新20条）
+              </h4>
+              <div
+                class="t-list t-list--split t-size-s"
+                style="max-height: 400px; overflow: auto; background: var(--td-bg-color-secondarycontainer); border-radius: 4px;"
+              >
+                <ul
+                  class="t-list__inner"
+                >
+                  <li
+                    class="t-list-item"
+                    style="color: rgb(153, 153, 153);"
+                  >
+                    <div
+                      class="t-list-item-main"
+                    >
+                      暂无事件日志，请先初始化引擎
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/headless-pure.tsx 1`] = `
+<div>
+  <div
+    style="padding: 16px;"
+  >
+    <div
+      class="t-card t-card--bordered"
+    >
+      <div
+        class="t-card__header"
+      >
+        <div
+          class="t-card__header-wrapper"
+        >
+          <div>
+            <div
+              class="t-card__title"
+            >
+              纯 Headless 模式示例
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        class="t-card__body"
+      >
+        <div
+          class="t-space t-space-vertical"
+          style="width: 100%; gap: 16px;"
+        >
+          <div
+            class="t-space-item"
+          >
+            <p
+              style="color: rgb(102, 102, 102);"
+            >
+              此示例展示如何在不使用任何 Chat UI 组件的情况下，仅通过事件总线来驱动业务逻辑。 适用于嵌入式 AI 助手、后台任务、与其他框架集成等场景。
+            </p>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-divider t-divider--horizontal"
+            />
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-space t-space-horizontal"
+              style="gap: 16px;"
+            >
+              <div
+                class="t-space-item"
+              >
+                <button
+                  class="t-button t-button--theme-primary t-button--variant-base"
+                  type="button"
+                >
+                  <span
+                    class="t-button__text"
+                  >
+                    运行基础 Demo
+                  </span>
+                </button>
+              </div>
+              <div
+                class="t-space-item"
+              >
+                <button
+                  class="t-button t-button--theme-default t-button--variant-outline"
+                  type="button"
+                >
+                  <span
+                    class="t-button__text"
+                  >
+                    运行 WaitFor Demo
+                  </span>
+                </button>
+              </div>
+              <div
+                class="t-space-item"
+              >
+                <button
+                  class="t-button t-button--theme-default t-button--variant-outline"
+                  type="button"
+                >
+                  <span
+                    class="t-button__text"
+                  >
+                    运行自定义事件 Demo
+                  </span>
+                </button>
+              </div>
+              <div
+                class="t-space-item"
+              >
+                <button
+                  class="t-button t-button--theme-warning t-button--variant-base"
+                  type="button"
+                >
+                  <span
+                    class="t-button__text"
+                  >
+                    中止请求
+                  </span>
+                </button>
+              </div>
+              <div
+                class="t-space-item"
+              >
+                <button
+                  class="t-button t-button--theme-primary t-button--variant-base"
+                  type="button"
+                >
+                  <span
+                    class="t-button__text"
+                  >
+                    清空日志
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-divider t-divider--horizontal"
+            />
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <pre
+              style="background: rgb(30, 30, 30); color: rgb(212, 212, 212); padding: 16px; border-radius: 4px; height: 400px; overflow: auto; font-family: Consolas, Monaco, monospace; font-size: 13px; line-height: 1.5; white-space: pre-wrap; word-break: break-all;"
+            >
+              点击上方按钮运行示例...
+            </pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/hookComponent.tsx 1`] = `
+<div>
+  <div
+    class="accessible-chat"
+    style="height: 600px; display: flex; flex-direction: column;"
+  >
+    <t-chat-list
+      innerref="[object Object]"
+    />
+    <t-chat-sender
+      innerref="[object Object]"
+      loading="false"
+      placeholder="请输入内容"
+      value="南极的自动提款机叫什么名字"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/initial-messages.tsx 1`] = `
+<div>
+  <div>
+    <div
+      style="margin-bottom: 16px; padding: 12px; background: var(--td-bg-color-secondarycontainer); border-radius: 4px;"
+    >
+      <div
+        style="margin-bottom: 8px; font-size: 14px; font-weight: 500;"
+      >
+        快捷指令：
+      </div>
+      <div
+        class="t-space t-space-horizontal"
+        style="gap: 16px;"
+      >
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-outline t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              加载历史消息
+            </span>
+          </button>
+        </div>
+        <div
+          class="t-space-item"
+        >
+          <div
+            class="t-button t-button--theme-default t-button--variant-outline t-is-disabled t-size-s"
+            disabled=""
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              清空历史消息
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      style="height: 400px; display: flex; flex-direction: column;"
+    >
+      <t-chat-list>
+        <t-chat-item
+          handleactions="[object Object]"
+          message="[object Object]"
+          placement="left"
+          variant="text"
+        />
+      </t-chat-list>
+      <t-chat-sender
+        loading="false"
+        placeholder="请输入内容"
+        value=""
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/instance-methods.tsx 1`] = `
+<div>
+  <div>
+    <div
+      style="margin-bottom: 16px; padding: 12px; background: var(--td-bg-color-secondarycontainer); border-radius: 4px;"
+    >
+      <div
+        style="margin-bottom: 8px; font-size: 14px; font-weight: 500;"
+      >
+        快捷指令：
+      </div>
+      <div
+        class="t-space t-space-horizontal t-space--break-line"
+        style="gap: 8px;"
+      >
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-outline t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              发送用户消息
+            </span>
+          </button>
+        </div>
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-outline t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              发送AI消息
+            </span>
+          </button>
+        </div>
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-outline t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              发送系统消息
+            </span>
+          </button>
+        </div>
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-outline t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              批量设置消息
+            </span>
+          </button>
+        </div>
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-outline t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              清空消息
+            </span>
+          </button>
+        </div>
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-outline t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              重新生成
+            </span>
+          </button>
+        </div>
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-outline t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              中止请求
+            </span>
+          </button>
+        </div>
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-outline t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              填充提示语
+            </span>
+          </button>
+        </div>
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-outline t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              获取状态
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      style="height: 400px; display: flex; flex-direction: column;"
+    >
+      <t-chat-list />
+      <t-chat-sender
+        loading="false"
+        placeholder="请输入内容"
+        value=""
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/openclaw-basic.tsx 1`] = `
+<div>
+  <div
+    style="height: 500px; display: flex; flex-direction: column;"
+  >
+    <t-chat-list
+      innerref="[object Object]"
+    />
+    <t-chat-sender
+      loading="false"
+      placeholder="请输入内容，体验 OpenClaw 协议（需启动 Mock Server）"
+      value="你好，请介绍一下自己"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/openclaw-toolcall-activity.tsx 1`] = `
+<div>
+  <div
+    style="height: 600px; display: flex; flex-direction: column;"
+  >
+    <div
+      style="padding: 8px 12px; background: rgb(240, 245, 255); border-bottom: 1px solid rgb(212, 227, 252); font-size: 12px; color: rgb(0, 82, 217);"
+    >
+      💡 输入提示：
+      <strong>
+        交互/互动/偏好
+      </strong>
+       → 🌟 交互式 Toolcall 演示（Human-in-the-Loop）|
+       
+      <strong>
+        天气/tool
+      </strong>
+       → Toolcall
+      <span
+        style="margin-left: 12px; color: rgb(136, 136, 136);"
+      >
+        📜 历史消息由 Gateway connect 响应自动推送
+      </span>
+    </div>
+    <div
+      style="flex: 1 1 0%; display: flex; flex-direction: column; overflow: hidden;"
+    >
+      <t-chat-list
+        innerref="[object Object]"
+      />
+      <t-chat-sender
+        loading="false"
+        placeholder="请输入内容（需启动 Mock Server: cd mock-server/online2 && node app.js）"
+        value="帮我做个交互式旅行规划"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/performance-test.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-vertical"
+    style="width: 100%; padding: 16px; gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <div
+        class="t-card t-card--bordered"
+      >
+        <div
+          class="t-card__header"
+        >
+          <div
+            class="t-card__header-wrapper"
+          >
+            <div>
+              <div
+                class="t-card__title"
+              >
+                🔬 性能优化验证（配合 React DevTools Profiler）
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="t-card__body"
+        >
+          <div
+            class="t-space t-space-vertical"
+            style="width: 100%; gap: 16px;"
+          >
+            <div
+              class="t-space-item"
+            >
+              <div
+                class="t-space t-space-horizontal"
+                style="gap: 16px;"
+              >
+                <div
+                  class="t-space-item"
+                >
+                  <button
+                    class="t-button t-button--theme-primary t-button--variant-base"
+                    type="button"
+                  >
+                    <span
+                      class="t-button__text"
+                    >
+                      场景 1：并发 + 隔离性（A/B/C 更新，D/E 不更新）
+                    </span>
+                  </button>
+                </div>
+                <div
+                  class="t-space-item"
+                >
+                  <button
+                    class="t-button t-button--theme-success t-button--variant-base"
+                    type="button"
+                  >
+                    <span
+                      class="t-button__text"
+                    >
+                      场景 2：批量合并（5 批 × 20 delta）
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-engine/_example/travelToolcall.tsx 1`] = `
+<div>
+  <div
+    class="travel-planner-container"
+  >
+    <div
+      style="padding: 12px 16px; border-bottom: 1px solid rgb(231, 231, 231); display: flex; justify-content: space-between; align-items: center; background-color: rgb(250, 250, 250);"
+    >
+      <h3
+        style="margin: 0px; font-size: 16px; font-weight: 600;"
+      >
+        旅游规划助手
+      </h3>
+      <button
+        class="t-button t-button--theme-default t-button--variant-outline t-size-s"
+        type="button"
+      >
+        <svg
+          class="t-icon t-icon-history"
+          fill="none"
+          height="1em"
+          style="fill: none;"
+          viewBox="0 0 24 24"
+          width="1em"
+        >
+          <g
+            id="history"
+          >
+            <path
+              d="M2.552 13C3.0517 17.7767 7.09104 21.5 12 21.5C17.2467 21.5 21.5 17.2467 21.5 12C21.5 6.7533 17.2467 2.5 12 2.5C10.3719 2.5 8.8394 2.90957 7.5 3.63131C5.69871 4.60193 4.24661 6.13714 3.38065 8M12 7V12L14.5 14.5M2.5 3.5V8.5H7.5"
+              id="stroke1"
+              stroke="currentColor"
+              stroke-linecap="square"
+              stroke-width="2"
+            />
+          </g>
+        </svg>
+        <span
+          class="t-button__text"
+        >
+          加载历史消息
+        </span>
+      </button>
+    </div>
+    <div
+      class="chat-content"
+    >
+      <t-chat-list
+        innerref="[object Object]"
+      />
+      <t-chat-sender
+        innerref="[object Object]"
+        loading="false"
+        placeholder="请输入您的旅游需求，例如：请为我规划一个北京5日游行程"
+        value="请为我规划一个北京5日游行程"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-filecard/_example/base.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-horizontal t-space--break-line"
+    style="gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <t-filecard
+        item="[object Object]"
+        removable="true"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-filecard
+        item="[object Object]"
+        removable="false"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-filecard
+        item="[object Object]"
+        removable="true"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-filecard
+        item="[object Object]"
+        removable="false"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-filecard
+        item="[object Object]"
+        removable="true"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-filecard
+        item="[object Object]"
+        removable="false"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-filecard
+        item="[object Object]"
+        removable="true"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-filecard
+        item="[object Object]"
+        removable="false"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-filecard
+        item="[object Object]"
+        removable="true"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-filecard
+        item="[object Object]"
+        removable="false"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-filecard
+        item="[object Object]"
+        removable="true"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-loading/_example/loading.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-horizontal"
+    style="gap: 60px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <t-chat-loading
+        animation="moving"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-loading
+        animation="gradient"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-loading
+        animation="circle"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-loading
+        animation="dots"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-loading/_example/loading-text.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-horizontal"
+    style="gap: 60px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <t-chat-loading
+        animation="moving"
+        text="思考中..."
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-markdown/_example/base.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-vertical"
+    style="gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <div
+        style="margin-bottom: 16px;"
+      >
+        <button
+          class="t-switch t-size-m"
+          role="switch"
+          type="button"
+        >
+          <span
+            class="t-switch__handle"
+          />
+          <div
+            class="t-switch__content"
+          >
+            流式输出
+          </div>
+        </button>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-md-content
+        content="
+# This is TDesign
+
+## This is TDesign
+
+### This is TDesign
+
+#### This is TDesign
+
+The point of reference-style links is not that they’re easier to write. The point is that with reference-style links, your document source is vastly more readable. Compare the above examples: using reference-style links, the paragraph itself is only 81 characters long; with inline-style links, it’s 176 characters; and as raw \`HTML\`, it’s 234 characters. In the raw \`HTML\`, there’s more markup than there is text.
+
+> This is a blockquote with two paragraphs. Lorem ipsum dolor sit amet.
+
+an example | *an example* | **an example**
+
+1. Bird
+1. McHale
+1. Parish
+    1. Bird
+    1. McHale
+        1. Parish
+
+- Red
+- Green
+- Blue
+    - Red
+    - Green
+        - Blue
+
+This is [an example](https://developers.weixin.qq.com/miniprogram/introduction/qrcode.html#%E4%BA%8C%E7%BB%B4%E7%A0%81%E5%86%85%E5%AE%B9%E8%8E%B7%E5%8F%96 "Title") inline link.
+
+<http://example.com/>
+# TDesign（腾讯设计体系）核心特性与技术架构
+
+以下是关于 TDesign（腾讯设计体系）的核心特性与技术架构的表格化总结：
+
+| 分类 | 核心内容 | 关键技术/特性 |
+|------|----------|---------------|
+| **设计理念** | • 设计价值观：用户为本、科技向善、突破创新... | • 设计原子单元 |
+| **核心组件库** | • 基础组件：Button/Input/Table/Modal... | • 组件覆盖率  |
+| **技术特性** | • 多框架支持：Vue/React/Angular... | • 按需加载 |
+\`\`\`bash
+$ npm i tdesign-vue-next
+\`\`\`
+
+---
+
+\`\`\`javascript
+import { createApp } from 'vue';
+import App from './app.vue';
+
+const app = createApp(App);
+app.use(TDesignChat);
+\`\`\`
+\`\`\`mermaid
+graph TD;
+    A-->B;
+    A-->C;
+    B-->D;
+    C-->D;
+
+\`\`\`
+  "
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-markdown/_example/custom.tsx 1`] = `
+<div>
+  <t-chat-md-content
+    content="我是普通内容 !!我是自定义markdown结构!!"
+    options="[object Object]"
+  />
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-markdown/_example/custom-code-block.tsx 1`] = `
+<div>
+  <t-chat-md-content
+    content="
+\`\`\`javascript
+function fibonacci(n) {
+  if (n <= 1) return n;
+  return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+console.log(fibonacci(10)); // 输出: 55
+\`\`\`
+
+\`\`\`python
+def quick_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    pivot = arr[len(arr) // 2]
+    left = [x for x in arr if x < pivot]
+    middle = [x for x in arr if x == pivot]
+    right = [x for x in arr if x > pivot]
+    return quick_sort(left) + middle + quick_sort(right)
+\`\`\`
+"
+    options="[object Object]"
+  />
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-markdown/_example/event.tsx 1`] = `
+<div>
+  <t-chat-md-content
+    content="
+这是一个markdown[链接地址](http://example.com), 点击后**不会**自动跳转.
+"
+  />
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-markdown/_example/footnote.tsx 1`] = `
+<div>
+  <t-chat-md-content
+    content="人工智能的发展经历了不同的阶段和研究方法，包括​​符号处理、神经网络、机器学习、深度学习等[ref:1|人工智能的发展历程|探讨AI从诞生到现在的重要里程碑和技术突破|https://tdesign.tencent.com][ref:2|机器学习算法详解|深入分析各种机器学习算法的原理和应用场景|https://tdesign.tencent.com]。"
+    options="[object Object]"
+  />
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-markdown/_example/mermaid.tsx 1`] = `
+<div>
+  <t-chat-md-content
+    content="
+\`\`\`mermaid
+graph TD;
+    A-->B;
+    A-->C;
+    B-->D;
+    C-->D;
+\`\`\`
+"
+  />
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-message/_example/action.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-vertical"
+    style="width: 100%; gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        actionbar="[object Object]"
+        avatar="https://tdesign.gtimg.com/site/chat-avatar.png"
+        content="[object Object]"
+        name="TDesignAI"
+        role="assistant"
+        variant="text"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-message/_example/base.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-vertical"
+    style="width: 100%; gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        content="[object Object]"
+        role="user"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        content="[object Object]"
+        role="user"
+        variant="base"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        content="[object Object]"
+        role="user"
+        variant="outline"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-message/_example/configure.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-vertical"
+    style="width: 100%; gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <div
+        class="t-divider t-divider--horizontal t-divider--with-text t-divider--with-text-center"
+        style="color: var(--td-text-color-placeholder);"
+      >
+        <span
+          class="t-divider__inner-text"
+        >
+          发送消息
+        </span>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        avatar="https://tdesign.gtimg.com/site/avatar.jpg"
+        content="[object Object]"
+        datetime="今天16:38"
+        name="张三"
+        role="user"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        avatar="https://tdesign.gtimg.com/site/chat-avatar.png"
+        content="[object Object]"
+        datetime="今天16:43"
+        name="TDesignAI"
+        role="assistant"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <div
+        class="t-divider t-divider--horizontal t-divider--with-text t-divider--with-text-center"
+        style="color: var(--td-text-color-placeholder);"
+      >
+        <span
+          class="t-divider__inner-text"
+        >
+          可配置位置
+        </span>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        content="[object Object]"
+        placement="right"
+        role="user"
+        variant="base"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        content="[object Object]"
+        placement="left"
+        role="assistant"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <div
+        class="t-divider t-divider--horizontal t-divider--with-text t-divider--with-text-center"
+        style="color: var(--td-text-color-placeholder);"
+      >
+        <span
+          class="t-divider__inner-text"
+        >
+          角色为system的系统消息
+        </span>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        content="[object Object]"
+        id="33333"
+        role="system"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-message/_example/content.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-vertical"
+    style="width: 100%; gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <div
+        class="t-divider t-divider--horizontal t-divider--with-text t-divider--with-text-center"
+        style="color: var(--td-text-color-placeholder);"
+      >
+        <span
+          class="t-divider__inner-text"
+        >
+          文本格式
+        </span>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        content="[object Object]"
+        role="user"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <div
+        class="t-divider t-divider--horizontal t-divider--with-text t-divider--with-text-center"
+        style="color: var(--td-text-color-placeholder);"
+      >
+        <span
+          class="t-divider__inner-text"
+        >
+          Markdown格式
+        </span>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        content="[object Object]"
+        role="assistant"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <div
+        class="t-divider t-divider--horizontal t-divider--with-text t-divider--with-text-center"
+        style="color: var(--td-text-color-placeholder);"
+      >
+        <span
+          class="t-divider__inner-text"
+        >
+          思考过程
+        </span>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        chatcontentprops="[object Object]"
+        content="[object Object]"
+        role="assistant"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <div
+        class="t-divider t-divider--horizontal t-divider--with-text t-divider--with-text-center"
+        style="color: var(--td-text-color-placeholder);"
+      >
+        <span
+          class="t-divider__inner-text"
+        >
+          搜索结果
+        </span>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        content="[object Object]"
+        role="assistant"
+        variant="text"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <div
+        class="t-divider t-divider--horizontal t-divider--with-text t-divider--with-text-center"
+        style="color: var(--td-text-color-placeholder);"
+      >
+        <span
+          class="t-divider__inner-text"
+        >
+          建议问题
+        </span>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        chatcontentprops="[object Object]"
+        content="[object Object]"
+        role="assistant"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <div
+        class="t-divider t-divider--horizontal t-divider--with-text t-divider--with-text-center"
+        style="color: var(--td-text-color-placeholder);"
+      >
+        <span
+          class="t-divider__inner-text"
+        >
+          附件内容
+        </span>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        chatcontentprops="[object Object]"
+        content="[object Object],[object Object]"
+        role="user"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <div
+        class="t-divider t-divider--horizontal t-divider--with-text t-divider--with-text-center"
+        style="color: var(--td-text-color-placeholder);"
+      >
+        <span
+          class="t-divider__inner-text"
+        >
+          附件内容
+        </span>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        chatcontentprops="[object Object]"
+        content="[object Object],[object Object]"
+        role="user"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-message/_example/handle-actions.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-vertical"
+    style="width: 100%; gap: 24px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        avatar="https://tdesign.gtimg.com/site/chat-avatar.png"
+        content="[object Object],[object Object],[object Object]"
+        handleactions="[object Object]"
+        name="TDesign AI"
+        role="assistant"
+        status="complete"
+        variant="text"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-message/_example/status.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-vertical"
+    style="width: 100%; gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <div
+        class="t-divider t-divider--horizontal t-divider--with-text t-divider--with-text-center"
+        style="color: var(--td-text-color-placeholder);"
+      >
+        <span
+          class="t-divider__inner-text"
+        >
+          加载状态下的消息
+        </span>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        animation="skeleton"
+        avatar="https://tdesign.gtimg.com/site/chat-avatar.png"
+        datetime="今天16:38"
+        id="11111"
+        name="TDesignAI"
+        role="assistant"
+        status="pending"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        animation="moving"
+        avatar="https://tdesign.gtimg.com/site/chat-avatar.png"
+        datetime="今天16:38"
+        id="11111"
+        name="TDesignAI"
+        role="assistant"
+        status="pending"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        animation="gradient"
+        avatar="https://tdesign.gtimg.com/site/chat-avatar.png"
+        datetime="今天16:38"
+        id="11111"
+        name="TDesignAI"
+        role="assistant"
+        status="pending"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        animation="dots"
+        avatar="https://tdesign.gtimg.com/site/chat-avatar.png"
+        datetime="今天16:38"
+        id="11111"
+        name="TDesignAI"
+        role="assistant"
+        status="pending"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <div
+        class="t-divider t-divider--horizontal t-divider--with-text t-divider--with-text-center"
+        style="color: var(--td-text-color-placeholder);"
+      >
+        <span
+          class="t-divider__inner-text"
+        >
+          出错状态下的消息
+        </span>
+      </div>
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        avatar="https://tdesign.gtimg.com/site/chat-avatar.png"
+        role="assistant"
+        status="error"
+      />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        avatar="https://tdesign.gtimg.com/site/chat-avatar.png"
+        content="[object Object]"
+        role="assistant"
+        status="error"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-message/_example/think.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-vertical"
+    style="width: 100%; gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <t-chat-item
+        animation="gradient"
+        chatcontentprops="[object Object]"
+        content="[object Object],[object Object],[object Object]"
+        handleactions="[object Object]"
+        id="33333"
+        role="assistant"
+        status="complete"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-sender/_example/attachments.tsx 1`] = `
+<div>
+  <t-chat-sender
+    actions="attachment,send"
+    attachmentsprops="[object Object]"
+    loading="false"
+    placeholder="请输入消息..."
+    value=""
+  />
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-sender/_example/base.tsx 1`] = `
+<div>
+  <t-chat-sender
+    autosize="[object Object]"
+    loading="false"
+    placeholder="请输入消息..."
+    value=""
+  />
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-sender/_example/mix.tsx 1`] = `
+<div>
+  <t-chat-sender
+    attachmentsprops="[object Object]"
+    footerprefix="[object Object]"
+    innerheader="[object Object]"
+    loading="false"
+    placeholder="请输入消息..."
+    value=""
+  />
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-sender/_example/slot.tsx 1`] = `
+<div>
+  <t-chat-sender
+    footerprefix="[object Object]"
+    inputprefix="[object Object]"
+    loading="false"
+    placeholder="输入你要撰写的主题"
+    value=""
+  />
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-thinking/_example/base.tsx 1`] = `
+<div>
+  <t-chat-thinking-content
+    collapsed="false"
+    content="[object Object]"
+    max-height="100"
+    status="pending"
+  />
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chat-thinking/_example/style.tsx 1`] = `
+<div>
+  <div
+    class="t-space t-space-vertical"
+    style="gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <t-chat-thinking-content
+        animation="circle"
+        content="[object Object]"
+        layout="block"
+        status="pending"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/agent.tsx 1`] = `
+<div>
+  <div
+    style="height: 400px;"
+  >
+    <t-chatbot
+      chatserviceconfig="[object Object]"
+      defaultmessages="[object Object]"
+      innerref="[object Object]"
+      messageprops="[object Object]"
+      senderprops="[object Object]"
+      style="height:100%"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/agui.tsx 1`] = `
+<div>
+  <div
+    style="max-height: 400px;"
+  >
+    <t-chatbot
+      chatserviceconfig="[object Object]"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/agui-toolcall.tsx 1`] = `
+<div>
+  <div
+    style="height: 500px;"
+  >
+    <t-chatbot
+      chatserviceconfig="[object Object]"
+      defaultmessages=""
+      innerref="[object Object]"
+      messageprops="[object Object]"
+      senderprops="[object Object]"
+      style="height:100%"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/basic.tsx 1`] = `
+<div>
+  <div
+    style="height: 600px;"
+  >
+    <t-chatbot
+      chatserviceconfig="[object Object]"
+      defaultmessages=""
+      innerref="[object Object]"
+      senderprops="[object Object]"
+    >
+      <div
+        slot="sender-footer-prefix"
+      >
+        <div
+          class="t-space t-space-align-center t-space-horizontal"
+          style="gap: 8px;"
+        >
+          <div
+            class="t-space-item"
+          >
+            <button
+              class="t-button t-button--theme-default t-button--variant-outline t-button--shape-round t-size-s"
+              type="button"
+            >
+              <span
+                class="t-button__text"
+              >
+                R1.深度思考
+              </span>
+            </button>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <button
+              class="t-button t-button--theme-default t-button--variant-outline t-button--shape-round"
+              type="button"
+            >
+              <svg
+                class="t-icon t-icon-internet"
+                fill="none"
+                height="1em"
+                style="fill: none;"
+                viewBox="0 0 24 24"
+                width="1em"
+              >
+                <defs>
+                  <mask
+                    height="24"
+                    id="t-icon-internet-instance-snapshot0-overlap-fill1"
+                    mask-type="luminance"
+                    maskContentUnits="userSpaceOnUse"
+                    maskUnits="userSpaceOnUse"
+                    width="24"
+                    x="0"
+                    y="0"
+                  >
+                    <rect
+                      fill="#fff"
+                      height="24"
+                      width="24"
+                      x="0"
+                      y="0"
+                    />
+                    <path
+                      d="M11.4987 21.9877C11.6646 21.9959 11.8315 22 11.9994 22C12.1673 22 12.3342 21.9959 12.5 21.9877C17.113 16.2216 17.1129 7.77835 12.4999 2.01231C12.3341 2.00414 12.1672 2 11.9994 2C11.8315 2 11.6646 2.00414 11.4988 2.01231C6.88584 7.77835 6.88581 16.2216 11.4987 21.9877Z"
+                      fill="#000"
+                      stroke="none"
+                    />
+                    <path
+                      d="M3 12H21M2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5229 17.5228 22 12 22C6.47715 22 2 17.5229 2 12Z"
+                      fill="none"
+                      stroke="#000"
+                      stroke-linecap="square"
+                      stroke-width="2"
+                    />
+                    <path
+                      d="M11.4987 21.9877C11.6646 21.9959 11.8315 22 11.9994 22C12.1673 22 12.3342 21.9959 12.5 21.9877C17.113 16.2216 17.1129 7.77835 12.4999 2.01231C12.3341 2.00414 12.1672 2 11.9994 2C11.8315 2 11.6646 2.00414 11.4988 2.01231C6.88584 7.77835 6.88581 16.2216 11.4987 21.9877Z"
+                      fill="none"
+                      stroke="#000"
+                      stroke-linecap="square"
+                      stroke-width="2"
+                    />
+                  </mask>
+                  <mask
+                    height="24"
+                    id="t-icon-internet-instance-snapshot0-overlap-fill2"
+                    mask-type="luminance"
+                    maskContentUnits="userSpaceOnUse"
+                    maskUnits="userSpaceOnUse"
+                    width="24"
+                    x="0"
+                    y="0"
+                  >
+                    <rect
+                      fill="#fff"
+                      height="24"
+                      width="24"
+                      x="0"
+                      y="0"
+                    />
+                    <path
+                      d="M3 12H21M2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5229 17.5228 22 12 22C6.47715 22 2 17.5229 2 12Z"
+                      fill="none"
+                      stroke="#000"
+                      stroke-linecap="square"
+                      stroke-width="2"
+                    />
+                    <path
+                      d="M11.4987 21.9877C11.6646 21.9959 11.8315 22 11.9994 22C12.1673 22 12.3342 21.9959 12.5 21.9877C17.113 16.2216 17.1129 7.77835 12.4999 2.01231C12.3341 2.00414 12.1672 2 11.9994 2C11.8315 2 11.6646 2.00414 11.4988 2.01231C6.88584 7.77835 6.88581 16.2216 11.4987 21.9877Z"
+                      fill="none"
+                      stroke="#000"
+                      stroke-linecap="square"
+                      stroke-width="2"
+                    />
+                  </mask>
+                  <mask
+                    height="24"
+                    id="t-icon-internet-instance-snapshot0-overlap-stroke1"
+                    mask-type="luminance"
+                    maskContentUnits="userSpaceOnUse"
+                    maskUnits="userSpaceOnUse"
+                    width="24"
+                    x="0"
+                    y="0"
+                  >
+                    <rect
+                      fill="#fff"
+                      height="24"
+                      width="24"
+                      x="0"
+                      y="0"
+                    />
+                    <path
+                      d="M11.4987 21.9877C11.6646 21.9959 11.8315 22 11.9994 22C12.1673 22 12.3342 21.9959 12.5 21.9877C17.113 16.2216 17.1129 7.77835 12.4999 2.01231C12.3341 2.00414 12.1672 2 11.9994 2C11.8315 2 11.6646 2.00414 11.4988 2.01231C6.88584 7.77835 6.88581 16.2216 11.4987 21.9877Z"
+                      fill="none"
+                      stroke="#000"
+                      stroke-linecap="square"
+                      stroke-width="2"
+                    />
+                  </mask>
+                </defs>
+                <g
+                  id="internet"
+                >
+                  <path
+                    d="M12 2C6.47715 2 2 6.47715 2 12C2 17.5229 6.47715 22 12 22C17.5228 22 22 17.5229 22 12C22 6.47715 17.5228 2 12 2Z"
+                    fill="transparent"
+                    id="fill1"
+                    mask="url(#t-icon-internet-instance-snapshot0-overlap-fill1)"
+                  />
+                  <path
+                    d="M11.4987 21.9877C11.6646 21.9959 11.8315 22 11.9994 22C12.1673 22 12.3342 21.9959 12.5 21.9877C17.113 16.2216 17.1129 7.77835 12.4999 2.01231C12.3341 2.00414 12.1672 2 11.9994 2C11.8315 2 11.6646 2.00414 11.4988 2.01231C6.88584 7.77835 6.88581 16.2216 11.4987 21.9877Z"
+                    fill="transparent"
+                    id="fill2"
+                    mask="url(#t-icon-internet-instance-snapshot0-overlap-fill2)"
+                  />
+                  <path
+                    d="M3 12H21M2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5229 17.5228 22 12 22C6.47715 22 2 17.5229 2 12Z"
+                    id="stroke1"
+                    mask="url(#t-icon-internet-instance-snapshot0-overlap-stroke1)"
+                    stroke="currentColor"
+                    stroke-linecap="square"
+                    stroke-width="2"
+                  />
+                  <path
+                    d="M11.4987 21.9877C11.6646 21.9959 11.8315 22 11.9994 22C12.1673 22 12.3342 21.9959 12.5 21.9877C17.113 16.2216 17.1129 7.77835 12.4999 2.01231C12.3341 2.00414 12.1672 2 11.9994 2C11.8315 2 11.6646 2.00414 11.4988 2.01231C6.88584 7.77835 6.88581 16.2216 11.4987 21.9877Z"
+                    id="stroke2"
+                    stroke="currentColor"
+                    stroke-linecap="square"
+                    stroke-width="2"
+                  />
+                </g>
+              </svg>
+              <span
+                class="t-button__text"
+              >
+                联网查询
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </t-chatbot>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/code.tsx 1`] = `
+<div>
+  <div
+    style="height: 400px;"
+  >
+    <t-chatbot
+      chatserviceconfig="[object Object]"
+      defaultmessages="[object Object]"
+      innerref="[object Object]"
+      messageprops="[object Object]"
+      senderprops="[object Object]"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/comprehensive.tsx 1`] = `
+<div>
+  <div
+    style="height: 600px;"
+  >
+    <t-chatbot
+      chatserviceconfig="[object Object]"
+      defaultmessages=""
+      innerref="[object Object]"
+      senderprops="[object Object]"
+    >
+      <div
+        slot="sender-footer-prefix"
+      >
+        <div
+          class="t-space t-space-align-center t-space-horizontal"
+          style="gap: 8px;"
+        >
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-select__wrap test"
+              style="width: 112px; --td-radius-default: 32px; --td-comp-paddingLR-s: 12px;"
+            >
+              <div
+                class="t-select t-select-input"
+              >
+                <div
+                  class="t-input__wrap"
+                  spellcheck="false"
+                  value="默认模型"
+                >
+                  <div
+                    class="t-input t-align-left t-input--suffix"
+                  >
+                    <input
+                      autocomplete="off"
+                      class="t-input__inner"
+                      placeholder="请选择"
+                      readonly=""
+                      type="text"
+                      value="默认模型"
+                    />
+                    <span
+                      class="t-input__suffix t-input__suffix-icon"
+                    >
+                      <svg
+                        class="t-fake-arrow t-select__right-icon"
+                        fill="none"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        width="16"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M3.75 5.7998L7.99274 10.0425L12.2361 5.79921"
+                          stroke="black"
+                          stroke-opacity="0.9"
+                          stroke-width="1.3"
+                        />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <button
+              class="t-button t-button--theme-default t-button--variant-outline t-button--shape-round"
+              type="button"
+            >
+              <svg
+                class="t-icon t-icon-system-sum"
+                fill="none"
+                height="1em"
+                style="fill: none;"
+                viewBox="0 0 24 24"
+                width="1em"
+              >
+                <g
+                  id="system-sum"
+                >
+                  <g
+                    id="stroke1"
+                  >
+                    <path
+                      d="M15.2438 15.404C10.408 20.2398 4.96332 22.6354 3.08273 20.7549C1.20214 18.8743 3.59781 13.4296 8.43361 8.59377C13.2694 3.75797 18.7141 1.3623 20.5947 3.24289C22.4753 5.12348 20.0796 10.5682 15.2438 15.404Z M8.4341 15.404C13.2699 20.2398 18.7146 22.6354 20.5952 20.7549C22.4758 18.8743 20.0801 13.4296 15.2443 8.59377C10.4085 3.75797 4.96381 1.3623 3.08322 3.24289C1.20263 5.12348 3.5983 10.5682 8.4341 15.404Z"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    />
+                  </g>
+                  <path
+                    d="M12 12H12.0039V12.0039H12V12Z"
+                    id="stroke2"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                </g>
+              </svg>
+              <span
+                class="t-button__text"
+              >
+                深度思考
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </t-chatbot>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/custom.tsx 1`] = `
+<div>
+  <div
+    style="height: 600px;"
+  >
+    <t-chatbot
+      chatserviceconfig="[object Object]"
+      defaultmessages="[object Object],[object Object]"
+      innerref="[object Object]"
+      messageprops="[object Object]"
+      senderprops="[object Object]"
+      style="height:100%"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/custom-merge.tsx 1`] = `
+<div>
+  <div
+    style="height: 400px;"
+  >
+    <t-chatbot
+      chatserviceconfig="[object Object]"
+      innerref="[object Object]"
+      senderprops="[object Object]"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/docs.tsx 1`] = `
+<div>
+  <div
+    style="height: 600px;"
+  >
+    <t-chatbot
+      chatserviceconfig="[object Object]"
+      defaultmessages="[object Object]"
+      innerref="[object Object]"
+      messageprops="[object Object]"
+      senderprops="[object Object]"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/image.tsx 1`] = `
+<div>
+  <div
+    style="height: 400px;"
+  >
+    <t-chatbot
+      chatserviceconfig="[object Object]"
+      defaultmessages="[object Object]"
+      innerref="[object Object]"
+      messageprops="[object Object]"
+      senderprops="[object Object]"
+    >
+      <div
+        slot="sender-footer-prefix"
+      >
+        <div
+          class="t-space t-space-align-center t-space-horizontal"
+          style="gap: 8px;"
+        >
+          <div
+            class="t-space-item"
+          >
+            <button
+              class="t-button t-button--theme-default t-button--variant-outline t-button--shape-round"
+              type="button"
+            >
+              <svg
+                class="t-icon t-icon-image-add"
+                fill="none"
+                height="1em"
+                style="fill: none;"
+                viewBox="0 0 24 24"
+                width="1em"
+              >
+                <g
+                  id="image-add"
+                >
+                  <path
+                    d="M21 11V3H3V21H11M13 14L9 10L3.5 15.5M17.75 8.25C17.75 9.35457 16.8546 10.25 15.75 10.25C14.6454 10.25 13.75 9.35457 13.75 8.25C13.75 7.14543 14.6454 6.25 15.75 6.25C16.8546 6.25 17.75 7.14543 17.75 8.25Z"
+                    id="stroke1"
+                    stroke="currentColor"
+                    stroke-linecap="square"
+                    stroke-width="2"
+                  />
+                  <path
+                    d="M19 15V19M19 19V23M19 19H15M19 19H23"
+                    id="stroke2"
+                    stroke="currentColor"
+                    stroke-linecap="square"
+                    stroke-width="2"
+                  />
+                </g>
+              </svg>
+              <span
+                class="t-button__text"
+              >
+                参考图
+              </span>
+            </button>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <button
+              class="t-button t-button--theme-default t-button--variant-outline t-button--shape-round"
+              type="button"
+            >
+              <svg
+                class="t-icon t-icon-transform-1"
+                fill="none"
+                height="1em"
+                style="fill: none;"
+                viewBox="0 0 24 24"
+                width="1em"
+              >
+                <defs>
+                  <mask
+                    height="24"
+                    id="t-icon-transform-1-instance-snapshot0-overlap-fill2"
+                    mask-type="luminance"
+                    maskContentUnits="userSpaceOnUse"
+                    maskUnits="userSpaceOnUse"
+                    width="24"
+                    x="0"
+                    y="0"
+                  >
+                    <rect
+                      fill="#fff"
+                      height="24"
+                      width="24"
+                      x="0"
+                      y="0"
+                    />
+                    <path
+                      d="M5 17V7M5 17H3V21H7V19M5 17H7V19M5 7L3 7L3.00001 3H7V5M5 7L7 7V5M7 5H17M17 5L17 7L19 7M17 5L17 3H21V7L19 7M19 7V17M19 17H17L17 19M19 17H21V21H17L17 19M17 19H7"
+                      fill="none"
+                      stroke="#000"
+                      stroke-width="2"
+                    />
+                  </mask>
+                </defs>
+                <g
+                  id="transform-1"
+                >
+                  <g
+                    id="fill2"
+                    mask="url(#t-icon-transform-1-instance-snapshot0-overlap-fill2)"
+                  >
+                    <path
+                      d="M21 7H17V3H21V7Z"
+                      fill="transparent"
+                    />
+                    <path
+                      d="M7 7H3L3.00001 3H7V7Z"
+                      fill="transparent"
+                    />
+                    <path
+                      d="M21 21H17V17H21V21Z"
+                      fill="transparent"
+                    />
+                    <path
+                      d="M7 21H3V17H7V21Z"
+                      fill="transparent"
+                    />
+                  </g>
+                  <path
+                    d="M5 17V7M5 17H3V21H7V19M5 17H7V19M5 7L3 7L3.00001 3H7V5M5 7L7 7V5M7 5H17M17 5L17 7L19 7M17 5L17 3H21V7L19 7M19 7V17M19 17H17L17 19M19 17H21V21H17L17 19M17 19H7"
+                    id="stroke1"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                </g>
+              </svg>
+              <span
+                class="t-button__text"
+              >
+                比例
+              </span>
+            </button>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <button
+              class="t-button t-button--theme-default t-button--variant-outline t-button--shape-round"
+              type="button"
+            >
+              <svg
+                class="t-icon t-icon-filter-3"
+                fill="none"
+                height="1em"
+                style="fill: none;"
+                viewBox="0 0 24 24"
+                width="1em"
+              >
+                <defs>
+                  <mask
+                    height="24"
+                    id="t-icon-filter-3-instance-snapshot1-overlap-fill1"
+                    mask-type="luminance"
+                    maskContentUnits="userSpaceOnUse"
+                    maskUnits="userSpaceOnUse"
+                    width="24"
+                    x="0"
+                    y="0"
+                  >
+                    <rect
+                      fill="#fff"
+                      height="24"
+                      width="24"
+                      x="0"
+                      y="0"
+                    />
+                    <path
+                      d="M12 3L14.7365 9.2635L21 12L14.7365 14.7365L12 21L9.2635 14.7365L3 12L9.2635 9.2635L12 3Z"
+                      fill="none"
+                      stroke="#000"
+                      stroke-width="2"
+                    />
+                  </mask>
+                </defs>
+                <g
+                  id="filter-3"
+                >
+                  <path
+                    d="M12 3L14.7365 9.2635L21 12L14.7365 14.7365L12 21L9.2635 14.7365L3 12L9.2635 9.2635L12 3Z"
+                    fill="transparent"
+                    id="fill1"
+                    mask="url(#t-icon-filter-3-instance-snapshot1-overlap-fill1)"
+                  />
+                  <path
+                    d="M12 3L14.7365 9.2635L21 12L14.7365 14.7365L12 21L9.2635 14.7365L3 12L9.2635 9.2635L12 3Z"
+                    id="stroke1"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <g
+                    id="stroke2"
+                  >
+                    <path
+                      d="M21.125 4L21.1665 4.08346L21.25 4.125L21.1665 4.16654L21.125 4.25L21.0835 4.16654L21 4.125L21.0835 4.08346L21.125 4Z M19.75 18L20.3316 19.1684L21.5 19.75L20.3316 20.3316L19.75 21.5L19.1684 20.3316L18 19.75L19.1684 19.1684L19.75 18Z"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    />
+                  </g>
+                </g>
+              </svg>
+              <span
+                class="t-button__text"
+              >
+                风格
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </t-chatbot>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/initial-messages.tsx 1`] = `
+<div>
+  <div>
+    <div
+      style="margin-bottom: 16px; padding: 12px; background: var(--td-bg-color-secondarycontainer); border-radius: 4px;"
+    >
+      <div
+        style="margin-bottom: 8px; font-size: 14px; font-weight: 500;"
+      >
+        快捷指令：
+      </div>
+      <div
+        class="t-space t-space-horizontal"
+        style="gap: 16px;"
+      >
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-outline t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              加载历史消息
+            </span>
+          </button>
+        </div>
+        <div
+          class="t-space-item"
+        >
+          <div
+            class="t-button t-button--theme-default t-button--variant-outline t-is-disabled t-size-s"
+            disabled=""
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              清空历史消息
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      style="height: 500px;"
+    >
+      <t-chatbot
+        chatserviceconfig="[object Object]"
+        defaultmessages="[object Object]"
+        innerref="[object Object]"
+        messageprops="[object Object]"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/instance-methods.tsx 1`] = `
+<div>
+  <div>
+    <div
+      style="margin-bottom: 16px;"
+    >
+      <div
+        style="margin-bottom: 16px; padding: 12px; background: var(--td-bg-color-secondarycontainer); border-radius: 4px;"
+      >
+        <div
+          style="margin-bottom: 8px; font-size: 14px; font-weight: 500;"
+        >
+          快捷指令：
+        </div>
+        <div
+          class="t-space t-space-horizontal t-space--break-line"
+          style="gap: 8px;"
+        >
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-button t-button--theme-default t-button--variant-outline t-is-disabled t-size-s"
+              disabled=""
+              type="button"
+            >
+              <span
+                class="t-button__text"
+              >
+                发送用户消息
+              </span>
+            </div>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-button t-button--theme-default t-button--variant-outline t-is-disabled t-size-s"
+              disabled=""
+              type="button"
+            >
+              <span
+                class="t-button__text"
+              >
+                发送AI消息
+              </span>
+            </div>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-button t-button--theme-default t-button--variant-outline t-is-disabled t-size-s"
+              disabled=""
+              type="button"
+            >
+              <span
+                class="t-button__text"
+              >
+                发送系统消息
+              </span>
+            </div>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-button t-button--theme-default t-button--variant-outline t-is-disabled t-size-s"
+              disabled=""
+              type="button"
+            >
+              <span
+                class="t-button__text"
+              >
+                批量设置消息
+              </span>
+            </div>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-button t-button--theme-default t-button--variant-outline t-is-disabled t-size-s"
+              disabled=""
+              type="button"
+            >
+              <span
+                class="t-button__text"
+              >
+                清空消息
+              </span>
+            </div>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-button t-button--theme-default t-button--variant-outline t-is-disabled t-size-s"
+              disabled=""
+              type="button"
+            >
+              <span
+                class="t-button__text"
+              >
+                重新生成
+              </span>
+            </div>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-button t-button--theme-default t-button--variant-outline t-is-disabled t-size-s"
+              disabled=""
+              type="button"
+            >
+              <span
+                class="t-button__text"
+              >
+                中止请求
+              </span>
+            </div>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-button t-button--theme-default t-button--variant-outline t-is-disabled t-size-s"
+              disabled=""
+              type="button"
+            >
+              <span
+                class="t-button__text"
+              >
+                滚动列表
+              </span>
+            </div>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-button t-button--theme-default t-button--variant-outline t-is-disabled t-size-s"
+              disabled=""
+              type="button"
+            >
+              <span
+                class="t-button__text"
+              >
+                填充提示语
+              </span>
+            </div>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-button t-button--theme-default t-button--variant-outline t-is-disabled t-size-s"
+              disabled=""
+              type="button"
+            >
+              <span
+                class="t-button__text"
+              >
+                选择文件
+              </span>
+            </div>
+          </div>
+          <div
+            class="t-space-item"
+          >
+            <div
+              class="t-button t-button--theme-default t-button--variant-outline t-is-disabled t-size-s"
+              disabled=""
+              type="button"
+            >
+              <span
+                class="t-button__text"
+              >
+                获取状态
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      style="height: 400px;"
+    >
+      <t-chatbot
+        chatserviceconfig="[object Object]"
+        innerref="[object Object]"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/nostream.tsx 1`] = `
+<div>
+  <div
+    style="height: 600px;"
+  >
+    <t-chatbot
+      chatserviceconfig="[object Object]"
+      defaultmessages=""
+      innerref="[object Object]"
+      senderprops="[object Object]"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/quick-start.tsx 1`] = `
+<div>
+  <div>
+    <t-chatbot
+      chatserviceconfig="[object Object]"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/research.tsx 1`] = `
+<div>
+  <div
+    style="height: 600px;"
+  >
+    <t-chatbot
+      chatserviceconfig="[object Object]"
+      defaultmessages="[object Object]"
+      innerref="[object Object]"
+      messageprops="[object Object]"
+      senderprops="[object Object]"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/role-message-config.tsx 1`] = `
+<div>
+  <div
+    style="height: 600px;"
+  >
+    <t-chatbot
+      chatserviceconfig="[object Object]"
+      defaultmessages="[object Object],[object Object]"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/sender-config.tsx 1`] = `
+<div>
+  <div>
+    <div
+      style="margin-bottom: 16px; padding: 12px; background: var(--td-bg-color-secondarycontainer); border-radius: 4px;"
+    >
+      <div
+        style="margin-bottom: 8px; font-size: 14px; font-weight: 500;"
+      >
+        快捷指令：
+      </div>
+      <div
+        class="t-space t-space-horizontal t-space--break-line"
+        style="gap: 8px;"
+      >
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-outline t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              介绍一下 TDesign
+            </span>
+          </button>
+        </div>
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-outline t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              如何使用 Chatbot 组件？
+            </span>
+          </button>
+        </div>
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-outline t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              有哪些内容类型？
+            </span>
+          </button>
+        </div>
+        <div
+          class="t-space-item"
+        >
+          <button
+            class="t-button t-button--theme-default t-button--variant-outline t-size-s"
+            type="button"
+          >
+            <span
+              class="t-button__text"
+            >
+              如何自定义样式？
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      style="height: 400px;"
+    >
+      <t-chatbot
+        chatserviceconfig="[object Object]"
+        innerref="[object Object]"
+        senderprops="[object Object]"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/service-config.tsx 1`] = `
+<div>
+  <div>
+    <t-chatbot
+      chatserviceconfig="[object Object]"
+    />
+  </div>
+</div>
+`;
+
+exports[`csr snapshot test > csr test packages/pro-components/chat/chatbot/_example/simple.tsx 1`] = `
+<div>
+  <div
+    class="t-space accessible-chat t-space-vertical"
+    style="height: 600px; width: 100%; gap: 16px;"
+  >
+    <div
+      class="t-space-item"
+    >
+      <t-chat-list />
+    </div>
+    <div
+      class="t-space-item"
+    >
+      <t-chat-sender
+        loading="false"
+        value="问个问题吧"
+      />
+    </div>
+  </div>
+</div>
+`;

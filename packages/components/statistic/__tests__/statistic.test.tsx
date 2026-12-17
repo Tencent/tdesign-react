@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowTriangleDownFilledIcon, ArrowTriangleUpFilledIcon } from 'tdesign-icons-react';
 import { COLOR_MAP } from '@tdesign/common-js/statistic/utils';
-import { fireEvent, mockDelay, render } from '@test/utils';
+import { fireEvent, mockDelay, render } from '@tdesign/internal-tests';
 
 import Statistic from '../index';
 

@@ -1,6 +1,17 @@
 import React, { act, createRef } from 'react';
 import { AppIcon } from 'tdesign-icons-react';
-import { afterEach, beforeEach, describe, expect, fireEvent, it, render, screen, vi, waitFor } from '@test/utils';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  fireEvent,
+  it,
+  render,
+  screen,
+  vi,
+  waitFor,
+} from '@tdesign/internal-tests';
 
 import Drawer from '../Drawer';
 import { DrawerPlugin } from '../plugin';

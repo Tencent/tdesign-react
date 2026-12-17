@@ -152,6 +152,12 @@ module.exports = {
   },
   overrides: [
     {
+      files: ['script/**/*'],
+      rules: {
+        'no-console': 'off',
+      },
+    },
+    {
       files: ['**/_example/**/*', '**/__tests__/**/*'],
       rules: {
         'no-console': 'off',
