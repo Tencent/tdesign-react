@@ -156,10 +156,10 @@ pnpm build:chat
 
 ```bash
 # 基础组件官网
-pnpm site:web
+pnpm -C packages/tdesign-react/site build
 
 # Chat 组件官网
-pnpm site:chat
+pnpm -C packages/tdesign-react-aigc/site build
 ```
 
 ## 5. 测试流程
