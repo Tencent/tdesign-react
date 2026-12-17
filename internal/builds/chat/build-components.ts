@@ -20,8 +20,6 @@ const { readJsonSync, remove } = fs;
 
 const chatRoot = joinProComponentsChatRoot();
 const pkg = readJsonSync(joinTdesignReactAigcRoot('package.json'));
-// 与旧配置一致，__VERSION__ 取自 tdesign-react 的版本号
-const versionPkg = readJsonSync(joinWorkspaceRoot('packages/tdesign-react/package.json'));
 
 const name = 'tdesign';
 const externalDeps = Object.keys(pkg.dependencies || {});
@@ -84,7 +82,7 @@ const getPlugins = ({ env, isProd = false }: { env?: string; isProd?: boolean } 
     replace({
       preventAssignment: true,
       values: {
-        __VERSION__: JSON.stringify(versionPkg.version),
+        __VERSION__: JSON.stringify(pkg.version),
       },
     }),
   ];

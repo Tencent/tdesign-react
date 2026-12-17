@@ -14,7 +14,7 @@ console.info('='.repeat(50));
 
 // 检查构建产物
 if (!fs.existsSync(esDir)) {
-  console.info('❌ 未找到构建产物，请先运行: npm run build:chat');
+  console.info('❌ 未找到构建产物，请先运行: pnpm run build:chat');
   process.exit(1);
 }
 
@@ -23,7 +23,7 @@ const analysisFiles = ['stats-es.html', 'stats-es-sunburst.html', 'stats-es-netw
 const existingFiles = analysisFiles.filter((file) => fs.existsSync(path.join(analysisDir, file)));
 
 if (existingFiles.length === 0) {
-  console.info('❌ 未找到分析报告，请运行: ANALYZE=true npm run build:chat');
+  console.info('❌ 未找到分析报告，请运行: ANALYZE=true pnpm run build:chat');
   process.exit(1);
 }
 
@@ -37,4 +37,4 @@ existingFiles.forEach((file, index) => {
 console.info('\n🚀 快速操作:');
 console.info('open packages/tdesign-react-aigc/bundle-analysis/stats-es.html');
 console.info('\n🔄 重新分析:');
-console.info('ANALYZE=true npm run build:chat && pnpm -C internal/builds exec tsx ./chat/analyze-bundle.ts');
+console.info('ANALYZE=true pnpm run build:chat && pnpm -C internal/builds exec tsx ./chat/analyze-bundle.ts');
