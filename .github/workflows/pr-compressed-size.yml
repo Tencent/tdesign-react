@@ -22,7 +22,7 @@ jobs:
         with:
           repo-token: "${{ secrets.GITHUB_TOKEN }}"
           install-script: bash -c "git submodule update --init --recursive && pnpm install --no-frozen-lockfile"
-          build-script: build
+          build-script: build:web
           pattern: "packages/tdesign-react/dist/**/*.{js,css}"
           comment-key: tdesign-react
 
@@ -43,7 +43,7 @@ jobs:
         with:
           repo-token: "${{ secrets.GITHUB_TOKEN }}"
           install-script: bash -c "git submodule update --init --recursive && pnpm install --no-frozen-lockfile"
-          build-script: build:aigc
+          build-script: build:chat
           pattern: "packages/tdesign-react-aigc/es/**/*.{js,css}"
           comment-key: tdesign-react-chat
 

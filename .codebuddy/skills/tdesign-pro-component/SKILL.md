@@ -186,7 +186,7 @@ packages/pro-components/chat/chat-engine/_example/
 
 ```bash
 # 构建 AIGC 包
-pnpm build:aigc
+pnpm build:chat
 
 # 产物目录
 packages/tdesign-react-aigc/es/

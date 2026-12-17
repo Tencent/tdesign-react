@@ -4,10 +4,13 @@
   "type": "module",
   "scripts": {
     "start": "pnpm run dev",
-    "dev": "vite --configLoader runner",
-    "build": "vite build --configLoader runner",
-    "intranet": "vite build --mode intranet --configLoader runner",
-    "preview": "vite build --mode preview --configLoader runner && cp dist/index.html dist/404.html"
+    "dev": "pnpm run build:jsx-demo && vite --configLoader runner",
+    "build": "pnpm run build:jsx-demo && vite build --configLoader runner",
+    "intranet": "pnpm run build:jsx-demo && vite build --mode intranet --configLoader runner",
+    "preview": "pnpm run build:jsx-demo && vite build --mode preview --configLoader runner && cp dist/index.html dist/404.html",
+    "build:jsx-demo": "pnpm run generate:jsx-demo && pnpm run format:jsx-demo",
+    "generate:jsx-demo": "npx babel \"../../pro-components/chat/**/_example\" --extensions .tsx --config-file ../../../babel.config.demo.js --relative --out-dir ../_example-js --out-file-extension .jsx",
+    "format:jsx-demo": "npx eslint ../../pro-components/chat/**/_example-js/*.jsx --fix && npx prettier --write ../../pro-components/chat/**/_example-js/*.jsx"
   },
   "author": "tdesign",
   "license": "MIT",

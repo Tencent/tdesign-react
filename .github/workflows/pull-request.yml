@@ -137,7 +137,7 @@ jobs:
       - run: pnpm install
 
       - name: Build
-        run: pnpm run build
+        run: pnpm run build:web
 
       - run: pnpm -F tdesign-react publish --no-git-checks --dry-run
 
@@ -172,7 +172,7 @@ jobs:
       - run: pnpm install
 
       - name: Build
-        run: pnpm run build:aigc
+        run: pnpm run build:chat
 
       - run: pnpm -F @tdesign-react/chat publish --no-git-checks --dry-run
 

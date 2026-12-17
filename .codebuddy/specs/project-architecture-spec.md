@@ -65,7 +65,7 @@ tdesign-react-mono (根)
 
 ### 3.1 基础组件 (`tdesign-react`)
 
-使用 `pnpm build` 构建，产出 5 种格式到 `packages/tdesign-react/` 下：
+使用 `pnpm build:web` 构建，产出 5 种格式到 `packages/tdesign-react/` 下：
 
 | 目录 | 格式 | 用途 |
 |------|------|------|
@@ -79,7 +79,7 @@ tdesign-react-mono (根)
 
 ### 3.2 AIGC 组件 (`@tdesign-react/chat`)
 
-使用 `pnpm build:aigc` 构建，产出到 `packages/tdesign-react-aigc/`：
+使用 `pnpm build:chat` 构建，产出到 `packages/tdesign-react-aigc/`：
 
 | 目录 | 格式 |
 |------|------|
@@ -103,9 +103,9 @@ tdesign-react-mono (根)
 | `tsconfig.build.json` | 基础组件构建用 TS 配置 |
 | `tsconfig.aigc.build.json` | AIGC 组件构建用 TS 配置 |
 | `tsconfig.dev.json` | 开发/lint 用 TS 配置 |
-| `vitest.config.mts` | 测试配置（含路径别名） |
-| `script/rollup.config.js` | 基础组件 Rollup 构建 |
-| `script/rollup.aigc.config.js` | AIGC 组件 Rollup 构建 |
+| `vitest.config.ts` | 测试配置（projects 模式） |
+| `internal/builds/` | 统一构建入口（web / mobile / chat） |
+| `internal/utils/` | 路径解析与命令执行工具 |
 | `.gitmodules` | Git 子模块配置（packages/common） |
 | `commitlint.config.js` | Commit 规范配置 |
 

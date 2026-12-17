@@ -68,12 +68,14 @@ tdesign-react/
 │   └── tdesign-react-aigc/      # 📦 AIGC 组件发布包
 │       ├── site/                #    AIGC 官网站点
 │       └── package.json         #    npm 发布配置
-├── script/                      # 构建脚本
-│   ├── rollup.config.js         #    基础组件构建
-│   └── rollup.aigc.config.js    #    AIGC 组件构建
+├── script/                      # 辅助脚本（站点/发布等）
 ├── internal/                    # 内部工具包
+│   ├── builds/                  #    统一构建（@tdesign/internal-builds）
+│   │   ├── web/                 #      基础组件构建
+│   │   ├── mobile/              #      移动端组件构建
+│   │   └── chat/                #      AIGC 组件构建
 │   ├── tests/                   #    共享测试工具（@tdesign/internal-tests）
-│   └── utils/                   #    路径工具（@tdesign/internal-utils）
+│   └── utils/                   #    路径与命令工具（@tdesign/internal-utils）
 ├── vitest.config.ts             # Vitest 配置（projects 模式）
 ├── tsconfig.json                # TypeScript 主配置
 ├── .codebuddy/                  # AI Coding 规范和技能
@@ -149,8 +151,9 @@ AIGC/Chat 组件有独立的开发规范，详见：
 | `pnpm run init` | 初始化 git submodule |
 | `pnpm dev` | 启动基础组件站点开发 |
 | `pnpm dev:aigc` | 启动 AIGC 组件站点开发 |
-| `pnpm build` | 构建基础组件（输出 es/esm/lib/cjs/dist） |
-| `pnpm build:aigc` | 构建 AIGC 组件 |
+| `pnpm build:web` | 构建基础组件（输出 es/esm/lib/cjs/dist） |
+| `pnpm build:mobile` | 构建移动端组件 |
+| `pnpm build:chat` | 构建 AIGC 组件 |
 | `pnpm test:web / test:mobile / test:chat` | 运行 Web / Mobile / Chat 测试 |
 | `pnpm lint` | 代码检查 |
 
