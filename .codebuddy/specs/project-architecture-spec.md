@@ -89,8 +89,8 @@ tdesign-react-mono (根)
 
 | 站点 | 命令 | 配置 | 端口 |
 |------|------|------|------|
-| 基础组件官网 | `pnpm dev` | `packages/tdesign-react/site/vite.config.js` | 默认端口 |
-| AIGC 组件官网 | `pnpm dev:aigc` | `packages/tdesign-react-aigc/site/vite.config.js` | 默认端口 |
+| 基础组件官网 | `pnpm dev:web` | `packages/tdesign-react/site/vite.config.js` | 默认端口 |
+| Chat 组件官网 | `pnpm dev:chat` | `packages/tdesign-react-aigc/site/vite.config.js` | 默认端口 |
 
 站点路由配置：`packages/tdesign-react/site/site.config.mjs`
 

@@ -35,7 +35,7 @@ pnpm install
 桌面端：
 
 ```bash
-pnpm run dev
+pnpm run dev:web
 ```
 
 移动端：

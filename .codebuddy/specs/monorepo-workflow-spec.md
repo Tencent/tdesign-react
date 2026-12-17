@@ -92,7 +92,7 @@ packages/common/
 
 ```bash
 # 1. 启动站点开发服务
-pnpm dev
+pnpm dev:web
 
 # 2. 在 packages/components/<component>/ 下开发
 #    修改会自动热更新到站点
@@ -108,7 +108,7 @@ pnpm test:web
 
 ```bash
 # 1. 启动 AIGC 站点开发服务
-pnpm dev:aigc
+pnpm dev:chat
 
 # 2. 在 packages/pro-components/chat/ 下开发
 
