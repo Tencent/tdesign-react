@@ -36,8 +36,6 @@
     "excludeAfterRemap": false
   },
   "scripts": {
-    "start": "pnpm dev",
-    "dev": "vite",
     "build": "pnpm -C ../../internal/builds build:web"
   },
   "config": {

@@ -31,8 +31,8 @@
     "dev": "pnpm -C site dev",
     "site": "pnpm -C site build",
     "site:preview": "pnpm -C site preview",
-    "api:css": "cd ../.. && node packages/common/scripts/generate-css-vars.mjs 'Mobile(React)'",
-    "build": "pnpm -C ../../internal/builds build:mobile"
+    "build": "pnpm -C ../../internal/builds build:mobile",
+    "api:css": "cd ../.. && node packages/common/scripts/generate-css-vars.mjs 'Mobile(React)'"
   },
   "keywords": [
     "tdesign",

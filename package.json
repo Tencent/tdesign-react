@@ -6,7 +6,6 @@
     "pnpm:devPreinstall": "node script/pnpm-dev-preinstall.js",
     "init": "git submodule init && git submodule update",
     "prepare": "husky install",
-    "start": "pnpm run dev:web",
     "dev:web": "pnpm -C packages/tdesign-react/site dev",
     "dev:mobile": "pnpm -C packages/tdesign-mobile-react/site dev",
     "dev:chat": "pnpm -C packages/tdesign-react-aigc/site dev",
@@ -30,8 +29,7 @@
     "lint:tsc": "tsc --noEmit",
     "generate:usage": "node script/generate-usage/index.js",
     "init:component": "node script/init-component",
-    "api:css:mobile": "pnpm -C packages/tdesign-mobile-react run api:css",
-    "robot": "publish-cli robot-msg"
+    "api:css:mobile": "pnpm -C packages/tdesign-mobile-react run api:css"
   },
   "config": {
     "commitizen": {

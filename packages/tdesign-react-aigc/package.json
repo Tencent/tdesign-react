@@ -25,8 +25,6 @@
     "directory": "packages/tdesign-react-aigc"
   },
   "scripts": {
-    "start": "pnpm dev",
-    "dev": "vite",
     "build": "pnpm -C ../../internal/builds build:chat"
   },
   "config": {
