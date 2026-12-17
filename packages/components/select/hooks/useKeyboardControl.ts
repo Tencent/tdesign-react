@@ -1,7 +1,8 @@
+import { get } from 'lodash-es';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import useConfig from '../../hooks/useConfig';
-import { getCheckAllState, getKeyMapping, getSelectValueArr } from '../util/helper';
+import { getCheckAllState, getKeyMapping, getSelectValueArr, isSameOptionValue } from '../util/helper';
 
 import type { SelectOption, SelectValue, SelectValueChangeTrigger, TdOptionProps, TdSelectProps } from '../type';
 
@@ -16,6 +17,7 @@ export type useKeyboardControlType = {
     context: {
       e: React.KeyboardEvent<HTMLInputElement>;
       trigger: SelectValueChangeTrigger;
+      value?: SelectValue;
     },
   ) => void;
   innerPopupVisible: boolean;
@@ -179,7 +181,8 @@ export default function useKeyboardControl({
         }
 
         const selectedOptions = displayOptions[hoverIndex];
-        const optionValue = isObjectType ? selectedOptions : selectedOptions[valueKey];
+        const optionKey = get(selectedOptions, valueKey);
+        const optionValue = isObjectType ? selectedOptions : optionKey;
 
         if (!multiple) {
           handleChange(optionValue, {
@@ -190,14 +193,14 @@ export default function useKeyboardControl({
           changeHoverIndex(-1);
           handleKeyboardScroll(0);
         } else {
-          const valueIndex = (value as SelectValue[]).indexOf(optionValue);
-          const isSelected = valueIndex > -1;
+          const isSelected = Array.isArray(value) && value.some((item) => isSameOptionValue(item, optionKey, valueKey));
           const values = getSelectValueArr(value, optionValue, isSelected, valueType, keys, selectedOptions);
 
           if (max > 0 && values.length > max) return; // 如果已选达到最大值 则不处理
 
           handleChange(values, {
             trigger: !isSelected ? 'check' : 'uncheck',
+            value: optionKey,
             e,
           });
         }
