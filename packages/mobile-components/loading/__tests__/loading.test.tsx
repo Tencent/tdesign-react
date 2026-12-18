@@ -137,7 +137,7 @@ describe('Loading', () => {
         // 根据 theme 类型检查对应的元素是否存在
         switch (theme) {
           case 'circular':
-            expect(loadingElement.querySelector('.t-loading__gradient-conic')).toBeTruthy();
+            expect(loadingElement.querySelector('.t-loading__gradient')).toBeTruthy();
             break;
           case 'spinner':
             expect(loadingElement.querySelector('.t-loading__spinner')).toBeTruthy();
