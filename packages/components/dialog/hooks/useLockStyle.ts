@@ -7,42 +7,42 @@ let key = 1;
 
 export default function useDialogLockStyle({ preventScrollThrough, visible, mode, showInAttachedElement }) {
   const lockStyleRef = useRef<HTMLStyleElement>(null);
-  const timerRef = useRef(null);
+  const enabled = mode === 'modal' && preventScrollThrough && !showInAttachedElement;
 
-  const clearStyleFunc = useCallback(() => {
-    clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      lockStyleRef.current?.parentNode?.removeChild?.(lockStyleRef.current);
-    }, 150);
+  const releaseScrollLock = useCallback(() => {
+    lockStyleRef.current?.remove();
+    lockStyleRef.current = null;
   }, []);
 
+  useLayoutEffect(() => releaseScrollLock, [releaseScrollLock]);
+
   useLayoutEffect(() => {
-    if (typeof document === 'undefined' || !visible) return;
-    if (!lockStyleRef.current) {
-      lockStyleRef.current = document.createElement('style');
+    if (!enabled) {
+      releaseScrollLock();
+      return;
     }
+
+    if (typeof document === 'undefined' || !visible || lockStyleRef.current?.isConnected) return;
+
     const hasScrollBar = document.documentElement.scrollHeight > document.documentElement.clientHeight;
     const scrollbarWidth = hasScrollBar ? getScrollbarWidth() : 0;
+    let paddingStyle = '';
+    if (scrollbarWidth > 0) {
+      const paddingRight = parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
+      paddingStyle = `padding-right: ${paddingRight + scrollbarWidth}px;`;
+    }
 
-    lockStyleRef.current.dataset.id = `td_dialog_${+new Date()}_${(key += 1)}`;
-    lockStyleRef.current.innerHTML = `
+    const lockStyle = document.createElement('style');
+    lockStyle.dataset.id = `td_dialog_${+new Date()}_${(key += 1)}`;
+    lockStyle.textContent = `
       html body {
         overflow-y: hidden;
-        width: calc(100% - ${scrollbarWidth}px);
+        ${paddingStyle}
       }
     `;
+    document.head.appendChild(lockStyle);
+    lockStyleRef.current = lockStyle;
+  }, [enabled, visible, releaseScrollLock]);
 
-    return clearStyleFunc;
-  }, [visible, clearStyleFunc]);
-
-  useLayoutEffect(() => {
-    if (typeof document === 'undefined') return;
-    if (mode !== 'modal' || !preventScrollThrough || showInAttachedElement) return;
-
-    if (visible) {
-      document.head.appendChild(lockStyleRef.current);
-    } else {
-      clearStyleFunc();
-    }
-  }, [preventScrollThrough, visible, mode, showInAttachedElement, clearStyleFunc]);
+  return { releaseScrollLock };
 }
