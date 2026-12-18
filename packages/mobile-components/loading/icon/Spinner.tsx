@@ -16,15 +16,11 @@ const Spinner: React.FC<Props> = (props) => {
 
   return (
     <span
-      style={
-        pause
-          ? { animation: 'none' }
-          : {
-              animation: `t-rotate ${duration / 1000}s infinite linear`,
-              animationTimingFunction: 'steps(12)',
-              animationDirection: `${reverse ? 'reverse' : 'normal'}`,
-            }
-      }
+      style={{
+        animationPlayState: pause ? 'paused' : '',
+        animationDirection: reverse ? 'reverse' : '',
+        animationDuration: `${duration}ms`,
+      }}
       className={`${classPrefix}-loading__spinner`}
     >
       {spinnerList.map((item, index) => (
