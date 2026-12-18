@@ -185,7 +185,9 @@ describe('RadioGroup', () => {
     test.each(["O'Reilly", false, '42', 42])('preserves the option value %s on keyboard selection', (value) => {
       const onChange = vi.fn();
       const { getByText } = render(<Radio.Group options={[{ label: 'Choice', value }]} onChange={onChange} />);
-      fireEvent.keyDown(getByText('Choice').closest('label'), { key: 'Enter' });
+      fireEvent.keyDown(getByText('Choice').closest('label'), {
+        key: 'Enter',
+      });
       expect(onChange).toHaveBeenLastCalledWith(value, expect.any(Object));
     });
 

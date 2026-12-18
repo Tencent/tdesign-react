@@ -5,6 +5,7 @@ import { off, on } from '../../_util/listener';
 import { composeRefs, getNodeRef, getRefDom, supportNodeRef } from '../../_util/ref';
 import useConfig from '../../hooks/useConfig';
 import useLatest from '../../hooks/useLatest';
+import watchIframeFocus from '../utils/watchIframeFocus';
 
 const ESC_KEY = 'Escape';
 
@@ -56,8 +57,10 @@ export default function useTrigger({
   const triggerRef = useRef<HTMLElement>(null);
   const hasPopupMouseDown = useRef(false);
   const visibleTimer = useRef(null);
+
   const popupElementRef = useLatest(popupElement);
   const visibleRef = useLatest(visible);
+  const onVisibleChangeRef = useLatest(onVisibleChange);
 
   // 禁用和无内容时不展示
   const shouldToggle = useMemo(() => {
@@ -301,6 +304,14 @@ export default function useTrigger({
       });
     };
   }, [classPrefix, shouldToggle, visible, onVisibleChange, getTriggerElement]);
+
+  const triggerNode = getTriggerElement();
+  useEffect(() => {
+    if (!shouldToggle || !visible || !popupElement || !triggerNode) return;
+    return watchIframeFocus(popupElement, triggerNode, () => {
+      onVisibleChangeRef.current(false, { trigger: 'document' });
+    });
+  }, [shouldToggle, visible, popupElement, triggerNode, onVisibleChangeRef]);
 
   useEffect(() => {
     const element = getTriggerElement();
