@@ -311,6 +311,12 @@ export default {
     functions: '100%',
     lines: '92.47%',
   },
+  split: {
+    statements: '97.42%',
+    branches: '85.57%',
+    functions: '84%',
+    lines: '97.42%',
+  },
   statistic: {
     statements: '93.6%',
     branches: '84.37%',

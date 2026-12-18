@@ -15,6 +15,49 @@ module.exports = {
       }, [changedProps]);
     `,
   },
+  split: {
+    importStr: `
+      import configProps from './props.json';\n
+      import { Split } from 'tdesign-react';\n`,
+    configStr: `
+      const [configList, setConfigList] = useState(configProps);
+    `,
+    panelStr: `
+      const panelList = [{ label: 'split', value: 'split' }];
+    `,
+    usageStr: `
+      const panelStyle = {
+        display: 'flex',
+        boxSizing: 'border-box',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: '100%',
+        color: 'var(--td-text-color-primary)',
+        background: 'var(--td-bg-color-container)',
+      };
+      useEffect(() => {
+        setRenderComp((
+          <div
+            style={{
+              width: 600,
+              maxWidth: '100%',
+              height: 200,
+              border: '1px solid var(--td-component-border)',
+            }}
+          >
+            <Split {...changedProps}>
+              <Split.SplitPanel>
+                <div style={panelStyle}>Panel 1</div>
+              </Split.SplitPanel>
+              <Split.SplitPanel>
+                <div style={panelStyle}>Panel 2</div>
+              </Split.SplitPanel>
+            </Split>
+          </div>
+        ));
+      }, [changedProps]);
+    `,
+  },
   divider: {
     importStr: `
       import configProps from './props.json';\n
