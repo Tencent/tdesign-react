@@ -18,12 +18,12 @@ export const formatNumber = (value: string, allowDecimal = true, allowNegative =
   }
 
   if (allowNegative) {
-    const index = value.indexOf('-');
+    const index = resultValue.indexOf('-');
     if (index !== -1) {
-      resultValue = `${value.slice(0, index + 1)}${value.slice(index).replace(/-/g, '')}`;
+      resultValue = `${resultValue.slice(0, index + 1)}${resultValue.slice(index).replace(/-/g, '')}`;
     }
   } else {
-    resultValue = value.replace(/-/g, '');
+    resultValue = resultValue.replace(/-/g, '');
   }
 
   return resultValue.replace(/[^\d.-]/g, '');
