@@ -7,13 +7,6 @@ import type { TdDividerProps } from '../type';
 
 describe('Divider', () => {
   describe('props', () => {
-    test('forwards ref to the divider element', () => {
-      const ref = React.createRef<HTMLDivElement>();
-      const { container } = render(<Divider ref={ref} />);
-
-      expect(ref.current).toBe(container.firstElementChild);
-    });
-
     (['left', 'right', 'center'] as TdDividerProps['align'][]).forEach((item) => {
       it(`align[${item}]`, () => {
         const { container } = render(<Divider align={item}>Text</Divider>);
@@ -64,10 +57,13 @@ describe('Divider', () => {
       expect(nodeContainer).toMatchSnapshot();
     });
 
-    it.each(['horizontal', 'vertical'] as const)('size[number] - applies numeric zero spacing for %s dividers', (layout) => {
-      const { container } = render(<Divider layout={layout} size={0} />);
-      expect(container.firstElementChild).toHaveStyle({ margin: '0px' });
-    });
+    it.each(['horizontal', 'vertical'] as const)(
+      'size[number] - applies numeric zero spacing for %s dividers',
+      (layout) => {
+        const { container } = render(<Divider layout={layout} size={0} />);
+        expect(container.firstElementChild).toHaveStyle({ margin: '0px' });
+      },
+    );
 
     it('size[string/number]', () => {
       const text = '腾讯中content';
@@ -86,8 +82,17 @@ describe('Divider', () => {
     });
   });
 
+  describe('instanceFunctions', () => {
+    it('forwards ref to the divider element', () => {
+      const ref = React.createRef<HTMLDivElement>();
+      const { container } = render(<Divider ref={ref} />);
+
+      expect(ref.current).toBe(container.firstElementChild);
+    });
+  });
+
   describe('scenarios', () => {
-    test('preserves custom margins on mount and when size changes', () => {
+    it('preserves custom margins on mount and when size changes', () => {
       const { container, rerender } = render(<Divider size={16} style={{ marginTop: 12, margin: '4px' }} />);
       const divider = container.querySelector('div');
       expect(divider).toHaveStyle({ marginTop: '12px', marginBottom: '4px' });

@@ -58,7 +58,7 @@ describe('Transfer', () => {
   });
 
   describe('events', () => {
-    test.each([
+    it.each([
       {
         type: 'source',
         initialChecked: ['target'],

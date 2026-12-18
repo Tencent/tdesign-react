@@ -308,7 +308,7 @@ describe('FormList', () => {
       expect(onValuesChange).toHaveBeenCalledWith({ rows: ['abc'] }, { rows: ['abc'] });
     });
 
-    test.each([false, true])('mount and manual add keep the Select default (StrictMode: %s)', (strict) => {
+    it.each([false, true])('mount and manual add keep the Select default (StrictMode: %s)', (strict) => {
       const form = React.createRef<FormInstanceFunctions>();
       const onValuesChange = vi.fn();
       const variable = { Name: '', Type: 'string' };

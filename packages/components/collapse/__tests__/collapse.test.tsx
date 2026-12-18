@@ -11,7 +11,7 @@ const panelContent = '这部分是每个折叠面板折叠或展开的内容';
 
 describe('Collapse', () => {
   describe('props', () => {
-    test('value[array<string>/array<number>/array<string | number>]', () => {
+    it('value[array<string>/array<number>/array<string | number>]', () => {
       const panelValues = [0, 3, '', '0', 'panel'];
       const values: CollapseValue[] = [[], [0], [3], [''], ['0'], ['panel'], [0, '0', 'panel']];
 

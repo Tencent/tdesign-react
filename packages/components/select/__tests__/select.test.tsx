@@ -973,7 +973,7 @@ describe('Select', () => {
       expect(document.querySelector('.t-popup')).not.toHaveTextContent('选项二');
     });
 
-    test.each([false, true])('selects by nested keys.value with the keyboard when multiple is %s', async (multiple) => {
+    it.each([false, true])('selects by nested keys.value with the keyboard when multiple is %s', async (multiple) => {
       const onChange = vi.fn();
       const user = userEvent.setup();
       const { getByRole } = render(
@@ -1006,12 +1006,15 @@ describe('Select', () => {
         { label: 'Last', value: 'last' },
       ];
 
-      test.each([
+      it.each([
         { field: 'disabled', options: keyboardOptions },
         {
           field: 'nested keys.disabled',
           keys: { disabled: 'meta.disabled' },
-          options: keyboardOptions.map(({ disabled, ...option }) => ({ ...option, meta: { disabled } })),
+          options: keyboardOptions.map(({ disabled, ...option }) => ({
+            ...option,
+            meta: { disabled },
+          })),
         },
       ])(
         'skips consecutive options disabled by $field when navigating with the keyboard',
@@ -1028,11 +1031,15 @@ describe('Select', () => {
         },
       );
 
-      test('ignores Enter when the active option becomes disabled', async () => {
+      it('ignores Enter when the active option becomes disabled', async () => {
         const onChange = vi.fn();
         const user = userEvent.setup();
         const option = { label: 'First', value: 'first' };
-        const props = { defaultPopupVisible: true, keys: { disabled: 'meta.disabled' }, onChange };
+        const props = {
+          defaultPopupVisible: true,
+          keys: { disabled: 'meta.disabled' },
+          onChange,
+        };
         const { getByRole, rerender } = render(<Select {...props} options={[option]} />);
 
         act(() => getByRole('textbox').focus());

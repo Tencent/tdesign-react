@@ -1007,7 +1007,7 @@ describe('Table', () => {
       }
     });
 
-    test('fixed columns recalculate offsets after ancestor animationend and ResizeObserver resize', async () => {
+    it('fixed columns recalculate offsets after ancestor animationend and ResizeObserver resize', async () => {
       const columns: PrimaryTableCol[] = [
         { colKey: 'row-select', type: 'multiple', fixed: 'left', width: 46 },
         { colKey: 'name', title: 'Name', fixed: 'left', width: 120 },

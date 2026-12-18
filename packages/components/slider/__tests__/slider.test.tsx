@@ -175,7 +175,7 @@ describe('Slider', () => {
     describe('mark clicks', () => {
       const marks = { 50: 'Middle' };
 
-      test('emits onChange for a different mark only when enabled', () => {
+      it('emits onChange for a different mark only when enabled', () => {
         const onChange = vi.fn();
         const { getByText, rerender } = render(<Slider disabled marks={marks} value={10} onChange={onChange} />);
 
@@ -188,7 +188,7 @@ describe('Slider', () => {
         expect(onChange).toHaveBeenCalledWith(50);
       });
 
-      test('emits onChangeEnd for the current mark only when enabled', () => {
+      it('emits onChangeEnd for the current mark only when enabled', () => {
         const onChangeEnd = vi.fn();
         const { getByText, rerender } = render(<Slider disabled marks={marks} value={50} onChangeEnd={onChangeEnd} />);
 
