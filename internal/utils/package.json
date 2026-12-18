@@ -8,5 +8,8 @@
   "module": "./index.ts",
   "exports": {
     ".": "./index.ts"
+  },
+  "devDependencies": {
+    "execa": "^8.0.1"
   }
 }
