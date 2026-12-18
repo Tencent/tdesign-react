@@ -11,7 +11,7 @@ const childTestID = 'childTestID';
 
 describe('Anchor', () => {
   describe('events', () => {
-    test('onClick', async () => {
+    it('onClick', async () => {
       const fn = vi.fn();
       const wrapper = render(
         <div>
@@ -30,7 +30,7 @@ describe('Anchor', () => {
   });
 
   describe('props', () => {
-    test('AnchorItem.href', async () => {
+    it('href[string] - AnchorItem.href', async () => {
       render(
         <Anchor>
           <AnchorItem href="#test-a" />
@@ -44,7 +44,7 @@ describe('Anchor', () => {
   });
 
   describe('scenarios', () => {
-    test('targetOffset resolves distances for each scroll target', () => {
+    it('targetOffset resolves distances for each scroll target', () => {
       const wrapper = render(
         <Anchor targetOffset={150}>
           <AnchorItem href="#基础锚点" title="基础锚点" data-testid={childTestID} />
@@ -68,7 +68,7 @@ describe('Anchor', () => {
 
 describe('AnchorTarget', () => {
   describe('scenarios', () => {
-    test('AnchorTarget copy link handles click', async () => {
+    it('AnchorTarget copy link handles click', async () => {
       const wrapper = render(
         <div data-testid={childTestID}>
           <AnchorTarget id="default" tag="h1">

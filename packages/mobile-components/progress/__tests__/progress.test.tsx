@@ -9,23 +9,8 @@ import type { ProgressProps } from '../index';
 import type { ProgressTheme } from '../type';
 
 describe('Progress', () => {
-  describe('utils/getBackgroundColor', () => {
-    it(':color', () => {
-      expect(getBackgroundColor('red')).toEqual('red');
-
-      expect(getBackgroundColor(['#000', '#fff'])).toEqual('linear-gradient( 90deg,#000,#fff )');
-
-      expect(
-        getBackgroundColor({
-          '0%': '#f00',
-          '100%': '#0ff',
-        }),
-      ).toEqual('linear-gradient(to right, #f00 0%,#0ff 100%)');
-    });
-  });
-
   describe('props', () => {
-    it(':status', async () => {
+    it('status[ProgressStatus]', async () => {
       const statuses: ('success' | 'error' | 'warning' | 'active')[] = ['success', 'error', 'warning', 'active'];
 
       const checkStatus = async (status: ProgressProps['status']) => {
@@ -35,7 +20,7 @@ describe('Progress', () => {
       statuses.forEach(checkStatus);
     });
 
-    it(':theme', async () => {
+    it('theme[ProgressTheme]', async () => {
       const themes: ProgressTheme[] = ['line', 'plump', 'circle'];
       const checkThemes = async (theme: ProgressProps['theme']) => {
         const { container } = render(<Progress strokeWidth={120} theme={theme} percentage={80} />);
@@ -44,7 +29,7 @@ describe('Progress', () => {
       themes.forEach(checkThemes);
     });
 
-    it(':size', async () => {
+    it('size[string/number]', async () => {
       const sizes = [
         { name: 'default', size: 112 },
         { name: 'micro', size: 24 },
@@ -60,7 +45,7 @@ describe('Progress', () => {
       sizes.forEach(checkSizes);
     });
 
-    it(':color string', async () => {
+    it('color[string/array<string>/object] string', async () => {
       const colors = ['#ED7B2F', 'pink', 'rgb(255, 192, 203)'];
       const checkColor = async (color: ProgressProps['color']) => {
         const { container } = render(<Progress strokeWidth={120} theme="line" percentage={80} color={color} />);
@@ -71,7 +56,7 @@ describe('Progress', () => {
       colors.forEach(checkColor);
     });
 
-    it(':color object', async () => {
+    it('color[string/array<string>/object] object', async () => {
       const colors = [{ from: '#000', to: '#000' }, { '0%': '#f00', '100%': '#0ff' }, ['#000', '#fff']];
       const checkColor = async (color: ProgressProps['color']) => {
         const { container } = render(<Progress strokeWidth={120} theme="line" percentage={80} color={color} />);
@@ -81,43 +66,43 @@ describe('Progress', () => {
       colors.forEach(checkColor);
     });
 
-    it(':label string', async () => {
+    it('label[TNode] string', async () => {
       const label = 'test';
       const { container } = render(<Progress label={label} />);
       expect(container.querySelector(`.t-progress__info`)).toHaveTextContent(label);
     });
 
-    it(':label boolean', async () => {
+    it('label[TNode] boolean', async () => {
       const label = false;
       const { container } = render(<Progress label={label} />);
       expect(container.querySelector(`.t-progress__info`)).toBeFalsy();
     });
 
-    it(':label function', async () => {
+    it('label[TNode] function', async () => {
       const label = () => 'test';
       const { container } = render(<Progress label={label} />);
       expect(container.querySelector(`.t-progress__info`)).toHaveTextContent(label());
     });
 
-    it(':percentage', async () => {
+    it('percentage[number]', async () => {
       const percentage = 30;
       const { container } = render(<Progress percentage={percentage} />);
       expect(container.querySelector(`.t-progress__info`)).toHaveTextContent(`${percentage}%`);
     });
 
-    it(':trackColor(line or plump)', async () => {
+    it('trackColor[string](line or plump)', async () => {
       const trackColor = '#ED7B2F';
       const { container } = render(<Progress theme="line" trackColor={trackColor} />);
       expect(container.querySelector(`.t-progress__bar`)).toHaveStyle(`background-color: ${trackColor};`);
     });
 
-    it('trackColor(circle)', async () => {
+    it('trackColor[string](circle)', async () => {
       const trackColor = '#ED7B2F';
       const { container } = render(<Progress theme="circle" trackColor={trackColor} />);
       expect(container.querySelector(`.t-progress__circle-outer`).getAttribute('stroke')).toEqual(trackColor);
     });
 
-    it('strokeWidth && theme && status && label', async () => {
+    it('strokeWidth[string/number] && theme && status && label', async () => {
       // 场景设置
       const progressList: any[] = [
         {
@@ -246,6 +231,21 @@ describe('Progress', () => {
       await createProgressTest(progressList[4]);
       await createProgressTest(progressList[5]);
       await createProgressTest(progressList[6]);
+    });
+  });
+
+  describe('scenarios', () => {
+    it(':color', () => {
+      expect(getBackgroundColor('red')).toEqual('red');
+
+      expect(getBackgroundColor(['#000', '#fff'])).toEqual('linear-gradient( 90deg,#000,#fff )');
+
+      expect(
+        getBackgroundColor({
+          '0%': '#f00',
+          '100%': '#0ff',
+        }),
+      ).toEqual('linear-gradient(to right, #f00 0%,#0ff 100%)');
     });
   });
 });

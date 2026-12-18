@@ -47,7 +47,7 @@ const renderColorPicker = (props: ColorPickerProps) => render(<ColorPicker {...p
 
 describe('ColorPicker', () => {
   describe('props', () => {
-    it(': multiple', () => {
+    it('type[base/multiple]', () => {
       const testCurrentProp = (type: TypeEnum, target: number) => {
         const { container } = renderColorPicker({ type });
         const dom = container.querySelectorAll(`${name}__saturation`);
@@ -58,7 +58,7 @@ describe('ColorPicker', () => {
       testCurrentProp('multiple', 1);
     });
 
-    it(': enableAlpha', () => {
+    it('enableAlpha[boolean]', () => {
       const testEnableAlpha = (enableAlpha: boolean) => {
         const { container } = renderColorPicker({
           enableAlpha,
@@ -71,7 +71,7 @@ describe('ColorPicker', () => {
       testEnableAlpha(true);
     });
 
-    it(': swatchColors', () => {
+    it('swatchColors[array<string>/null/undefined]', () => {
       const testSwatchColors = (swatchColors: Array<string> | null, target: number) => {
         const { container } = renderColorPicker({ swatchColors });
         const dom = container.querySelectorAll(`${name}__swatches-item`);
@@ -83,7 +83,7 @@ describe('ColorPicker', () => {
       testSwatchColors(['red', 'blur'], 2);
     });
 
-    it(': format', () => {
+    it('format[HEX/HEX8/RGB/RGBA/HSL/HSLA/HSV/HSVA/CMYK/CSS]', () => {
       const testFormat = (format: string, target: string) => {
         const { container } = renderColorPicker({
           format: format as ColorPickerProps['format'],

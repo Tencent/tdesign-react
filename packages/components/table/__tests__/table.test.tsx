@@ -346,7 +346,7 @@ describe('Table', () => {
       expect(nodeContainer.querySelector('.t-table__top-content').innerHTML).toBe(`<span>${topContentText}</span>`);
     });
 
-    it('columns[align/attrs/className]', () => {
+    it('columns[array<BaseTableCol>] - align/attrs/className', () => {
       const { container: alignContainer } = render(
         <Table
           rowKey="index"
@@ -440,7 +440,7 @@ describe('Table', () => {
     });
 
     describe('pagination', () => {
-      it('pagination.current changed', () => {
+      it('pagination[PaginationProps].current changed', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -470,7 +470,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination.pageSize changed', () => {
+      it('pagination[PaginationProps].pageSize changed', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -499,7 +499,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(10);
       });
 
-      it('both pagination.pageSize and pagination.current changed', () => {
+      it('pagination[PaginationProps] - both pagination.pageSize and pagination.current changed', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -529,7 +529,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(10);
       });
 
-      it('data changed, data length changed, pagination not changed', () => {
+      it('data[array<T>] changed, data length changed, pagination not changed', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -557,7 +557,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('data changed, while data length not changed, pagination not changed', () => {
+      it('data[array<T>] changed, while data length not changed, pagination not changed', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -585,7 +585,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination.defaultCurrent', () => {
+      it('pagination[PaginationProps].defaultCurrent', () => {
         const { container } = render(
           paginationTable({
             pagination: {
@@ -599,7 +599,7 @@ describe('Table', () => {
         expect(container.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination.defaultCurrent stays when data length changes', () => {
+      it('pagination[PaginationProps].defaultCurrent stays when data length changes', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -627,7 +627,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination.defaultCurrent stays when data content changes', () => {
+      it('pagination[PaginationProps].defaultCurrent stays when data content changes', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -655,7 +655,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination.defaultCurrent ignores later default changes', () => {
+      it('pagination[PaginationProps].defaultCurrent ignores later default changes', () => {
         const tableData = getTableData(102);
         const { container, rerender } = render(
           paginationTable({
@@ -686,7 +686,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination.total is less than pagination.pageSize', () => {
+      it('pagination[PaginationProps].total is less than pagination.pageSize', () => {
         const { container: container1 } = render(
           paginationTable({
             pagination: {
@@ -699,7 +699,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(2);
       });
 
-      it('pagination.defaultCurrent with remote data', () => {
+      it('pagination[PaginationProps].defaultCurrent with remote data', () => {
         const { container } = render(
           paginationTable(
             {
@@ -716,7 +716,7 @@ describe('Table', () => {
         expect(container.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination.defaultCurrent stays when remote data content changes', () => {
+      it('pagination[PaginationProps].defaultCurrent stays when remote data content changes', () => {
         const { container, rerender } = render(
           paginationTable(
             {
@@ -750,7 +750,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(10);
       });
 
-      it('pagination.current and pagination.pageSize change with remote data', () => {
+      it('pagination[PaginationProps].current and pagination.pageSize change with remote data', () => {
         const { container, rerender } = render(
           paginationTable(
             {
@@ -787,92 +787,82 @@ describe('Table', () => {
   });
 
   describe('events', () => {
-    describe('pagination', () => {
-      it('onPageChange', async () => {
-        const onPageChange = vi.fn();
-        const pagination = {
-          current: 1,
-          pageSize: 2,
-          total: 10,
-        };
+    it('onPageChange', async () => {
+      const onPageChange = vi.fn();
+      const pagination = {
+        current: 1,
+        pageSize: 2,
+        total: 10,
+      };
 
-        const pageData = new Array(6).fill(null).map((_, idx) => {
-          const i = idx + 1;
-          let applicant = `name-${i}`;
-          if (i === 3) applicant = '王芳';
-          else if (i === 4) applicant = '贾明';
-          return { index: i, applicant };
-        });
-
-        const COLUMNS = [
-          { title: 'Index', colKey: 'index' },
-          { title: 'Applicant', colKey: 'applicant' },
-        ];
-
-        const { container } = render(
-          <Table
-            rowKey="index"
-            data={pageData}
-            columns={COLUMNS}
-            pagination={pagination}
-            onPageChange={onPageChange}
-          />,
-        );
-
-        expect(container.querySelector('.t-pagination')).toBeTruthy();
-        const nextButton = container.querySelector('.t-pagination__btn-next');
-        expect(nextButton).toBeTruthy();
-
-        fireEvent.click(nextButton);
-
-        expect(onPageChange).toHaveBeenCalledTimes(1);
-        expect(onPageChange.mock.calls[0][0]).toEqual(
-          expect.objectContaining({ current: 2, pageSize: 2, previous: 1 }),
-        );
-        expect(onPageChange.mock.calls[0][1]).toEqual(
-          expect.arrayContaining([
-            expect.objectContaining({ index: 3, applicant: '王芳' }),
-            expect.objectContaining({ index: 4, applicant: '贾明' }),
-          ]),
-        );
+      const pageData = new Array(6).fill(null).map((_, idx) => {
+        const i = idx + 1;
+        let applicant = `name-${i}`;
+        if (i === 3) applicant = '王芳';
+        else if (i === 4) applicant = '贾明';
+        return { index: i, applicant };
       });
 
-      it('onPageChange resets scroll position', async () => {
-        const onPageChange = vi.fn();
-        const pagination = {
-          current: 1,
-          pageSize: 2,
-          total: 50,
-        };
-        const longData = new Array(20).fill(null).map((_, idx) => ({
-          index: idx + 1,
-          applicant: `name-${idx + 1}`,
-        }));
+      const COLUMNS = [
+        { title: 'Index', colKey: 'index' },
+        { title: 'Applicant', colKey: 'applicant' },
+      ];
 
-        const { container } = render(
-          <Table
-            rowKey="index"
-            data={longData}
-            columns={[
-              { title: 'Index', colKey: 'index' },
-              { title: 'Applicant', colKey: 'applicant' },
-            ]}
-            pagination={pagination}
-            onPageChange={onPageChange}
-            maxHeight={200}
-          />,
-        );
+      const { container } = render(
+        <Table rowKey="index" data={pageData} columns={COLUMNS} pagination={pagination} onPageChange={onPageChange} />,
+      );
 
-        const scrollElement = container.querySelector('.t-table__content') as HTMLElement;
-        mockScrollHeight(scrollElement, 100, 50);
-        expect(scrollElement.scrollTop).toBe(0);
+      expect(container.querySelector('.t-pagination')).toBeTruthy();
+      const nextButton = container.querySelector('.t-pagination__btn-next');
+      expect(nextButton).toBeTruthy();
 
-        scrollElement.scrollTop = 100;
-        fireEvent.click(container.querySelector('.t-pagination__btn-next'));
+      fireEvent.click(nextButton);
 
-        expect(onPageChange).toHaveBeenCalledTimes(1);
-        expect(scrollElement.scrollTop).toBe(0);
-      });
+      expect(onPageChange).toHaveBeenCalledTimes(1);
+      expect(onPageChange.mock.calls[0][0]).toEqual(expect.objectContaining({ current: 2, pageSize: 2, previous: 1 }));
+      expect(onPageChange.mock.calls[0][1]).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ index: 3, applicant: '王芳' }),
+          expect.objectContaining({ index: 4, applicant: '贾明' }),
+        ]),
+      );
+    });
+
+    it('onPageChange resets scroll position', async () => {
+      const onPageChange = vi.fn();
+      const pagination = {
+        current: 1,
+        pageSize: 2,
+        total: 50,
+      };
+      const longData = new Array(20).fill(null).map((_, idx) => ({
+        index: idx + 1,
+        applicant: `name-${idx + 1}`,
+      }));
+
+      const { container } = render(
+        <Table
+          rowKey="index"
+          data={longData}
+          columns={[
+            { title: 'Index', colKey: 'index' },
+            { title: 'Applicant', colKey: 'applicant' },
+          ]}
+          pagination={pagination}
+          onPageChange={onPageChange}
+          maxHeight={200}
+        />,
+      );
+
+      const scrollElement = container.querySelector('.t-table__content') as HTMLElement;
+      mockScrollHeight(scrollElement, 100, 50);
+      expect(scrollElement.scrollTop).toBe(0);
+
+      scrollElement.scrollTop = 100;
+      fireEvent.click(container.querySelector('.t-pagination__btn-next'));
+
+      expect(onPageChange).toHaveBeenCalledTimes(1);
+      expect(scrollElement.scrollTop).toBe(0);
     });
 
     it('onCellClick', () => {
@@ -932,7 +922,7 @@ describe('Table', () => {
   });
 
   describe('scenarios', () => {
-    test('resizable fixed columns recalculate offsets after widening and narrowing', async () => {
+    it('resizable fixed columns recalculate offsets after widening and narrowing', async () => {
       const defaultWidths: Record<string, number> = {
         name: 120,
         status: 100,
@@ -1878,7 +1868,10 @@ describe('Table', () => {
         const table = (round: number) => (
           <Table
             rowKey="id"
-            data={Array.from({ length: 200 }, (_, id) => ({ id, name: `row ${id} @${round}` }))}
+            data={Array.from({ length: 200 }, (_, id) => ({
+              id,
+              name: `row ${id} @${round}`,
+            }))}
             columns={[{ colKey: 'name', title: 'Name' }]}
             scroll={{ type: 'virtual', rowHeight: 36, isFixedRowHeight: true }}
             maxHeight={300}

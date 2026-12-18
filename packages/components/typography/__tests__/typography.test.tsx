@@ -23,33 +23,33 @@ describe('Typography', () => {
   });
 
   describe('props', () => {
-    test('Title.children', async () => {
+    it('children[TNode] - Title.children', async () => {
       const { container } = render(<Title>{shortText}</Title>);
       expect((container.firstChild as HTMLElement).innerHTML).toBe(shortText);
     });
 
-    test('Paragraph.children', async () => {
+    it('children[TNode] - Paragraph.children', async () => {
       const { container } = render(<Paragraph>{shortText}</Paragraph>);
       expect((container.firstChild as HTMLElement).innerHTML).toBe(shortText);
     });
 
-    test('Text.children', async () => {
+    it('children[TNode] - Text.children', async () => {
       const { container } = render(<Text>{shortText}</Text>);
       expect((container.firstChild as HTMLElement).innerHTML).toBe(shortText);
     });
 
-    test('Text.code', async () => {
+    it('code[boolean] - Text.code', async () => {
       const { container } = render(<Text code>{shortText}</Text>);
       expect(container.querySelector('code').innerHTML).toBe(shortText);
     });
 
     window.innerWidth = 1280;
-    test('ellipsis', async () => {
+    it('ellipsis[boolean/TypographyEllipsis]', async () => {
       const { container } = render(<Paragraph ellipsis>{longTextString}</Paragraph>);
       expect(container.querySelector('.t-typography-ellipsis-symbol-wrapper')).toHaveTextContent('...');
     });
 
-    test('copyable.suffix', async () => {
+    it('copyable[boolean/TypographyCopyable].suffix', async () => {
       const { container } = render(
         <Text
           copyable={{
@@ -65,13 +65,13 @@ describe('Typography', () => {
       expect(container.querySelector('.t-icon-smile')).toBeTruthy();
     });
 
-    test('Title.ellipsis', async () => {
+    it('ellipsis[boolean/TypographyEllipsis] - Title.ellipsis', async () => {
       const { container } = render(<Title ellipsis>{longTextString}</Title>);
       expect(container.querySelector('.t-typography-ellipsis-symbol-wrapper')).toHaveTextContent('...');
       expect(container.querySelectorAll('h1')).toHaveLength(1);
     });
 
-    test('ellipsis.tooltipProps', async () => {
+    it('ellipsis[boolean/TypographyEllipsis].tooltipProps', async () => {
       const handleExpand = vi.fn();
       const { container } = render(
         <Paragraph
@@ -92,7 +92,7 @@ describe('Typography', () => {
       expect(container.querySelector('.t-popup-open')).toBeTruthy();
     });
 
-    test('Text.strong with ellipsis', async () => {
+    it('strong[boolean] and ellipsis[boolean/TypographyEllipsis] - Text.strong with ellipsis', async () => {
       const { container } = render(
         <Text strong ellipsis>
           {longTextString}
@@ -104,7 +104,7 @@ describe('Typography', () => {
   });
 
   describe('events', () => {
-    test('ellipsis.onExpand', async () => {
+    it('ellipsis.onExpand', async () => {
       const handleExpand = vi.fn();
       const { container } = render(
         <Paragraph
@@ -125,7 +125,7 @@ describe('Typography', () => {
       expect(container.querySelector('.t-typography-ellipsis-symbol').innerHTML).toBe('收起');
     });
 
-    test('copyable.onCopy', async () => {
+    it('copyable.onCopy', async () => {
       const handleCopy = vi.fn();
       const { container } = render(<Text copyable={{ onCopy: handleCopy }}>{shortText}</Text>);
 
@@ -135,7 +135,7 @@ describe('Typography', () => {
   });
 
   describe('scenarios', () => {
-    test('ellipsis escapes HTML content', async () => {
+    it('ellipsis escapes HTML content', async () => {
       const htmlStrings = [
         { text: '<b>bold text</b>', tag: 'b' },
         { text: '<a href="https://example.com">link</a>', tag: 'a' },

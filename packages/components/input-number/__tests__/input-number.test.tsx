@@ -9,13 +9,13 @@ const InputNumberValue = 9;
 
 describe('InputNumber', () => {
   describe('props', () => {
-    test('autofocus', () => {
+    it('autofocus[boolean]', () => {
       const { container } = render(<InputNumber autofocus={true} />);
       const wrapper = container.querySelector('input');
       expect(wrapper.getAttribute('autofocus')).toBeDefined();
     });
 
-    test('disabled', async () => {
+    it('disabled[boolean]', async () => {
       const changeFn = vi.fn();
       const { queryByPlaceholderText } = render(
         <InputNumber placeholder={InputNumberPlaceholder} disabled onChange={changeFn} />,
@@ -23,12 +23,12 @@ describe('InputNumber', () => {
       expect((queryByPlaceholderText(InputNumberPlaceholder) as HTMLInputElement).disabled).toBeTruthy();
     });
 
-    test('size[large]', async () => {
+    it('size[large]', async () => {
       const { container } = render(<InputNumber placeholder={InputNumberPlaceholder} size="large" />);
       expect(container.children[0].classList.contains('t-size-l')).toBeTruthy();
     });
 
-    test('theme[column]', () => {
+    it('theme[column]', () => {
       const { queryByPlaceholderText, container } = render(
         <InputNumber placeholder={InputNumberPlaceholder} theme="column" defaultValue={5} />,
       );
@@ -40,7 +40,7 @@ describe('InputNumber', () => {
   });
 
   describe('events', () => {
-    test('onBlur', async () => {
+    it('onBlur', async () => {
       const blurFn = vi.fn();
       const { queryByPlaceholderText } = render(<InputNumber placeholder={InputNumberPlaceholder} onBlur={blurFn} />);
       const InputDom = queryByPlaceholderText(InputNumberPlaceholder);
@@ -49,7 +49,7 @@ describe('InputNumber', () => {
       expect(blurFn).toHaveBeenCalledTimes(1);
     });
 
-    test('onEnter and onKeydown', async () => {
+    it('onEnter and onKeydown', async () => {
       const user = userEvent.setup();
       const onEnterFn = vi.fn();
       const onKeydownFn = vi.fn();
@@ -63,7 +63,7 @@ describe('InputNumber', () => {
       expect(onKeydownFn).toHaveBeenCalled();
     });
 
-    test('onChange', () => {
+    it('onChange', () => {
       const changeFn = vi.fn();
       const { container, queryByPlaceholderText } = render(
         <InputNumber placeholder={InputNumberPlaceholder} onChange={changeFn} />,

@@ -6,7 +6,7 @@ import CellGroup from '../CellGroup';
 
 describe('CellGroup', () => {
   describe('props', () => {
-    it('renders correctly with default props', () => {
+    it('title[TNode] - renders correctly with default props', () => {
       const { container } = render(
         <CellGroup>
           <Cell title="Cell 1" />
@@ -18,7 +18,7 @@ describe('CellGroup', () => {
       expect(container.querySelector('.t-cell-group')).toBeInTheDocument();
     });
 
-    it('renders children correctly', () => {
+    it('children[ReactNode] - renders children correctly', () => {
       const { getByText } = render(
         <CellGroup>
           <Cell title="First Cell" />
@@ -32,7 +32,7 @@ describe('CellGroup', () => {
       expect(getByText('Custom Content')).toBeInTheDocument();
     });
 
-    it(': className', () => {
+    it('className[string]', () => {
       const { container } = render(
         <CellGroup className="custom-class">
           <Cell title="Cell 1" />
@@ -42,7 +42,7 @@ describe('CellGroup', () => {
       expect(container.firstChild).toHaveClass('custom-class');
     });
 
-    it(': style', () => {
+    it('style[CSSProperties]', () => {
       const customStyle = { backgroundColor: 'red' };
       const { container } = render(
         <CellGroup style={customStyle}>
@@ -53,7 +53,7 @@ describe('CellGroup', () => {
       expect(container.firstChild).toHaveStyle('background-color: rgb(255, 0, 0)');
     });
 
-    it(':title', () => {
+    it('title[TNode]', () => {
       const { container, getByText, rerender } = render(
         <CellGroup title="Group Title">
           <Cell title="Cell 1" />
@@ -72,7 +72,7 @@ describe('CellGroup', () => {
       expect(container.querySelector('.t-cell-group__title')).not.toBeInTheDocument();
     });
 
-    it(': bordered', async () => {
+    it('bordered[boolean]', async () => {
       const { container, rerender } = render(
         <CellGroup bordered>
           <Cell title="Cell 1" />
@@ -89,7 +89,7 @@ describe('CellGroup', () => {
       expect(container.querySelector('.t-cell-group--bordered')).not.toBeInTheDocument();
     });
 
-    it(': theme', () => {
+    it('theme[default/card]', () => {
       const { container: defaultContainer } = render(
         <CellGroup theme="default">
           <Cell title="Cell 1" />

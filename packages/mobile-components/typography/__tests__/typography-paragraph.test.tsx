@@ -11,71 +11,73 @@ const longText =
 const shortText = 'TDesign 是腾讯各业务团队在服务业务过程中沉淀的一套企业级设计体系。';
 
 describe('TypographyParagraph', () => {
-  it(':children renders div tag with class', () => {
-    const { container } = render(<TypographyParagraph>{shortText}</TypographyParagraph>);
-    const node = container.querySelector(`div.${COMPONENT_NAME}`);
-    expect(node).toBeTruthy();
-    expect(node?.textContent).toContain(shortText);
-  });
+  describe('props', () => {
+    it('children[TNode] renders div tag with class', () => {
+      const { container } = render(<TypographyParagraph>{shortText}</TypographyParagraph>);
+      const node = container.querySelector(`div.${COMPONENT_NAME}`);
+      expect(node).toBeTruthy();
+      expect(node?.textContent).toContain(shortText);
+    });
 
-  it(':content[String]', () => {
-    const { container } = render(<TypographyParagraph content={shortText} />);
-    expect(container.querySelector(`.${COMPONENT_NAME}`)?.textContent).toBe(shortText);
-  });
+    it('content[string]', () => {
+      const { container } = render(<TypographyParagraph content={shortText} />);
+      expect(container.querySelector(`.${COMPONENT_NAME}`)?.textContent).toBe(shortText);
+    });
 
-  it('children takes precedence over content prop', () => {
-    const { container } = render(<TypographyParagraph content="content-text">children-text</TypographyParagraph>);
-    expect(container.querySelector(`.${COMPONENT_NAME}`)?.textContent).toBe('children-text');
-  });
+    it('children[TNode] takes precedence over content prop', () => {
+      const { container } = render(<TypographyParagraph content="content-text">children-text</TypographyParagraph>);
+      expect(container.querySelector(`.${COMPONENT_NAME}`)?.textContent).toBe('children-text');
+    });
 
-  it(':ellipsis[Boolean] renders Ellipsis wrapper with p tag', () => {
-    const { container } = render(<TypographyParagraph ellipsis>{longText}</TypographyParagraph>);
-    expect(container.querySelector(`.${COMPONENT_NAME}`)).toBeTruthy();
-    expect(container.querySelector('p')).toBeTruthy();
-  });
+    it('ellipsis[boolean] renders Ellipsis wrapper with p tag', () => {
+      const { container } = render(<TypographyParagraph ellipsis>{longText}</TypographyParagraph>);
+      expect(container.querySelector(`.${COMPONENT_NAME}`)).toBeTruthy();
+      expect(container.querySelector('p')).toBeTruthy();
+    });
 
-  it(':ellipsis[Object] with expandable triggers expand', () => {
-    const onExpand = vi.fn();
-    const { container } = render(
-      <TypographyParagraph ellipsis={{ row: 2, expandable: true, onExpand }}>{longText}</TypographyParagraph>,
-    );
-    const symbol = container.querySelector(`.${COMPONENT_NAME}-ellipsis-symbol`) as HTMLElement;
-    expect(symbol).toBeTruthy();
-    fireEvent.click(symbol);
-    expect(onExpand).toHaveBeenCalledWith(true);
-  });
+    it('ellipsis[object] with expandable triggers expand', () => {
+      const onExpand = vi.fn();
+      const { container } = render(
+        <TypographyParagraph ellipsis={{ row: 2, expandable: true, onExpand }}>{longText}</TypographyParagraph>,
+      );
+      const symbol = container.querySelector(`.${COMPONENT_NAME}-ellipsis-symbol`) as HTMLElement;
+      expect(symbol).toBeTruthy();
+      fireEvent.click(symbol);
+      expect(onExpand).toHaveBeenCalledWith(true);
+    });
 
-  it(':ellipsis[Object] with collapsible can collapse after expand', () => {
-    const onExpand = vi.fn();
-    const { container } = render(
-      <TypographyParagraph ellipsis={{ expandable: true, collapsible: true, onExpand }}>
-        {longText}
-      </TypographyParagraph>,
-    );
-    const expandSymbol = container.querySelector(`.${COMPONENT_NAME}-ellipsis-symbol`) as HTMLElement;
-    fireEvent.click(expandSymbol);
+    it('ellipsis[object] with collapsible can collapse after expand', () => {
+      const onExpand = vi.fn();
+      const { container } = render(
+        <TypographyParagraph ellipsis={{ expandable: true, collapsible: true, onExpand }}>
+          {longText}
+        </TypographyParagraph>,
+      );
+      const expandSymbol = container.querySelector(`.${COMPONENT_NAME}-ellipsis-symbol`) as HTMLElement;
+      fireEvent.click(expandSymbol);
 
-    const collapseSymbol = container.querySelector(`.${COMPONENT_NAME}-ellipsis-symbol`) as HTMLElement;
-    expect(collapseSymbol.textContent).toContain('收起');
-    fireEvent.click(collapseSymbol);
-    expect(onExpand).toHaveBeenLastCalledWith(false);
-  });
+      const collapseSymbol = container.querySelector(`.${COMPONENT_NAME}-ellipsis-symbol`) as HTMLElement;
+      expect(collapseSymbol.textContent).toContain('收起');
+      fireEvent.click(collapseSymbol);
+      expect(onExpand).toHaveBeenLastCalledWith(false);
+    });
 
-  it(':ellipsis[Object] with expandable=false does not show expand symbol', () => {
-    const { container } = render(
-      <TypographyParagraph ellipsis={{ row: 2, expandable: false }}>{longText}</TypographyParagraph>,
-    );
-    expect(container.querySelector(`.${COMPONENT_NAME}-ellipsis-symbol`)).toBeNull();
-  });
+    it('ellipsis[object] with expandable=false does not show expand symbol', () => {
+      const { container } = render(
+        <TypographyParagraph ellipsis={{ row: 2, expandable: false }}>{longText}</TypographyParagraph>,
+      );
+      expect(container.querySelector(`.${COMPONENT_NAME}-ellipsis-symbol`)).toBeNull();
+    });
 
-  it('supports custom className and style', () => {
-    const { container } = render(
-      <TypographyParagraph className="custom-para" style={{ margin: '10px' }}>
-        {shortText}
-      </TypographyParagraph>,
-    );
-    const node = container.querySelector(`.${COMPONENT_NAME}`) as HTMLElement;
-    expect(node.classList.contains('custom-para')).toBe(true);
-    expect(node.style.margin).toBe('10px');
+    it('className[string] and style[CSSProperties] - supports custom className and style', () => {
+      const { container } = render(
+        <TypographyParagraph className="custom-para" style={{ margin: '10px' }}>
+          {shortText}
+        </TypographyParagraph>,
+      );
+      const node = container.querySelector(`.${COMPONENT_NAME}`) as HTMLElement;
+      expect(node.classList.contains('custom-para')).toBe(true);
+      expect(node.style.margin).toBe('10px');
+    });
   });
 });

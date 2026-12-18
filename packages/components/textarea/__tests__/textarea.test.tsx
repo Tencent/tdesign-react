@@ -30,12 +30,12 @@ function getTextarea(container?: ParentNode | null): HTMLTextAreaElement {
 
 describe('Textarea', () => {
   describe('props', () => {
-    test('disabled', async () => {
+    it('disabled[boolean]', async () => {
       const { container } = render(<Textarea disabled={true} />);
       expect(container.querySelectorAll('.t-is-disabled')).not.toBeNull();
     });
 
-    test('autofocus', async () => {
+    it('autofocus[boolean]', async () => {
       const value = 'test autofocus';
       const { container } = render(<Textarea value={value} autofocus />);
 
@@ -44,13 +44,13 @@ describe('Textarea', () => {
       expect(getTextarea(container).selectionStart).toBe(value.length);
     });
 
-    test('default', async () => {
+    it('value[TextareaValue] - default', async () => {
       const { container } = render(<Textarea />);
       expect(container.querySelectorAll('.t-textarea')).not.toBeNull();
     });
 
     describe('clearable', () => {
-      test('true equals top icon and clears the value', async () => {
+      it('clearable[boolean/TextareaClearable] - true equals top icon and clears the value', async () => {
         const onChange = vi.fn();
         const { container } = render(<Textarea defaultValue="hello" clearable onChange={onChange} />);
         expect(container.querySelector('.t-textarea--clear')).toBeNull();
@@ -71,7 +71,7 @@ describe('Textarea', () => {
         expect(getTextarea(container).classList.contains('t-textarea__inner--clear')).toBe(false);
       });
 
-      test('supports position and text type', async () => {
+      it('clearable[boolean/TextareaClearable] - supports position and text type', async () => {
         const { container } = render(<Textarea value="content" clearable={{ position: 'bottom', type: 'text' }} />);
         fireEvent.mouseEnter(container.querySelector('.t-textarea'));
 
@@ -81,14 +81,14 @@ describe('Textarea', () => {
         expect(container.querySelector('.t-button')).toBeNull();
       });
 
-      test('object defaults to top icon', async () => {
+      it('clearable[boolean/TextareaClearable] - object defaults to top icon', async () => {
         const { container } = render(<Textarea value="content" clearable={{ position: 'center' }} />);
         fireEvent.mouseEnter(container.querySelector('.t-textarea'));
 
         expect(container.querySelector('.t-textarea__clear--center .t-textarea__clear-icon')).toBeTruthy();
       });
 
-      test('clearTrigger focus shows the button on hover and always keeps it visible', async () => {
+      it('clearable[boolean/TextareaClearable] - clearTrigger focus shows the button on hover and always keeps it visible', async () => {
         const { container: focusContainer } = render(<Textarea value="content" clearable />);
         expect(focusContainer.querySelector('.t-textarea__clear')).toBeNull();
         expect(getTextarea(focusContainer).classList.contains('t-textarea__inner--clear')).toBe(true);
@@ -110,7 +110,7 @@ describe('Textarea', () => {
         expect(clearText?.textContent).toBe('清除');
       });
 
-      test('stays hidden when empty, disabled, or readonly', async () => {
+      it('clearable[boolean/TextareaClearable] - stays hidden when empty, disabled, or readonly', async () => {
         const { container: emptyContainer } = render(<Textarea value="" clearable />);
         expect(emptyContainer.querySelector('.t-textarea__clear')).toBeNull();
         expect(getTextarea(emptyContainer).classList.contains('t-textarea__inner--clear')).toBe(false);
@@ -127,7 +127,7 @@ describe('Textarea', () => {
   });
 
   describe('events', () => {
-    test('onChange, onKeydown, onKeypress and onKeyup', async () => {
+    it('onChange, onKeydown, onKeypress and onKeyup', async () => {
       let changeValue: TextareaValue = '';
       let event: TextareaOnChangeContext | null = null;
       render(
@@ -172,7 +172,7 @@ describe('Textarea', () => {
       expect(event).not.toBeNull();
     });
 
-    test('onValidate', () => {
+    it('onValidate', () => {
       const onValidate = vi.fn();
       const { container } = render(
         <Textarea allowInputOverMax maxcharacter={4} defaultValue="" onValidate={onValidate} />,
@@ -191,7 +191,7 @@ describe('Textarea', () => {
   });
 
   describe('scenarios', () => {
-    test('maxcharacter and maxLength coordinate truncation with composition input', async () => {
+    it('maxcharacter and maxLength coordinate truncation with composition input', async () => {
       render(<Textarea maxcharacter={5} />);
       // 获取 input
       expect(getTextarea()).not.toBeNull();
@@ -214,7 +214,7 @@ describe('Textarea', () => {
       expect(onChange).toHaveBeenLastCalledWith('天', expect.objectContaining({}));
     });
 
-    test('maxcharacter and maxlength count Unicode characters', async () => {
+    it('maxcharacter and maxlength count Unicode characters', async () => {
       const LIMIT_SELECTOR = '.t-textarea__limit';
 
       const { container: container1 } = render(<Textarea maxcharacter={15} value="hello世界" />);
@@ -235,7 +235,7 @@ describe('Textarea', () => {
       expect(limitText4?.textContent).toBe('4/15');
     });
 
-    test('autosize recalculates after hidden container becomes visible', async () => {
+    it('autosize recalculates after hidden container becomes visible', async () => {
       const resizeCallbacks: ResizeObserverCallback[] = [];
       const restoreResizeObserver = mockResizeObserver(
         {},

@@ -31,22 +31,22 @@ const mockIntersectionObserver = () => {
 };
 
 describe('Image', () => {
-  describe(': props', () => {
+  describe('props', () => {
     afterEach(() => {
       vi.unstubAllGlobals();
     });
 
-    it(': src', () => {
+    it('src[string]', () => {
       const { getByRole } = render(<Image src="test.png" />);
       expect(getByRole('img')).toBeInTheDocument();
     });
 
-    it(': alt', () => {
+    it('alt[string]', () => {
       const { getByAltText } = render(<Image alt="测试图片" src="test.png" />);
       expect(getByAltText('测试图片')).toHaveAttribute('src', 'test.png');
     });
 
-    it(': shape', () => {
+    it('shape[circle/round/square]', () => {
       const shapes = ['circle', 'round', 'square'] as const;
       shapes.forEach((shape) => {
         const { container } = render(<Image shape={shape} src="test.png" />);
@@ -54,34 +54,49 @@ describe('Image', () => {
       });
     });
 
-    it(': fit', () => {
-      const { container } = render(<Image fit="cover" src="test.png" />);
-      const img = container.querySelector('.t-image__img');
-      expect(img).toHaveClass('t-image--fit-cover');
+    it('fit[contain/cover/fill/none/scale-down]', () => {
+      (['contain', 'cover', 'fill', 'none', 'scale-down'] as const).forEach((fit) => {
+        const { container } = render(<Image fit={fit} src="test.png" />);
+        const img = container.querySelector('.t-image__img');
+        expect(img).toHaveClass(`t-image--fit-${fit}`);
+      });
     });
 
-    it(': position', () => {
+    it('position[string]', () => {
       const { getByRole } = render(<Image position="top center" src="test.png" />);
       expect(getByRole('img')).toHaveClass('t-image--position-top center');
     });
 
-    it(': referrerpolicy', () => {
-      const { getByRole } = render(<Image referrerpolicy="no-referrer" src="test.png" />);
-      expect(getByRole('img')).toHaveAttribute('referrerPolicy', 'no-referrer');
+    it('referrerpolicy[no-referrer/no-referrer-when-downgrade/origin/origin-when-cross-origin/same-origin/strict-origin/strict-origin-when-cross-origin/unsafe-url]', () => {
+      (
+        [
+          'no-referrer',
+          'no-referrer-when-downgrade',
+          'origin',
+          'origin-when-cross-origin',
+          'same-origin',
+          'strict-origin',
+          'strict-origin-when-cross-origin',
+          'unsafe-url',
+        ] as const
+      ).forEach((referrerpolicy) => {
+        const { container } = render(<Image referrerpolicy={referrerpolicy} src="test.png" />);
+        expect(container.querySelector('img')).toHaveAttribute('referrerPolicy', referrerpolicy);
+      });
     });
 
     // 加载状态测试
-    it(': loading(custom)', () => {
+    it('loading[TNode](custom)', () => {
       const { container } = render(<Image loading={<span>加载中...</span>} />);
       expect(container.textContent).toContain('加载中');
     });
 
-    it(': loading(default)', () => {
+    it('loading[TNode](default)', () => {
       const { container } = render(<Image />);
       expect(container.querySelector('.t-loading')).toBeInTheDocument();
     });
 
-    it(': error', async () => {
+    it('error[TNode]', async () => {
       const { getByRole, getByText } = render(<Image src="invalid.png" error={<span>加载失败</span>} />);
       const img = getByRole('img');
       fireEvent.error(img);
@@ -91,7 +106,7 @@ describe('Image', () => {
       });
     });
 
-    it(': srcset', () => {
+    it('srcset[ImageSrcset]', () => {
       const srcset = {
         'image/avif': 'test.avif',
         'image/webp': 'test.webp',
@@ -105,7 +120,7 @@ describe('Image', () => {
       expect(getByRole('img')).toHaveAttribute('src', 'test.jpg');
     });
 
-    it(': lazy', () => {
+    it('lazy[boolean]', () => {
       const { observe, MockIntersectionObserver } = mockIntersectionObserver();
 
       const { container } = render(<Image src="test.png" lazy />);
@@ -115,7 +130,7 @@ describe('Image', () => {
       expect(observe).toHaveBeenCalledWith(container.firstElementChild);
     });
 
-    it(': onLoad', async () => {
+    it('onLoad[function]', async () => {
       const onLoad = vi.fn();
       const { getByRole } = render(<Image src="test.png" onLoad={onLoad} />);
       const img = getByRole('img');
@@ -126,7 +141,7 @@ describe('Image', () => {
       });
     });
 
-    it(': onError', async () => {
+    it('onError[function]', async () => {
       const onError = vi.fn();
       const { getByRole } = render(<Image src="invalid.png" fallback="fallback.png" onError={onError} />);
       const img = getByRole('img');

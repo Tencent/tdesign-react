@@ -5,24 +5,24 @@ import Rate from '../Rate';
 
 describe('Rate', () => {
   describe('props', () => {
-    test('count', async () => {
+    it('count[number] - default', async () => {
       const { container } = render(<Rate />);
       expect(container.children[0].classList.contains('t-rate')).toBeTruthy();
       expect(document.querySelectorAll('.t-rate__item')).toHaveLength(5);
     });
 
-    test('count[number]', async () => {
+    it('count[number]', async () => {
       render(<Rate count={10} />);
       expect(document.querySelectorAll('.t-rate__item')).toHaveLength(10);
     });
 
-    test('icon[TNode]', () => {
+    it('icon[TNode]', () => {
       const { container } = render(<Rate icon={<span className="custom-node">TNode</span>} />);
       expect(container.children[0].classList.contains('t-rate')).toBeTruthy();
       expect(document.querySelectorAll('.custom-node')).toHaveLength(10);
     });
 
-    test('allowHalf', () => {
+    it('allowHalf[boolean]', () => {
       render(<Rate allowHalf={true} defaultValue={2.5} />);
       expect(document.querySelector('.t-rate__item--half')).toBeTruthy();
 
@@ -47,7 +47,7 @@ describe('Rate', () => {
       expect(document.querySelector('.t-rate__item--half')).toBeTruthy();
     });
 
-    test('clearable', () => {
+    it('clearable[boolean]', () => {
       const { container } = render(<Rate defaultValue={1} clearable />);
       expect(container.querySelectorAll('.t-rate__item--full')).toHaveLength(1);
       fireEvent.click(container.querySelectorAll('.t-rate__item')[1]);
@@ -58,21 +58,21 @@ describe('Rate', () => {
   });
 
   describe('events', () => {
-    test('onChange', async () => {
+    it('onChange', async () => {
       const clickFn = vi.fn();
       render(<Rate onChange={clickFn} />);
       fireEvent.click(document.querySelector('.t-rate__item'));
       expect(clickFn).toHaveBeenCalledTimes(1);
     });
 
-    test('disabled prevents onChange', async () => {
+    it('disabled prevents onChange', async () => {
       const clickFn = vi.fn();
       render(<Rate disabled onChange={clickFn} />);
       fireEvent.click(document.querySelector('.t-rate__item'));
       expect(clickFn).toHaveBeenCalledTimes(0);
     });
 
-    test('mouse', async () => {
+    it('mouse', async () => {
       render(<Rate defaultValue={3} showText />);
       expect(document.querySelectorAll('.t-rate__item--full')).toHaveLength(3);
 

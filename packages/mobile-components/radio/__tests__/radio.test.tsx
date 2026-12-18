@@ -18,7 +18,7 @@ type TIconStringTestCases = Array<{
 
 describe('Radio', () => {
   describe('props', () => {
-    it('inject', () => {
+    it('value[T] - inject', () => {
       const mockInject = vi.fn((props) => ({
         ...props,
         name: 'injected-group',
@@ -227,7 +227,7 @@ describe('Radio', () => {
 
 describe('RadioGroup', () => {
   describe('props', () => {
-    it('options', () => {
+    it('options[array<RadioOption>]', () => {
       const options = [1, 'radio'];
 
       const { container } = render(<RadioGroup options={options} />);
@@ -251,7 +251,7 @@ describe('RadioGroup', () => {
       expect(targetElTitle.textContent.trim()).toBe('radio');
     });
 
-    it('direction', () => {
+    it('direction[vertical/horizontal]', () => {
       const options = [1, 2];
 
       // 默认 vertical，group 与子组件均带 vertical 修饰类
@@ -286,7 +286,7 @@ describe('RadioGroup', () => {
       expect(container.querySelectorAll(`${name}--vertical`)).toHaveLength(0);
     });
 
-    it('inject', () => {
+    it('label[TNode] and value[T] and checked[boolean] and onChange[function] - inject', () => {
       const { container } = render(
         <RadioGroup>
           <Radio label="test" value="test" checked={true} />

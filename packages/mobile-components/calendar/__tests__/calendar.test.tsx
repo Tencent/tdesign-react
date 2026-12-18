@@ -16,17 +16,17 @@ describe('Calendar', () => {
   });
 
   describe('props', () => {
-    it(':className', () => {
+    it('className[string]', () => {
       const { container } = render(<Calendar className="custom-class" />);
       expect(container.firstChild).toHaveClass('custom-class');
     });
 
-    it(':style', () => {
+    it('style[CSSProperties]', () => {
       const { container } = render(<Calendar style={{ color: '#fff' }} />);
       expect(container.firstChild).toHaveStyle('color: #fff');
     });
 
-    it(':visible', async () => {
+    it('visible[boolean]', async () => {
       const { rerender } = render(<Calendar visible={false} />);
       const el = document.querySelector('.t-popup');
       expect(el).toBeTruthy();
@@ -37,12 +37,12 @@ describe('Calendar', () => {
       expect(el).not.toHaveStyle({ display: 'none' });
     });
 
-    it(':autoClose', () => {
+    it('autoClose[boolean]', () => {
       // TODO: autoClose 感觉不是很合理。
       // visible 是一个受控属性，当 autoClose = false，visible = true 时，点击遮罩层，组件内部 visible 主动变更为 false，但此时用户侧的 visible 依旧是 true，导致出现非预期行为。
     });
 
-    it(':confirmBtn', () => {
+    it('confirmBtn[ButtonProps/TNode/null]', () => {
       // string
       const { rerender } = render(<Calendar visible confirmBtn="Confirm" />);
       expect(screen.getByText('Confirm')).toBeInTheDocument();
@@ -61,7 +61,7 @@ describe('Calendar', () => {
       expect(footer).toBeEmptyDOMElement();
     });
 
-    it(':firstDayOfWeek', () => {
+    it('firstDayOfWeek[number]', () => {
       // 默认 0，从周日开始
       const { rerender } = render(<Calendar visible />);
       const days = document.querySelector(`${name}__days`);
@@ -72,7 +72,7 @@ describe('Calendar', () => {
       expect(days).toHaveTextContent('一二三四五六日');
     });
 
-    it(':format', () => {
+    it('format[CalendarFormatType]', () => {
       const value = new Date(2022, 0, 15);
       const minDate = new Date(2022, 0, 1);
       const maxDate = new Date(2022, 0, 31);
@@ -98,7 +98,7 @@ describe('Calendar', () => {
       expect(selectedItem).toHaveClass(className);
     });
 
-    it(':minDate && maxDate', () => {
+    it('minDate[number/Date] && maxDate', () => {
       const value = new Date(2022, 0, 15);
       const minDate = new Date(2022, 0, 1);
       const maxDate = new Date(2022, 1, 1);
@@ -108,13 +108,13 @@ describe('Calendar', () => {
       expect(months[months.length - 1].textContent.replace(/\s+/g, '')).toBe('2022年2月');
     });
 
-    it(':readonly', () => {
+    it('readonly[boolean]', () => {
       const onSelect = vi.fn();
       const value = new Date(2022, 0, 15);
       const minDate = new Date(2022, 0, 1);
       const maxDate = new Date(2022, 1, 1);
       const { rerender } = render(
-        <Calendar visible value={value} minDate={minDate} maxDate={maxDate} onSelect={onSelect} />,
+        <Calendar visible type="single" value={value} minDate={minDate} maxDate={maxDate} onSelect={onSelect} />,
       );
       const firstDay = document.querySelector(`${name}__dates-item`);
       fireEvent.click(firstDay);
@@ -126,7 +126,7 @@ describe('Calendar', () => {
       expect(onSelect).toHaveBeenCalledTimes(1);
     });
 
-    it(':switchMode', async () => {
+    it('switchMode[none/month/year-month]', async () => {
       const { rerender } = render(<Calendar visible switchMode="none" />);
       const header1 = document.querySelector(`${name}-header`);
       expect(header1).toBeFalsy();
@@ -146,7 +146,7 @@ describe('Calendar', () => {
       expect(action3).toHaveLength(4);
     });
 
-    it(':title', () => {
+    it('title[TNode]', () => {
       // 不传默认为“请选择日期”
       const { rerender } = render(<Calendar visible />);
       expect(document.querySelector(`${name}__title`).innerHTML).toBe('请选择日期');
@@ -162,14 +162,14 @@ describe('Calendar', () => {
       expect(screen.getByText(title3)).toBeInTheDocument();
     });
 
-    it(':type', () => {
+    it('type[single/multiple/range]', () => {
       const onSelect = vi.fn();
       const minDate = new Date(2022, 0, 1);
       const maxDate = new Date(2022, 1, 1);
 
       const value = [new Date(2022, 0, 15)];
       const { rerender } = render(
-        <Calendar visible value={value} minDate={minDate} maxDate={maxDate} onSelect={onSelect} />,
+        <Calendar visible type="single" value={value} minDate={minDate} maxDate={maxDate} onSelect={onSelect} />,
       );
 
       // single：模拟点击 2022-1-1和2022-1-2，onSelect 返回值为 2022-1-2
@@ -217,7 +217,7 @@ describe('Calendar', () => {
       expect(onSelect3.mock.calls[3][0][1]).toStrictEqual(new Date(2022, 0, 7));
     });
 
-    it(':usePopup', () => {
+    it('usePopup[boolean]', () => {
       const minDate = new Date(2022, 0, 1);
       const maxDate = new Date(2022, 1, 1);
 
@@ -230,7 +230,7 @@ describe('Calendar', () => {
       expect(calendar).toHaveClass('t-calendar');
     });
 
-    it(':value', () => {
+    it('value[CalendarValue]', () => {
       render(<Calendar visible value={null} type="multiple" switchMode="month" />);
       const start = document.querySelector(`${name}__dates-item--start`);
       const end = document.querySelector(`${name}__dates-item--end`);

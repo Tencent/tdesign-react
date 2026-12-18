@@ -6,7 +6,7 @@ import { Avatar } from '../index';
 
 describe('Avatar', () => {
   describe('props', () => {
-    it(': image', async () => {
+    it('image[string]', async () => {
       const image = 'https://tdesign.gtimg.com/mobile/demos/avatar1.png';
       const { container } = render(<Avatar image={image} />);
 
@@ -14,7 +14,7 @@ describe('Avatar', () => {
       expect((container.querySelector(`.t-image__img`) as HTMLImageElement).src).toBe(image);
     });
 
-    it(': shape', () => {
+    it('shape[ShapeEnum]', () => {
       const testShape = (shape, target) => {
         const { container } = render(<Avatar shape={shape}>A</Avatar>);
         expect(container.querySelector(target)).toBeTruthy();
@@ -24,30 +24,28 @@ describe('Avatar', () => {
       testShape('round', '.t-avatar--round');
     });
 
-    describe(': slot', () => {
-      it(': default', () => {
-        const testSlot = (content) => {
-          const { getByText } = render(<Avatar>{content}</Avatar>);
-          expect(getByText(content).textContent).toBeTruthy();
-        };
-        testSlot('A');
-        testSlot('B');
-      });
+    it('children[TNode]', () => {
+      const testSlot = (content) => {
+        const { getByText } = render(<Avatar>{content}</Avatar>);
+        expect(getByText(content).textContent).toBeTruthy();
+      };
+      testSlot('A');
+      testSlot('B');
     });
 
-    it(': icon', () => {
+    it('icon[TElement]', () => {
       const { container } = render(<Avatar icon={<UserIcon />} />);
       expect(container.querySelector('.t-avatar__icon')).toBeTruthy();
     });
 
-    it(': badge', () => {
+    it('badgeProps[BadgeProps] and icon[TElement] - badge', () => {
       const count = 8;
       const { container } = render(<Avatar badgeProps={{ count, offset: [6, 6] }} icon={<UserIcon />} />);
       expect(container.querySelector('.t-badge--basic')).toBeTruthy();
       expect(container.querySelector('.t-badge--basic > .t-badge__count').innerHTML.trim()).toBe(`${count}`);
     });
 
-    it(': size', () => {
+    it('size[string]', () => {
       const testSize = (size, target) => {
         const { container } = render(<Avatar size={size}>A</Avatar>);
         expect(container.querySelector(target)).toBeTruthy();
@@ -57,7 +55,7 @@ describe('Avatar', () => {
       testSize('large', '.t-avatar--large');
     });
 
-    it(': custom size applies inline style and medium class fallback', () => {
+    it('size[string] and style[CSSProperties] - custom size applies inline style and medium class fallback', () => {
       const { container } = render(<Avatar size="20px">A</Avatar>);
       const inner = container.querySelector('.t-avatar') as HTMLDivElement;
       expect(inner).toBeTruthy();
@@ -70,7 +68,7 @@ describe('Avatar', () => {
       expect(inner.style.fontSize).toBe('9.5px');
     });
 
-    it(': error', async () => {
+    it('image[string] and onError[function] and hideOnLoadFailed[boolean] - error', async () => {
       const testError = async (hideOnLoadFailed?: boolean) => {
         const onError = vi.fn();
         const { container } = render(<Avatar image={' '} onError={onError} hideOnLoadFailed={hideOnLoadFailed} />);
@@ -93,7 +91,7 @@ describe('Avatar', () => {
       await testError(true);
     });
 
-    it(': image has alt attribute and overrides icon/children', () => {
+    it('image[string] has alt attribute and overrides icon/children', () => {
       const image = 'https://tdesign.gtimg.com/mobile/demos/avatar1.png';
       const { container, queryByText } = render(
         <Avatar image={image} alt="my-avatar" icon={<UserIcon />}>
@@ -108,13 +106,13 @@ describe('Avatar', () => {
       expect(queryByText('C')).toBeNull();
     });
 
-    it(': hideOnLoadFailed=true falls back to icon when provided', () => {
+    it('hideOnLoadFailed[boolean]=true falls back to icon when provided', () => {
       const { container } = render(<Avatar image="https://example.com/xx.png" hideOnLoadFailed icon={<UserIcon />} />);
       expect(container.querySelector('img')).toBeFalsy();
       expect(container.querySelector('.t-avatar__icon')).toBeTruthy();
     });
 
-    it(': hideOnLoadFailed=true falls back to children when no icon', () => {
+    it('hideOnLoadFailed[boolean]=true falls back to children when no icon', () => {
       const { getByText, container } = render(
         <Avatar image="https://example.com/xx.png" hideOnLoadFailed>
           TXT
@@ -124,7 +122,7 @@ describe('Avatar', () => {
       expect(getByText('TXT')).toBeInTheDocument();
     });
 
-    it(': className is applied to wrapper', () => {
+    it('className[string] is applied to wrapper', () => {
       const { container } = render(<Avatar className="my-extra">A</Avatar>);
       const wrapper = container.querySelector('.t-avatar__wrapper.my-extra');
       expect(wrapper).toBeTruthy();

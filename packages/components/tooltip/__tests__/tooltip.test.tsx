@@ -38,14 +38,14 @@ describe('Tooltip', () => {
 
   describe('props', () => {
     (['primary', 'light'] as TdTooltipProps['theme'][]).forEach((theme) => {
-      test(`theme[${theme}]`, async () => {
+      it(`theme[${theme}]`, async () => {
         await renderWithProps({ theme });
         expect(getTooltip()).toHaveClass(`t-tooltip--${theme}`);
       });
     });
 
     [true, false].forEach((showArrow) => {
-      test(`showArrow[${showArrow}]`, async () => {
+      it(`showArrow[${showArrow}]`, async () => {
         await renderWithProps({ showArrow });
         const arrow = getTooltip().querySelector('.t-popup__content--arrow');
         if (showArrow) {
@@ -56,7 +56,7 @@ describe('Tooltip', () => {
       });
     });
 
-    test('duration[number]', async () => {
+    it('duration[number]', async () => {
       const { ref } = await renderWithProps({
         duration: 1000,
       });
@@ -69,14 +69,14 @@ describe('Tooltip', () => {
     });
 
     (['bottom', 'left'] as TdTooltipProps['placement'][]).forEach((placement) => {
-      test(`placement[${placement}]`, async () => {
+      it(`placement[${placement}]`, async () => {
         await renderWithProps({ placement });
         expect(getTooltip().dataset.popperPlacement).toEqual(placement);
       });
     });
 
     [true, false].forEach((destroyOnClose) => {
-      test(`destroyOnClose[${destroyOnClose}]`, async () => {
+      it(`destroyOnClose[${destroyOnClose}]`, async () => {
         const { mouseLeave } = await renderWithProps({ destroyOnClose });
         expect(getTooltip()).toBeTruthy();
         mouseLeave();
@@ -90,7 +90,7 @@ describe('Tooltip', () => {
   });
 
   describe('events', () => {
-    test('trigger[hover]', async () => {
+    it('trigger[hover]', async () => {
       const { getByText, queryByTestId } = render(
         <Tooltip placement="top" destroyOnClose={false} content={<div data-testid={tooltipTestId}>{tooltipText}</div>}>
           {triggerElement}

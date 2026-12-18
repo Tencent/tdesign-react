@@ -8,7 +8,7 @@ import type { DataOption, TransferValue } from '../index';
 
 describe('Transfer', () => {
   describe('props', () => {
-    test('transferItem[ReactElement]', async () => {
+    it('transferItem[ReactElement]', async () => {
       const list = [
         {
           value: '0',
@@ -32,7 +32,7 @@ describe('Transfer', () => {
       expect(getByText('点击test1')).toBeInTheDocument();
     });
 
-    test('transferItem[function]', async () => {
+    it('transferItem[function]', async () => {
       const list = [
         {
           value: '0',
@@ -97,7 +97,7 @@ describe('Transfer', () => {
   });
 
   describe('scenarios', () => {
-    test('data and value move the selected item to the target', async () => {
+    it('data and value move the selected item to the target', async () => {
       const InputPlaceholder = '请输入关键词搜索';
       const InputValue = '4';
       const list = [];
@@ -144,7 +144,7 @@ describe('Transfer', () => {
       expect(transContainerSL).not.toHaveTextContent('点击test1');
     });
 
-    test('data and value move the selected item to the source', async () => {
+    it('data and value move the selected item to the source', async () => {
       const list = [];
       for (let i = 0; i < 6; i++) {
         list.push({
@@ -172,7 +172,7 @@ describe('Transfer', () => {
       expect(transContainerR).not.toHaveTextContent('点击test3');
     });
 
-    test('tree moves the selected item to the target', async () => {
+    it('tree moves the selected item to the target', async () => {
       const TestComponent2 = () => {
         const list = [
           {

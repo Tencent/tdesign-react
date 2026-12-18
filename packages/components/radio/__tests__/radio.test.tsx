@@ -5,13 +5,13 @@ import { Radio } from '..';
 
 describe('Radio', () => {
   describe('props', () => {
-    test('allowUncheck', () => {
+    it('allowUncheck[boolean]', () => {
       const { container } = render(<Radio allowUncheck={true} checked={true} />);
       fireEvent.click(container.firstChild);
       expect(container.firstChild).toHaveClass('t-radio', 't-is-checked');
     });
 
-    test('checked', () => {
+    it('checked[boolean]', () => {
       // checked default value is false
       const { container: container1 } = render(<Radio></Radio>);
       expect(container1.querySelector(`.${'t-is-checked'}`)).toBeFalsy();
@@ -29,7 +29,7 @@ describe('Radio', () => {
       expect(queryByText('单选框')).toBeInTheDocument();
     });
 
-    test('disabled', () => {
+    it('disabled[boolean]', () => {
       // disabled default value is undefined
       const { container: container1 } = render(<Radio>Text</Radio>);
       expect(container1.querySelector(`.${'t-is-disabled'}`)).toBeFalsy();
@@ -43,24 +43,24 @@ describe('Radio', () => {
       expect(container3).toMatchSnapshot();
     });
 
-    test('name', () => {
+    it('name[string]', () => {
       const wrapper = render(<Radio name="radio-gender-name"></Radio>);
       const container = wrapper.container.querySelector('input');
       expect(container.getAttribute('name')).toBe('radio-gender-name');
     });
 
-    test('value', () => {
+    it('value[T]', () => {
       const { container } = render(<Radio value="radio-value"></Radio>);
       const domWrapper = container.querySelector('input');
       expect(domWrapper.value).toBe('radio-value');
     });
 
-    test('defaultChecked', () => {
+    it('defaultChecked[boolean]', () => {
       const { container } = render(<Radio defaultChecked={true}></Radio>);
       expect(container.firstChild).toHaveClass('t-radio', 't-is-checked');
     });
 
-    test('children', () => {
+    it('children[TNode]', () => {
       const { container } = render(
         <Radio>
           <span className="custom-node">TNode</span>
@@ -70,21 +70,21 @@ describe('Radio', () => {
       expect(container).toMatchSnapshot();
     });
 
-    test('label[TNode]', () => {
+    it('label[TNode]', () => {
       const { container } = render(<Radio label={<span className="custom-node">TNode</span>}></Radio>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
       expect(container.querySelector('.t-radio__label')).toBeTruthy();
       expect(container).toMatchSnapshot();
     });
 
-    test('label[string]', () => {
+    it('label[string]', () => {
       const { queryByText } = render(<Radio label="选中项" />);
       expect(queryByText('选中项')).toBeInTheDocument();
     });
   });
 
   describe('events', () => {
-    test('click', () => {
+    it('click', () => {
       const onClickFn = vi.fn();
       const { container } = render(<Radio onClick={onClickFn}></Radio>);
       fireEvent.click(container.firstChild);
@@ -92,7 +92,7 @@ describe('Radio', () => {
       expect(onClickFn.mock.calls[0][0].e.stopPropagation).toBeTruthy();
     });
 
-    test('onChange', () => {
+    it('onChange', () => {
       const onChangeFn = vi.fn();
       const { container } = render(<Radio checked={true} allowUncheck={true} onChange={onChangeFn} />);
       fireEvent.click(container.firstChild);

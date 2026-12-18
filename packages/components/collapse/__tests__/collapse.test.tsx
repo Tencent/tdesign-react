@@ -54,7 +54,7 @@ describe('Collapse', () => {
   });
 
   describe('events', () => {
-    test('onChange', async () => {
+    it('onChange', async () => {
       const onChange = vi.fn();
       const CollapseTest = () => (
         <Collapse defaultExpandAll defaultValue={['default']} onChange={onChange}>
@@ -74,7 +74,7 @@ describe('Collapse', () => {
   });
 
   describe('scenarios', () => {
-    test('defaultExpandAll with defaultValue toggles panel visibility', async () => {
+    it('defaultExpandAll with defaultValue toggles panel visibility', async () => {
       const CollapseTest = () => (
         <Collapse defaultExpandAll defaultValue={['default']}>
           <Panel header="这是一个折叠标题" value="default">

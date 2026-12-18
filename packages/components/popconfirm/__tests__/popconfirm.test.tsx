@@ -11,7 +11,7 @@ describe('Popconfirm', () => {
   const text = '弹出层描述';
 
   describe('props', () => {
-    test('confirmBtn and cancelBtn', async () => {
+    it('confirmBtn[ButtonProps/TNode] and cancelBtn[ButtonProps/TNode]', async () => {
       const onCancelMock = vi.fn();
       const onConfirmMock = vi.fn();
       const { getByText, queryByTestId, queryByText, queryAllByRole } = render(
@@ -62,7 +62,7 @@ describe('Popconfirm', () => {
       expect(onCancelMock).toHaveBeenCalledTimes(1);
     });
 
-    test('theme and content', () => {
+    it('theme[warning] and content[TNode]', () => {
       render(
         <Popconfirm placement="top" content={<div data-testid={testId}>{text}</div>} theme="warning">
           {triggerElement}
@@ -72,7 +72,7 @@ describe('Popconfirm', () => {
   });
 
   describe('events', () => {
-    test('onConfirm and onCancel', async () => {
+    it('onConfirm and onCancel', async () => {
       const onCancelMock = vi.fn();
       const onConfirmMock = vi.fn();
       const { getByText, queryByTestId, queryByText } = render(
@@ -120,7 +120,7 @@ describe('Popconfirm', () => {
   });
 
   describe('scenarios', () => {
-    test('confirmBtnTheme maps popconfirm theme to the confirm button', () => {
+    it('confirmBtnTheme maps popconfirm theme to the confirm button', () => {
       const { unmount } = render(
         <Popconfirm visible theme="danger" content="锁定分支">
           <span>trigger</span>

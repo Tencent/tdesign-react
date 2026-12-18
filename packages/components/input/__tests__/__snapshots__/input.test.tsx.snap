@@ -120,7 +120,7 @@ exports[`Input > props > status[warning] 1`] = `
 </div>
 `;
 
-exports[`Input > props > suffix 1`] = `
+exports[`Input > props > suffix[TNode] 1`] = `
 <div>
   <div
     class="t-input__wrap"
@@ -149,7 +149,7 @@ exports[`Input > props > suffix 1`] = `
 </div>
 `;
 
-exports[`Input > props > suffixIcon 1`] = `
+exports[`Input > props > suffixIcon[TElement] 1`] = `
 <div>
   <div
     class="t-input__wrap"

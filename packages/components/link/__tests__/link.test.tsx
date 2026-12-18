@@ -7,7 +7,7 @@ import type { TdLinkProps } from '../type';
 
 describe('Link', () => {
   describe('props', () => {
-    test('disabled', () => {
+    it('disabled[boolean]', () => {
       // disabled default value is
       const { container: container1 } = render(<Link>Text</Link>);
       expect(container1.querySelector(`.${'t-is-disabled'}`)).toBeFalsy();
@@ -22,14 +22,14 @@ describe('Link', () => {
     });
 
     (['color', 'underline'] as TdLinkProps['hover'][]).forEach((item) => {
-      test(`hover[${item}]`, () => {
+      it(`hover[${item}]`, () => {
         const { container } = render(<Link hover={item}>Text</Link>);
         expect(container.firstChild).toHaveClass(`t-link--hover-${item}`);
         expect(container).toMatchSnapshot();
       });
     });
 
-    test('href', () => {
+    it('href[string]', () => {
       const { container } = render(<Link href="https://tdesign.tencent.com/">Text</Link>);
       expect((container.firstChild as HTMLElement).getAttribute('href')).toBe('https://tdesign.tencent.com/');
       expect(container).toMatchSnapshot();
@@ -37,7 +37,7 @@ describe('Link', () => {
 
     const sizeClassNameList: Array<string | Record<string, boolean>> = ['t-size-s', { 't-size-m': false }, 't-size-l'];
     (['small', 'medium', 'large'] as TdLinkProps['size'][]).forEach((item, index) => {
-      test(`size[${item}]`, () => {
+      it(`size[${item}]`, () => {
         const { container } = render(<Link size={item}>Text</Link>);
         if (typeof sizeClassNameList[index] === 'string') {
           expect(container.firstChild).toHaveClass(sizeClassNameList[index]);
@@ -49,21 +49,21 @@ describe('Link', () => {
       });
     });
 
-    test('target', () => {
+    it('target[string]', () => {
       const { container } = render(<Link target="_blank">Text</Link>);
       expect((container.firstChild as HTMLElement).getAttribute('target')).toBe('_blank');
       expect(container).toMatchSnapshot();
     });
 
     (['default', 'primary', 'danger', 'warning', 'success'] as TdLinkProps['theme'][]).forEach((item) => {
-      test(`theme[${item}]`, () => {
+      it(`theme[${item}]`, () => {
         const { container } = render(<Link theme={item}>Text</Link>);
         expect(container.firstChild).toHaveClass(`t-link--theme-${item}`);
         expect(container).toMatchSnapshot();
       });
     });
 
-    test('underline', () => {
+    it('underline[boolean]', () => {
       // underline default value is
       const { container: container1 } = render(<Link>Text</Link>);
       expect(container1.querySelector(`.${'t-is-underline'}`)).toBeFalsy();
@@ -75,22 +75,24 @@ describe('Link', () => {
       expect(container3.querySelector(`.${'t-is-underline'}`)).toBeFalsy();
     });
 
-    test('underline class', () => {
+    it('underline[boolean] class', () => {
       const { container } = render(<Link underline={true} />);
       expect(container.firstChild).toHaveClass('t-is-underline');
     });
 
-    test('hover', () => {
-      const { container } = render(<Link hover="color" />);
-      expect(container.firstChild).toHaveClass('t-link--hover-color');
+    it('hover[color/underline]', () => {
+      (['color', 'underline'] as const).forEach((hover) => {
+        const { container } = render(<Link hover={hover} />);
+        expect(container.firstChild).toHaveClass(`t-link--hover-${hover}`);
+      });
     });
 
-    test('size', () => {
+    it('size[SizeEnum]', () => {
       expect(render(<Link size="large" />).container.firstChild).toHaveClass('t-size-l');
       expect(render(<Link size="small" />).container.firstChild).toHaveClass('t-size-s');
     });
 
-    test('theme', () => {
+    it('theme[default/primary/danger/warning/success]', () => {
       expect(render(<Link theme="danger" />).container.firstChild).toHaveClass('t-link--theme-danger', '');
       expect(render(<Link theme="default" />).container.firstChild).toHaveClass('t-link--theme-default', '');
       expect(render(<Link theme="primary" />).container.firstChild).toHaveClass('t-link--theme-primary', '');
@@ -99,7 +101,7 @@ describe('Link', () => {
       expect(render(<Link />).container.firstChild).toHaveClass('t-link--theme-default', '');
     });
 
-    test('content and children', () => {
+    it('content[TNode] and children[TNode]', () => {
       const node = <span className="custom-node">TNode</span>;
       const contentWrapper = render(<Link content={node} />);
       const childrenWrapper = render(<Link>{node}</Link>);
@@ -110,17 +112,17 @@ describe('Link', () => {
       });
     });
 
-    test('prefixIcon', () => {
+    it('prefixIcon[TElement]', () => {
       const { container } = render(<Link prefixIcon={<span className="custom-node">TNode</span>}></Link>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('suffixIcon', () => {
+    it('suffixIcon[TElement]', () => {
       const { container } = render(<Link suffixIcon={<span className="custom-node">TNode</span>}></Link>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('icon', () => {
+    it('prefixIcon[TElement] and suffixIcon[TElement] - icon', () => {
       render(<Link prefixIcon={<div></div>} />);
       expect(document.querySelector('.t-link__prefix-icon')).toBeInTheDocument();
 
@@ -130,7 +132,7 @@ describe('Link', () => {
   });
 
   describe('events', () => {
-    test('click', () => {
+    it('click', () => {
       const fn = vi.fn();
       const { container } = render(<Link onClick={fn}></Link>);
       fireEvent.click(container.firstChild);
@@ -139,7 +141,7 @@ describe('Link', () => {
       expect(fn.mock.calls[0][0].type).toBe('click');
     });
 
-    test('disabled prevents click', () => {
+    it('disabled prevents click', () => {
       const fn = vi.fn();
       const { container } = render(<Link data-testid="disabled" disabled={true} onClick={fn} />);
       expect(container.firstChild).toHaveClass('t-is-disabled', '');

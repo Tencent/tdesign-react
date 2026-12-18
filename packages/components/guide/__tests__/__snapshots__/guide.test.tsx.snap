@@ -178,7 +178,7 @@ exports[`Guide > props > GuideStep > body[TNode] 1`] = `
 </body>
 `;
 
-exports[`Guide > props > GuideStep > content and children 1`] = `
+exports[`Guide > props > GuideStep > content[TElement] and children[TNode] 1`] = `
 <body
   class="t-guide--lock"
 >
@@ -316,7 +316,7 @@ exports[`Guide > props > GuideStep > content and children 1`] = `
 </body>
 `;
 
-exports[`Guide > props > GuideStep > content and children 2`] = `
+exports[`Guide > props > GuideStep > content[TElement] and children[TNode] 2`] = `
 <body
   class="t-guide--lock"
 >
@@ -1006,7 +1006,7 @@ exports[`Guide > props > GuideStep > placement[bottom-left] 1`] = `
 </body>
 `;
 
-exports[`Guide > props > GuideStep > stepOverlayClass 1`] = `
+exports[`Guide > props > GuideStep > stepOverlayClass[string] 1`] = `
 <body
   class="t-guide--lock"
 >

@@ -23,32 +23,31 @@ describe('Input', () => {
     vi.useRealTimers();
   });
 
-  // props 测试
   describe('props', () => {
     // 基础属性测试
     describe('basic props', () => {
-      it(':value', () => {
+      it('value[InputValue]', () => {
         const { container } = render(<Input value="测试值" />);
         const inputElement = container.querySelector('input');
         expect(inputElement).toBeInTheDocument();
         expect(inputElement).toHaveValue('测试值');
       });
 
-      it(':defaultValue', () => {
+      it('defaultValue[InputValue]', () => {
         const { container } = render(<Input defaultValue="默认值" />);
         const inputElement = container.querySelector('input');
         expect(inputElement).toBeInTheDocument();
         expect(inputElement).toHaveValue('默认值');
       });
 
-      it(':placeholder', () => {
+      it('placeholder[string]', () => {
         const { container } = render(<Input placeholder="请输入" />);
         const inputElement = container.querySelector('input');
         expect(inputElement).toBeInTheDocument();
         expect(inputElement).toHaveAttribute('placeholder', '请输入');
       });
 
-      it(':disabled', () => {
+      it('disabled[boolean]', () => {
         const { container } = render(<Input disabled />);
         const inputElement = container.querySelector('input');
         expect(inputElement).toBeInTheDocument();
@@ -56,14 +55,14 @@ describe('Input', () => {
         expect(inputElement).toHaveClass('t-input__control--disabled');
       });
 
-      it(':readonly', () => {
+      it('readonly[boolean]', () => {
         const { container } = render(<Input readonly />);
         const inputElement = container.querySelector('input');
         expect(inputElement).toBeInTheDocument();
         expect(inputElement).toHaveAttribute('readonly');
       });
 
-      it(':maxlength', () => {
+      it('maxlength[string/number]', () => {
         const { container } = render(<Input maxlength={10} />);
         const inputElement = container.querySelector('input');
 
@@ -91,7 +90,7 @@ describe('Input', () => {
         expect(inputElement).toHaveValue('一二三四五六七八九十');
       });
 
-      it(':autofocus', () => {
+      it('autofocus[boolean]', () => {
         const { container } = render(<Input autofocus />);
         const inputElement = container.querySelector('input');
         expect(inputElement).toBeInTheDocument();
@@ -99,14 +98,16 @@ describe('Input', () => {
         expect(inputElement).toHaveProperty('autofocus');
       });
 
-      it(':type', () => {
-        const { container } = render(<Input type="password" />);
-        const inputElement = container.querySelector('input');
-        expect(inputElement).toBeInTheDocument();
-        expect(inputElement).toHaveAttribute('type', 'password');
+      it('type[text/number/url/tel/password/search/submit/hidden]', () => {
+        (['text', 'number', 'url', 'tel', 'password', 'search', 'submit', 'hidden'] as const).forEach((type) => {
+          const { container } = render(<Input type={type} />);
+          const inputElement = container.querySelector('input');
+          expect(inputElement).toBeInTheDocument();
+          expect(inputElement).toHaveAttribute('type', type);
+        });
       });
 
-      it(':name', () => {
+      it('name[string]', () => {
         const { container } = render(<Input name="username" />);
         const inputElement = container.querySelector('input');
         expect(inputElement).toBeInTheDocument();
@@ -116,7 +117,7 @@ describe('Input', () => {
 
     // 样式相关属性
     describe('style props', () => {
-      it(':className and style', () => {
+      it('className[string] and style[CSSProperties]', () => {
         const { container } = render(<Input className="custom-input" style={{ width: '300px' }} />);
         const inputWrapper = container.querySelector('.t-input');
         expect(inputWrapper).toBeInTheDocument();
@@ -124,40 +125,51 @@ describe('Input', () => {
         expect(inputWrapper).toHaveStyle('width: 300px');
       });
 
-      it(':align', () => {
-        const { container } = render(<Input align="center" />);
-        const inputElement = container.querySelector('input');
-        expect(inputElement).toBeInTheDocument();
-        expect(inputElement).toHaveClass('t-input--center');
+      it('align[left/center/right]', () => {
+        (['left', 'center', 'right'] as const).forEach((align) => {
+          const { container } = render(<Input align={align} />);
+          const inputElement = container.querySelector('input');
+          expect(inputElement).toBeInTheDocument();
+          if (align === 'left') {
+            expect(inputElement).not.toHaveClass('t-input--center');
+            expect(inputElement).not.toHaveClass('t-input--right');
+          } else {
+            expect(inputElement).toHaveClass(`t-input--${align}`);
+          }
+        });
       });
 
-      it(':status', () => {
-        const { container } = render(<Input status="error" />);
-        const inputElement = container.querySelector('input');
-        const inputContent = container.querySelector('.t-input__content');
-        expect(inputElement).toBeInTheDocument();
-        expect(inputElement).toHaveClass('t-input--error');
-        expect(inputContent).toHaveClass('t-input--error');
+      it('status[default/success/warning/error]', () => {
+        (['default', 'success', 'warning', 'error'] as const).forEach((status) => {
+          const { container } = render(<Input status={status} />);
+          const inputElement = container.querySelector('input');
+          const inputContent = container.querySelector('.t-input__content');
+          expect(inputElement).toBeInTheDocument();
+          expect(inputElement).toHaveClass(`t-input--${status}`);
+          expect(inputContent).toHaveClass(`t-input--${status}`);
+        });
       });
 
-      it(':borderless', () => {
+      it('borderless[boolean]', () => {
         const { container } = render(<Input borderless />);
         const inputWrapper = container.querySelector('.t-input');
         expect(inputWrapper).toBeInTheDocument();
         expect(inputWrapper).not.toHaveClass('t-input--border');
       });
 
-      it(':layout', () => {
-        const { container } = render(<Input layout="vertical" />);
-        const inputWrapper = container.querySelector('.t-input');
-        expect(inputWrapper).toBeInTheDocument();
-        expect(inputWrapper).toHaveClass('t-input--layout-vertical');
+      it('layout[vertical/horizontal]', () => {
+        (['vertical', 'horizontal'] as const).forEach((layout) => {
+          const { container } = render(<Input layout={layout} />);
+          const inputWrapper = container.querySelector('.t-input');
+          expect(inputWrapper).toBeInTheDocument();
+          expect(inputWrapper).toHaveClass(`t-input--layout-${layout}`);
+        });
       });
     });
 
     // 功能相关属性
     describe('functional props', () => {
-      it(':clearable with clearTrigger=always', () => {
+      it('clearable[boolean] with clearTrigger=always', () => {
         const { container } = render(<Input clearable value="测试值" />);
 
         // 初始状态应该显示清除按钮
@@ -181,7 +193,7 @@ describe('Input', () => {
         expect(clearIcon).toBeInTheDocument();
       });
 
-      it(':clearable with clearTrigger=focus', () => {
+      it('clearable[boolean] with clearTrigger=focus', () => {
         const { container } = render(<Input clearable clearTrigger="focus" value="测试值" />);
 
         // 初始状态不应该显示清除按钮
@@ -205,7 +217,7 @@ describe('Input', () => {
         expect(clearIcon).not.toBeInTheDocument();
       });
 
-      it(':allowInputOverMax with maxlength', () => {
+      it('allowInputOverMax[boolean] with maxlength', () => {
         const { container } = render(<Input maxlength={5} />);
         const inputElement = container.querySelector('input');
 
@@ -230,7 +242,7 @@ describe('Input', () => {
         expect(inputElement2).toHaveValue('123456');
       });
 
-      it(':allowInputOverMax with maxcharacter', () => {
+      it('allowInputOverMax[boolean] with maxcharacter', () => {
         const { container } = render(<Input maxcharacter={5} />);
         const inputElement = container.querySelector('input');
 
@@ -255,7 +267,7 @@ describe('Input', () => {
         expect(inputElement2).toHaveValue('123456');
       });
 
-      it(':format', () => {
+      it('format[InputFormatType]', () => {
         const formatFn = vi.fn((value) => value.toUpperCase());
         const { container } = render(<Input format={formatFn} defaultValue="test" />);
         const inputElement = container.querySelector('input');
@@ -269,21 +281,23 @@ describe('Input', () => {
         expect(inputElement).toHaveValue('TEST');
       });
 
-      it(':enterkeyhint', () => {
-        const { container } = render(<Input enterkeyhint="search" />);
-        const inputElement = container.querySelector('input');
-        expect(inputElement).toBeInTheDocument();
-        expect(inputElement).toHaveAttribute('enterKeyHint', 'search');
+      it('enterkeyhint[enter/done/go/next/previous/search/send]', () => {
+        (['enter', 'done', 'go', 'next', 'previous', 'search', 'send'] as const).forEach((enterkeyhint) => {
+          const { container } = render(<Input enterkeyhint={enterkeyhint} />);
+          const inputElement = container.querySelector('input');
+          expect(inputElement).toBeInTheDocument();
+          expect(inputElement).toHaveAttribute('enterKeyHint', enterkeyhint);
+        });
       });
 
-      it(':spellcheck', () => {
+      it('spellcheck[boolean]', () => {
         const { container } = render(<Input spellcheck />);
         const inputElement = container.querySelector('input');
         expect(inputElement).toBeInTheDocument();
         expect(inputElement).toHaveAttribute('spellCheck', 'true');
       });
 
-      it(':autocomplete', () => {
+      it('autocomplete[string]', () => {
         const { container } = render(<Input autocomplete="username" />);
         const inputElement = container.querySelector('input');
         expect(inputElement).toBeInTheDocument();
@@ -293,40 +307,40 @@ describe('Input', () => {
 
     // 内容相关属性
     describe('content props', () => {
-      it(':label', () => {
+      it('label[TNode]', () => {
         const { container } = render(<Input label="用户名" />);
         const labelElement = container.querySelector('.t-input__label');
         expect(labelElement).toBeInTheDocument();
         expect(labelElement).toHaveTextContent('用户名');
       });
 
-      it(':prefixIcon', () => {
+      it('prefixIcon[TElement]', () => {
         const { container } = render(<Input prefixIcon={<div className="test-prefix-icon" />} />);
         const prefixIcon = container.querySelector('.t-input__icon--prefix');
         expect(prefixIcon).toBeInTheDocument();
       });
 
-      it(':suffix', () => {
+      it('suffix[TNode]', () => {
         const { container } = render(<Input suffix="元" />);
         const suffix = container.querySelector('.t-input__wrap--suffix');
         expect(suffix).toBeInTheDocument();
         expect(suffix).toHaveTextContent('元');
       });
 
-      it(':suffixIcon', () => {
+      it('suffixIcon[TElement]', () => {
         const { container } = render(<Input suffixIcon={<div className="test-suffix-icon" />} />);
         const suffixIcon = container.querySelector('.t-input__wrap--suffix-icon');
         expect(suffixIcon).toBeInTheDocument();
       });
 
-      it(':tips', () => {
+      it('tips[TNode]', () => {
         const { container } = render(<Input tips="请输入有效信息" />);
         const tips = container.querySelector('.t-input__tips');
         expect(tips).toBeInTheDocument();
         expect(tips).toHaveTextContent('请输入有效信息');
       });
 
-      it(':extra', () => {
+      it('extra[TElement]', () => {
         // 使用React元素作为extra属性值，符合TElement类型
         render(<Input extra={<div data-testid="extra-content">额外信息</div>} />);
         const extraContent = screen.getByTestId('extra-content');
@@ -334,7 +348,7 @@ describe('Input', () => {
         expect(extraContent).toHaveTextContent('额外信息');
       });
 
-      it(':cursorColor', () => {
+      it('cursorColor[string]', () => {
         const { container } = render(<Input cursorColor="#ff0000" />);
         const inputElement = container.querySelector('input');
         expect(inputElement).toHaveStyle('--td-input-cursor-color: #ff0000');
@@ -342,106 +356,102 @@ describe('Input', () => {
     });
 
     // 密码类型特殊处理
-    describe('password type', () => {
-      // 注意：根据Input组件的实现，密码可见性图标只有在提供了suffixIcon属性时才会渲染
-      // 但是实际上组件的实现有问题，即使提供了suffixIcon，也不会正确渲染密码可见性图标
-      // 这里我们先注释掉这些测试用例，等组件实现修复后再启用
+    // 注意：根据Input组件的实现，密码可见性图标只有在提供了suffixIcon属性时才会渲染
+    // 但是实际上组件的实现有问题，即使提供了suffixIcon，也不会正确渲染密码可见性图标
+    // 这里我们先注释掉这些测试用例，等组件实现修复后再启用
 
-      it('toggles password visibility when suffixIcon is provided', () => {
-        // 提供一个空的suffixIcon，这样组件会渲染密码可见性图标
-        const { container } = render(<Input type="password" suffixIcon={<div />} />);
+    it('suffixIcon[TElement] - toggles password visibility when suffixIcon is provided', () => {
+      // 提供一个空的suffixIcon，这样组件会渲染密码可见性图标
+      const { container } = render(<Input type="password" suffixIcon={<div />} />);
+      const inputElement = container.querySelector('input');
+      expect(inputElement).toHaveAttribute('type', 'password');
+
+      // 点击密码可见性图标内部的SVG元素
+      const iconElement =
+        container.querySelector('.t-input__wrap--suffix-icon svg') ||
+        container.querySelector('.t-input__wrap--suffix-icon > *');
+      expect(iconElement).toBeInTheDocument(); // 确保图标存在
+      act(() => {
+        fireEvent.click(iconElement);
+      });
+
+      // 密码应该变为可见
+      expect(inputElement).toHaveAttribute('type', 'text');
+
+      // 切换后icon元素应该被替换
+      // 再次点击密码可见性图标
+      const newIconElement =
+        container.querySelector('.t-input__wrap--suffix-icon svg') ||
+        container.querySelector('.t-input__wrap--suffix-icon > *');
+      expect(newIconElement).toBeInTheDocument(); // 确保图标存在
+      act(() => {
+        fireEvent.click(iconElement);
+        fireEvent.click(newIconElement);
+      });
+
+      // 密码应该变为不可见
+      expect(inputElement).toHaveAttribute('type', 'password');
+    });
+
+    it('disabled[boolean] - does not toggle when disabled', () => {
+      const { container } = render(<Input type="password" suffixIcon={<div />} disabled />);
+      const inputElement = container.querySelector('input');
+      expect(inputElement).toHaveAttribute('type', 'password');
+
+      // 点击密码可见性图标内部的SVG元素
+      const iconElement =
+        container.querySelector('.t-input__wrap--suffix-icon svg') ||
+        container.querySelector('.t-input__wrap--suffix-icon > *');
+      expect(iconElement).toBeInTheDocument(); // 确保图标存在
+      act(() => {
+        fireEvent.click(iconElement);
+      });
+
+      // 密码应该保持不可见
+      expect(inputElement).toHaveAttribute('type', 'password');
+    });
+
+    describe('default props', () => {
+      it('align[left] - uses default align when not provided', () => {
+        const { container } = render(<Input />);
         const inputElement = container.querySelector('input');
-        expect(inputElement).toHaveAttribute('type', 'password');
+        expect(inputElement).not.toHaveClass('t-input--center');
+        expect(inputElement).not.toHaveClass('t-input--right');
+      });
 
-        // 点击密码可见性图标内部的SVG元素
-        const iconElement =
-          container.querySelector('.t-input__wrap--suffix-icon svg') ||
-          container.querySelector('.t-input__wrap--suffix-icon > *');
-        expect(iconElement).toBeInTheDocument(); // 确保图标存在
-        act(() => {
-          fireEvent.click(iconElement);
-        });
+      it('status[default] - uses default status when not provided', () => {
+        const { container } = render(<Input />);
+        const inputContent = container.querySelector('.t-input__content');
+        expect(inputContent).toHaveClass('t-input--default');
+      });
 
-        // 密码应该变为可见
+      it('type[text] - uses default type when not provided', () => {
+        const { container } = render(<Input />);
+        const inputElement = container.querySelector('input');
         expect(inputElement).toHaveAttribute('type', 'text');
-
-        // 切换后icon元素应该被替换
-        // 再次点击密码可见性图标
-        const newIconElement =
-          container.querySelector('.t-input__wrap--suffix-icon svg') ||
-          container.querySelector('.t-input__wrap--suffix-icon > *');
-        expect(newIconElement).toBeInTheDocument(); // 确保图标存在
-        act(() => {
-          fireEvent.click(iconElement);
-          fireEvent.click(newIconElement);
-        });
-
-        // 密码应该变为不可见
-        expect(inputElement).toHaveAttribute('type', 'password');
       });
 
-      it('does not toggle when disabled', () => {
-        const { container } = render(<Input type="password" suffixIcon={<div />} disabled />);
+      it('layout[horizontal] - uses default layout when not provided', () => {
+        const { container } = render(<Input />);
+        const inputWrapper = container.querySelector('.t-input');
+        expect(inputWrapper).toHaveClass('t-input--layout-horizontal');
+      });
+
+      it('type[text] and layout[horizontal] - applies all default props correctly when no props provided', () => {
+        const { container } = render(<Input />);
+        const inputWrapper = container.querySelector('.t-input');
         const inputElement = container.querySelector('input');
-        expect(inputElement).toHaveAttribute('type', 'password');
+        const inputContent = container.querySelector('.t-input__content');
 
-        // 点击密码可见性图标内部的SVG元素
-        const iconElement =
-          container.querySelector('.t-input__wrap--suffix-icon svg') ||
-          container.querySelector('.t-input__wrap--suffix-icon > *');
-        expect(iconElement).toBeInTheDocument(); // 确保图标存在
-        act(() => {
-          fireEvent.click(iconElement);
-        });
-
-        // 密码应该保持不可见
-        expect(inputElement).toHaveAttribute('type', 'password');
+        expect(inputWrapper).toBeInTheDocument();
+        expect(inputWrapper).toHaveClass('t-input--layout-horizontal');
+        expect(inputWrapper).toHaveClass('t-input--border');
+        expect(inputElement).toHaveAttribute('type', 'text');
+        expect(inputContent).toHaveClass('t-input--default');
       });
     });
   });
 
-  // 默认值测试
-  describe('default props', () => {
-    it('uses default align when not provided', () => {
-      const { container } = render(<Input />);
-      const inputElement = container.querySelector('input');
-      expect(inputElement).not.toHaveClass('t-input--center');
-      expect(inputElement).not.toHaveClass('t-input--right');
-    });
-
-    it('uses default status when not provided', () => {
-      const { container } = render(<Input />);
-      const inputContent = container.querySelector('.t-input__content');
-      expect(inputContent).toHaveClass('t-input--default');
-    });
-
-    it('uses default type when not provided', () => {
-      const { container } = render(<Input />);
-      const inputElement = container.querySelector('input');
-      expect(inputElement).toHaveAttribute('type', 'text');
-    });
-
-    it('uses default layout when not provided', () => {
-      const { container } = render(<Input />);
-      const inputWrapper = container.querySelector('.t-input');
-      expect(inputWrapper).toHaveClass('t-input--layout-horizontal');
-    });
-
-    it('applies all default props correctly when no props provided', () => {
-      const { container } = render(<Input />);
-      const inputWrapper = container.querySelector('.t-input');
-      const inputElement = container.querySelector('input');
-      const inputContent = container.querySelector('.t-input__content');
-
-      expect(inputWrapper).toBeInTheDocument();
-      expect(inputWrapper).toHaveClass('t-input--layout-horizontal');
-      expect(inputWrapper).toHaveClass('t-input--border');
-      expect(inputElement).toHaveAttribute('type', 'text');
-      expect(inputContent).toHaveClass('t-input--default');
-    });
-  });
-
-  // 事件测试
   describe('events', () => {
     it('calls onChange when input value changes', () => {
       const handleChange = vi.fn();
@@ -624,67 +634,68 @@ describe('Input', () => {
     });
   });
 
-  // ref 测试
-  describe('ref', () => {
-    it('exposes focus and blur methods', () => {
-      const inputRef = React.createRef<any>();
-      render(<Input ref={inputRef} />);
+  describe('instanceFunctions', () => {
+    describe('ref', () => {
+      it('exposes focus and blur methods', () => {
+        const inputRef = React.createRef<any>();
+        render(<Input ref={inputRef} />);
 
-      expect(inputRef.current).toBeDefined();
-      expect(typeof inputRef.current.focus).toBe('function');
-      expect(typeof inputRef.current.blur).toBe('function');
-    });
-
-    it('focus method works correctly', () => {
-      const inputRef = React.createRef<any>();
-      const { container } = render(<Input ref={inputRef} />);
-      const inputElement = container.querySelector('input');
-
-      // 模拟 document.activeElement
-      Object.defineProperty(document, 'activeElement', {
-        value: document.body,
-        writable: true,
+        expect(inputRef.current).toBeDefined();
+        expect(typeof inputRef.current.focus).toBe('function');
+        expect(typeof inputRef.current.blur).toBe('function');
       });
 
-      // 调用 focus 方法
-      act(() => {
-        inputRef.current.focus();
+      it('focus method works correctly', () => {
+        const inputRef = React.createRef<any>();
+        const { container } = render(<Input ref={inputRef} />);
+        const inputElement = container.querySelector('input');
+
+        // 模拟 document.activeElement
+        Object.defineProperty(document, 'activeElement', {
+          value: document.body,
+          writable: true,
+        });
+
+        // 调用 focus 方法
+        act(() => {
+          inputRef.current.focus();
+        });
+
+        // 恢复 document.activeElement
+        Object.defineProperty(document, 'activeElement', {
+          value: inputElement,
+          writable: true,
+        });
+
+        // 验证 focus 方法被调用
+        expect(document.activeElement).toBe(inputElement);
       });
 
-      // 恢复 document.activeElement
-      Object.defineProperty(document, 'activeElement', {
-        value: inputElement,
-        writable: true,
+      it('blur method works correctly', () => {
+        const inputRef = React.createRef<any>();
+        const { container } = render(<Input ref={inputRef} />);
+        const inputElement = container.querySelector('input');
+
+        // 模拟 document.activeElement
+        Object.defineProperty(document, 'activeElement', {
+          value: inputElement,
+          writable: true,
+        });
+
+        // 调用 blur 方法
+        act(() => {
+          inputRef.current.blur();
+        });
+
+        // 恢复 document.activeElement
+        Object.defineProperty(document, 'activeElement', {
+          value: document.body,
+          writable: true,
+        });
+
+        // 验证 blur 方法被调用
+        expect(document.activeElement).toBe(document.body);
       });
-
-      // 验证 focus 方法被调用
-      expect(document.activeElement).toBe(inputElement);
-    });
-
-    it('blur method works correctly', () => {
-      const inputRef = React.createRef<any>();
-      const { container } = render(<Input ref={inputRef} />);
-      const inputElement = container.querySelector('input');
-
-      // 模拟 document.activeElement
-      Object.defineProperty(document, 'activeElement', {
-        value: inputElement,
-        writable: true,
-      });
-
-      // 调用 blur 方法
-      act(() => {
-        inputRef.current.blur();
-      });
-
-      // 恢复 document.activeElement
-      Object.defineProperty(document, 'activeElement', {
-        value: document.body,
-        writable: true,
-      });
-
-      // 验证 blur 方法被调用
-      expect(document.activeElement).toBe(document.body);
     });
   });
 });

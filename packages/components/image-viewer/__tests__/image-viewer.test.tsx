@@ -11,7 +11,7 @@ const imgUrl3 = 'https://tdesign.gtimg.com/demo/demo-image-3.png';
 describe('ImageViewer', () => {
   describe('props', () => {
     // ─── innerClassName 属性 ──────────────────────────────────────────────
-    test('innerClassName', async () => {
+    it('innerClassName[ClassName]', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>innerClassName测试</span>;
         return <ImageViewer trigger={trigger} images={[imgUrl]} innerClassName="custom-inner" />;
@@ -27,7 +27,7 @@ describe('ImageViewer', () => {
       expect(picEl?.classList.contains('custom-inner')).toBe(true);
     });
 
-    test('showOverlay[false]', async () => {
+    it('showOverlay[false]', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>遮罩测试</span>;
         return <ImageViewer trigger={trigger} images={[imgUrl]} showOverlay={false} />;
@@ -43,7 +43,7 @@ describe('ImageViewer', () => {
       expect(mask).toBeNull();
     });
 
-    test('closeOnOverlay[false]', async () => {
+    it('closeOnOverlay[false]', async () => {
       const onClose = vi.fn();
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>遮罩不关闭测试</span>;
@@ -64,7 +64,7 @@ describe('ImageViewer', () => {
       expect(onClose).not.toHaveBeenCalled();
     });
 
-    test('closeBtn[TNode]', async () => {
+    it('closeBtn[TNode]', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>函数关闭按钮</span>;
         const CloseBtnNode = ({ onClose }: any) => (
@@ -86,7 +86,7 @@ describe('ImageViewer', () => {
       expect(customBtn?.textContent).toBe('X');
     });
 
-    test('images.download[false]', async () => {
+    it('images[array<string | File | ImageInfo>].download[false]', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>下载测试</span>;
         return <ImageViewer trigger={trigger} images={[{ mainImage: imgUrl, download: false }]} />;
@@ -102,7 +102,7 @@ describe('ImageViewer', () => {
       expect(downloadIcon).toBeNull();
     });
 
-    test('title[TNode]', async () => {
+    it('title[TNode]', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>标题测试</span>;
         return (
@@ -130,7 +130,7 @@ describe('ImageViewer', () => {
     describe('onClose', () => {
       const triggerText = '关闭来源测试';
 
-      test('closeBtn', async () => {
+      it('closeBtn', async () => {
         const onClose = vi.fn();
         const BasicImageViewer = () => {
           const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
@@ -154,7 +154,7 @@ describe('ImageViewer', () => {
         });
       });
 
-      test('overlay', async () => {
+      it('overlay', async () => {
         const onClose = vi.fn();
         const BasicImageViewer = () => {
           const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
@@ -178,7 +178,7 @@ describe('ImageViewer', () => {
         });
       });
 
-      test('esc', async () => {
+      it('esc', async () => {
         const user = userEvent.setup();
         const onClose = vi.fn();
         const BasicImageViewer = () => {
@@ -200,7 +200,7 @@ describe('ImageViewer', () => {
       });
     });
 
-    test('onDownload', async () => {
+    it('onDownload', async () => {
       const onDownload = vi.fn();
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>下载测试</span>;
@@ -227,7 +227,7 @@ describe('ImageViewer', () => {
   });
 
   describe('instanceFunctions', () => {
-    test('open[number]', async () => {
+    it('open[number]', async () => {
       const onIndexChange = vi.fn();
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open(2)}>指定索引打开</span>;
@@ -248,7 +248,7 @@ describe('ImageViewer', () => {
   describe('scenarios', () => {
     const triggerText = '预览单张图片';
 
-    test('trigger opens viewer and close button dismisses it', async () => {
+    it('trigger opens viewer and close button dismisses it', async () => {
       const onClose = vi.fn();
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
@@ -275,7 +275,7 @@ describe('ImageViewer', () => {
       await mockTimeout(() => expect(document.querySelector('.t-image-viewer-preview-image')).toBeNull());
     });
 
-    test('trigger renders a static ReactNode', async () => {
+    it('trigger renders a static ReactNode', async () => {
       const BasicImageViewer = () => {
         const trigger = <span>{triggerText}</span>;
         return <ImageViewer trigger={trigger} />;
@@ -284,7 +284,7 @@ describe('ImageViewer', () => {
       expect(getByText(triggerText)).toBeTruthy();
     });
 
-    test('attach mounts the viewer to its default container', async () => {
+    it('attach mounts the viewer to its default container', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
         return <ImageViewer trigger={trigger} images={[imgUrl]} />;
@@ -302,7 +302,7 @@ describe('ImageViewer', () => {
       expect(imgModal).toBeTruthy();
     });
 
-    test('attach resolves a container from a function', async () => {
+    it('attach resolves a container from a function', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
         return <ImageViewer trigger={trigger} images={[imgUrl]} attach={() => document.body} />;
@@ -322,7 +322,7 @@ describe('ImageViewer', () => {
       });
     });
 
-    test('mode renders the modeless viewer and handles close', async () => {
+    it('mode renders the modeless viewer and handles close', async () => {
       const onClose = vi.fn();
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
@@ -344,7 +344,7 @@ describe('ImageViewer', () => {
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 
-    test('keyboard navigation and overlay close emit events', async () => {
+    it('keyboard navigation and overlay close emit events', async () => {
       const user = userEvent.setup();
       const onClose = vi.fn();
       const onIndexChange = vi.fn();
@@ -385,7 +385,7 @@ describe('ImageViewer', () => {
       expect(onClose).toHaveBeenCalledTimes(2);
     });
 
-    test('keyboard listeners stop after the viewer closes', async () => {
+    it('keyboard listeners stop after the viewer closes', async () => {
       const user = userEvent.setup();
       const onIndexChange = vi.fn();
       const BasicImageViewer = () => {
@@ -407,7 +407,7 @@ describe('ImageViewer', () => {
       expect(onIndexChange).toHaveBeenCalledTimes(1);
     });
 
-    test('toolbar and keyboard controls transform and reset images', async () => {
+    it('toolbar and keyboard controls transform and reset images', async () => {
       const user = userEvent.setup();
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
@@ -441,7 +441,7 @@ describe('ImageViewer', () => {
       expect(getComputedStyle(img).transform).toBe('rotateZ(0deg) scale(1)');
     });
 
-    test('closeBtn renders a custom ReactNode', async () => {
+    it('closeBtn renders a custom ReactNode', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
         return <ImageViewer trigger={trigger} images={[imgUrl]} closeBtn={<span>closeBtn</span>} />;
@@ -454,7 +454,7 @@ describe('ImageViewer', () => {
       expect(getByText('closeBtn')).toBeTruthy();
     });
 
-    test('closeOnEscKeydown keeps the viewer open when disabled', async () => {
+    it('closeOnEscKeydown keeps the viewer open when disabled', async () => {
       const user = userEvent.setup();
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
@@ -472,7 +472,7 @@ describe('ImageViewer', () => {
       expect(document.querySelector('.t-image-viewer-preview-image')).toBeInTheDocument();
     });
 
-    test('imageScale applies an in-range default scale', async () => {
+    it('imageScale applies an in-range default scale', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
         return (
@@ -502,7 +502,7 @@ describe('ImageViewer', () => {
       });
     });
 
-    test('imageScale clamps default scale above the maximum', async () => {
+    it('imageScale clamps default scale above the maximum', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
         return (
@@ -532,7 +532,7 @@ describe('ImageViewer', () => {
       });
     });
 
-    test('imageScale clamps default scale below the minimum', async () => {
+    it('imageScale clamps default scale below the minimum', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
         return (
@@ -562,7 +562,7 @@ describe('ImageViewer', () => {
       });
     });
 
-    test('imageScale uses the minimum for an invalid range', async () => {
+    it('imageScale uses the minimum for an invalid range', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
         return (
@@ -592,7 +592,7 @@ describe('ImageViewer', () => {
       });
     });
 
-    test('imageReferrerpolicy forwards policy to the image', async () => {
+    it('imageReferrerpolicy forwards policy to the image', async () => {
       const referrerPolicy = 'strict-origin-when-cross-origin';
 
       const BasicImageViewer = () => {
@@ -612,7 +612,7 @@ describe('ImageViewer', () => {
       );
     });
 
-    test('images renders the default single-image state', async () => {
+    it('images renders the default single-image state', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
         return <ImageViewer trigger={trigger} images={[imgUrl]} />;
@@ -627,7 +627,7 @@ describe('ImageViewer', () => {
       expect(document.body).toMatchSnapshot('image-viewer-single-image-default');
     });
 
-    test('images renders the default multi-image state', async () => {
+    it('images renders the default multi-image state', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
         return <ImageViewer trigger={trigger} images={[imgUrl, imgUrl2, imgUrl3]} />;
@@ -642,7 +642,7 @@ describe('ImageViewer', () => {
       expect(document.body).toMatchSnapshot('image-viewer-multi-image-default');
     });
 
-    test('closeBtn renders a custom node snapshot', async () => {
+    it('closeBtn renders a custom node snapshot', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
         return <ImageViewer trigger={trigger} images={[imgUrl]} closeBtn={<span className="custom-close">✕</span>} />;
@@ -657,7 +657,7 @@ describe('ImageViewer', () => {
       expect(document.body).toMatchSnapshot('image-viewer-custom-close-btn');
     });
 
-    test('closeBtn hides the close control when disabled', async () => {
+    it('closeBtn hides the close control when disabled', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
         return <ImageViewer trigger={trigger} images={[imgUrl]} closeBtn={false} />;
@@ -672,7 +672,7 @@ describe('ImageViewer', () => {
       expect(document.body).toMatchSnapshot('image-viewer-close-btn-disabled');
     });
 
-    test('showOverlay hides the overlay when disabled', async () => {
+    it('showOverlay hides the overlay when disabled', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
         return <ImageViewer trigger={trigger} images={[imgUrl]} showOverlay={false} />;
@@ -687,7 +687,7 @@ describe('ImageViewer', () => {
       expect(document.body).toMatchSnapshot('image-viewer-no-overlay');
     });
 
-    test('draggable disables image dragging', async () => {
+    it('draggable disables image dragging', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
         return <ImageViewer trigger={trigger} images={[imgUrl]} draggable={false} />;
@@ -702,7 +702,7 @@ describe('ImageViewer', () => {
       expect(document.body).toMatchSnapshot('image-viewer-not-draggable');
     });
 
-    test('imageScale renders a custom scale configuration', async () => {
+    it('imageScale renders a custom scale configuration', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
         return (
@@ -728,7 +728,7 @@ describe('ImageViewer', () => {
       expect(document.body).toMatchSnapshot('image-viewer-custom-scale-config');
     });
 
-    test('mode renders the modeless snapshot', async () => {
+    it('mode renders the modeless snapshot', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
         return <ImageViewer trigger={trigger} images={[imgUrl]} mode="modeless" />;
@@ -743,7 +743,7 @@ describe('ImageViewer', () => {
       expect(document.body).toMatchSnapshot('image-viewer-modeless');
     });
 
-    test('mode updates the modeless snapshot after navigation', async () => {
+    it('mode updates the modeless snapshot after navigation', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
         return <ImageViewer trigger={trigger} images={[imgUrl, imgUrl2]} mode="modeless" />;
@@ -761,7 +761,7 @@ describe('ImageViewer', () => {
       expect(document.body).toMatchSnapshot('image-viewer-modeless-second-image');
     });
 
-    test('title renders custom text in the viewer', async () => {
+    it('title renders custom text in the viewer', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
         return <ImageViewer trigger={trigger} images={[imgUrl, imgUrl2]} title="自定义标题" />;
@@ -776,7 +776,7 @@ describe('ImageViewer', () => {
       expect(document.body).toMatchSnapshot('image-viewer-custom-title');
     });
 
-    test('attach mounts the viewer into a custom element', async () => {
+    it('attach mounts the viewer into a custom element', async () => {
       const customContainer = document.createElement('div');
       customContainer.id = 'custom-attach-container';
       document.body.appendChild(customContainer);
@@ -797,13 +797,13 @@ describe('ImageViewer', () => {
       document.body.removeChild(customContainer);
     });
 
-    test('DefaultTrigger renders for a single image', async () => {
+    it('DefaultTrigger renders for a single image', async () => {
       const { container } = render(<ImageViewer images={[imgUrl]} />);
       await mockDelay();
       expect(container).toMatchSnapshot('image-viewer-default-trigger');
     });
 
-    test('DefaultTrigger renders for multiple images', async () => {
+    it('DefaultTrigger renders for multiple images', async () => {
       const { container } = render(<ImageViewer images={[imgUrl, imgUrl2, imgUrl3]} />);
       await mockDelay();
       expect(container).toMatchSnapshot('image-viewer-default-trigger-multi');
@@ -826,7 +826,7 @@ describe('ImageViewer', () => {
       return match ? { x: parseFloat(match[1]), y: parseFloat(match[2]) } : { x: 0, y: 0 };
     };
 
-    test('zoomOut recenters an image that exceeds the viewport', async () => {
+    it('zoomOut recenters an image that exceeds the viewport', async () => {
       const transformModule = await import('@tdesign/common-js/image-viewer/transform');
       const exceedsSpy = vi.spyOn(transformModule, 'isImageExceedsViewport').mockReturnValue(false);
 
@@ -869,7 +869,7 @@ describe('ImageViewer', () => {
       exceedsSpy.mockRestore();
     });
 
-    test('zoomOut preserves translation inside the viewport', async () => {
+    it('zoomOut preserves translation inside the viewport', async () => {
       const transformModule = await import('@tdesign/common-js/image-viewer/transform');
       const exceedsSpy = vi.spyOn(transformModule, 'isImageExceedsViewport').mockReturnValue(false);
 
@@ -901,7 +901,7 @@ describe('ImageViewer', () => {
       exceedsSpy.mockRestore();
     });
 
-    test('zoomIn increases scale through the wheel handler', async () => {
+    it('zoomIn increases scale through the wheel handler', async () => {
       const triggerText = '放大路径测试';
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
@@ -924,7 +924,7 @@ describe('ImageViewer', () => {
       expect(scaleTextAfter).toBe('150%');
     });
 
-    test('wheel handler prevents the default browser action', async () => {
+    it('wheel handler prevents the default browser action', async () => {
       const triggerText = 'preventDefault测试';
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{triggerText}</span>;
@@ -955,7 +955,7 @@ describe('ImageViewer', () => {
 
     const TRANSITIONING_CLASS = 't-image-viewer__modal-box--transitioning';
 
-    test('zoomOut adds the transitioning class while recentering', async () => {
+    it('zoomOut adds the transitioning class while recentering', async () => {
       const transformModule = await import('@tdesign/common-js/image-viewer/transform');
       const exceedsSpy = vi.spyOn(transformModule, 'isImageExceedsViewport').mockReturnValue(false);
 
@@ -987,7 +987,7 @@ describe('ImageViewer', () => {
       exceedsSpy.mockRestore();
     });
 
-    test('transitionend removes the transitioning class', async () => {
+    it('transitionend removes the transitioning class', async () => {
       const transformModule = await import('@tdesign/common-js/image-viewer/transform');
       const exceedsSpy = vi.spyOn(transformModule, 'isImageExceedsViewport').mockReturnValue(false);
 
@@ -1025,7 +1025,7 @@ describe('ImageViewer', () => {
       exceedsSpy.mockRestore();
     });
 
-    test('fallback timer removes the transitioning class', async () => {
+    it('fallback timer removes the transitioning class', async () => {
       vi.useFakeTimers();
 
       const transformModule = await import('@tdesign/common-js/image-viewer/transform');
@@ -1065,7 +1065,7 @@ describe('ImageViewer', () => {
       exceedsSpy.mockRestore();
     });
 
-    test('repeated zoom resets the transition fallback timer', async () => {
+    it('repeated zoom resets the transition fallback timer', async () => {
       vi.useFakeTimers();
 
       const transformModule = await import('@tdesign/common-js/image-viewer/transform');
@@ -1133,7 +1133,7 @@ describe('ImageViewer', () => {
       return { getByText };
     };
 
-    test('rotate control updates the transformed image snapshot', async () => {
+    it('rotate control updates the transformed image snapshot', async () => {
       await openViewer();
       const rotateBtn = document.querySelector('.t-icon-rotation')?.closest('.t-image-viewer__modal-icon');
       expect(rotateBtn).toBeTruthy();
@@ -1144,7 +1144,7 @@ describe('ImageViewer', () => {
       expect(document.body).toMatchSnapshot('toolbar-after-rotate');
     });
 
-    test('zoomIn control updates the scaled image snapshot', async () => {
+    it('zoomIn control updates the scaled image snapshot', async () => {
       await openViewer();
       const zoomInBtn = document.querySelector('.t-icon-zoom-in')?.closest('.t-image-viewer__modal-icon');
       expect(zoomInBtn).toBeTruthy();
@@ -1155,7 +1155,7 @@ describe('ImageViewer', () => {
       expect(document.body).toMatchSnapshot('toolbar-after-zoom-in');
     });
 
-    test('zoomOut control updates the scaled image snapshot', async () => {
+    it('zoomOut control updates the scaled image snapshot', async () => {
       await openViewer();
       const zoomOutBtn = document.querySelector('.t-icon-zoom-out')?.closest('.t-image-viewer__modal-icon');
       expect(zoomOutBtn).toBeTruthy();
@@ -1166,7 +1166,7 @@ describe('ImageViewer', () => {
       expect(document.body).toMatchSnapshot('toolbar-after-zoom-out');
     });
 
-    test('mirror control updates the reflected image snapshot', async () => {
+    it('mirror control updates the reflected image snapshot', async () => {
       await openViewer();
       const mirrorBtn = document.querySelector('.t-icon-mirror')?.closest('.t-image-viewer__modal-icon');
       expect(mirrorBtn).toBeTruthy();
@@ -1177,7 +1177,7 @@ describe('ImageViewer', () => {
       expect(document.body).toMatchSnapshot('toolbar-after-mirror');
     });
 
-    test('reset control restores the image snapshot', async () => {
+    it('reset control restores the image snapshot', async () => {
       await openViewer();
       const resetBtn = document.querySelector('.t-icon-image')?.closest('.t-image-viewer__modal-icon');
       expect(resetBtn).toBeTruthy();
@@ -1188,7 +1188,7 @@ describe('ImageViewer', () => {
       expect(document.body).toMatchSnapshot('toolbar-after-reset');
     });
 
-    test('navigation controls update previous and next snapshots', async () => {
+    it('navigation controls update previous and next snapshots', async () => {
       await openViewer([imgUrl, imgUrl2, imgUrl3]);
 
       const nextBtn = document.querySelector('.t-icon-chevron-right')?.closest('.t-image-viewer__modal-icon');
@@ -1215,7 +1215,7 @@ describe('ImageViewer', () => {
       expect(document.body).toMatchSnapshot('toolbar-navigate-prev');
     });
 
-    test('visible follows external open and close updates', async () => {
+    it('visible follows external open and close updates', async () => {
       const ControlledViewer = () => {
         const [visible, setVisible] = React.useState(false);
         return (
@@ -1246,7 +1246,7 @@ describe('ImageViewer', () => {
       await mockTimeout(() => expect(document.querySelector('.t-image-viewer-preview-image')).toBeNull());
     });
 
-    test('index follows external image selection updates', async () => {
+    it('index follows external image selection updates', async () => {
       const ControlledViewer = () => {
         const [index, setIndex] = React.useState(0);
         return (
@@ -1283,7 +1283,7 @@ describe('ImageViewer', () => {
 
     const errorTriggerText = '错误状态测试';
 
-    test('images displays error UI after loading fails', async () => {
+    it('images displays error UI after loading fails', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>{errorTriggerText}</span>;
         return <ImageViewer trigger={trigger} images={['invalid-url.jpg']} />;
@@ -1310,7 +1310,7 @@ describe('ImageViewer', () => {
       expect(hasError).toBe(true);
     });
 
-    test('thumbnail click emits onIndexChange for the target image', async () => {
+    it('thumbnail click emits onIndexChange for the target image', async () => {
       const onIndexChange = vi.fn();
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>缩略图测试</span>;
@@ -1332,7 +1332,7 @@ describe('ImageViewer', () => {
       expect(onIndexChange).toHaveBeenCalledWith(2, { trigger: 'current' });
     });
 
-    test('index marks the current thumbnail as active', async () => {
+    it('index marks the current thumbnail as active', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>缩略图测试</span>;
         return <ImageViewer trigger={trigger} images={[imgUrl, imgUrl2, imgUrl3]} />;
@@ -1349,7 +1349,7 @@ describe('ImageViewer', () => {
       expect(headerBoxes[1].classList.contains('t-is-active')).toBe(false);
     });
 
-    test('DefaultTrigger opens the image viewer', async () => {
+    it('DefaultTrigger opens the image viewer', async () => {
       render(<ImageViewer images={[imgUrl]} />);
 
       const triggerEl = document.querySelector('.t-image-viewer__trigger');
@@ -1363,7 +1363,7 @@ describe('ImageViewer', () => {
       expect(document.querySelector('.t-image-viewer-preview-image')).toBeTruthy();
     });
 
-    test('imageScale resets after switching images', async () => {
+    it('imageScale resets after switching images', async () => {
       const user = userEvent.setup();
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>重置测试</span>;
@@ -1390,7 +1390,7 @@ describe('ImageViewer', () => {
       expect(scaleTextAfter).toBe('100%');
     });
 
-    test('prev control is disabled for the first image', async () => {
+    it('prev control is disabled for the first image', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>箭头测试</span>;
         return <ImageViewer trigger={trigger} images={[imgUrl, imgUrl2, imgUrl3]} />;
@@ -1409,7 +1409,7 @@ describe('ImageViewer', () => {
       expect(nextBtn?.classList.contains('t-is-disabled')).toBe(false);
     });
 
-    test('next control is disabled for the last image', async () => {
+    it('next control is disabled for the last image', async () => {
       const user = userEvent.setup();
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>箭头测试2</span>;
@@ -1429,7 +1429,7 @@ describe('ImageViewer', () => {
       expect(nextBtn?.classList.contains('t-is-disabled')).toBe(true);
     });
 
-    test('images prevents the viewer from opening when empty', async () => {
+    it('images prevents the viewer from opening when empty', async () => {
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open()}>空数组测试</span>;
         return <ImageViewer trigger={trigger} images={[]} />;
@@ -1444,7 +1444,7 @@ describe('ImageViewer', () => {
       expect(document.querySelector('.t-image-viewer-preview-image')).toBeNull();
     });
 
-    test('imageScale resets zoom after configuration changes', async () => {
+    it('imageScale resets zoom after configuration changes', async () => {
       const DynamicScaleViewer = () => {
         const [scale, setScale] = React.useState({
           max: 2,
@@ -1480,7 +1480,7 @@ describe('ImageViewer', () => {
       expect(scaleTextAfter).toBe('100%');
     });
 
-    test('only the top modal viewer handles keyboard events', () => {
+    it('only the top modal viewer handles keyboard events', () => {
       const firstOnClose = vi.fn();
       const secondOnClose = vi.fn();
       render(

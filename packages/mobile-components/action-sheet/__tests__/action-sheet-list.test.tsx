@@ -11,7 +11,7 @@ describe('ActionSheetList', () => {
   });
 
   describe('props', () => {
-    it(':items - should render string items', () => {
+    it('items[array<string | ActionSheetItem>] - should render string items', () => {
       const items = ['选项一', '选项二', '选项三'];
       const { queryByText } = render(<ActionSheetList items={items} onSelected={mockOnSelected} />);
 
@@ -20,7 +20,7 @@ describe('ActionSheetList', () => {
       expect(queryByText('选项三')).toBeInTheDocument();
     });
 
-    it(':items - should render object items', () => {
+    it('items[array<string | ActionSheetItem>] - should render object items', () => {
       const items = [
         { label: '选项一', color: '#ff0000' },
         { label: '选项二', color: '#00ff00', disabled: true },
@@ -31,7 +31,7 @@ describe('ActionSheetList', () => {
       expect(queryByText('选项二')).toBeInTheDocument();
     });
 
-    it(':items - should render items with badges', () => {
+    it('items[array<string | ActionSheetItem>] - should render items with badges', () => {
       const items = [
         {
           label: '带徽标选项',
@@ -48,7 +48,7 @@ describe('ActionSheetList', () => {
       expect(queryByText('红点选项')).toBeInTheDocument();
     });
 
-    it(':items - should render items with icons', () => {
+    it('items[array<string | ActionSheetItem>] - should render items with icons', () => {
       const MockIcon = () => <span data-testid="mock-icon">Icon</span>;
       const items = [{ label: '带图标选项', icon: <MockIcon /> }];
       const { queryByText, queryByTestId } = render(<ActionSheetList items={items} onSelected={mockOnSelected} />);
@@ -57,7 +57,7 @@ describe('ActionSheetList', () => {
       expect(queryByTestId('mock-icon')).toBeInTheDocument();
     });
 
-    it('should handle empty items array', () => {
+    it('items[array<string | ActionSheetItem>] - should handle empty items array', () => {
       const { container } = render(<ActionSheetList items={[]} onSelected={mockOnSelected} />);
 
       const list = container.querySelector('.t-action-sheet__list');
@@ -65,7 +65,7 @@ describe('ActionSheetList', () => {
       expect(list?.children).toHaveLength(0);
     });
 
-    it('should handle undefined items', () => {
+    it('items[array<string | ActionSheetItem>] - should handle undefined items', () => {
       const { container } = render(<ActionSheetList onSelected={mockOnSelected} />);
 
       const list = container.querySelector('.t-action-sheet__list');
@@ -118,7 +118,7 @@ describe('ActionSheetList', () => {
     });
   });
 
-  describe('styling', () => {
+  describe('scenarios', () => {
     it('should apply custom colors to items', () => {
       const items = [
         { label: '红色选项', color: '#ff0000' },
@@ -138,43 +138,43 @@ describe('ActionSheetList', () => {
       const disabledButton = container.querySelector('.t-action-sheet__list-item');
       expect(disabledButton).toBeDisabled();
     });
-  });
 
-  describe('badge functionality', () => {
-    it('should render badge with count', () => {
-      const items = [
-        {
-          label: '消息',
-          badge: { count: 99, maxCount: 99 },
-        },
-      ];
-      const { queryByText } = render(<ActionSheetList items={items} onSelected={mockOnSelected} />);
+    describe('badge functionality', () => {
+      it('should render badge with count', () => {
+        const items = [
+          {
+            label: '消息',
+            badge: { count: 99, maxCount: 99 },
+          },
+        ];
+        const { queryByText } = render(<ActionSheetList items={items} onSelected={mockOnSelected} />);
 
-      expect(queryByText('消息')).toBeInTheDocument();
-    });
+        expect(queryByText('消息')).toBeInTheDocument();
+      });
 
-    it('should render badge with dot', () => {
-      const items = [
-        {
-          label: '通知',
-          badge: { dot: true },
-        },
-      ];
-      const { queryByText } = render(<ActionSheetList items={items} onSelected={mockOnSelected} />);
+      it('should render badge with dot', () => {
+        const items = [
+          {
+            label: '通知',
+            badge: { dot: true },
+          },
+        ];
+        const { queryByText } = render(<ActionSheetList items={items} onSelected={mockOnSelected} />);
 
-      expect(queryByText('通知')).toBeInTheDocument();
-    });
+        expect(queryByText('通知')).toBeInTheDocument();
+      });
 
-    it('should render badge with custom content', () => {
-      const items = [
-        {
-          label: '自定义',
-          badge: { content: 'NEW', size: 'medium' as const },
-        },
-      ];
-      const { container } = render(<ActionSheetList items={items} onSelected={mockOnSelected} />);
+      it('should render badge with custom content', () => {
+        const items = [
+          {
+            label: '自定义',
+            badge: { content: 'NEW', size: 'medium' as const },
+          },
+        ];
+        const { container } = render(<ActionSheetList items={items} onSelected={mockOnSelected} />);
 
-      expect(container.querySelector('.t-badge')).toBeInTheDocument();
+        expect(container.querySelector('.t-badge')).toBeInTheDocument();
+      });
     });
   });
 });

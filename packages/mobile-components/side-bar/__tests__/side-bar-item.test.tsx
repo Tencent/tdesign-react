@@ -10,7 +10,7 @@ const name = `.${prefix}-side-bar-item`;
 
 describe('SideBarItem', () => {
   describe('props', () => {
-    it(': value', () => {
+    it('value[string/number]', () => {
       const { container } = render(
         <SideBar>
           <SideBarItem value={1} label="选项1" />
@@ -19,7 +19,7 @@ describe('SideBarItem', () => {
       expect(container.querySelector(name)).toBeTruthy();
     });
 
-    it(': label', () => {
+    it('label[string]', () => {
       const { queryByText } = render(
         <SideBar>
           <SideBarItem value={1} label="测试标签" />
@@ -28,7 +28,7 @@ describe('SideBarItem', () => {
       expect(queryByText('测试标签')).toBeInTheDocument();
     });
 
-    it(': icon', () => {
+    it('icon[TElement]', () => {
       const { container } = render(
         <SideBar>
           <SideBarItem value={1} label="选项1" icon={<AppIcon />} />
@@ -38,7 +38,7 @@ describe('SideBarItem', () => {
       expect(container.querySelector('.t-icon-app')).toBeTruthy();
     });
 
-    it(': disabled', () => {
+    it('disabled[boolean]', () => {
       const { container } = render(
         <SideBar>
           <SideBarItem value={1} label="选项1" disabled />
@@ -47,7 +47,7 @@ describe('SideBarItem', () => {
       expect(container.querySelector(`${name}--disabled`)).toBeTruthy();
     });
 
-    it(': badgeProps with count', () => {
+    it('badgeProps[BadgeProps] with count', () => {
       const { container } = render(
         <SideBar>
           <SideBarItem value={1} label="选项1" badgeProps={{ count: 5 }} />
@@ -56,7 +56,7 @@ describe('SideBarItem', () => {
       expect(container.querySelector('.t-badge')).toBeTruthy();
     });
 
-    it(': badgeProps with dot', () => {
+    it('badgeProps[BadgeProps] with dot', () => {
       const { container } = render(
         <SideBar>
           <SideBarItem value={1} label="选项1" badgeProps={{ dot: true }} />
@@ -65,7 +65,7 @@ describe('SideBarItem', () => {
       expect(container.querySelector('.t-badge')).toBeTruthy();
     });
 
-    it(': active state', () => {
+    it('value[string/number] and label[string] - active state', () => {
       const { container } = render(
         <SideBar value={1}>
           <SideBarItem value={1} label="选项1" />
@@ -124,7 +124,7 @@ describe('SideBarItem', () => {
     });
   });
 
-  describe('integration', () => {
+  describe('scenarios', () => {
     it(': multiple items with different states', () => {
       const { container } = render(
         <SideBar value={2}>

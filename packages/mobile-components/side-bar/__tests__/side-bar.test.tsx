@@ -9,7 +9,7 @@ const name = `.${prefix}-side-bar`;
 
 describe('SideBar', () => {
   describe('props', () => {
-    it(': children', () => {
+    it('children[TNode]', () => {
       const { container } = render(
         <SideBar>
           <SideBarItem value={1} label="选项1" />
@@ -20,7 +20,7 @@ describe('SideBar', () => {
       expect(container.querySelectorAll('.t-side-bar-item')).toHaveLength(2);
     });
 
-    it(': defaultValue', () => {
+    it('defaultValue[string/number]', () => {
       const { container } = render(
         <SideBar defaultValue={1}>
           <SideBarItem value={1} label="选项1" />
@@ -30,7 +30,7 @@ describe('SideBar', () => {
       expect(container.querySelector('.t-side-bar-item--active')).toBeTruthy();
     });
 
-    it(': value (controlled)', () => {
+    it('value[string/number] (controlled)', () => {
       const { container, rerender } = render(
         <SideBar value={1}>
           <SideBarItem value={1} label="选项1" />
@@ -116,61 +116,63 @@ describe('SideBar', () => {
     });
   });
 
-  describe('edge cases', () => {
-    it(': empty children', () => {
-      const { container } = render(<SideBar />);
-      expect(container.querySelector(name)).toBeTruthy();
-      expect(container.querySelector(`${name}__padding`)).toBeTruthy();
-    });
+  describe('scenarios', () => {
+    describe('edge cases', () => {
+      it(': empty children', () => {
+        const { container } = render(<SideBar />);
+        expect(container.querySelector(name)).toBeTruthy();
+        expect(container.querySelector(`${name}__padding`)).toBeTruthy();
+      });
 
-    it(': single child', () => {
-      const { container } = render(
-        <SideBar>
-          <SideBarItem value={1} label="单个选项" />
-        </SideBar>,
-      );
-      expect(container.querySelectorAll('.t-side-bar-item')).toHaveLength(1);
-    });
+      it(': single child', () => {
+        const { container } = render(
+          <SideBar>
+            <SideBarItem value={1} label="单个选项" />
+          </SideBar>,
+        );
+        expect(container.querySelectorAll('.t-side-bar-item')).toHaveLength(1);
+      });
 
-    it(': string and number values', () => {
-      const handleChange = vi.fn();
-      const { container } = render(
-        <SideBar onChange={handleChange}>
-          <SideBarItem value="string" label="字符串值" />
-          <SideBarItem value={123} label="数字值" />
-        </SideBar>,
-      );
+      it(': string and number values', () => {
+        const handleChange = vi.fn();
+        const { container } = render(
+          <SideBar onChange={handleChange}>
+            <SideBarItem value="string" label="字符串值" />
+            <SideBarItem value={123} label="数字值" />
+          </SideBar>,
+        );
 
-      const firstItem = container.querySelectorAll('.t-side-bar-item')[0];
-      const secondItem = container.querySelectorAll('.t-side-bar-item')[1];
+        const firstItem = container.querySelectorAll('.t-side-bar-item')[0];
+        const secondItem = container.querySelectorAll('.t-side-bar-item')[1];
 
-      fireEvent.click(firstItem);
-      expect(handleChange).toHaveBeenCalledWith('string');
+        fireEvent.click(firstItem);
+        expect(handleChange).toHaveBeenCalledWith('string');
 
-      fireEvent.click(secondItem);
-      expect(handleChange).toHaveBeenCalledWith(123);
-    });
+        fireEvent.click(secondItem);
+        expect(handleChange).toHaveBeenCalledWith(123);
+      });
 
-    it(': without onChange callback', () => {
-      const { container } = render(
-        <SideBar>
-          <SideBarItem value={1} label="选项1" />
-        </SideBar>,
-      );
+      it(': without onChange callback', () => {
+        const { container } = render(
+          <SideBar>
+            <SideBarItem value={1} label="选项1" />
+          </SideBar>,
+        );
 
-      const item = container.querySelector('.t-side-bar-item');
-      expect(() => fireEvent.click(item)).not.toThrow();
-    });
+        const item = container.querySelector('.t-side-bar-item');
+        expect(() => fireEvent.click(item)).not.toThrow();
+      });
 
-    it(': without onClick callback', () => {
-      const { container } = render(
-        <SideBar>
-          <SideBarItem value={1} label="选项1" />
-        </SideBar>,
-      );
+      it(': without onClick callback', () => {
+        const { container } = render(
+          <SideBar>
+            <SideBarItem value={1} label="选项1" />
+          </SideBar>,
+        );
 
-      const item = container.querySelector('.t-side-bar-item');
-      expect(() => fireEvent.click(item)).not.toThrow();
+        const item = container.querySelector('.t-side-bar-item');
+        expect(() => fireEvent.click(item)).not.toThrow();
+      });
     });
   });
 });

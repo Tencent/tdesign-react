@@ -31,19 +31,19 @@ function getIconId(component: ComponentType) {
 
 describe('Result', () => {
   describe('props', () => {
-    it(':default', () => {
+    it('theme[default] - default', () => {
       const { container } = render(<Result />);
       const iconId = getIconId(InfoCircleIcon);
       expect(container.querySelector(`.${iconId}`)).not.toBe(null);
       expect(container.querySelector(`.t-result__title`)).toBe(null);
     });
 
-    it(':description', () => {
+    it('description[TNode]', () => {
       const { container } = render(<Result description="description" />);
       expect(container.querySelector(`.t-result__description`)).not.toBe(null);
     });
 
-    it(':theme', () => {
+    it('theme[default/success/warning/error]', () => {
       const themeMaps = ['success', 'warning', 'error', undefined, null] as const;
       const iconMaps = {
         default: InfoCircleIcon,
@@ -65,13 +65,13 @@ describe('Result', () => {
       themeMaps.forEach(checkTheme);
     });
 
-    it(':title', () => {
+    it('title[TNode]', () => {
       const { container } = render(<Result title="title" />);
       expect(container.querySelector(`.t-result__title`)).not.toBe(null);
       expect(container.querySelector(`.t-result__title`).textContent).toBe('title');
     });
 
-    it(':image', () => {
+    it('image[TNode]', () => {
       const imageTestCase = [null, () => <div>image slot</div>, imgUrl];
 
       const iconId = getIconId(InfoCircleIcon);

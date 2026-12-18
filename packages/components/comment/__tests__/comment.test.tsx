@@ -5,32 +5,32 @@ import Comment from '../Comment';
 
 describe('Comment', () => {
   describe('props', () => {
-    test('author', () => {
+    it('author[TNode]', () => {
       const { container } = render(<Comment author="评论作者名"></Comment>);
       expect(container.querySelector('.t-comment__author > .t-comment__name')).toContainHTML('评论作者名');
     });
 
-    test('datetime', () => {
+    it('datetime[TNode]', () => {
       const { container } = render(<Comment datetime="今天16:38"></Comment>);
       expect(container.querySelector('.t-comment__author > .t-comment__time')).toContainHTML('今天16:38');
     });
 
-    test('content', () => {
+    it('content[TNode]', () => {
       const { container } = render(<Comment content="评论内容"></Comment>);
       expect(container.querySelector('.t-comment__detail')).toContainHTML('评论内容');
     });
 
-    test('reply', () => {
+    it('reply[TNode]', () => {
       const { container } = render(<Comment reply="回复内容"></Comment>);
       expect(container.querySelector('.t-comment__reply')).toContainHTML('回复内容');
     });
 
-    test('quote', () => {
+    it('quote[TNode]', () => {
       const { container } = render(<Comment quote="引用内容"></Comment>);
       expect(container.querySelector('.t-comment__quote')).toContainHTML('引用内容');
     });
 
-    test('avatar is url string', () => {
+    it('avatar[TNode] is url string', () => {
       const { container } = render(<Comment avatar="https://tdesign.gtimg.com/site/images/list-icon.png"></Comment>);
       expect(container.querySelector('.t-comment__avatar-image')).toHaveAttribute(
         'src',
@@ -38,7 +38,7 @@ describe('Comment', () => {
       );
     });
 
-    test('avatar is custom element', () => {
+    it('avatar[TNode] is custom element', () => {
       const { container } = render(
         <Comment
           avatar={<img className="custom-image" src="https://tdesign.gtimg.com/site/images/list-icon.png" />}
@@ -48,7 +48,7 @@ describe('Comment', () => {
       expect(container.querySelector('.t-comment__avatar > img')).toHaveClass('custom-image');
     });
 
-    test('actions with ReactNode items', () => {
+    it('actions[array<TNode>/TNode] with ReactNode items', () => {
       const actions = [
         <span key="thumbUp">
           <span>6</span>
@@ -63,13 +63,13 @@ describe('Comment', () => {
       expect(container.querySelectorAll('.t-comment__actions .t-button')).toHaveLength(2);
     });
 
-    test('actions with a single ReactNode', () => {
+    it('actions[array<TNode>/TNode] with a single ReactNode', () => {
       const { container } = render(<Comment actions={<span className="single-action">操作</span>}></Comment>);
       expect(container.querySelectorAll('.t-comment__actions .t-button')).toHaveLength(1);
       expect(container.querySelector('.single-action')).toHaveTextContent('操作');
     });
 
-    test('actions with a Fragment TNode', () => {
+    it('actions[array<TNode>/TNode] with a Fragment TNode', () => {
       const actions = (
         <>
           <React.Fragment key="thumbUp">
