@@ -57,7 +57,7 @@ export default function THead(props: TheadProps) {
   const { columnResizeParams, classPrefix, showColumnShadow } = props;
   const theadRef = useRef<HTMLTableSectionElement>(null);
   const classnames = useClassName();
-  const { tableHeaderClasses, tableBaseClass } = classnames;
+  const { tableHeaderClasses, tableBaseClass, tableDraggableClasses } = classnames;
   const theadClasses = [
     tableHeaderClasses.header,
     {
@@ -141,8 +141,6 @@ export default function THead(props: TheadProps) {
             [tableHeaderClasses.thBordered]: thBorderMap.get(col),
             [`${classPrefix}-table__th-${col.colKey}`]: col.colKey,
             [classnames.tdAlignClasses[col.align]]: col.align && col.align !== 'left',
-            // 允许拖拽的列类名
-            [classnames.tableDraggableClasses.dragSortTh]: canDragSort,
           },
         ];
         const withoutChildren = !col.children?.length;
@@ -153,29 +151,20 @@ export default function THead(props: TheadProps) {
         const styles = { ...(thStyles.style || {}), width };
         const innerTh = renderTitle(col, index);
         if (!col.colKey) return null;
-        const resizeColumnListener =
-          props.resizable || !canDragSort
-            ? {
-                onMouseDown: (e: React.MouseEvent<HTMLTableHeaderCellElement, MouseEvent>) => {
-                  if (props.resizable) {
-                    columnResizeParams?.onColumnMousedown?.(e, col, index);
-                  }
-                  if (!canDragSort) {
-                    const timer = setTimeout(() => {
-                      const thList = theadRef.current.querySelectorAll<HTMLTableCellElement>('th');
-                      thList[index]?.removeAttribute('draggable');
-                      clearTimeout(timer);
-                    }, 10);
-                  }
-                },
-                onMouseMove: (e: React.MouseEvent<HTMLTableHeaderCellElement, MouseEvent>) => {
-                  props.resizable && columnResizeParams?.onColumnMouseover?.(e, col);
-                },
-              }
-            : {};
+        const resizeColumnListener = props.resizable
+          ? {
+              onMouseDown: (e: React.MouseEvent<HTMLTableHeaderCellElement, MouseEvent>) => {
+                columnResizeParams?.onColumnMousedown?.(e, col, index);
+              },
+              onMouseMove: (e: React.MouseEvent<HTMLTableHeaderCellElement, MouseEvent>) => {
+                columnResizeParams?.onColumnMouseover?.(e, col);
+              },
+            }
+          : {};
         const content = isFunction(col.ellipsisTitle) ? col.ellipsisTitle({ col, colIndex: index }) : undefined;
         const isEllipsis = col.ellipsisTitle !== undefined ? Boolean(col.ellipsisTitle) : Boolean(col.ellipsis);
-        const attrs = (isFunction(col.attrs) ? col.attrs({ ...colParams, type: 'th' }) : col.attrs) || {};
+        const { className, ...attrs } =
+          (isFunction(col.attrs) ? col.attrs({ ...colParams, type: 'th' }) : col.attrs) || {};
         if (col.colspan > 1) {
           attrs.colSpan = col.colspan;
         }
@@ -183,7 +172,7 @@ export default function THead(props: TheadProps) {
           <th
             key={col.colKey}
             data-colkey={col.colKey}
-            className={classNames(thClasses)}
+            className={classNames(className ?? thClasses, canDragSort && tableDraggableClasses.dragSortTh)}
             style={styles}
             {...{
               rowSpan: rowspanAndColspan.rowspan,
