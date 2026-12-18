@@ -49,6 +49,12 @@ const Demo = () => {
 };
 ```
 
+### Form.Provider
+
+用于多个独立表单间的联动。`values` 是当前提交的数据；`context.forms` 按 `name` 保存表单实例，可调用的方法与 `Form.useForm()` 相同。
+
+{{ form-provider }}
+
 ## FAQ
 
 ### 为什么被 FormItem 包裹的组件 `value`、`defaultValue` 没有效果？
