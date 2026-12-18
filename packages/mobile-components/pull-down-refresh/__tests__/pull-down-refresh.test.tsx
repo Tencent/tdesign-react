@@ -136,7 +136,7 @@ describe('PullDownRefresh', () => {
       expect(onRefresh).not.toHaveBeenCalled();
     });
 
-    it('loadingBarHeight[string/number] with number', () => {
+    it('loadingBarHeight[number]', () => {
       const { container } = render(
         <PullDownRefresh loadingBarHeight={60}>
           <div>content</div>
@@ -147,7 +147,7 @@ describe('PullDownRefresh', () => {
       expect(loadingElement).toHaveStyle({ height: '60px' });
     });
 
-    it('loadingBarHeight[string/number] with string', () => {
+    it('loadingBarHeight[string]', () => {
       const { container } = render(
         <PullDownRefresh loadingBarHeight="5rem">
           <div>content</div>
@@ -158,7 +158,7 @@ describe('PullDownRefresh', () => {
       expect(loadingElement).toHaveStyle({ height: '5rem' });
     });
 
-    it('maxBarHeight[string/number] with number', () => {
+    it('maxBarHeight[number]', () => {
       const { container } = render(
         <PullDownRefresh maxBarHeight={120}>
           <div>content</div>
@@ -168,7 +168,7 @@ describe('PullDownRefresh', () => {
       expect(container.querySelector(name)).toBeTruthy();
     });
 
-    it('maxBarHeight[string/number] with string', async () => {
+    it('maxBarHeight[string]', async () => {
       const { container } = render(
         <PullDownRefresh maxBarHeight="10rem">
           <div>content</div>

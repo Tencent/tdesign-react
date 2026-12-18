@@ -98,6 +98,10 @@ describe('tag', () => {
       const { container } = render(<Tag maxWidth={100} />);
       const $tagItem = container.querySelector(baseClass) as HTMLElement;
       expect($tagItem.style.maxWidth).toBe('100px');
+
+      const { container: stringContainer } = render(<Tag maxWidth="50%" />);
+      const $stringTagItem = stringContainer.querySelector(baseClass) as HTMLElement;
+      expect($stringTagItem.style.maxWidth).toBe('50%');
     });
 
     it('defaultChecked[boolean]', () => {

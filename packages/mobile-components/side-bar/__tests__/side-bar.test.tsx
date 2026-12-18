@@ -28,6 +28,15 @@ describe('SideBar', () => {
         </SideBar>,
       );
       expect(container.querySelector('.t-side-bar-item--active')).toBeTruthy();
+
+      const { container: stringContainer } = render(
+        <SideBar defaultValue="b">
+          <SideBarItem value="a" label="选项A" />
+          <SideBarItem value="b" label="选项B" />
+        </SideBar>,
+      );
+      expect(stringContainer.querySelectorAll('.t-side-bar-item--active')).toHaveLength(1);
+      expect(stringContainer.querySelector('.t-side-bar-item--active')).toHaveTextContent('选项B');
     });
 
     it('value[string/number] (controlled)', () => {
@@ -51,6 +60,16 @@ describe('SideBar', () => {
 
       const newActiveItems = container.querySelectorAll('.t-side-bar-item--active');
       expect(newActiveItems).toHaveLength(1);
+
+      // string 类型 value
+      const { container: stringContainer } = render(
+        <SideBar value="b">
+          <SideBarItem value="a" label="选项A" />
+          <SideBarItem value="b" label="选项B" />
+        </SideBar>,
+      );
+      expect(stringContainer.querySelectorAll('.t-side-bar-item--active')).toHaveLength(1);
+      expect(stringContainer.querySelector('.t-side-bar-item--active')).toHaveTextContent('选项B');
     });
   });
 

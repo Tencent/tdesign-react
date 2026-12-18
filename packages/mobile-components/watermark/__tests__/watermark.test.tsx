@@ -51,13 +51,14 @@ describe('Watermark', () => {
   }
 
   describe('props', () => {
-    it('watermarkContent[WatermarkText/WatermarkImage/array<WatermarkText | WatermarkImage>] and y[number] and style[CSSProperties] - base & default props', () => {
+    it('watermarkContent[WatermarkText] and y[number] and style[CSSProperties] - base & default props', () => {
       const watermark = renderWatermark(
-        <Watermark watermarkContent={{ text: '水印文字' }} y={100}>
+        <Watermark watermarkContent={{ text: '水印文字' }} y={100} style={{ color: 'red' }}>
           <div style={{ height: 300 }}></div>
         </Watermark>,
       );
       expect(watermark).toHaveClass('t-watermark');
+      expect((watermark.lastChild as HTMLElement).getAttribute('style')).toContain('color: red');
       // 默认 isRepeat = true，非 movable 状态使用 repeat
       expect(watermark.lastChild).toHaveStyle({
         'background-repeat': 'repeat',
@@ -121,7 +122,7 @@ describe('Watermark', () => {
       expect(watermark.lastChild).not.toBeNull();
     });
 
-    it('watermarkContent[WatermarkText/WatermarkImage/array<WatermarkText | WatermarkImage>] and text[string] - multiple watermarkContent (array of text)', () => {
+    it('watermarkContent[array<WatermarkText>] - multiple watermarkContent (array of text)', () => {
       const watermark = renderWatermark(
         <Watermark
           watermarkContent={[
@@ -144,13 +145,21 @@ describe('Watermark', () => {
       expect(watermark.lastChild).toHaveStyle({ 'z-index': '20' });
     });
 
-    it('watermarkContent[WatermarkText/WatermarkImage/array<WatermarkText | WatermarkImage>] - image watermarkContent', () => {
+    it('watermarkContent[WatermarkImage/array<WatermarkText | WatermarkImage>] - image watermarkContent', () => {
       const watermark = renderWatermark(
         <Watermark watermarkContent={{ url: 'https://example.com/test.png' }}>
           <div></div>
         </Watermark>,
       );
       expect(watermark).toHaveClass('t-watermark');
+
+      // array 中包含 WatermarkImage 与 WatermarkText
+      const arrayWatermark = renderWatermark(
+        <Watermark watermarkContent={[{ url: 'https://example.com/test.png' }, { text: '混合文案' }]}>
+          <div></div>
+        </Watermark>,
+      );
+      expect(arrayWatermark).toHaveClass('t-watermark');
     });
 
     it('movable[boolean]', () => {

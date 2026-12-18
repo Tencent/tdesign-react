@@ -210,6 +210,19 @@ describe('Steps', () => {
         </Steps>,
       );
       expect(container.querySelectorAll(`.${stepItem}`).length).toEqual(stepItems.length);
+
+      // string current 与 positive 方向
+      rerender(
+        <Steps current="1" sequence="positive">
+          {stepItems.map((item, index) => (
+            <StepItem key={index} title={item.title} content={item.content} />
+          ))}
+        </Steps>,
+      );
+      const $stepItems2 = container.querySelectorAll(`.${stepItem}`);
+      expect($stepItems2.length).toEqual(stepItems.length);
+      expect($stepItems2[0]).toHaveClass(`${stepItem}--finish`);
+      expect($stepItems2[1]).toHaveClass(`${stepItem}--process`);
     });
   });
 

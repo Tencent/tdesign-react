@@ -79,6 +79,10 @@ describe('Indexes', () => {
 
       rerender(createIndexes({ current: 7 }));
       expect(getActiveItem()).toHaveAttribute('data-index', '7');
+
+      // string 当前项
+      rerender(createIndexes({ current: '#' }));
+      expect(getActiveItem()).toHaveAttribute('data-index', '#');
     });
 
     it('defaultCurrent[string/number]', async () => {
@@ -92,6 +96,11 @@ describe('Indexes', () => {
       });
 
       expect(container.querySelector(`.${name}__sidebar-item--active`)).toHaveAttribute('data-index', '7');
+
+      const { container: stringContainer } = renderIndexes({
+        defaultCurrent: '#',
+      });
+      expect(stringContainer.querySelector(`.${name}__sidebar-item--active`)).toHaveAttribute('data-index', '#');
     });
 
     it('sticky[Boolean]', async () => {
@@ -585,6 +594,20 @@ describe('IndexesAnchor', () => {
       const $anchor = container.querySelector(`.${anchorName}`);
       expect($anchor).toBeTruthy();
       expect($anchor.getAttribute('data-index')).toBe('A');
+
+      // number index
+      const { container: numberContainer } = render(
+        <Indexes indexList={[1]}>
+          <IndexesAnchor index={1}>
+            <CellGroup>
+              <Cell>Test</Cell>
+            </CellGroup>
+          </IndexesAnchor>
+        </Indexes>,
+      );
+      const $numberAnchor = numberContainer.querySelector(`.${anchorName}`);
+      expect($numberAnchor).toBeTruthy();
+      expect($numberAnchor.getAttribute('data-index')).toBe('1');
     });
 
     it('children[React.ReactNode]', () => {

@@ -18,12 +18,12 @@ const DEFAULT_FOLDS_CONTENT: CommentFold['content'] = {
 
 describe('Comment', () => {
   describe('props', () => {
-    it('avatar[AvatarProps/TNode] with object', () => {
+    it('avatar[AvatarProps] with object', () => {
       const { container } = render(<Comment avatar={{ image: 'https://example.com/avatar.png', shape: 'circle' }} />);
       expect(container.querySelector(`${name}__avatar`)).toBeInTheDocument();
     });
 
-    it('avatar[AvatarProps/TNode] with custom node', () => {
+    it('avatar[TNode] with custom node', () => {
       const { container } = render(<Comment avatar={<span className="custom-avatar">custom</span>} />);
       expect(container.querySelector('.custom-avatar')).toBeInTheDocument();
     });
@@ -43,7 +43,7 @@ describe('Comment', () => {
       expect(container.querySelector(`${name}__date`).textContent).toBe('今天16:38');
     });
 
-    it('actions[array<CommentActionItem>/TNode] with array', () => {
+    it('actions[array<CommentActionItem>] with array', () => {
       const actions = [
         { key: 'reply', placement: 'start' as const, content: '回复' },
         { key: 'like', placement: 'end' as const, content: '点赞' },
@@ -55,7 +55,7 @@ describe('Comment', () => {
       expect(blocks[1].textContent).toBe('点赞');
     });
 
-    it('actions[array<CommentActionItem>/TNode] with node', () => {
+    it('actions[TNode] with node', () => {
       const { container } = render(<Comment actions={<span className="custom-action">操作</span>} />);
       expect(container.querySelector('.custom-action')).toBeInTheDocument();
     });

@@ -12,11 +12,20 @@ describe('SideBarItem', () => {
   describe('props', () => {
     it('value[string/number]', () => {
       const { container } = render(
-        <SideBar>
+        <SideBar value={1}>
           <SideBarItem value={1} label="选项1" />
         </SideBar>,
       );
       expect(container.querySelector(name)).toBeTruthy();
+      expect(container.querySelector('.t-side-bar-item--active')).toHaveTextContent('选项1');
+
+      const { container: stringContainer } = render(
+        <SideBar value="option-a">
+          <SideBarItem value="option-a" label="选项A" />
+        </SideBar>,
+      );
+      expect(stringContainer.querySelector(name)).toBeTruthy();
+      expect(stringContainer.querySelector('.t-side-bar-item--active')).toHaveTextContent('选项A');
     });
 
     it('label[string]', () => {

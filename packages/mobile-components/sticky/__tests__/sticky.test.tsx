@@ -26,7 +26,7 @@ describe('Sticky', () => {
       expect(container.querySelector(`.${name}`)).toBeTruthy();
     });
 
-    it('offsetTop[string/number] number', () => {
+    it('offsetTop[number]', () => {
       const { container } = render(
         <Sticky offsetTop={100}>
           <div>Content</div>
@@ -35,7 +35,7 @@ describe('Sticky', () => {
       expect(container.querySelector(`.${name}`)).toBeTruthy();
     });
 
-    it('offsetTop[string/number] string', () => {
+    it('offsetTop[string]', () => {
       const { container } = render(
         <Sticky offsetTop="50">
           <div>Content</div>

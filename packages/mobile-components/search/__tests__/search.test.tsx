@@ -127,6 +127,12 @@ describe('Search', () => {
 
       fireEvent.input(input, { target: { value: '123456' } });
       expect(input).toHaveValue('12345');
+
+      const { container: stringContainer } = render(<Search maxlength="5" />);
+      const stringInput = stringContainer.querySelector('input') as HTMLInputElement;
+      expect(stringInput.maxLength).toBe(5);
+      fireEvent.input(stringInput, { target: { value: '654321' } });
+      expect(stringInput).toHaveValue('65432');
     });
 
     it('maxcharacter[number]', () => {

@@ -165,7 +165,7 @@ describe('TypographyText', () => {
         expect(container.querySelector('.vnode-suffix')).toBeTruthy();
       });
 
-      it('copyable[boolean/TypographyCopyable] icon switches to check after click and reverts after timeout', () => {
+      it('copyable[TypographyCopyable] icon switches to check after click and reverts after timeout', () => {
         vi.useFakeTimers();
         const suffix = ({ copied }: { copied: boolean }) => (
           <span className="status">{copied ? 'copied' : 'idle'}</span>
@@ -187,7 +187,7 @@ describe('TypographyText', () => {
         vi.useRealTimers();
       });
 
-      it('copyable[boolean/TypographyCopyable] copies array string children', () => {
+      it('copyable[TypographyCopyable] copies array string children', () => {
         const handleCopy = vi.fn();
         const { container } = render(
           <TypographyText copyable={{ onCopy: handleCopy }}>
@@ -199,7 +199,7 @@ describe('TypographyText', () => {
         expect(handleCopy).toHaveBeenCalled();
       });
 
-      it('copyable[boolean/TypographyCopyable] handles array children with mixed string and node', () => {
+      it('copyable[TypographyCopyable] handles array children with mixed string and node', () => {
         const handleCopy = vi.fn();
         const { container } = render(
           <TypographyText copyable={{ onCopy: handleCopy }}>
@@ -213,7 +213,7 @@ describe('TypographyText', () => {
         expect(handleCopy).toHaveBeenCalled();
       });
 
-      it('copyable[boolean/TypographyCopyable] with non-string children still triggers onCopy', () => {
+      it('copyable[TypographyCopyable] with non-string children still triggers onCopy', () => {
         const handleCopy = vi.fn();
         const { container } = render(
           <TypographyText copyable={{ onCopy: handleCopy }}>
@@ -224,7 +224,7 @@ describe('TypographyText', () => {
         expect(handleCopy).toHaveBeenCalled();
       });
 
-      it('copyable[boolean/TypographyCopyable] with ellipsis renders copy button inside ellipsis container', () => {
+      it('copyable[boolean] with ellipsis renders copy button inside ellipsis container', () => {
         const { container } = render(
           <TypographyText ellipsis copyable>
             {longText}

@@ -6,7 +6,7 @@ import Row from '../Row';
 
 describe('Row', () => {
   describe('props', () => {
-    it('gutter[number/GutterObject/array<GutterObject | number>] - Grid', async () => {
+    it('gutter[number] - Grid', async () => {
       window.innerWidth = 1500;
       const { container } = render(
         <Row gutter={12}>

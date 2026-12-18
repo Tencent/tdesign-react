@@ -44,12 +44,21 @@ describe('Typography', () => {
     });
 
     window.innerWidth = 1280;
-    it('ellipsis[boolean/TypographyEllipsis]', async () => {
+    it('ellipsis[boolean]', async () => {
       const { container } = render(<Paragraph ellipsis>{longTextString}</Paragraph>);
       expect(container.querySelector('.t-typography-ellipsis-symbol-wrapper')).toHaveTextContent('...');
     });
 
-    it('copyable[boolean/TypographyCopyable].suffix', async () => {
+    it('copyable[boolean]', async () => {
+      const { container } = render(<Text copyable>{shortText}</Text>);
+      const copyBtn = container.querySelector('.t-button');
+      expect(copyBtn).toBeTruthy();
+      expect(copyBtn.querySelector('.t-icon-copy')).toBeTruthy();
+      fireEvent.click(copyBtn);
+      expect(container.querySelector('.t-button .t-icon-check')).toBeTruthy();
+    });
+
+    it('copyable[TypographyCopyable].suffix', async () => {
       const { container } = render(
         <Text
           copyable={{
@@ -65,13 +74,13 @@ describe('Typography', () => {
       expect(container.querySelector('.t-icon-smile')).toBeTruthy();
     });
 
-    it('ellipsis[boolean/TypographyEllipsis] - Title.ellipsis', async () => {
+    it('ellipsis[boolean] - Title.ellipsis', async () => {
       const { container } = render(<Title ellipsis>{longTextString}</Title>);
       expect(container.querySelector('.t-typography-ellipsis-symbol-wrapper')).toHaveTextContent('...');
       expect(container.querySelectorAll('h1')).toHaveLength(1);
     });
 
-    it('ellipsis[boolean/TypographyEllipsis].tooltipProps', async () => {
+    it('ellipsis[TypographyEllipsis].tooltipProps', async () => {
       const handleExpand = vi.fn();
       const { container } = render(
         <Paragraph
@@ -92,7 +101,7 @@ describe('Typography', () => {
       expect(container.querySelector('.t-popup-open')).toBeTruthy();
     });
 
-    it('strong[boolean] and ellipsis[boolean/TypographyEllipsis] - Text.strong with ellipsis', async () => {
+    it('strong[boolean] and ellipsis[boolean] - Text.strong with ellipsis', async () => {
       const { container } = render(
         <Text strong ellipsis>
           {longTextString}

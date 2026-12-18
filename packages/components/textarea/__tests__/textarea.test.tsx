@@ -50,7 +50,7 @@ describe('Textarea', () => {
     });
 
     describe('clearable', () => {
-      it('clearable[boolean/TextareaClearable] - true equals top icon and clears the value', async () => {
+      it('clearable[boolean] - true equals top icon and clears the value', async () => {
         const onChange = vi.fn();
         const { container } = render(<Textarea defaultValue="hello" clearable onChange={onChange} />);
         expect(container.querySelector('.t-textarea--clear')).toBeNull();
@@ -71,7 +71,7 @@ describe('Textarea', () => {
         expect(getTextarea(container).classList.contains('t-textarea__inner--clear')).toBe(false);
       });
 
-      it('clearable[boolean/TextareaClearable] - supports position and text type', async () => {
+      it('clearable[TextareaClearable] - supports position and text type', async () => {
         const { container } = render(<Textarea value="content" clearable={{ position: 'bottom', type: 'text' }} />);
         fireEvent.mouseEnter(container.querySelector('.t-textarea'));
 
@@ -81,7 +81,7 @@ describe('Textarea', () => {
         expect(container.querySelector('.t-button')).toBeNull();
       });
 
-      it('clearable[boolean/TextareaClearable] - object defaults to top icon', async () => {
+      it('clearable[TextareaClearable] - object defaults to top icon', async () => {
         const { container } = render(<Textarea value="content" clearable={{ position: 'center' }} />);
         fireEvent.mouseEnter(container.querySelector('.t-textarea'));
 
@@ -110,7 +110,7 @@ describe('Textarea', () => {
         expect(clearText?.textContent).toBe('清除');
       });
 
-      it('clearable[boolean/TextareaClearable] - stays hidden when empty, disabled, or readonly', async () => {
+      it('clearable[boolean] - stays hidden when empty, disabled, or readonly', async () => {
         const { container: emptyContainer } = render(<Textarea value="" clearable />);
         expect(emptyContainer.querySelector('.t-textarea__clear')).toBeNull();
         expect(getTextarea(emptyContainer).classList.contains('t-textarea__inner--clear')).toBe(false);

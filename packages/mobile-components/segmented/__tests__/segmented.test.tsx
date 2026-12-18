@@ -55,14 +55,14 @@ describe('Segmented', () => {
   });
 
   describe('props', () => {
-    it('options[array<string>/array<number>/array<SegmentedItem>] - default render', () => {
+    it('options[undefined] - default render', () => {
       const { container } = render(<Segmented />);
       expect(container.querySelector(name)).toBeTruthy();
       expect(container.querySelector(`${name}__group`)).toBeTruthy();
       expect(container.querySelector(`${name}__thumb`)).toBeTruthy();
     });
 
-    it('options[array<string>/array<number>/array<SegmentedItem>] with string array', () => {
+    it('options[array<string>] with string array', () => {
       const options = ['Tab1', 'Tab2', 'Tab3'];
       const { container } = render(<Segmented options={options} />);
       const items = container.querySelectorAll(`${name}__item`);
@@ -72,7 +72,7 @@ describe('Segmented', () => {
       expect(items[2].querySelector(`${name}__item-label`)).toHaveTextContent('Tab3');
     });
 
-    it('options[array<string>/array<number>/array<SegmentedItem>] with number array', () => {
+    it('options[array<number>] with number array', () => {
       const options = [1, 2, 3];
       const { container } = render(<Segmented options={options} />);
       const items = container.querySelectorAll(`${name}__item`);
@@ -82,7 +82,7 @@ describe('Segmented', () => {
       expect(items[2].querySelector(`${name}__item-label`)).toHaveTextContent('3');
     });
 
-    it('options[array<string>/array<number>/array<SegmentedItem>] with object array', () => {
+    it('options[array<SegmentedItem>] with object array', () => {
       const options = [
         { value: 'a', label: 'Option A' },
         { value: 'b', label: 'Option B' },
@@ -96,7 +96,7 @@ describe('Segmented', () => {
       expect(items[2].querySelector(`${name}__item-label`)).toHaveTextContent('Option C');
     });
 
-    it('options[array<string>/array<number>/array<SegmentedItem>] with object array without label (fallback to value)', () => {
+    it('options[array<SegmentedItem>] with object array without label (fallback to value)', () => {
       const options = [{ value: 'a' }, { value: 'b' }];
       const { container } = render(<Segmented options={options} />);
       const items = container.querySelectorAll(`${name}__item`);
@@ -105,7 +105,7 @@ describe('Segmented', () => {
       expect(items[1].querySelector(`${name}__item-label`)).toHaveTextContent('b');
     });
 
-    it('options[array<string>/array<number>/array<SegmentedItem>] with icon', () => {
+    it('options[array<SegmentedItem>] with icon', () => {
       const options = [
         {
           value: 'a',
@@ -119,7 +119,7 @@ describe('Segmented', () => {
       expect(container.querySelector('.custom-icon')).toBeTruthy();
     });
 
-    it('options[array<string>/array<number>/array<SegmentedItem>] with label as TNode function', () => {
+    it('options[array<SegmentedItem>] with label as TNode function', () => {
       const options = [
         {
           value: 'a',
@@ -131,7 +131,7 @@ describe('Segmented', () => {
       expect(container.querySelector('.custom-label')).toHaveTextContent('Custom');
     });
 
-    it('options[array<string>/array<number>/array<SegmentedItem>] with icon as TNode function', () => {
+    it('options[array<SegmentedItem>] with icon as TNode function', () => {
       const options = [
         {
           value: 'a',
@@ -177,7 +177,7 @@ describe('Segmented', () => {
       expect(items[2]).not.toHaveClass(`${prefix}-segmented__item--disabled`);
     });
 
-    it('value[string/number] (controlled)', () => {
+    it('value[string] (controlled)', () => {
       const options = [
         { value: 'a', label: 'A' },
         { value: 'b', label: 'B' },
@@ -201,9 +201,16 @@ describe('Segmented', () => {
       expect(items[0]).not.toHaveClass(`${prefix}-segmented__item--active`);
       expect(items[1]).not.toHaveClass(`${prefix}-segmented__item--active`);
       expect(items[2]).toHaveClass(`${prefix}-segmented__item--active`);
+
+      // number 类型 defaultValue
+      const { container: numberContainer } = render(<Segmented options={[1, 2, 3]} defaultValue={2} />);
+      const numberItems = numberContainer.querySelectorAll(`${name}__item`);
+      expect(numberItems[0]).not.toHaveClass(`${prefix}-segmented__item--active`);
+      expect(numberItems[1]).toHaveClass(`${prefix}-segmented__item--active`);
+      expect(numberItems[2]).not.toHaveClass(`${prefix}-segmented__item--active`);
     });
 
-    it('value[string/number] with number type', () => {
+    it('value[number] with number type', () => {
       const options = [1, 2, 3];
       const { container } = render(<Segmented options={options} value={2} />);
       const items = container.querySelectorAll(`${name}__item`);
@@ -222,7 +229,7 @@ describe('Segmented', () => {
       expect(container.querySelector(name)).toHaveStyle({ marginTop: '10px' });
     });
 
-    it('options[array<string>/array<number>/array<SegmentedItem>] - data attributes', () => {
+    it('options[array<string>] - data attributes', () => {
       const { container } = render(<Segmented data-testid="segmented-test" options={['a', 'b']} />);
       expect(container.querySelector('[data-testid="segmented-test"]')).toBeTruthy();
     });

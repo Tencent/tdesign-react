@@ -51,13 +51,23 @@ describe('NoticeBar', () => {
       expect(container.querySelector('.custom')).toBeTruthy();
     });
 
-    it('content[array<TNode>/TNode] and direction[horizontal/vertical] - renders array content with vertical direction', () => {
-      const { container, queryByText } = render(
+    it('content[array<TNode>] and direction[horizontal/vertical] - renders array content with horizontal/vertical direction', () => {
+      const { container, queryByText, unmount } = render(
         <NoticeBar visible content={['消息1', '消息2']} direction="vertical" />,
       );
       expect(queryByText('消息1')).toBeInTheDocument();
       expect(container.querySelector('.t-swiper')).toBeTruthy();
       expect(container.querySelectorAll('.t-notice-bar__content--vertical-item').length).toBe(2);
+      unmount();
+
+      // horizontal 方向
+      const { container: horizontalContainer } = render(
+        <NoticeBar visible content={['消息1', '消息2']} direction="horizontal" />,
+      );
+      expect(horizontalContainer.querySelector('.t-notice-bar__content')).toBeTruthy();
+      expect(horizontalContainer).toHaveTextContent('消息1');
+      expect(horizontalContainer).toHaveTextContent('消息2');
+      expect(horizontalContainer.querySelector('.t-swiper')).toBeFalsy();
     });
 
     it('operation[TNode] - renders operation text and custom TNode', () => {
@@ -136,14 +146,14 @@ describe('NoticeBar', () => {
         vi.useRealTimers();
       });
 
-      it('marquee[boolean/NoticeBarMarquee] - does not scroll when marquee is false', () => {
+      it('marquee[false] - does not scroll when marquee is false', () => {
         const { container } = render(<NoticeBar visible content="静态" marquee={false} />);
         const content = container.querySelector('.t-notice-bar__content') as HTMLElement;
         expect(content.classList.contains('t-notice-bar__content-wrapable')).toBeTruthy();
         expect(content.style.transform).toBe('');
       });
 
-      it('marquee[boolean/NoticeBarMarquee] and delay[number] - scrolls with marquee=true using default delay', () => {
+      it('marquee[boolean] and delay[number] - scrolls with marquee=true using default delay', () => {
         const { container } = render(<NoticeBar visible content="滚动" marquee />);
         // 默认 delay 200ms 内不滚动
         act(() => {
@@ -158,7 +168,7 @@ describe('NoticeBar', () => {
         expect(content.style.transform).toBe('translateX(-500px)');
       });
 
-      it('marquee[boolean/NoticeBarMarquee] and speed[number] and delay[number] and loop[number] - scrolls with marquee object config (speed, delay, loop)', () => {
+      it('marquee[NoticeBarMarquee] and speed[number] and delay[number] and loop[number] - scrolls with marquee object config (speed, delay, loop)', () => {
         const { container } = render(<NoticeBar visible content="消息" marquee={{ speed: 80, loop: 3, delay: 500 }} />);
         act(() => {
           vi.advanceTimersByTime(600);
@@ -168,7 +178,7 @@ describe('NoticeBar', () => {
         expect(content.style.transitionDuration).toBe('6.25s');
       });
 
-      it('loop[number] - does not scroll when loop is 0', () => {
+      it('marquee[NoticeBarMarquee] - does not scroll when loop is 0', () => {
         const { container } = render(<NoticeBar visible content="消息" marquee={{ loop: 0 }} />);
         act(() => {
           vi.advanceTimersByTime(300);

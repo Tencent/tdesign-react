@@ -135,7 +135,24 @@ describe('Drawer', () => {
         fireEvent(document, event);
       };
 
-      it('sizeDraggable[boolean/SizeDragLimit] - lost mouseup stops resizing on the next move', () => {
+      it('sizeDraggable[SizeDragLimit] - clamps width between min and max', () => {
+        mockViewport();
+        const { getByText } = render(<DrawerDemo sizeDraggable={{ min: 400, max: 700 }} placement="right" />);
+        fireEvent.click(getByText('Open'));
+
+        fireEvent.mouseDown(getHandle(), { button: 0, buttons: 1 });
+        // x=200 => width=800，但被 max=700 限制
+        moveTo(200, 1);
+        expect(getDrawer()).toHaveStyle({ width: '700px' });
+
+        // x=750 => width=250，但被 min=400 限制
+        moveTo(750, 1);
+        expect(getDrawer()).toHaveStyle({ width: '400px' });
+
+        fireEvent.mouseUp(document);
+      });
+
+      it('sizeDraggable[boolean] - lost mouseup stops resizing on the next move', () => {
         mockViewport();
         const onSizeDragEnd = vi.fn();
         const { getByText } = render(<DrawerDemo sizeDraggable placement="right" onSizeDragEnd={onSizeDragEnd} />);

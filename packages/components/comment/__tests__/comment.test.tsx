@@ -48,7 +48,7 @@ describe('Comment', () => {
       expect(container.querySelector('.t-comment__avatar > img')).toHaveClass('custom-image');
     });
 
-    it('actions[array<TNode>/TNode] with ReactNode items', () => {
+    it('actions[array<TNode>] with ReactNode items', () => {
       const actions = [
         <span key="thumbUp">
           <span>6</span>
@@ -63,13 +63,13 @@ describe('Comment', () => {
       expect(container.querySelectorAll('.t-comment__actions .t-button')).toHaveLength(2);
     });
 
-    it('actions[array<TNode>/TNode] with a single ReactNode', () => {
+    it('actions[TNode] with a single ReactNode', () => {
       const { container } = render(<Comment actions={<span className="single-action">操作</span>}></Comment>);
       expect(container.querySelectorAll('.t-comment__actions .t-button')).toHaveLength(1);
       expect(container.querySelector('.single-action')).toHaveTextContent('操作');
     });
 
-    it('actions[array<TNode>/TNode] with a Fragment TNode', () => {
+    it('actions[TNode] with a Fragment TNode', () => {
       const actions = (
         <>
           <React.Fragment key="thumbUp">

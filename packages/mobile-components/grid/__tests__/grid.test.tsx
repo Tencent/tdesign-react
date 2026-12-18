@@ -131,7 +131,7 @@ describe('GridItem', () => {
       });
     });
 
-    it('image[String/TNode/ImageProps]', () => {
+    it('image[String/ImageProps]', () => {
       const imgProps: ImageProps = {
         src: imgUrl,
         shape: 'circle',
@@ -146,9 +146,19 @@ describe('GridItem', () => {
       expect($img).toBeTruthy();
       expect($img.getAttribute('src')).toBe(imgUrl);
       expect($imgContainer.querySelector('.t-image--circle')).toBeTruthy();
+
+      // String 形式
+      const { container: stringContainer } = render(
+        <Grid>
+          <GridItem image={imgUrl} />
+        </Grid>,
+      );
+      const $stringImg = stringContainer.querySelector(`.${name}-item__image img`);
+      expect($stringImg).toBeTruthy();
+      expect($stringImg.getAttribute('src')).toBe(imgUrl);
     });
 
-    it('image[String/TNode/ImageProps] TNode', () => {
+    it('image[TNode]', () => {
       const { container } = render(
         <Grid>
           <GridItem image={<Image src={imgUrl} />} />

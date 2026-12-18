@@ -74,9 +74,14 @@ describe('Picker', () => {
 
       const { container: container2 } = render(<Picker columns={multiColumns} />);
       expect(container2.querySelectorAll(`.${prefix}-picker-item`).length).toBe(2);
+
+      const fn = vi.fn(() => multiColumns);
+      const { container: container3 } = render(<Picker columns={fn} />);
+      expect(fn).toHaveBeenCalled();
+      expect(container3.querySelectorAll(`.${prefix}-picker-item`).length).toBe(2);
     });
 
-    it('columns[PickerColumn/array<PickerColumn>/function] as function', () => {
+    it('columns[function] as function', () => {
       const fn = vi.fn(() => multiColumns);
       const { container } = render(<Picker columns={fn} />);
       expect(fn).toHaveBeenCalled();
@@ -88,59 +93,82 @@ describe('Picker', () => {
       expect(container.querySelector(`${name}__title`)?.textContent).toBe('选择城市');
     });
 
-    it('cancelBtn[boolean/string] / confirmBtn default(true) shows default text', () => {
+    it('cancelBtn[boolean] - default(true) shows default text', () => {
       const { container } = render(<Picker columns={cityOptions} />);
       expect(container.querySelector(`${name}__cancel`)?.textContent).toBeTruthy();
+    });
+
+    it('confirmBtn[boolean] - default(true) shows default text', () => {
+      const { container } = render(<Picker columns={cityOptions} />);
       expect(container.querySelector(`${name}__confirm`)?.textContent).toBeTruthy();
     });
 
-    it('cancelBtn[boolean/string] / confirmBtn custom string', () => {
-      const { container, getByText } = render(<Picker columns={cityOptions} cancelBtn="放弃" confirmBtn="OK" />);
+    it('cancelBtn[string] - custom string', () => {
+      const { container, getByText } = render(<Picker columns={cityOptions} cancelBtn="放弃" />);
       expect(getByText('放弃')).toBeInTheDocument();
-      expect(getByText('OK')).toBeInTheDocument();
       expect(container.querySelector(`${name}__cancel`)?.textContent).toBe('放弃');
+    });
+
+    it('confirmBtn[string] - custom string', () => {
+      const { container, getByText } = render(<Picker columns={cityOptions} confirmBtn="OK" />);
+      expect(getByText('OK')).toBeInTheDocument();
       expect(container.querySelector(`${name}__confirm`)?.textContent).toBe('OK');
     });
 
-    it('cancelBtn[boolean/string] / confirmBtn = false uses default text (boolean branch)', () => {
-      const { container } = render(<Picker columns={cityOptions} cancelBtn={false} confirmBtn={false} />);
+    it('cancelBtn[false] - uses default text (boolean branch)', () => {
+      const { container } = render(<Picker columns={cityOptions} cancelBtn={false} />);
       // boolean 分支会回退到默认 locale 文本
       expect(container.querySelector(`${name}__cancel`)?.textContent).toBeTruthy();
+    });
+
+    it('confirmBtn[false] - uses default text (boolean branch)', () => {
+      const { container } = render(<Picker columns={cityOptions} confirmBtn={false} />);
+      // boolean 分支会回退到默认 locale 文本
       expect(container.querySelector(`${name}__confirm`)?.textContent).toBeTruthy();
     });
 
-    it('cancelBtn[boolean/string] / confirmBtn falsy non-boolean (empty string / null) hides buttons', () => {
+    it('cancelBtn[string] - falsy non-boolean (empty string / null) hides button', () => {
       // 空字符串：isString=true 但模板字面量为空 -> 按钮不渲染
-      const { container } = render(<Picker columns={cityOptions} cancelBtn={'' as any} confirmBtn={'' as any} />);
+      const { container } = render(<Picker columns={cityOptions} cancelBtn={'' as any} />);
       expect(container.querySelector(`${name}__cancel`)).toBeNull();
+
+      // null：getDefaultText 返回 undefined -> 按钮不渲染
+      const { container: container2 } = render(<Picker columns={cityOptions} cancelBtn={null as any} />);
+      expect(container2.querySelector(`${name}__cancel`)).toBeNull();
+    });
+
+    it('confirmBtn[string] - falsy non-boolean (empty string / null) hides button', () => {
+      // 空字符串：isString=true 但模板字面量为空 -> 按钮不渲染
+      const { container } = render(<Picker columns={cityOptions} confirmBtn={'' as any} />);
       expect(container.querySelector(`${name}__confirm`)).toBeNull();
 
       // null：getDefaultText 返回 undefined -> 按钮不渲染
-      const { container: container2 } = render(
-        <Picker columns={cityOptions} cancelBtn={null as any} confirmBtn={null as any} />,
-      );
-      expect(container2.querySelector(`${name}__cancel`)).toBeNull();
+      const { container: container2 } = render(<Picker columns={cityOptions} confirmBtn={null as any} />);
       expect(container2.querySelector(`${name}__confirm`)).toBeNull();
     });
 
-    it('header[TElement] / footer slots', () => {
+    it('header[TElement]', () => {
       const { getByTestId } = render(
-        <Picker
-          columns={cityOptions}
-          header={<div data-testid="custom-header">H</div>}
-          footer={<div data-testid="custom-footer">F</div>}
-        />,
+        <Picker columns={cityOptions} header={<div data-testid="custom-header">H</div>} />,
       );
       expect(getByTestId('custom-header')).toBeInTheDocument();
+    });
+
+    it('footer[TElement]', () => {
+      const { getByTestId } = render(
+        <Picker columns={cityOptions} footer={<div data-testid="custom-footer">F</div>} />,
+      );
       expect(getByTestId('custom-footer')).toBeInTheDocument();
     });
 
-    it('value[array<PickerValue>](controlled) / defaultValue(uncontrolled)', () => {
+    it('value[array<PickerValue>] (controlled)', () => {
       const { container } = render(<Picker columns={cityOptions} value={['gz']} />);
       expect(container.querySelectorAll(`.${prefix}-picker-item__item`).length).toBe(cityOptions.length);
+    });
 
-      const { container: container2 } = render(<Picker columns={cityOptions} defaultValue={['sz']} />);
-      expect(container2.querySelectorAll(`.${prefix}-picker-item__item`).length).toBe(cityOptions.length);
+    it('defaultValue[array<PickerValue>] (uncontrolled)', () => {
+      const { container } = render(<Picker columns={cityOptions} defaultValue={['sz']} />);
+      expect(container.querySelectorAll(`.${prefix}-picker-item__item`).length).toBe(cityOptions.length);
     });
 
     it('renderLabel[function] custom label', () => {

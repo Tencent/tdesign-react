@@ -88,6 +88,14 @@ describe('Input', () => {
         });
         // 应该只保留前10个中文字符
         expect(inputElement).toHaveValue('一二三四五六七八九十');
+
+        // string 形式 maxlength
+        const { container: stringContainer } = render(<Input maxlength="5" />);
+        const stringInput = stringContainer.querySelector('input');
+        act(() => {
+          fireEvent.input(stringInput, { target: { value: '123456' } });
+        });
+        expect(stringInput).toHaveValue('12345');
       });
 
       it('autofocus[boolean]', () => {

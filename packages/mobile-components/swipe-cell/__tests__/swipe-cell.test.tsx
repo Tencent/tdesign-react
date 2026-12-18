@@ -83,7 +83,7 @@ describe('SwipeCell', () => {
       expect(getByText('动态内容')).toBeInTheDocument();
     });
 
-    it('left[array<SwipeActionItem>/TNode] and opened[boolean/array<boolean>] - renders actions as TNode', () => {
+    it('left[TNode] and opened[boolean] - renders actions as TNode', () => {
       const actions = () => <div>自定义操作</div>;
       const { getByText } = render(<SwipeCell left={actions} opened />);
       expect(getByText('自定义操作')).toBeInTheDocument();
@@ -100,31 +100,37 @@ describe('SwipeCell', () => {
       expect(getByText('图标')).toBeInTheDocument();
     });
 
-    it('opened[boolean/array<boolean>] - supports opened as array [true, false]', () => {
+    it('opened[array<boolean>] - supports opened as array [true, false]', () => {
       const { getByText } = render(
         <SwipeCell left={leftActions} right={rightActions} content={<div>内容</div>} opened={[true, false]} />,
       );
       expect(getByText('左1')).toBeInTheDocument();
     });
 
-    it('opened[boolean/array<boolean>] - supports opened as array [false, true]', () => {
+    it('opened[array<boolean>] - supports opened as array [false, true]', () => {
       const { getByText } = render(
         <SwipeCell left={leftActions} right={rightActions} content={<div>内容</div>} opened={[false, true]} />,
       );
       expect(getByText('右1')).toBeInTheDocument();
     });
 
-    it('opened[boolean/array<boolean>] and right[array<SwipeActionItem>/TNode] - supports opened as boolean true with right', () => {
+    it('opened[boolean] and right[array<SwipeActionItem>/TNode] - supports opened as boolean true with right', () => {
       const { getByText } = render(<SwipeCell right={rightActions} content={<div>内容</div>} opened={true} />);
       expect(getByText('右1')).toBeInTheDocument();
+
+      // TNode 形式
+      const { getByText: getNodeText } = render(
+        <SwipeCell right={() => <div>自定义右侧</div>} content={<div>内容</div>} opened={true} />,
+      );
+      expect(getNodeText('自定义右侧')).toBeInTheDocument();
     });
 
-    it('opened[boolean/array<boolean>] and left[array<SwipeActionItem>/TNode] - supports opened as boolean true with left', () => {
+    it('opened[boolean] and left[array<SwipeActionItem>] - supports opened as boolean true with left', () => {
       const { getByText } = render(<SwipeCell left={leftActions} content={<div>内容</div>} opened={true} />);
       expect(getByText('左1')).toBeInTheDocument();
     });
 
-    it('opened[boolean/array<boolean>]=true with both sides prefers right', async () => {
+    it('opened[boolean] - true with both sides prefers right', async () => {
       vi.useFakeTimers();
       const onChange = vi.fn();
       const { container } = render(
@@ -151,7 +157,7 @@ describe('SwipeCell', () => {
       expect(container.querySelector('.t-swipe-cell')).toBeTruthy();
     });
 
-    it('opened[boolean/array<boolean>]=true with no actions does not move (close branch)', async () => {
+    it('opened[boolean] - true with no actions does not move (close branch)', async () => {
       vi.useFakeTimers();
       const { container } = render(<SwipeCell content={<div>内容</div>} opened />);
       // wait beyond 100ms expand timeout; since no left/right, it should close to 0
@@ -163,7 +169,7 @@ describe('SwipeCell', () => {
       vi.useRealTimers();
     });
 
-    it('sure[string/TNode] and content[TNode] - renders sure content when curSure has content', () => {
+    it('sure[string] and content[TNode] - renders sure content when curSure has content', () => {
       // 为了测试 renderSureContent，需要模拟 curSure 状态
       // 但由于是内部状态，难以直接测试，间接通过 sure 功能测试
       const sureText = '确认删除？';
@@ -173,7 +179,7 @@ describe('SwipeCell', () => {
       expect(getByText(sureText)).toBeInTheDocument();
     });
 
-    it('sure[string/TNode] - handles action with sure as TNode', () => {
+    it('sure[TNode] - handles action with sure as TNode', () => {
       const sureNode = <div>确认节点</div>;
       const action = { text: '删除', sure: sureNode };
       const { getByText } = render(<SwipeCell right={[action]} content={<div>内容</div>} opened />);
@@ -181,7 +187,7 @@ describe('SwipeCell', () => {
       expect(getByText('确认节点')).toBeInTheDocument();
     });
 
-    it('opened[boolean/array<boolean>] - handles invalid opened value in useLayoutEffect', async () => {
+    it('opened[array<boolean>] - handles invalid opened value in useLayoutEffect', async () => {
       // Test with empty array which should trigger close()
       const { container } = render(<SwipeCell left={leftActions} content={<div>内容</div>} opened={[]} />);
       await act(async () => {
@@ -193,7 +199,7 @@ describe('SwipeCell', () => {
       expect(container.querySelector('.t-swipe-cell')).toBeTruthy();
     });
 
-    it('opened[boolean/array<boolean>] - handles opened as empty array', async () => {
+    it('opened[array<boolean>] - handles opened as empty array', async () => {
       const { container } = render(
         <SwipeCell left={leftActions} right={rightActions} content={<div>内容</div>} opened={[]} />,
       );
@@ -206,7 +212,7 @@ describe('SwipeCell', () => {
       expect(container.querySelector('.t-swipe-cell')).toBeTruthy();
     });
 
-    it('opened[boolean/array<boolean>] - handles opened as false', async () => {
+    it('opened[false] - handles opened as false', async () => {
       const { container } = render(
         <SwipeCell left={leftActions} right={rightActions} content={<div>内容</div>} opened={false} />,
       );
@@ -219,8 +225,12 @@ describe('SwipeCell', () => {
       expect(container.querySelector('.t-swipe-cell')).toBeTruthy();
     });
 
-    it('sure[string/TNode] and content[TNode] - renders without sure content when curSure is empty', () => {
-      const { container } = render(<SwipeCell right={rightActions} content={<div>内容</div>} opened />);
+    it('sure[string] and content[TNode] - renders without sure content when curSure is empty', () => {
+      const actionWithEmptySure = { text: '删除', sure: '' };
+      const { container, getByText } = render(
+        <SwipeCell right={[actionWithEmptySure]} content={<div>内容</div>} opened />,
+      );
+      fireEvent.click(getByText('删除'));
       // renderSureContent should return null when curSure.content is empty
       const sureElements = container.querySelectorAll('[style*="position: absolute"]');
       expect(sureElements.length).toBe(0);

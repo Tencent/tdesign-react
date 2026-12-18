@@ -44,13 +44,26 @@ describe('DropdownMenu', () => {
     });
 
     it('optionsColumns[string/number]', () => {
-      const { getByText } = render(
+      const { getByText, container } = render(
         <DropdownMenu>
           <DropdownItem label="双列" multiple optionsColumns={2} options={productOptions} />
         </DropdownMenu>,
       );
       fireEvent.click(getByText('双列'));
       expect(getByText('全部产品')).toBeTruthy();
+      expect(container.querySelector('.t-dropdown-item__checkbox-group').getAttribute('style')).toContain(
+        'grid-template-columns: repeat(2, 1fr)',
+      );
+
+      const { getByText: getByTextStr, container: stringContainer } = render(
+        <DropdownMenu>
+          <DropdownItem label="三列" multiple optionsColumns="3" options={productOptions} />
+        </DropdownMenu>,
+      );
+      fireEvent.click(getByTextStr('三列'));
+      expect(stringContainer.querySelector('.t-dropdown-item__checkbox-group').getAttribute('style')).toContain(
+        'grid-template-columns: repeat(3, 1fr)',
+      );
     });
 
     it('footer[TElement]', () => {

@@ -36,7 +36,7 @@ describe('RateIcon', () => {
       expect(container.querySelector('.t-rate__icon-left')).toBeInTheDocument();
     });
 
-    it('color[string/array<string>]', () => {
+    it('color[string]', () => {
       const { container } = render(
         <RateIcon size={24} icon={[]} color="#ff0000" isCurrent={false} isSelected={true} isHalf={false} />,
       );
@@ -68,7 +68,7 @@ describe('RateIcon', () => {
       expect(container.querySelector('.t-rate__icon')).toBeInTheDocument();
     });
 
-    it('color[string/array<string>] with array', () => {
+    it('color[array<string>]', () => {
       const { container } = render(
         <RateIcon
           size={24}
@@ -108,7 +108,7 @@ describe('RateIcon', () => {
       expect(leftIcon).toHaveClass('t-rate__icon-left--unselected');
     });
 
-    it('color[string/array<string>] - should handle undefined color values', () => {
+    it('color[undefined] - should handle undefined color values', () => {
       const { container } = render(
         <RateIcon size={24} icon={[]} color={undefined} isCurrent={false} isSelected={true} isHalf={false} />,
       );
@@ -116,7 +116,7 @@ describe('RateIcon', () => {
       expect(icon).toBeInTheDocument();
     });
 
-    it('color[string/array<string>] - should handle empty color array', () => {
+    it('color[array<string>] - should handle empty color array', () => {
       const { container } = render(
         <RateIcon size={24} icon={[]} color={[]} isCurrent={false} isSelected={true} isHalf={false} />,
       );
@@ -124,7 +124,7 @@ describe('RateIcon', () => {
       expect(icon).toBeInTheDocument();
     });
 
-    it('color[string/array<string>] - should handle single color in array', () => {
+    it('color[array<string>] - should handle single color in array', () => {
       const { container } = render(
         <RateIcon size={24} icon={[]} color={['#ff0000']} isCurrent={false} isSelected={true} isHalf={false} />,
       );

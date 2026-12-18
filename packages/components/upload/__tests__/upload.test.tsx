@@ -362,7 +362,7 @@ describe('Upload', () => {
       ]);
     });
 
-    it('data[object/function]', async () => {
+    it('data[object]', async () => {
       const onFailFn = vi.fn();
       const { container } = render(
         <Upload
@@ -1045,7 +1045,7 @@ describe('Upload', () => {
       expect(fn.mock.calls[0][0].files).toEqual([]);
     });
 
-    it('dragContent[TNode/TNode]', () => {
+    it('dragContent[TNode/function]', () => {
       const { container } = render(
         <Upload
           dragContent={<span className="custom-node">TNode</span>}
@@ -1055,6 +1055,16 @@ describe('Upload', () => {
         ></Upload>,
       );
       expect(container.querySelector('.custom-node')).toBeTruthy();
+
+      const { container: fnContainer } = render(
+        <Upload
+          dragContent={() => <span className="custom-node-fn">Function TNode</span>}
+          theme="custom"
+          draggable={true}
+          action="https://tdesign.test.com/upload/file_success"
+        ></Upload>,
+      );
+      expect(fnContainer.querySelector('.custom-node-fn')).toBeTruthy();
     });
 
     it('fileListDisplay[TNode]', () => {
@@ -1228,6 +1238,29 @@ describe('Upload', () => {
       expect(withFilesFn).toHaveBeenCalled();
       expect(withFilesFn.mock.calls[0][0].dragActive).toBe(false);
       expect(withFilesFn.mock.calls[0][0].files).toEqual(progressFiles);
+    });
+
+    it('data[function]', async () => {
+      const onFailFn = vi.fn();
+      const { container } = render(
+        <Upload
+          data={(uploadFiles) => ({
+            file_name: uploadFiles[0].name,
+            count: uploadFiles.length,
+          })}
+          action="https://tdesign.test.com/upload/fail/status_error"
+          onFail={onFailFn}
+        ></Upload>,
+      );
+      const fileList = simulateFileChange(container.querySelector('input'));
+      await mockDelay();
+      expect(onFailFn).toHaveBeenCalled();
+      expect(onFailFn.mock.calls[0][0].XMLHttpRequest.upload.requestParams).toEqual({
+        file_name: fileList[0].name,
+        count: 1,
+        file: fileList[0],
+        length: 1,
+      });
     });
   });
 

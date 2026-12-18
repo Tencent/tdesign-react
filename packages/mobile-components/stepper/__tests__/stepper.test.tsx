@@ -85,12 +85,20 @@ describe('stepper', () => {
       const { container } = render(<Stepper value={10}></Stepper>);
       const $stepperItem = container.querySelector(`${baseClass}__input`) as HTMLElement;
       expect($stepperItem.getAttribute('value')).toBe('10');
+
+      const { container: stringContainer } = render(<Stepper value="12"></Stepper>);
+      const $stringItem = stringContainer.querySelector(`${baseClass}__input`) as HTMLElement;
+      expect($stringItem.getAttribute('value')).toBe('12');
     });
 
     it('defaultValue[string/number]', () => {
       const { container } = render(<Stepper defaultValue={10}></Stepper>);
       const $stepperItem = container.querySelector(`${baseClass}__input`) as HTMLElement;
       expect($stepperItem.getAttribute('value')).toBe('10');
+
+      const { container: stringContainer } = render(<Stepper defaultValue="12"></Stepper>);
+      const $stringItem = stringContainer.querySelector(`${baseClass}__input`) as HTMLElement;
+      expect($stringItem.getAttribute('value')).toBe('12');
     });
   });
 

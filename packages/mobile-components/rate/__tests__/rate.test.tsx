@@ -50,13 +50,13 @@ describe('Rate', () => {
       });
     });
 
-    it('color[string/array<string>]', () => {
+    it('color[string]', () => {
       const { container } = render(<Rate color="#ff0000" />);
       const icons = container.querySelectorAll('.t-rate__icon');
       expect(icons[0]).toHaveStyle('--td-rate-selected-color: #ff0000');
     });
 
-    it('color[string/array<string>] with array', () => {
+    it('color[array<string>]', () => {
       const { container } = render(<Rate color={['#ff0000', '#000000']} />);
       const icons = container.querySelectorAll('.t-rate__icon');
       expect(icons[0]).toHaveStyle('--td-rate-selected-color: #ff0000');
@@ -67,6 +67,10 @@ describe('Rate', () => {
       const { container } = render(<Rate gap={16} />);
       const wrapper = container.querySelector('.t-rate__wrapper');
       expect(wrapper).toHaveStyle('gap: 16px');
+
+      const { container: stringContainer } = render(<Rate gap="8" />);
+      const stringWrapper = stringContainer.querySelector('.t-rate__wrapper');
+      expect(stringWrapper).toHaveStyle('gap: 8px');
     });
 
     it('icon[array<TNode | Function>] with custom elements', () => {

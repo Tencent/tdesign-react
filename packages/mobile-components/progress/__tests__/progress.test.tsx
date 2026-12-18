@@ -102,7 +102,7 @@ describe('Progress', () => {
       expect(container.querySelector(`.t-progress__circle-outer`).getAttribute('stroke')).toEqual(trackColor);
     });
 
-    it('strokeWidth[string/number] && theme && status && label', async () => {
+    it('strokeWidth[string/number] and theme[line/plump/circle] and status[active/success/warning/error] and label[boolean/function/string]', async () => {
       // 场景设置
       const progressList: any[] = [
         {

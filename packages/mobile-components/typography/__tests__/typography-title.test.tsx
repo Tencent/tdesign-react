@@ -44,6 +44,9 @@ describe('TypographyTitle', () => {
     it('ellipsis[boolean/TypographyEllipsis] with content prop', () => {
       const { container } = render(<TypographyTitle ellipsis content={longText} />);
       expect(container.querySelector('h1')?.textContent).toBe(longText);
+
+      const { container: objectContainer } = render(<TypographyTitle ellipsis={{ row: 1 }} content={longText} />);
+      expect(objectContainer.querySelector('h1')?.textContent).toBe(longText);
     });
 
     it('ellipsis[object] with expandable and collapsible', () => {

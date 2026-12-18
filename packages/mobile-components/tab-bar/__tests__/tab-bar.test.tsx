@@ -90,6 +90,35 @@ describe('TabBar', () => {
       const activeItem = container.querySelector(`.${prefixClass}-item__content--checked`);
       expect(activeItem).toBeTruthy();
       expect(activeItem).toHaveTextContent(list[0].label);
+
+      // string value
+      const stringList = [
+        { value: 'home', label: '首页' },
+        { value: 'app', label: '应用' },
+      ];
+      rerender(
+        <TabBar value="app">
+          {stringList.map((item) => (
+            <TabBarItem key={item.value} value={item.value}>
+              {item.label}
+            </TabBarItem>
+          ))}
+        </TabBar>,
+      );
+      expect(container.querySelector(`.${prefixClass}-item__content--checked`)).toHaveTextContent('应用');
+
+      // array value（subTabBar）
+      rerender(
+        <TabBar value={[1, 'sub-a']}>
+          <TabBarItem value={1} label="首页" subTabBar={[{ value: 'sub-a', label: '子项' }]}>
+            首页
+          </TabBarItem>
+          <TabBarItem value={2} label="应用">
+            应用
+          </TabBarItem>
+        </TabBar>,
+      );
+      expect(container.querySelector(`.${prefixClass}-item__content--checked`)).toHaveTextContent('首页');
     });
 
     it('defaultValue[string/number/array<string | number>]', async () => {
@@ -98,6 +127,35 @@ describe('TabBar', () => {
       const activeItem = container.querySelector(`.${prefixClass}-item__content--checked`);
       expect(activeItem).toBeTruthy();
       expect(activeItem).toHaveTextContent(list[0].label);
+
+      // string defaultValue
+      const stringList = [
+        { value: 'home', label: '首页' },
+        { value: 'app', label: '应用' },
+      ];
+      const { container: stringContainer } = render(
+        <TabBar defaultValue="app">
+          {stringList.map((item) => (
+            <TabBarItem key={item.value} value={item.value}>
+              {item.label}
+            </TabBarItem>
+          ))}
+        </TabBar>,
+      );
+      expect(stringContainer.querySelector(`.${prefixClass}-item__content--checked`)).toHaveTextContent('应用');
+
+      // array defaultValue（subTabBar）
+      const { container: arrayContainer } = render(
+        <TabBar defaultValue={[1, 'sub-a']}>
+          <TabBarItem value={1} label="首页" subTabBar={[{ value: 'sub-a', label: '子项' }]}>
+            首页
+          </TabBarItem>
+          <TabBarItem value={2} label="应用">
+            应用
+          </TabBarItem>
+        </TabBar>,
+      );
+      expect(arrayContainer.querySelector(`.${prefixClass}-item__content--checked`)).toHaveTextContent('首页');
     });
   });
 

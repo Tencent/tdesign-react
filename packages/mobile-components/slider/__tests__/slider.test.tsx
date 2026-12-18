@@ -70,7 +70,7 @@ describe('Slider', () => {
       expect(sliders3.length).toBe(2);
     });
 
-    it('marks[array<number>/SliderMarks]', () => {
+    it('marks[SliderMarks]', () => {
       const marks1 = { 0: '0°C', 50: '50°C', 100: '100°C' };
       const marks2 = { 10: (val) => `${val}%` };
       const { container: container1 } = render(<Slider marks={marks1} theme="capsule" />);
@@ -81,7 +81,7 @@ describe('Slider', () => {
       expect(scaleItems2.length).toBe(1);
       expect(screen.getByText('0°C')).toBeInTheDocument();
     });
-    it('marks[array<number>/SliderMarks] array', () => {
+    it('marks[array<number>]', () => {
       const testMarks = [10, 20, 30];
       const { container } = render(<Slider marks={testMarks} range value={[10, 20]} />);
       const scaleItems = container.querySelectorAll(`${name}__scale-item`);

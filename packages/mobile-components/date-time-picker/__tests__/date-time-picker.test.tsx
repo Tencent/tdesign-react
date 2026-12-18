@@ -122,11 +122,17 @@ describe('DateTimePicker', () => {
     it('start[string/number]', () => {
       const { container } = render(<DateTimePicker start="2023-01-01" />);
       expect(container.querySelector('.t-picker')).toBeInTheDocument();
+
+      const { container: numberContainer } = render(<DateTimePicker start={new Date(2023, 0, 1).getTime()} />);
+      expect(numberContainer.querySelector('.t-picker')).toBeInTheDocument();
     });
 
     it('end[string/number]', () => {
       const { container } = render(<DateTimePicker end="2023-12-31" />);
       expect(container.querySelector('.t-picker')).toBeInTheDocument();
+
+      const { container: numberContainer } = render(<DateTimePicker end={new Date(2023, 11, 31).getTime()} />);
+      expect(numberContainer.querySelector('.t-picker')).toBeInTheDocument();
     });
 
     it('showWeek[boolean]', () => {

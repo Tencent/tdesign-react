@@ -123,8 +123,25 @@ describe('Cascader', () => {
     });
 
     it('value[string/number]', async () => {
-      await render(<Cascader options={data.areaList} visible={true} value="110114" />);
+      const { unmount } = await render(<Cascader options={data.areaList} visible={true} value="110114" />);
       expect(document.querySelector(`${name}__step-label--active`).innerHTML).toBe('昌平区');
+      unmount();
+
+      const numericOptions = [
+        {
+          label: '广东省',
+          value: 440000,
+          children: [
+            {
+              label: '广州市',
+              value: 440100,
+              children: [{ label: '天河区', value: 440106 }],
+            },
+          ],
+        },
+      ];
+      await render(<Cascader options={numericOptions} visible={true} value={440106} />);
+      expect(document.querySelector(`${name}__step-label--active`).innerHTML).toBe('天河区');
     });
 
     it('placeholder[string]', async () => {

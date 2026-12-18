@@ -96,6 +96,13 @@ describe('ColorPicker', () => {
       testFormat('123', 'RGB');
       testFormat('HEX', 'HEX');
       testFormat('HEX8', 'HEX8');
+      testFormat('RGBA', 'RGBA');
+      testFormat('HSL', 'HSL');
+      testFormat('HSLA', 'HSLA');
+      testFormat('HSV', 'HSV');
+      testFormat('HSVA', 'HSVA');
+      testFormat('CMYK', 'CMYK');
+      testFormat('CSS', 'CSS');
     });
   });
 

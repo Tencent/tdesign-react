@@ -69,6 +69,13 @@ describe('Switch', () => {
       const labelTNode = <div>自定义</div>;
       const { container: container3 } = render(<Switch label={labelTNode} value={true} />);
       expect(container3.querySelector('.t-switch').textContent).toBe('自定义');
+
+      // array<string | TNode> 混合数组
+      const mixedLabel = [<span key="on">开启</span>, '关闭'];
+      const { container: container4, rerender: rerender4 } = render(<Switch label={mixedLabel} value={true} />);
+      expect(container4.querySelector('.t-switch').textContent).toBe('开启');
+      rerender4(<Switch label={mixedLabel} value={false} />);
+      expect(container4.querySelector('.t-switch').textContent).toBe('关闭');
     });
 
     it('loading[boolean]', () => {

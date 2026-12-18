@@ -98,14 +98,21 @@ describe('Calendar', () => {
       expect(selectedItem).toHaveClass(className);
     });
 
-    it('minDate[number/Date] && maxDate', () => {
+    it('minDate[number/Date] and maxDate[number/Date]', () => {
       const value = new Date(2022, 0, 15);
       const minDate = new Date(2022, 0, 1);
       const maxDate = new Date(2022, 1, 1);
-      render(<Calendar visible value={value} minDate={minDate} maxDate={maxDate} />);
+      const { unmount } = render(<Calendar visible value={value} minDate={minDate} maxDate={maxDate} />);
       const months = document.querySelectorAll(`${name}__month`);
       expect(months[0].textContent.replace(/\s+/g, '')).toBe('2022年1月');
       expect(months[months.length - 1].textContent.replace(/\s+/g, '')).toBe('2022年2月');
+      unmount();
+
+      // number 时间戳
+      render(<Calendar visible value={value.getTime()} minDate={minDate.getTime()} maxDate={maxDate.getTime()} />);
+      const numberMonths = document.querySelectorAll(`${name}__month`);
+      expect(numberMonths[0].textContent.replace(/\s+/g, '')).toBe('2022年1月');
+      expect(numberMonths[numberMonths.length - 1].textContent.replace(/\s+/g, '')).toBe('2022年2月');
     });
 
     it('readonly[boolean]', () => {

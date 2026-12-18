@@ -102,7 +102,7 @@ describe('TabBarItem', () => {
     });
 
     // tabBarItem 无value属性时,通过一个递增的 defaultIndex 生成一个临时的当前组件唯一值
-    it('value[string/number/array<string | number>]', async () => {
+    it('value[undefined] - falls back to auto-increment defaultIndex', async () => {
       const { container } = render(
         <TabBar value={1}>
           {list.map((item) => (
@@ -114,6 +114,29 @@ describe('TabBarItem', () => {
       const activeItem = container.querySelector(`.${prefixClass}__content--checked`);
       expect(activeItem).toBeTruthy();
       expect(activeItem).toHaveTextContent(list[1].label);
+    });
+
+    it('value[string/number]', async () => {
+      // string value
+      const { container: stringContainer } = render(
+        <TabBar value="app">
+          {list.map((item, index) => (
+            <TabBarItem key={item.value} value={index === 1 ? 'app' : `other-${index}`}>
+              {item.label}
+            </TabBarItem>
+          ))}
+        </TabBar>,
+      );
+      expect(stringContainer.querySelector(`.${prefixClass}__content--checked`)).toHaveTextContent('应用');
+
+      // number value
+      const { container: numberContainer } = render(
+        <TabBar value={2}>
+          <TabBarItem value={1}>首页</TabBarItem>
+          <TabBarItem value={2}>应用</TabBarItem>
+        </TabBar>,
+      );
+      expect(numberContainer.querySelector(`.${prefixClass}__content--checked`)).toHaveTextContent('应用');
     });
 
     it('subTabBar[array<SubTabBarItem>]', async () => {

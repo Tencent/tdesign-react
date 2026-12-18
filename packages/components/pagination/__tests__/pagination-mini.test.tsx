@@ -34,7 +34,7 @@ describe('PaginationMini', () => {
     });
 
     it('tips[boolean/JumperTipsConfig]', () => {
-      const { container } = render(<PaginationMini tips />);
+      const { container, rerender } = render(<PaginationMini tips />);
       const prev = container.querySelector('.t-pagination-mini__prev');
       const current = container.querySelector('.t-pagination-mini__current');
       const next = container.querySelector('.t-pagination-mini__next');
@@ -42,6 +42,11 @@ describe('PaginationMini', () => {
       expect(prev.getAttribute('title')).toBe('上一页');
       expect(current.getAttribute('title')).toBe('当前');
       expect(next.getAttribute('title')).toBe('下一页');
+
+      rerender(<PaginationMini tips={{ prev: 'previous', current: 'now', next: 'next' }} />);
+      expect(prev.getAttribute('title')).toBe('previous');
+      expect(current.getAttribute('title')).toBe('now');
+      expect(next.getAttribute('title')).toBe('next');
     });
 
     it('size[small]', () => {

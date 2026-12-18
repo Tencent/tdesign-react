@@ -112,6 +112,17 @@ describe("Form 组件测试", () => {
         expect(
           container.querySelector(".t-form__label label").textContent,
         ).toBe("");
+
+        const { container: stringContainer } = render(
+          <Form>
+            <FormItem label="名称" name="name" labelWidth="0">
+              <Input />
+            </FormItem>
+          </Form>,
+        );
+        expect(
+          stringContainer.querySelector(".t-form__label label").textContent,
+        ).toBe("");
       });
 
       it("label[TNode] 支持函数类型", () => {
