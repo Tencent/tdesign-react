@@ -12,12 +12,12 @@ colon | Boolean | false | \- | N
 disabled | Boolean | undefined | \- | N
 errorMessage | Object | - | Typescript: `FormErrorMessage` | N
 form | Object | - | Typescript: `FormInstanceFunctions` | N
-formControlledComponents | Array | - | Typescript: `Array<string>` | N
 id | String | undefined |  native id attribute of the form，which supports being used in conjunction with non-form buttons through the form attribute to trigger form events | N
 initialData | Object | - | \- | N
 labelAlign | String | right | options: left/right/top | N
 labelWidth | String / Number | '100px' | \- | N
 layout | String | vertical | options: vertical/inline | N
+name | String | - | Form name for FormProvider coordination | N
 preventSubmitDefault | Boolean | true | \- | N
 readOnly | Boolean | undefined | \- | N
 requiredMark | Boolean | true | \- | N
@@ -27,7 +27,6 @@ rules | Object | - | Typescript: `FormRules<FormData>` `type FormRules<T extends
 scrollToFirstError | String | - | options: ''/smooth/auto | N
 showErrorMessage | Boolean | true | \- | N
 statusIcon | TNode | undefined | Typescript: `boolean \| TNode<TdFormItemProps>`。[see more ts definition](https://github.com/Tencent/tdesign-react/blob/develop/packages/components/common.ts) | N
-submitWithWarningMessage | Boolean | false | \- | N
 supportNumberKey | Boolean | true | support using numbers as form key values or not. Form supports numbers as key values since 1.9.3, set supportNumberKey as false If you still need to retain numbers as array subscripts | N
 onReset | Function |  | Typescript: `(context: { e?: FormResetEvent }) => void`<br/> | N
 onSubmit | Function |  | Typescript: `(context: SubmitContext<FormData>) => void`<br/>[see more ts definition](https://github.com/Tencent/tdesign-react/blob/develop/packages/components/form/type.ts)。<br/>`interface SubmitContext<T extends Data = Data> { e?: FormSubmitEvent; validateResult: FormValidateResult<T>; firstError?: string; fields?: any }`<br/><br/>`type FormValidateResult<T> = boolean \| ValidateResultObj<T>`<br/><br/>`type ValidateResultObj<T> = { [key in keyof T]: boolean \| ValidateResultList }`<br/><br/>`type ValidateResultList = Array<AllValidateResult>`<br/><br/>`type AllValidateResult = CustomValidateObj \| ValidateResultType`<br/><br/>`interface ValidateResultType extends FormRule { result: boolean }`<br/><br/>`type ValidateResult<T> = { [key in keyof T]: boolean \| ErrorList }`<br/><br/>`type ErrorList = Array<FormRule>`<br/> | N
@@ -87,6 +86,12 @@ children | Function | - | Typescript：`(fields: FormListField[], operation: For
 initialData | Array | - | Typescript：`Array<any>` | N
 name | String / Number / Array | - | Typescript：`NamePath` | N
 rules | Object / Array | - | Typescript：`{ [field in keyof FormData]: Array<FormRule> } \| Array<FormRule>` | N
+
+### FormProvider Props
+
+name | type | default | description | required
+-- | -- | -- | -- | --
+onFormSubmit | Function |  | Typescript: `(formName: string, values: Record<string, any>, context: { forms: Record<string, FormInstanceFunctions> }) => void`<br/>Triggered when a Form submits and passes validation | N
 
 ### FormRule
 

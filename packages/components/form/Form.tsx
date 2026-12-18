@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useImperativeHandle, useRef } from 'react';
+import React, { useCallback, useContext, useEffect, useImperativeHandle, useRef } from 'react';
 import classNames from 'classnames';
 
 import forwardRefWithStatics from '../_util/forwardRefWithStatics';
@@ -10,6 +10,7 @@ import { formDefaultProps } from './defaultProps';
 import FormContext from './FormContext';
 import FormItem from './FormItem';
 import FormList from './FormList';
+import FormProvider, { FormProviderContext } from './FormProvider';
 import useForm, { HOOK_MARK } from './hooks/useForm';
 import useInstance from './hooks/useInstance';
 import useWatch from './hooks/useWatch';
@@ -44,6 +45,7 @@ const Form = forwardRefWithStatics(
       disabled,
       children,
       id,
+      name,
       onReset,
       onValuesChange = noop,
     } = props;
@@ -60,6 +62,8 @@ const Form = forwardRefWithStatics(
     const floatingFormDataRef = useRef({}); // 储存游离值的 formData
 
     const formInstance = useInstance(props, formRef, formMapRef, floatingFormDataRef, form);
+    const formProvider = useContext(FormProviderContext);
+    const registerForm = formProvider?.registerForm;
 
     const refreshLastFormItem = useCallback(() => {
       const formElement = formRef.current;
@@ -114,6 +118,11 @@ const Form = forwardRefWithStatics(
       },
       [classPrefix, refreshLastFormItem],
     );
+
+    useLayoutEffect(() => {
+      if (!name || !registerForm) return;
+      return registerForm(name, form);
+    }, [name, form, registerForm]);
 
     useLayoutEffect(() => {
       const formElement = formRef.current;
@@ -196,6 +205,7 @@ const Form = forwardRefWithStatics(
         <form
           ref={formRef}
           id={id}
+          name={name}
           style={style}
           className={formClass}
           onSubmit={onSubmitHandler}
@@ -206,7 +216,7 @@ const Form = forwardRefWithStatics(
       </FormContext.Provider>
     );
   },
-  { useForm, useWatch, FormItem, FormList },
+  { useForm, useWatch, FormItem, FormList, Provider: FormProvider },
 );
 
 Form.displayName = 'Form';

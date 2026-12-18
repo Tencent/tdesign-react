@@ -16,7 +16,6 @@ export const formDefaultProps: TdFormProps = {
   resetType: 'empty',
   showErrorMessage: true,
   statusIcon: undefined,
-  submitWithWarningMessage: false,
   supportNumberKey: true,
 };
 

@@ -16,7 +16,6 @@ export const formDefaultProps: TdFormProps = {
   requiredMark: undefined,
   resetType: 'empty',
   showErrorMessage: true,
-  submitWithWarningMessage: false,
 };
 
 export const formItemDefaultProps: TdFormItemProps = {
