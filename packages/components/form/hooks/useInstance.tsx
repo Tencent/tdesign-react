@@ -1,7 +1,10 @@
+import { useContext, useRef } from 'react';
 import { cloneDeep, get, isArray, isEmpty, isFunction, isObject, merge, set } from 'lodash-es';
 import log from '@tdesign/common-js/log/index';
 
 import useConfig from '../../hooks/useConfig';
+import useLayoutEffect from '../../hooks/useLayoutEffect';
+import { FormProviderContext } from '../FormProvider';
 import { calcFieldValue, findFormItem, travelMapFromObject } from '../utils';
 
 import type { FormItemInstance } from '../FormItem';
@@ -49,9 +52,19 @@ export default function useInstance(
   floatingFormDataRef: React.MutableRefObject<Record<any, any>>,
   form: InternalFormInstance,
 ) {
-  const { classPrefix } = useConfig();
+  const { name, scrollToFirstError, preventSubmitDefault = true, onSubmit, onReset } = props;
 
-  const { scrollToFirstError, preventSubmitDefault = true, onSubmit, onReset } = props;
+  const { classPrefix } = useConfig();
+  const formProvider = useContext(FormProviderContext);
+
+  const submissionScopeRef = useRef<object>(null);
+
+  useLayoutEffect(() => {
+    submissionScopeRef.current = {};
+    return () => {
+      submissionScopeRef.current = null;
+    };
+  }, [name, form, formProvider]);
 
   // 获取第一个错误表单
   function getFirstError(r: FormValidateResult<FormData>) {
@@ -72,6 +85,7 @@ export default function useInstance(
 
   // 对外方法 手动提交表单
   function submit(e?: React.FormEvent<HTMLFormElement>) {
+    const submissionScope = submissionScopeRef.current;
     if (preventSubmitDefault) {
       e?.preventDefault?.();
       e?.stopPropagation?.();
@@ -79,7 +93,13 @@ export default function useInstance(
     validate().then((r) => {
       const firstError = getFirstError(r);
       const fields = getFieldsValue(true);
+      // 复用 useForm 实例重新挂载时，不把上一次挂载的异步提交传给 Provider
+      const notifyProvider =
+        r === true && name && submissionScope && submissionScope === submissionScopeRef.current
+          ? formProvider?.createFormSubmitHandler(name, fields, form)
+          : undefined;
       onSubmit?.({ validateResult: r, firstError, e, fields });
+      notifyProvider?.();
     });
   }
 

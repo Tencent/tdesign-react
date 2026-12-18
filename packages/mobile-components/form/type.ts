@@ -85,11 +85,6 @@ export interface TdFormProps<FormData extends Data = Data> {
    */
   showErrorMessage?: boolean;
   /**
-   * 【讨论中】当校验结果只有告警信息时，是否触发 `submit` 提交事件
-   * @default false
-   */
-  submitWithWarningMessage?: boolean;
-  /**
    * 表单重置时触发
    */
   onReset?: (context: { e?: FormResetEvent }) => void;

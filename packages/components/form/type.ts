@@ -4,9 +4,9 @@
  * 该文件为脚本自动生成文件，请勿随意修改。如需修改请联系 PMC
  * */
 
-import { IsEmailOptions } from 'validator/es/lib/isEmail';
-import { IsURLOptions } from 'validator/es/lib/isURL';
-import { TNode, FormResetEvent, FormSubmitEvent } from '../common';
+import type { IsEmailOptions } from 'validator/es/lib/isEmail';
+import type { IsURLOptions } from 'validator/es/lib/isURL';
+import type { TNode, FormResetEvent, FormSubmitEvent } from '../common';
 
 export interface TdFormProps<FormData extends Data = Data> {
   /**
@@ -26,10 +26,6 @@ export interface TdFormProps<FormData extends Data = Data> {
    * 经 `Form.useForm()` 创建的 form 控制实例
    */
   form?: FormInstanceFunctions;
-  /**
-   * 允许表单统一控制禁用状态的自定义组件名称列表。默认会有组件库的全部输入类组件：TInput、TInputNumber、TCascader、TSelect、TOption、TSwitch、TCheckbox、TCheckboxGroup、TRadio、TRadioGroup、TTreeSelect、TDatePicker、TTimePicker、TUpload、TTransfer、TSlider。对于自定义组件，组件内部需要包含可以控制表单禁用状态的变量 `formDisabled`。示例：`['CustomUpload', 'CustomInput']`
-   */
-  formControlledComponents?: Array<string>;
   /**
    * 表单原生的id属性，支持用于配合非表单内的按钮通过form属性来触发表单事件
    */
@@ -53,6 +49,10 @@ export interface TdFormProps<FormData extends Data = Data> {
    * @default vertical
    */
   layout?: 'vertical' | 'inline';
+  /**
+   * FormProvider 联动的表单名称
+   */
+  name?: string;
   /**
    * 是否阻止表单提交默认事件（表单提交默认事件会刷新页面），设置为 `true` 可以避免刷新
    * @default true
@@ -97,11 +97,6 @@ export interface TdFormProps<FormData extends Data = Data> {
    * 校验状态图标，值为 `true` 显示默认图标，默认图标有 成功、失败、警告 等，不同的状态图标不同。`statusIcon` 值为 `false`，不显示图标。`statusIcon` 值类型为渲染函数，则可以自定义右侧状态图标
    */
   statusIcon?: boolean | TNode<TdFormItemProps>;
-  /**
-   * 【讨论中】当校验结果只有告警信息时，是否触发 `submit` 提交事件
-   * @default false
-   */
-  submitWithWarningMessage?: boolean;
   /**
    * 是否支持使用数字作为表单键值，在1.9.3版本后表单组件支持数字作为键值，若仍需要保留数字作为数组下标，请关闭此API
    * @default true
@@ -266,6 +261,17 @@ export interface TdFormListProps {
    * 表单字段校验规则
    */
   rules?: { [field in keyof FormData]: Array<FormRule> } | Array<FormRule>;
+}
+
+export interface TdFormProviderProps {
+  /**
+   * Form 提交且校验通过时触发
+   */
+  onFormSubmit?: (
+    formName: string,
+    values: Record<string, any>,
+    context: { forms: Record<string, FormInstanceFunctions> },
+  ) => void;
 }
 
 export interface FormRule {
