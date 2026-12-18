@@ -20,7 +20,7 @@ describe('AvatarGroup', () => {
       'https://tdesign.gtimg.com/mobile/demos/avatar5.png',
     ];
 
-    it(': max', () => {
+    it('max[number]', () => {
       const testMax = (imageList, target) => {
         const max = 5;
         const { container } = render(
@@ -39,7 +39,7 @@ describe('AvatarGroup', () => {
       testMax(imageList.slice(0, 5), 5);
     });
 
-    it(': collapseAvatar', () => {
+    it('collapseAvatar[TNode]', () => {
       const onCollapsedItemClick = vi.fn();
       const { container } = render(
         <AvatarGroup
@@ -59,7 +59,7 @@ describe('AvatarGroup', () => {
       expect(onCollapsedItemClick).toHaveBeenCalled();
     });
 
-    it(': cascading', () => {
+    it('cascading[CascadingValue]', () => {
       const testCascading = (cascading, target) => {
         const max = 5;
         const { container } = render(
@@ -79,7 +79,7 @@ describe('AvatarGroup', () => {
       testCascading('left-up', '.t-avatar-group-offset-left');
     });
 
-    it(': size', () => {
+    it('size[string]', () => {
       const testSize = (size, target) => {
         const max = 5;
         const { container } = render(
@@ -100,7 +100,7 @@ describe('AvatarGroup', () => {
       testSize('small', '.t-avatar-group-offset-right-small');
     });
 
-    it('applies group shape to children and adds border styles in group', () => {
+    it('shape[ShapeEnum] and children[TNode] - applies group shape to children and adds border styles in group', () => {
       const { container } = render(
         <AvatarGroup shape="round" max={3}>
           <Avatar image={imageList[0]} />
@@ -116,7 +116,7 @@ describe('AvatarGroup', () => {
       });
     });
 
-    it('applies group size to children', () => {
+    it('size[string] and children[TNode] - applies group size to children', () => {
       const { container } = render(
         <AvatarGroup size="large" max={2}>
           <Avatar image={imageList[0]} />
@@ -129,7 +129,7 @@ describe('AvatarGroup', () => {
       expect(avatars.every((el) => el.className.includes('t-avatar--border-large'))).toBe(true);
     });
 
-    it('custom group size falls back to medium class and sets inline styles on children', () => {
+    it('size[string] and children[TNode] - custom group size falls back to medium class and sets inline styles on children', () => {
       const { container } = render(
         <AvatarGroup size="24px" max={2}>
           <Avatar image={imageList[0]} />
@@ -145,7 +145,7 @@ describe('AvatarGroup', () => {
       expect(style).toContain('height: 24px');
     });
 
-    it('renders default collapse with overflow count and triggers click', () => {
+    it('max[number] and onCollapsedItemClick[function] and image[string] - renders default collapse with overflow count and triggers click', () => {
       const onCollapsedItemClick = vi.fn();
       const { container } = render(
         <AvatarGroup max={5} onCollapsedItemClick={onCollapsedItemClick}>
@@ -164,7 +164,7 @@ describe('AvatarGroup', () => {
       expect(onCollapsedItemClick).toHaveBeenCalled();
     });
 
-    it('collapse avatar inherits size from first child when child has its own size', () => {
+    it('size[string] - collapse avatar inherits size from first child when child has its own size', () => {
       const { container } = render(
         <AvatarGroup size="large" max={2}>
           <Avatar size="small" image={imageList[0]} />

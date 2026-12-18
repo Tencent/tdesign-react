@@ -7,7 +7,7 @@ import type { TdButtonProps } from '../type';
 
 describe('Button', () => {
   describe('props', () => {
-    test('block[boolean]', () => {
+    it('block[boolean]', () => {
       const { container: container1 } = render(<Button>Text</Button>);
       expect(container1.querySelector(`.${'t-size-full-width'}`)).toBeFalsy();
 
@@ -20,7 +20,7 @@ describe('Button', () => {
       expect(container3).toMatchSnapshot();
     });
 
-    test('disabled[boolean]', () => {
+    it('disabled[boolean]', () => {
       const { container: container1 } = render(<Button>Text</Button>);
       expect(container1.querySelector(`.${'t-is-disabled'}`)).toBeFalsy();
 
@@ -33,7 +33,7 @@ describe('Button', () => {
       expect(container3).toMatchSnapshot();
     });
 
-    test('ghost[boolean]', () => {
+    it('ghost[boolean]', () => {
       const { container: container1 } = render(<Button>Text</Button>);
       expect(container1.querySelector(`.${'t-button--ghost'}`)).toBeFalsy();
 
@@ -47,13 +47,13 @@ describe('Button', () => {
     });
 
     describe('href', () => {
-      test('href[string]', () => {
+      it('href[string]', () => {
         const { container } = render(<Button href="https://tdesign.tencent.com/">Text</Button>);
         expect((container.firstChild as HTMLElement).getAttribute('href')).toBe('https://tdesign.tencent.com/');
         expect(container).toMatchSnapshot();
       });
 
-      test('href[string] and tag[a] and disabled and loading', () => {
+      it('href[string] and tag[a] and disabled[boolean] and loading[boolean]', () => {
         const cases = [
           { href: 'https://tdesign.tencent.com/', loading: true },
           { href: 'https://tdesign.tencent.com/', disabled: true },
@@ -75,7 +75,7 @@ describe('Button', () => {
         });
       });
 
-      test('tag[button] and disabled', () => {
+      it('tag[button] and disabled[boolean]', () => {
         const { container } = render(
           <Button tag="button" disabled>
             Text
@@ -87,7 +87,7 @@ describe('Button', () => {
       });
     });
 
-    test('loading[boolean]', () => {
+    it('loading[boolean]', () => {
       const { container: container1 } = render(<Button>Text</Button>);
       expect(container1.querySelector(`.${'t-is-loading'}`)).toBeFalsy();
       expect(container1.querySelector('.t-loading')).toBeFalsy();
@@ -110,7 +110,7 @@ describe('Button', () => {
       't-button--shape-circle',
     ];
     (['rectangle', 'square', 'round', 'circle'] as TdButtonProps['shape'][]).forEach((item, index) => {
-      test(`shape[${item}]`, () => {
+      it(`shape[${item}]`, () => {
         const { container } = render(<Button shape={item}>Text</Button>);
         if (typeof shapeClassNameList[index] === 'string') {
           expect(container.firstChild).toHaveClass(shapeClassNameList[index]);
@@ -124,7 +124,7 @@ describe('Button', () => {
 
     const sizeClassNameList: Array<string | Record<string, boolean>> = ['t-size-s', { 't-size-m': false }, 't-size-l'];
     (['small', 'medium', 'large'] as TdButtonProps['size'][]).forEach((item, index) => {
-      test(`size[${item}]`, () => {
+      it(`size[${item}]`, () => {
         const { container } = render(<Button size={item}>Text</Button>);
         if (typeof sizeClassNameList[index] === 'string') {
           expect(container.firstChild).toHaveClass(sizeClassNameList[index]);
@@ -138,7 +138,7 @@ describe('Button', () => {
 
     const tagExpectedDom = ['button', 'a', 'div'];
     (['button', 'a', 'div'] as TdButtonProps['tag'][]).forEach((item, index) => {
-      test(`tag[${item}]`, () => {
+      it(`tag[${item}]`, () => {
         const { container } = render(<Button tag={item}>Text</Button>);
         expect(container.querySelector(tagExpectedDom[index])).toBeTruthy();
         expect(container).toMatchSnapshot();
@@ -146,7 +146,7 @@ describe('Button', () => {
     });
 
     (['default', 'primary', 'danger', 'warning', 'success'] as TdButtonProps['theme'][]).forEach((item) => {
-      test(`theme[${item}]`, () => {
+      it(`theme[${item}]`, () => {
         const { container } = render(<Button theme={item}>Text</Button>);
         expect(container.firstChild).toHaveClass(`t-button--theme-${item}`);
         expect(container).toMatchSnapshot();
@@ -155,21 +155,21 @@ describe('Button', () => {
 
     const attributeValues = ['submit', 'reset', 'button'];
     (['submit', 'reset', 'button'] as TdButtonProps['type'][]).forEach((item, index) => {
-      test(`type[${item}]`, () => {
+      it(`type[${item}]`, () => {
         const { container } = render(<Button type={item}></Button>);
         expect((container.firstChild as HTMLElement).getAttribute('type')).toBe(attributeValues[index]);
       });
     });
 
     (['base', 'outline', 'dashed', 'text'] as TdButtonProps['variant'][]).forEach((item) => {
-      test(`variant[${item}]`, () => {
+      it(`variant[${item}]`, () => {
         const { container } = render(<Button variant={item}>Text</Button>);
         expect(container.firstChild).toHaveClass(`t-button--variant-${item}`);
         expect(container).toMatchSnapshot();
       });
     });
 
-    test('content and children', () => {
+    it('content[TNode] and children[TNode]', () => {
       const node = <span className="custom-node">TNode</span>;
       const contentWrapper = render(<Button content={node} />);
       const childrenWrapper = render(<Button>{node}</Button>);
@@ -180,19 +180,19 @@ describe('Button', () => {
       });
     });
 
-    test('icon[TNode]', () => {
+    it('icon[TNode]', () => {
       const { container } = render(<Button icon={<span className="custom-node">TNode</span>}>Text</Button>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('suffix[TNode]', () => {
+    it('suffix[TNode]', () => {
       const { container } = render(<Button suffix={<span className="custom-node">TNode</span>}>Text</Button>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
     });
   });
 
   describe('events', () => {
-    test('onClick', () => {
+    it('onClick', () => {
       const fn = vi.fn();
       const { container } = render(<Button onClick={fn}></Button>);
       fireEvent.click(container.firstChild);

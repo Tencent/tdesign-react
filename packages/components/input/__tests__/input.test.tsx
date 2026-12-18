@@ -14,7 +14,7 @@ describe('Input', () => {
   describe('props', () => {
     const alignClassNameList = [{ 't-align-left': false }, 't-align-center', 't-align-right'];
     (['left', 'center', 'right'] as TdInputProps['align'][]).forEach((item, index) => {
-      test(`align[${item}]`, () => {
+      it(`align[${item}]`, () => {
         const wrapper = render(<Input align={item}></Input>);
         const container = wrapper.container.querySelector('.t-input');
         if (typeof alignClassNameList[index] === 'string') {
@@ -27,7 +27,7 @@ describe('Input', () => {
       });
     });
 
-    test('allowInputOverMax', () => {
+    it('allowInputOverMax[boolean]', () => {
       const { container } = render(<Input value="Hello" maxlength={5} allowInputOverMax={true}></Input>);
       const inputDom = container.querySelector('input');
       simulateInputChange(inputDom, 'Hello TDesign');
@@ -35,13 +35,13 @@ describe('Input', () => {
       expect(attrDom.value).toBe('Hello');
     });
 
-    test('autocomplete', () => {
+    it('autocomplete[string]', () => {
       const wrapper = render(<Input autocomplete="https://tdesign.tencent.com/"></Input>);
       const container = wrapper.container.querySelector('input');
       expect(container.getAttribute('autocomplete')).toBe('https://tdesign.tencent.com/');
     });
 
-    test('autofocus', () => {
+    it('autofocus[boolean]', () => {
       const { container: falseContainer } = render(<Input autofocus={false}></Input>);
       expect(falseContainer.querySelector('input').getAttribute('autofocus')).toBeNull();
 
@@ -49,7 +49,7 @@ describe('Input', () => {
       expect(trueContainer.querySelector('input').getAttribute('autofocus')).toBeDefined();
     });
 
-    test('clearable', async () => {
+    it('clearable[boolean]', async () => {
       const { container: hoverContainer } = render(<Input value="Default Keyword" clearable={true}></Input>);
       fireEvent.mouseEnter(hoverContainer.querySelector('.t-input'));
       await mockDelay();
@@ -79,7 +79,7 @@ describe('Input', () => {
       expect(passwordContainer.querySelector('.t-input__suffix-clear')).toBeTruthy();
     });
 
-    test('disabled', () => {
+    it('disabled[boolean]', () => {
       // disabled default value is
       const wrapper1 = render(<Input></Input>);
       const container1 = wrapper1.container.querySelector('.t-input');
@@ -95,7 +95,7 @@ describe('Input', () => {
       expect(container3.querySelector(`.${'t-is-disabled'}`)).toBeFalsy();
     });
 
-    test('format', () => {
+    it('format[InputFormatType]', () => {
       const { container } = render(<Input format={(val) => `${val} 元`} value="100"></Input>);
       fireEvent.focus(container.querySelector('input'));
       const attrDom = container.querySelector('input');
@@ -105,28 +105,28 @@ describe('Input', () => {
       expect(attrDom1.value).toBe('100 元');
     });
 
-    test('inputClass', () => {
+    it('inputClass[ClassName]', () => {
       const { container } = render(<Input inputClass="name1 name2"></Input>);
       const domWrapper = container.querySelector('.t-input');
       expect(domWrapper).toHaveClass('name1');
       expect(domWrapper).toHaveClass('name2');
     });
 
-    test('inputClass[array<string>]', () => {
+    it('inputClass[array<string>]', () => {
       const { container } = render(<Input inputClass={['name1', 'name2']}></Input>);
       const domWrapper = container.querySelector('.t-input');
       expect(domWrapper).toHaveClass('name1');
       expect(domWrapper).toHaveClass('name2');
     });
 
-    test('inputClass[object]', () => {
+    it('inputClass[object]', () => {
       const { container } = render(<Input inputClass={{ name1: true, name2: false }}></Input>);
       const domWrapper = container.querySelector('.t-input');
       expect(domWrapper).toHaveClass('name1');
       expect(domWrapper.classList.contains('name2')).toBeFalsy();
     });
 
-    test('maxcharacter', () => {
+    it('maxcharacter[number]', () => {
       const onChangeFn = vi.fn();
       render(<Input value="你好 TDesign" maxcharacter={4} onChange={onChangeFn}></Input>);
       expect(onChangeFn).toHaveBeenCalled();
@@ -134,7 +134,7 @@ describe('Input', () => {
       expect(onChangeFn.mock.calls[0][1].trigger).toBe('initial');
     });
 
-    test('maxlength', () => {
+    it('maxlength[number]', () => {
       const onChangeFn = vi.fn();
       render(<Input value="Hello TDesign" maxlength={5} onChange={onChangeFn}></Input>);
       expect(onChangeFn).toHaveBeenCalled();
@@ -142,19 +142,19 @@ describe('Input', () => {
       expect(onChangeFn.mock.calls[0][1].trigger).toBe('initial');
     });
 
-    test('name', () => {
+    it('name[string]', () => {
       const wrapper = render(<Input name="input-name"></Input>);
       const container = wrapper.container.querySelector('input');
       expect(container.getAttribute('name')).toBe('input-name');
     });
 
-    test('placeholder', () => {
+    it('placeholder[string]', () => {
       const wrapper = render(<Input placeholder="this is input placeholder"></Input>);
       const container = wrapper.container.querySelector('input');
       expect(container.getAttribute('placeholder')).toBe('this is input placeholder');
     });
 
-    test('readOnly', () => {
+    it('readOnly[boolean]', () => {
       // readonly default value is false
       const wrapper1 = render(<Input></Input>);
       const container1 = wrapper1.container.querySelector('.t-input');
@@ -169,21 +169,21 @@ describe('Input', () => {
       expect(container3.querySelector(`.${'t-is-readonly'}`)).toBeFalsy();
     });
 
-    test('showClearIconOnEmpty', async () => {
+    it('showClearIconOnEmpty[boolean]', async () => {
       const { container } = render(<Input showClearIconOnEmpty={true}></Input>);
       fireEvent.mouseEnter(container.querySelector('.t-input'));
       await mockDelay();
       expect(container.querySelector('.t-input__suffix-clear')).toBeTruthy();
     });
 
-    test('showLimitNumber', () => {
+    it('showLimitNumber[boolean]', () => {
       const { container } = render(<Input showLimitNumber={true} maxlength={5} value="TD"></Input>);
       expect(container.querySelector('.t-input__limit-number').textContent).toBe('2/5');
     });
 
     const sizeClassNameList = ['t-size-s', { 't-size-m': false }, 't-size-l'];
     (['small', 'medium', 'large'] as TdInputProps['size'][]).forEach((item, index) => {
-      test(`size[${item}]`, () => {
+      it(`size[${item}]`, () => {
         const wrapper = render(<Input size={item}></Input>);
         const container = wrapper.container.querySelector('.t-input');
         if (typeof sizeClassNameList[index] === 'string') {
@@ -197,7 +197,7 @@ describe('Input', () => {
 
     const statusClassNameList = [{ 't-is-default': false }, 't-is-success', 't-is-warning', 't-is-error'];
     (['default', 'success', 'warning', 'error'] as TdInputProps['status'][]).forEach((item, index) => {
-      test(`status[${item}]`, () => {
+      it(`status[${item}]`, () => {
         const wrapper = render(<Input status={item}></Input>);
         const container = wrapper.container.querySelector('.t-input');
         if (typeof statusClassNameList[index] === 'string') {
@@ -210,7 +210,7 @@ describe('Input', () => {
       });
     });
 
-    test('tips[string]', () => {
+    it('tips[string]', () => {
       const { container } = render(<Input tips="this is a tip"></Input>);
       expect(container.querySelectorAll('.t-input__tips').length).toBe(1);
     });
@@ -218,7 +218,7 @@ describe('Input', () => {
     const attributeValues = ['text', 'number', 'url', 'tel', 'password', 'search', 'submit', 'hidden'];
     (['text', 'number', 'url', 'tel', 'password', 'search', 'submit', 'hidden'] as TdInputProps['type'][]).forEach(
       (item, index) => {
-        test(`type[${item}]`, () => {
+        it(`type[${item}]`, () => {
           const wrapper = render(<Input type={item}></Input>);
           const container = wrapper.container.querySelector('input');
           expect(container.getAttribute('type')).toBe(attributeValues[index]);
@@ -226,7 +226,7 @@ describe('Input', () => {
       },
     );
 
-    test('password visibility toggle', () => {
+    it('type[password] - password visibility toggle', () => {
       const { container } = render(<Input type="password"></Input>);
       expect(container.querySelectorAll('.t-icon-browse-off').length).toBe(1);
       fireEvent.click(container.querySelector('.t-icon-browse-off'));
@@ -241,20 +241,20 @@ describe('Input', () => {
       expect(disabledContainer.querySelector('.t-icon-browse-off')).toBeTruthy();
     });
 
-    test('label[TNode]', () => {
+    it('label[TNode]', () => {
       const { container } = render(<Input label={<span className="custom-node">TNode</span>}></Input>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
       expect(container.querySelector('.t-input__prefix')).toBeTruthy();
       expect(container).toMatchSnapshot();
     });
 
-    test('label[string]', () => {
+    it('label[string]', () => {
       const text = 'test-label';
       const { getByText } = render(<Input label={text} />);
       expect(getByText(text)).toBeTruthy();
     });
 
-    test('prefixIcon', () => {
+    it('prefixIcon[TElement]', () => {
       const { container } = render(<Input prefixIcon={<span className="custom-node">TNode</span>}></Input>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
       expect(container.querySelector('.t-input__prefix-icon')).toBeTruthy();
@@ -264,14 +264,14 @@ describe('Input', () => {
       expect(getByText(text)).toBeTruthy();
     });
 
-    test('suffix', () => {
+    it('suffix[TNode]', () => {
       const { container } = render(<Input suffix={<span className="custom-node">TNode</span>}></Input>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
       expect(container.querySelector('.t-input__suffix')).toBeTruthy();
       expect(container).toMatchSnapshot();
     });
 
-    test('suffixIcon', () => {
+    it('suffixIcon[TElement]', () => {
       const { container } = render(<Input suffixIcon={<span className="custom-node">TNode</span>}></Input>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
       expect(container.querySelector('.t-input__suffix-icon')).toBeTruthy();
@@ -280,7 +280,7 @@ describe('Input', () => {
   });
 
   describe('events', () => {
-    test('blur', async () => {
+    it('blur', async () => {
       const onFocusFn = vi.fn();
       const onBlurFn1 = vi.fn();
       const { container } = render(<Input value="initial-input-value" onFocus={onFocusFn} onBlur={onBlurFn1}></Input>);
@@ -295,7 +295,7 @@ describe('Input', () => {
       expect(onBlurFn1.mock.calls[0][1].e.type).toBe('blur');
     });
 
-    test('change', () => {
+    it('change', () => {
       const onChangeEmptyFn = vi.fn();
       const { container: emptyContainer } = render(<Input onChange={onChangeEmptyFn}></Input>);
       simulateInputChange(emptyContainer.querySelector('input'), 'initial value');
@@ -318,7 +318,7 @@ describe('Input', () => {
       expect(onChangeUncontrolledFn.mock.calls[0][0]).toBe('Hello TDesign');
     });
 
-    test('click', () => {
+    it('click', () => {
       const fn = vi.fn();
       const { container } = render(<Input onClick={fn}></Input>);
       fireEvent.click(container.querySelector('.t-input'));
@@ -326,7 +326,7 @@ describe('Input', () => {
       expect(fn.mock.calls[0][0].e.type).toBe('click');
     });
 
-    test('compositionend', () => {
+    it('compositionend', () => {
       const onCompositionendFn = vi.fn();
       const { container } = render(<Input value="输入结束" onCompositionend={onCompositionendFn}></Input>);
       fireEvent.compositionEnd(container.querySelector('input'));
@@ -335,7 +335,7 @@ describe('Input', () => {
       expect(onCompositionendFn.mock.calls[0][1].e.type).toBe('compositionend');
     });
 
-    test('compositionstart', () => {
+    it('compositionstart', () => {
       const onCompositionstartFn = vi.fn();
       const { container } = render(<Input value="输入开始" onCompositionstart={onCompositionstartFn}></Input>);
       fireEvent.compositionStart(container.querySelector('input'));
@@ -344,7 +344,7 @@ describe('Input', () => {
       expect(onCompositionstartFn.mock.calls[0][1].e.type).toBe('compositionstart');
     });
 
-    test('enter', () => {
+    it('enter', () => {
       const onEnterFn1 = vi.fn();
       const { container } = render(<Input value="text" onEnter={onEnterFn1}></Input>);
       fireEvent.focus(container.querySelector('input'));
@@ -358,7 +358,7 @@ describe('Input', () => {
       expect(onEnterFn1.mock.calls[0][1].e.type).toBe('keydown');
     });
 
-    test('focus', () => {
+    it('focus', () => {
       const onFocusFn = vi.fn();
       const { container } = render(<Input onFocus={onFocusFn}></Input>);
       fireEvent.focus(container.querySelector('input'));
@@ -367,7 +367,7 @@ describe('Input', () => {
       expect(onFocusFn.mock.calls[0][1].e.type).toBe('focus');
     });
 
-    test('keydown', () => {
+    it('keydown', () => {
       const onKeydownFn = vi.fn();
       const { container } = render(<Input value="text" onKeydown={onKeydownFn}></Input>);
       fireEvent.keyDown(container.querySelector('input'));
@@ -376,7 +376,7 @@ describe('Input', () => {
       expect(onKeydownFn.mock.calls[0][1].e.type).toBe('keydown');
     });
 
-    test('keypress', () => {
+    it('keypress', () => {
       const onKeydownFn = vi.fn();
       const { container } = render(<Input value="text" onKeydown={onKeydownFn}></Input>);
       fireEvent.keyDown(container.querySelector('input'));
@@ -385,7 +385,7 @@ describe('Input', () => {
       expect(onKeydownFn.mock.calls[0][1].e.type).toBe('keydown');
     });
 
-    test('keyup', () => {
+    it('keyup', () => {
       const onKeyupFn = vi.fn();
       const { container } = render(<Input value="text" onKeyup={onKeyupFn}></Input>);
       fireEvent.keyUp(container.querySelector('input'));
@@ -394,7 +394,7 @@ describe('Input', () => {
       expect(onKeyupFn.mock.calls[0][1].e.type).toBe('keyup');
     });
 
-    test('mouseenter', async () => {
+    it('mouseenter', async () => {
       const onMouseenterFn = vi.fn();
       const { container } = render(<Input onMouseenter={onMouseenterFn}></Input>);
       fireEvent.mouseEnter(container.querySelector('.t-input'));
@@ -403,7 +403,7 @@ describe('Input', () => {
       expect(onMouseenterFn.mock.calls[0][0].e.type).toBe('mouseenter');
     });
 
-    test('mouseleave', async () => {
+    it('mouseleave', async () => {
       const onMouseleaveFn = vi.fn();
       const { container } = render(<Input onMouseleave={onMouseleaveFn}></Input>);
       fireEvent.mouseLeave(container.querySelector('.t-input'));
@@ -412,7 +412,7 @@ describe('Input', () => {
       expect(onMouseleaveFn.mock.calls[0][0].e.type).toBe('mouseleave');
     });
 
-    test('paste', () => {
+    it('paste', () => {
       const onPasteFn = vi.fn();
       const { container } = render(<Input onPaste={onPasteFn}></Input>);
       fireEvent.paste(container.querySelector('input'));
@@ -420,14 +420,14 @@ describe('Input', () => {
       expect(onPasteFn.mock.calls[0][0].e.type).toBe('paste');
     });
 
-    test('validate', () => {
+    it('validate', () => {
       const onValidateFn = vi.fn();
       render(<Input value="Hello World" maxlength={5} onValidate={onValidateFn}></Input>);
       expect(onValidateFn).toHaveBeenCalled();
       expect(onValidateFn.mock.calls[0][0].error).toBe('exceed-maximum');
     });
 
-    test('wheel', () => {
+    it('wheel', () => {
       const onWheelFn = vi.fn();
       const { container } = render(<Input onWheel={onWheelFn}></Input>);
       fireEvent.wheel(container.querySelector('input'));
@@ -435,7 +435,7 @@ describe('Input', () => {
       expect(onWheelFn.mock.calls[0][0].e.type).toBe('wheel');
     });
 
-    test('onComposition can be call', async () => {
+    it('onComposition can be call', async () => {
       const user = userEvent.setup();
       const onCompositionStartFn = vi.fn();
       const onCompositionEndFn = vi.fn();
@@ -458,7 +458,7 @@ describe('Input', () => {
       expect(InputDom.value).toBe([InputValue, InputValue, InputValue].join(''));
     });
 
-    test('keyboard enter interaction', async () => {
+    it('keyboard enter interaction', async () => {
       const user = userEvent.setup();
       const onEnterFn = vi.fn();
       const onKeydownFn = vi.fn();
@@ -473,7 +473,7 @@ describe('Input', () => {
   });
 
   describe('scenarios', () => {
-    test('hides the clear icon when a hovered input becomes read-only', () => {
+    it('hides the clear icon when a hovered input becomes read-only', () => {
       const { container, rerender } = render(<Input defaultValue={InputValue} clearable />);
       const input = container.querySelector('.t-input');
       fireEvent.mouseEnter(input);
@@ -486,7 +486,7 @@ describe('Input', () => {
       expect(container.querySelector('.t-input__suffix-clear')).not.toBeInTheDocument();
     });
 
-    test.each([
+    it.each([
       { readonly: true, clearable: true },
       { disabled: true, showClearIconOnEmpty: true },
     ])('hides the clear icon on hover with %o', (props) => {
@@ -495,7 +495,7 @@ describe('Input', () => {
       expect(container.querySelector('.t-input__suffix-clear')).not.toBeInTheDocument();
     });
 
-    test('respects readOnly when clearTrigger is always', () => {
+    it('respects readOnly when clearTrigger is always', () => {
       const { container } = render(
         <ConfigProvider globalConfig={{ input: { clearTrigger: 'always' } }}>
           <Input defaultValue={InputValue} readOnly />
@@ -507,7 +507,7 @@ describe('Input', () => {
       expect(nonTypingInput.querySelector('.t-input__suffix-clear')).toBeInTheDocument();
     });
 
-    test('clearable resets the value through the clear icon', async () => {
+    it('clearable resets the value through the clear icon', async () => {
       const clearFn = vi.fn();
       const { queryByPlaceholderText, container } = render(
         <Input placeholder={InputPlaceholder} clearable onClear={clearFn} />,
@@ -521,7 +521,7 @@ describe('Input', () => {
       expect((queryByPlaceholderText(InputPlaceholder) as HTMLInputElement).value).toEqual('');
     });
 
-    test('clearable hides the clear icon after mouseleave', async () => {
+    it('clearable hides the clear icon after mouseleave', async () => {
       const { queryByPlaceholderText, container } = render(<Input placeholder={InputPlaceholder} clearable />);
       fireEvent.change(queryByPlaceholderText(InputPlaceholder), {
         target: { value: InputValue },
@@ -532,7 +532,7 @@ describe('Input', () => {
       expect(container.querySelector('.t-input__suffix-clear')).not.toBeInTheDocument();
     });
 
-    test('clearable preserves focus after clearing the value', async () => {
+    it('clearable preserves focus after clearing the value', async () => {
       const blurFn = vi.fn();
       const { queryByPlaceholderText, container } = render(
         <Input placeholder={InputPlaceholder} clearable onBlur={blurFn} />,
@@ -549,7 +549,7 @@ describe('Input', () => {
       expect(blurFn).toHaveBeenCalledTimes(1);
     });
 
-    test('controlled value reset clears the composing state', async () => {
+    it('controlled value reset clears the composing state', async () => {
       // 模拟中文输入法的一次合成输入
       const imeInput = (input: HTMLInputElement, value: string) => {
         fireEvent.compositionStart(input, { target: { value: input.value } });

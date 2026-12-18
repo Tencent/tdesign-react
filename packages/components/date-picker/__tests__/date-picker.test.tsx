@@ -28,7 +28,7 @@ describe('DatePicker', () => {
   });
 
   describe('props', () => {
-    test('clearable', async () => {
+    it('clearable[boolean]', async () => {
       const { container } = render(<DatePicker defaultValue={'2022-09-14'} clearable={true} />);
       // 模拟鼠标进入
       fireEvent.mouseEnter(container.querySelector('input'));
@@ -37,7 +37,7 @@ describe('DatePicker', () => {
       fireEvent.click(clearElement);
     });
 
-    test('disableDate', async () => {
+    it('disableDate[DisableDate]', async () => {
       const disabledDate = (date: DateValue) => dayjs().isBefore(date);
       const { container: container1 } = render(<DatePicker disableDate={disabledDate} />);
       fireEvent.mouseDown(container1.querySelector('input'));
@@ -70,73 +70,73 @@ describe('DatePicker', () => {
       expect(disabledEle).not.toBeNull();
     });
 
-    test('disabled', () => {
+    it('disabled[boolean]', () => {
       const { container } = render(<DatePicker disabled />);
       const inputElement = container.querySelector('.t-input__inner');
       expect((inputElement as HTMLInputElement).disabled).toBe(true);
     });
 
-    test('enableTimePicker', async () => {
+    it('enableTimePicker[boolean]', async () => {
       const { container } = render(<DatePicker enableTimePicker={true} />);
       fireEvent.mouseDown(container.querySelector('input'));
       const panelElement = await waitFor(() => document.querySelector('.t-date-picker__panel-time'));
       expect(panelElement).toBeInTheDocument();
     });
 
-    test('firstDayOfWeek', async () => {
+    it('firstDayOfWeek[number]', async () => {
       const { container } = render(<DatePicker firstDayOfWeek={3} />);
       fireEvent.mouseDown(container.querySelector('input'));
       const weekElement = await waitFor(() => document.querySelector('.t-date-picker__table table thead tr th'));
       expect(weekElement).toHaveTextContent('三');
     });
 
-    test('inputProps', async () => {
+    it('inputProps[InputProps]', async () => {
       const { container } = render(<DatePicker inputProps={{ value: 'test-inputProps' }} />);
       const inputWrapElement = container.querySelector('.t-input__inner');
       expect((inputWrapElement as HTMLInputElement).value).toEqual('test-inputProps');
     });
 
-    test('mode[week]', async () => {
+    it('mode[week]', async () => {
       const { container: container1 } = render(<DatePicker mode={'week'} value={'2022-37th'} />);
       fireEvent.mouseDown(container1.querySelector('input'));
       const weekEle = await waitFor(() => document.querySelector('.t-date-picker__panel-week'));
       expect(weekEle).not.toBeNull();
     });
 
-    test('mode[month]', async () => {
+    it('mode[month]', async () => {
       const { container } = render(<DatePicker mode={'month'} />);
       fireEvent.mouseDown(container.querySelector('input'));
       const pickerTable = await waitFor(() => document.querySelector('tbody'));
       expect(pickerTable.firstChild.firstChild.firstChild).toHaveTextContent('1 月');
     });
 
-    test('mode[quarter]', async () => {
+    it('mode[quarter]', async () => {
       const { container } = render(<DatePicker mode={'quarter'} />);
       fireEvent.mouseDown(container.querySelector('input'));
       const pickerTable = await waitFor(() => document.querySelector('.t-date-picker__table'));
       expect(pickerTable).toHaveTextContent('一季度');
     });
 
-    test('mode[year]', async () => {
+    it('mode[year]', async () => {
       const { container } = render(<DatePicker mode={'year'} />);
       fireEvent.mouseDown(container.querySelector('input'));
       const weekEle = await waitFor(() => document.querySelector('.t-date-picker__panel-year'));
       expect(weekEle).not.toBeNull();
     });
 
-    test('placeholder', () => {
+    it('placeholder[string]', () => {
       const wrapper = render(<DatePicker placeholder={undefined} />);
       expect(wrapper.container.querySelector('input')?.placeholder).toEqual('请选择日期');
     });
 
-    test('popupProps', async () => {
+    it('popupProps[PopupProps]', async () => {
       const { container } = render(<DatePicker popupProps={{ showArrow: true }} />);
       fireEvent.mouseDown(container.querySelector('input'));
       const popupArrow = await waitFor(() => document.querySelector('.t-popup__arrow'));
       expect(popupArrow).toBeInTheDocument();
     });
 
-    test('presets[PresetDate]', async () => {
+    it('presets[PresetDate]', async () => {
       const presets = {
         昨天: dayjs().subtract(1, 'day').format('YYYY-MM-DD'),
       };
@@ -148,26 +148,34 @@ describe('DatePicker', () => {
       expect(pickerPresets).toHaveTextContent('昨天');
     });
 
-    test('status', async () => {
-      const { container } = render(<DatePicker status={'warning'} />);
-      const tInput = container.querySelector('.t-input');
-      expect(tInput.classList.contains('t-is-warning')).toBeTruthy();
+    it('status[default/success/warning/error]', async () => {
+      (['default', 'success', 'warning', 'error'] as const).forEach((status) => {
+        const { container } = render(<DatePicker status={status} />);
+        const tInput = container.querySelector('.t-input');
+        if (status === 'default') {
+          expect(tInput).not.toHaveClass('t-is-success');
+          expect(tInput).not.toHaveClass('t-is-warning');
+          expect(tInput).not.toHaveClass('t-is-error');
+        } else {
+          expect(tInput).toHaveClass(`t-is-${status}`);
+        }
+      });
     });
 
-    test('timePickerProps', async () => {
+    it('timePickerProps[TimePickerProps]', async () => {
       const { container } = render(<DatePicker enableTimePicker={true} timePickerProps={{ value: '13:01:01' }} />);
       fireEvent.mouseDown(container.querySelector('input'));
       const panelElement = await waitFor(() => document.querySelector('.t-date-picker__panel-time .t-is-current'));
       expect(panelElement).toHaveTextContent('13');
     });
 
-    test('tips', async () => {
+    it('tips[TNode]', async () => {
       const tips = 'test-tips';
       const { queryByText } = render(<DatePicker tips={tips} />);
       expect(queryByText(tips)).toBeInTheDocument();
     });
 
-    test('disableTime', async () => {
+    it('disableTime[function]', async () => {
       const { container } = render(
         <DatePicker value="2024-11-26 07:00:00" enableTimePicker disableTime={disableTime} />,
       );
@@ -180,7 +188,7 @@ describe('DatePicker', () => {
       });
     });
 
-    test('prefixIcon and suffixIcon', async () => {
+    it('prefixIcon[TElement] and suffixIcon[TElement]', async () => {
       const { container } = render(<DatePicker prefixIcon={<BrowseIcon />} suffixIcon={<LockOnIcon />} />);
       const iconBrowse = container.querySelector('.t-icon-browse');
       const lockOn = container.querySelector('.t-icon-lock-on');
@@ -189,7 +197,7 @@ describe('DatePicker', () => {
       expect(lockOn).toBeInTheDocument();
     });
 
-    test('label', async () => {
+    it('label[TNode]', async () => {
       const label = 'test-label';
       const { container } = render(<DatePicker label={label} />);
       const prefix = container.querySelector('.t-input__prefix');
@@ -199,7 +207,7 @@ describe('DatePicker', () => {
   });
 
   describe('events', () => {
-    test('onBlur and onFocus', async () => {
+    it('onBlur and onFocus', async () => {
       const blurFn = vi.fn();
       const focusFn = vi.fn();
 
@@ -211,7 +219,7 @@ describe('DatePicker', () => {
       expect(blurFn).toHaveBeenCalledTimes(1);
     });
 
-    test('onChange onPick', async () => {
+    it('onChange onPick', async () => {
       const changeFn = vi.fn();
       const pickFn = vi.fn();
       const { container } = render(<DatePicker format={'YYYY-MM-DD'} onChange={changeFn} onPick={pickFn} />);
@@ -223,7 +231,7 @@ describe('DatePicker', () => {
       expect(pickFn).toHaveBeenCalledTimes(1);
     });
 
-    test('onYearChange', async () => {
+    it('onYearChange', async () => {
       const yearChangeFn = vi.fn();
       const { container } = render(<DatePicker format={'YYYY-MM-DD'} onYearChange={yearChangeFn} />);
       fireEvent.mouseDown(container.querySelector('input'));
@@ -241,7 +249,7 @@ describe('DatePicker', () => {
       expect(yearChangeFn).toHaveBeenCalledTimes(1);
     });
 
-    test('onMonthChange', async () => {
+    it('onMonthChange', async () => {
       const monthChangeFn = vi.fn();
       const { container } = render(<DatePicker format={'YYYY-MM-DD'} onMonthChange={monthChangeFn} />);
       fireEvent.mouseDown(container.querySelector('input'));
@@ -271,7 +279,7 @@ describe('DatePicker', () => {
   });
 
   describe('scenarios', () => {
-    test('defaultValue stays synchronized with month and year panel controls', async () => {
+    it('defaultValue stays synchronized with month and year panel controls', async () => {
       const { container } = render(<DatePicker defaultValue={'2022-09-14'} />);
       fireEvent.mouseDown(container.querySelector('input'));
 
@@ -300,7 +308,7 @@ describe('DatePicker', () => {
       expect((yearInput as HTMLInputElement).value).toEqual('2023');
     });
 
-    test('defaultValue supports scrolling the year panel control', async () => {
+    it('defaultValue supports scrolling the year panel control', async () => {
       const { container } = render(<DatePicker defaultValue={'2022-09-14'} />);
       fireEvent.mouseDown(container.querySelector('input'));
 
@@ -313,7 +321,7 @@ describe('DatePicker', () => {
       });
     });
 
-    test('input value previews hovered calendar cells before selection', async () => {
+    it('input value previews hovered calendar cells before selection', async () => {
       const { container, getByText } = render(<DatePicker />);
       const inputEle = container.querySelector('.t-input__inner') as HTMLInputElement;
       fireEvent.mouseDown(inputEle);
@@ -325,7 +333,7 @@ describe('DatePicker', () => {
       expect(inputEle.value).not.toEqual('2022-08-25');
     });
 
-    test('input value commits the selected calendar cell', async () => {
+    it('input value commits the selected calendar cell', async () => {
       const { container, getByText } = render(<DatePicker />);
       const inputEle = container.querySelector('.t-input__inner') as HTMLInputElement;
       fireEvent.mouseDown(inputEle);
@@ -335,7 +343,7 @@ describe('DatePicker', () => {
       expect(inputEle.value).toEqual('2022-08-25');
     });
 
-    test('pagination and calendar selection update the input value', async () => {
+    it('pagination and calendar selection update the input value', async () => {
       const { container, getByText } = render(<DatePicker />);
       const inputEle = container.querySelector('.t-input__inner') as HTMLInputElement;
       fireEvent.mouseDown(inputEle);
@@ -347,7 +355,7 @@ describe('DatePicker', () => {
       expect(inputEle.value).toEqual('2022-07-25');
     });
 
-    test('enableTimePicker commits a time selection through confirmation', async () => {
+    it('enableTimePicker commits a time selection through confirmation', async () => {
       const { container, getByText } = render(<DatePicker enableTimePicker />);
       fireEvent.mouseDown(container.querySelector('input'));
 
@@ -357,7 +365,7 @@ describe('DatePicker', () => {
       fireEvent.click(confirmBtn);
     });
 
-    test('value and defaultValue apply format', async () => {
+    it('value and defaultValue apply format', async () => {
       const { container: container1 } = render(<DatePicker defaultValue={'2022-09-14'} format={'YYYY-MM-DD'} />);
       const inputElement1 = container1.querySelector('.t-input__inner');
       expect((inputElement1 as HTMLInputElement).value).toEqual('2022-09-14');
@@ -367,7 +375,7 @@ describe('DatePicker', () => {
       expect((inputElement2 as HTMLInputElement).value).toEqual('2022-09-14');
     });
 
-    test('format preserves manually entered value', async () => {
+    it('format preserves manually entered value', async () => {
       const defaultValue = '2022-09-14 20:08:08';
       const { container } = render(
         <DatePicker format={'YYYY-MM-DD HH:mm:ss'} defaultValue={defaultValue} clearable={true} enableTimePicker />,
@@ -377,7 +385,7 @@ describe('DatePicker', () => {
       expect((inputEle as HTMLInputElement).value).toEqual('2022-09-16 20:08:08');
     });
 
-    test('presets update value after selection', async () => {
+    it('presets update value after selection', async () => {
       const { container, getByText } = render(<DatePicker presets={{ 圣诞节: dayjs('2023-12-25').toDate() }} />);
       const inputEle = container.querySelector('.t-date-picker .t-input__inner');
       fireEvent.mouseDown(inputEle);

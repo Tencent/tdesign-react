@@ -15,7 +15,7 @@ import {
 
 describe('Collapse', () => {
   describe('props', () => {
-    it(':defaultValue', () => {
+    it('defaultValue[CollapseValue]', () => {
       const defaultValues: Array<string | number>[] = [['0'], ['1'], ['0', '1'], [0], [1], [0, 1]];
 
       function checkDefaultValue(defaultValue: Array<string | number>) {
@@ -66,7 +66,7 @@ describe('Collapse', () => {
       defaultValues.forEach(checkDefaultValue);
     });
 
-    it(':value', () => {
+    it('value[CollapseValue]', () => {
       const values = [['0'], ['1'], ['0', '1'], [0], [1], [0, 1]];
 
       function checkValue(value: (string | number)[]) {
@@ -102,7 +102,7 @@ describe('Collapse', () => {
       values.forEach(checkValue);
     });
 
-    it(':expandMutex', () => {
+    it('expandMutex[boolean]', () => {
       const expandMutexValues = [true, false] as const;
 
       function checkExpandMutex(expandMutex: boolean) {
@@ -141,7 +141,7 @@ describe('Collapse', () => {
       expandMutexValues.forEach(checkExpandMutex);
     });
 
-    it(':disabled', () => {
+    it('disabled[boolean]', () => {
       const disabledValues = [true, false] as const;
 
       function checkDisabled(disabled: (typeof disabledValues)[number]) {
@@ -188,7 +188,7 @@ describe('Collapse', () => {
       disabledValues.forEach(checkDisabled);
     });
 
-    it(':theme', () => {
+    it('theme[default/card]', () => {
       const themes = ['default', 'card'] as const;
 
       function checkTheme(theme: (typeof themes)[number]) {
@@ -210,7 +210,7 @@ describe('Collapse', () => {
       themes.forEach(checkTheme);
     });
 
-    it(':defaultExpandAll', async () => {
+    it('defaultExpandAll[boolean]', async () => {
       // 测试 expandMutex=false 时，所有面板都展开
       const { container } = render(
         <Collapse defaultExpandAll expandMutex={false}>
@@ -232,7 +232,7 @@ describe('Collapse', () => {
       });
     });
 
-    it(':defaultExpandAll with expandMutex', async () => {
+    it('defaultExpandAll[boolean] with expandMutex', async () => {
       // 测试 expandMutex=true 时，只有第一个面板展开
       const { container } = render(
         <Collapse defaultExpandAll expandMutex={true}>
@@ -332,152 +332,154 @@ describe('Collapse', () => {
     });
   });
 
-  describe('edge cases', () => {
-    it(':should handle empty children', () => {
-      const { container } = render(<Collapse />);
-      expect(container.querySelector('.t-collapse')).toBeInTheDocument();
-    });
-
-    it(':should handle single child', () => {
-      const { container } = render(
-        <Collapse>
-          <CollapsePanel value="0" header="面板1">
-            内容1
-          </CollapsePanel>
-        </Collapse>,
-      );
-
-      expect(container.querySelectorAll('.t-collapse-panel')).toHaveLength(1);
-    });
-
-    it(':should handle number value types', () => {
-      const onChange = vi.fn();
-      const { container } = render(
-        <Collapse onChange={onChange}>
-          <CollapsePanel value={0} header="面板1">
-            内容1
-          </CollapsePanel>
-        </Collapse>,
-      );
-
-      const header = container.querySelector('.t-cell');
-      fireEvent.click(header);
-      expect(onChange).toHaveBeenCalledWith([0], expect.any(Object));
-    });
-
-    it(':should handle string value types', () => {
-      const onChange = vi.fn();
-      const { container } = render(
-        <Collapse onChange={onChange}>
-          <CollapsePanel value="test-string" header="面板1">
-            内容1
-          </CollapsePanel>
-        </Collapse>,
-      );
-
-      const header = container.querySelector('.t-cell');
-      fireEvent.click(header);
-      expect(onChange).toHaveBeenCalledWith(['test-string'], expect.any(Object));
-    });
-
-    it(':should handle non-array expandedValue gracefully', () => {
-      const onChange = vi.fn();
-      // 通过传入非数组的 value 来测试 Array.isArray(expandedValue) 为 false 的情况
-      const { container } = render(
-        <Collapse value={null as any} onChange={onChange}>
-          <CollapsePanel value="1" header="标题一">
-            这里是内容区域
-          </CollapsePanel>
-        </Collapse>,
-      );
-      const panel = container.querySelector('.t-collapse-panel__title') as HTMLElement;
-      fireEvent.click(panel);
-      // 当 expandedValue 不是数组时，onPanelChange 不应该执行任何操作
-      expect(onChange).not.toHaveBeenCalled();
-    });
-  });
-
-  describe(':debounce behavior', () => {
-    beforeEach(() => {
-      vi.useFakeTimers();
-    });
-
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    it(':should debounce multiple panel expansions in defaultExpandAll mode', async () => {
-      const onChange = vi.fn();
-      const { getAllByText } = render(
-        <Collapse defaultExpandAll={true} expandMutex={false} onChange={onChange}>
-          <CollapsePanel header="面板1">内容1</CollapsePanel>
-          <CollapsePanel header="面板2">内容2</CollapsePanel>
-          <CollapsePanel header="面板3">内容3</CollapsePanel>
-        </Collapse>,
-      );
-
-      const panels = getAllByText(/面板[123]/);
-
-      // 初始状态，所有面板都应该展开
-      expect(onChange).not.toHaveBeenCalled();
-
-      // 快速连续点击多个面板
-      fireEvent.click(panels[0]);
-      fireEvent.click(panels[1]);
-      fireEvent.click(panels[2]);
-
-      // 立即检查，onChange应该已经被调用了（因为每次点击都会立即触发）
-      expect(onChange).toHaveBeenCalled();
-
-      // 重置mock，准备测试debounce行为
-      onChange.mockClear();
-
-      // 再次快速连续点击
-      fireEvent.click(panels[0]);
-      fireEvent.click(panels[1]);
-
-      // 此时应该有一次debounced调用
-      act(() => {
-        vi.advanceTimersByTime(150);
+  describe('scenarios', () => {
+    describe('edge cases', () => {
+      it(':should handle empty children', () => {
+        const { container } = render(<Collapse />);
+        expect(container.querySelector('.t-collapse')).toBeInTheDocument();
       });
 
-      // 验证最终状态
-      expect(onChange).toHaveBeenCalled();
-    });
+      it(':should handle single child', () => {
+        const { container } = render(
+          <Collapse>
+            <CollapsePanel value="0" header="面板1">
+              内容1
+            </CollapsePanel>
+          </Collapse>,
+        );
 
-    it(':should handle duplicate values correctly', async () => {
-      const onChange = vi.fn();
-      const { getAllByText } = render(
-        <Collapse defaultExpandAll={true} expandMutex={false} onChange={onChange}>
-          <CollapsePanel header="面板1">内容1</CollapsePanel>
-          <CollapsePanel header="面板2">内容2</CollapsePanel>
-        </Collapse>,
-      );
-
-      const panels = getAllByText(/面板[12]/);
-
-      // 重置mock
-      onChange.mockClear();
-
-      // 重复点击同一个面板
-      fireEvent.click(panels[0]);
-      fireEvent.click(panels[0]);
-      fireEvent.click(panels[0]);
-
-      // 等待debounce
-      act(() => {
-        vi.advanceTimersByTime(150);
+        expect(container.querySelectorAll('.t-collapse-panel')).toHaveLength(1);
       });
 
-      // 验证行为
-      expect(onChange).toHaveBeenCalled();
+      it(':should handle number value types', () => {
+        const onChange = vi.fn();
+        const { container } = render(
+          <Collapse onChange={onChange}>
+            <CollapsePanel value={0} header="面板1">
+              内容1
+            </CollapsePanel>
+          </Collapse>,
+        );
+
+        const header = container.querySelector('.t-cell');
+        fireEvent.click(header);
+        expect(onChange).toHaveBeenCalledWith([0], expect.any(Object));
+      });
+
+      it(':should handle string value types', () => {
+        const onChange = vi.fn();
+        const { container } = render(
+          <Collapse onChange={onChange}>
+            <CollapsePanel value="test-string" header="面板1">
+              内容1
+            </CollapsePanel>
+          </Collapse>,
+        );
+
+        const header = container.querySelector('.t-cell');
+        fireEvent.click(header);
+        expect(onChange).toHaveBeenCalledWith(['test-string'], expect.any(Object));
+      });
+
+      it(':should handle non-array expandedValue gracefully', () => {
+        const onChange = vi.fn();
+        // 通过传入非数组的 value 来测试 Array.isArray(expandedValue) 为 false 的情况
+        const { container } = render(
+          <Collapse value={null as any} onChange={onChange}>
+            <CollapsePanel value="1" header="标题一">
+              这里是内容区域
+            </CollapsePanel>
+          </Collapse>,
+        );
+        const panel = container.querySelector('.t-collapse-panel__title') as HTMLElement;
+        fireEvent.click(panel);
+        // 当 expandedValue 不是数组时，onPanelChange 不应该执行任何操作
+        expect(onChange).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('debounce behavior', () => {
+      beforeEach(() => {
+        vi.useFakeTimers();
+      });
+
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      it(':should debounce multiple panel expansions in defaultExpandAll mode', async () => {
+        const onChange = vi.fn();
+        const { getAllByText } = render(
+          <Collapse defaultExpandAll={true} expandMutex={false} onChange={onChange}>
+            <CollapsePanel header="面板1">内容1</CollapsePanel>
+            <CollapsePanel header="面板2">内容2</CollapsePanel>
+            <CollapsePanel header="面板3">内容3</CollapsePanel>
+          </Collapse>,
+        );
+
+        const panels = getAllByText(/面板[123]/);
+
+        // 初始状态，所有面板都应该展开
+        expect(onChange).not.toHaveBeenCalled();
+
+        // 快速连续点击多个面板
+        fireEvent.click(panels[0]);
+        fireEvent.click(panels[1]);
+        fireEvent.click(panels[2]);
+
+        // 立即检查，onChange应该已经被调用了（因为每次点击都会立即触发）
+        expect(onChange).toHaveBeenCalled();
+
+        // 重置mock，准备测试debounce行为
+        onChange.mockClear();
+
+        // 再次快速连续点击
+        fireEvent.click(panels[0]);
+        fireEvent.click(panels[1]);
+
+        // 此时应该有一次debounced调用
+        act(() => {
+          vi.advanceTimersByTime(150);
+        });
+
+        // 验证最终状态
+        expect(onChange).toHaveBeenCalled();
+      });
+
+      it(':should handle duplicate values correctly', async () => {
+        const onChange = vi.fn();
+        const { getAllByText } = render(
+          <Collapse defaultExpandAll={true} expandMutex={false} onChange={onChange}>
+            <CollapsePanel header="面板1">内容1</CollapsePanel>
+            <CollapsePanel header="面板2">内容2</CollapsePanel>
+          </Collapse>,
+        );
+
+        const panels = getAllByText(/面板[12]/);
+
+        // 重置mock
+        onChange.mockClear();
+
+        // 重复点击同一个面板
+        fireEvent.click(panels[0]);
+        fireEvent.click(panels[0]);
+        fireEvent.click(panels[0]);
+
+        // 等待debounce
+        act(() => {
+          vi.advanceTimersByTime(150);
+        });
+
+        // 验证行为
+        expect(onChange).toHaveBeenCalled();
+      });
     });
   });
 });
 
 describe('CollapsePanel', () => {
   describe('props', () => {
-    it(':disabled', () => {
+    it('disabled[boolean]', () => {
       const disabledValues = [true, false] as const;
 
       function checkDisabled(disabled: (typeof disabledValues)[number]) {
@@ -524,7 +526,7 @@ describe('CollapsePanel', () => {
       disabledValues.forEach(checkDisabled);
     });
 
-    it(':placement', () => {
+    it('placement[bottom/top]', () => {
       const placements = ['top', 'bottom'] as const;
 
       function checkPlacement(placement: (typeof placements)[number]) {
@@ -541,7 +543,7 @@ describe('CollapsePanel', () => {
       placements.forEach(checkPlacement);
     });
 
-    it(':should render correct icon when placement is top and expanded', () => {
+    it('placement[top] - should render correct icon when placement is top and expanded', () => {
       const { container } = render(
         <Collapse defaultValue={['0']}>
           <CollapsePanel value="0" header="面板1" placement="top">
@@ -561,7 +563,7 @@ describe('CollapsePanel', () => {
       expect(panel).toHaveClass('t-collapse-panel--top');
     });
 
-    it(':should render correct icon when placement is bottom and expanded', () => {
+    it('placement[bottom] - should render correct icon when placement is bottom and expanded', () => {
       const { container } = render(
         <Collapse defaultValue={['0']}>
           <CollapsePanel value="0" header="面板1" placement="bottom">
@@ -581,7 +583,7 @@ describe('CollapsePanel', () => {
       expect(panel).toHaveClass('t-collapse-panel--bottom');
     });
 
-    it(': destroyOnCollapse', () => {
+    it('destroyOnCollapse[boolean]', () => {
       const destroyOnCollapseOptions = [true, false] as const;
 
       function checkDestroyOnCollapse(destroyOnCollapse: (typeof destroyOnCollapseOptions)[number]) {
@@ -615,7 +617,7 @@ describe('CollapsePanel', () => {
       destroyOnCollapseOptions.forEach(checkDestroyOnCollapse);
     });
 
-    it(':header', () => {
+    it('header[TNode]', () => {
       const title = 'Tdesign';
       const { container } = render(
         <Collapse>
@@ -627,7 +629,7 @@ describe('CollapsePanel', () => {
       expect(container.querySelector('.t-cell__title-text').innerHTML.trim()).toBe(title);
     });
 
-    it(':expandIcon', () => {
+    it('expandIcon[TNode]', () => {
       const customIcon = <span className="custom-icon">Tdesign</span>;
       const { container } = render(
         <Collapse>
@@ -639,7 +641,7 @@ describe('CollapsePanel', () => {
       expect(container.querySelector('.custom-icon')).toBeInTheDocument();
     });
 
-    it(':headerRightContent', () => {
+    it('headerRightContent[TNode]', () => {
       const rightContent = <span className="right-content">Tdesign React for Mobile</span>;
       const { container } = render(
         <Collapse>
@@ -651,7 +653,7 @@ describe('CollapsePanel', () => {
       expect(container.querySelector('.right-content')).toBeInTheDocument();
     });
 
-    it(':headerLeftIcon', () => {
+    it('headerLeftIcon[TElement]', () => {
       const leftIcon = <span className="left-icon">Tdesign</span>;
       const { container } = render(
         <Collapse>
@@ -662,10 +664,8 @@ describe('CollapsePanel', () => {
       );
       expect(container.querySelector('.left-icon')).toBeInTheDocument();
     });
-  });
 
-  describe('slot', () => {
-    it(':content', () => {
+    it('content[TNode]', () => {
       const title = 'Tdesign';
       const content = 'Tdesign React for Mobile';
       const { container } = render(
@@ -679,7 +679,7 @@ describe('CollapsePanel', () => {
       expect(container.querySelector('.t-collapse-panel__content').innerHTML.trim()).toBe(content);
     });
 
-    it(':content prop', () => {
+    it('content[TNode] prop', () => {
       const content = 'Tdesign React for Mobile';
       const { container } = render(
         <Collapse>
@@ -694,7 +694,7 @@ describe('CollapsePanel', () => {
     });
   });
 
-  describe('interaction', () => {
+  describe('scenarios', () => {
     it(':should toggle expand/collapse state', () => {
       const { container } = render(
         <Collapse>

@@ -96,7 +96,7 @@ function getCustomMultipleGuideStepMount(props: Record<string, any> = {}) {
 
 describe('Guide', () => {
   describe('props', () => {
-    test('current[number]', async () => {
+    it('current[number]', async () => {
       const first = getGuideMultipleStepsMount({ current: 0 });
       await mockDelay(60);
       expect(document.querySelector('.t-guide__counter').textContent).toBe('1/3');
@@ -135,7 +135,7 @@ describe('Guide', () => {
       expect(document.querySelector('.t-guide__counter')).toBeFalsy();
     });
 
-    test('finishButtonProps[object]', async () => {
+    it('finishButtonProps[object]', async () => {
       getGuideMultipleStepsMount({
         current: 2,
         finishButtonProps: { theme: 'warning' },
@@ -145,28 +145,28 @@ describe('Guide', () => {
       expect(domWrapper).toHaveClass('t-button--theme-warning');
     });
 
-    test('hideCounter', async () => {
+    it('hideCounter[boolean]', async () => {
       getGuideDefaultMount({ hideCounter: true });
       await mockDelay(60);
       const tGuideCounterDom = document.querySelector('.t-guide__counter');
       expect(tGuideCounterDom).toBeFalsy();
     });
 
-    test('hidePrev', async () => {
+    it('hidePrev[boolean]', async () => {
       getGuideMultipleStepsMount({ current: 1, hidePrev: true });
       await mockDelay(60);
       const tGuideActionTGuidePrevDom = document.querySelector('.t-guide__action .t-guide__prev');
       expect(tGuideActionTGuidePrevDom).toBeFalsy();
     });
 
-    test('hideSkip', async () => {
+    it('hideSkip[boolean]', async () => {
       getGuideMultipleStepsMount({ current: 1, hideSkip: true });
       await mockDelay(60);
       const tGuideActionTGuideSkipDom = document.querySelector('.t-guide__action .t-guide__skip');
       expect(tGuideActionTGuideSkipDom).toBeFalsy();
     });
 
-    test('highlightPadding[number]', async () => {
+    it('highlightPadding[number]', async () => {
       getGuideDefaultMount({ highlightPadding: 32 });
       await mockDelay(60);
       const domWrapper = document.querySelector('.t-guide__highlight--mask') as HTMLElement;
@@ -181,7 +181,7 @@ describe('Guide', () => {
       expect(domWrapper1.style.left).toBe('-32px');
     });
 
-    test('nextButtonProps[object]', async () => {
+    it('nextButtonProps[object]', async () => {
       getGuideMultipleStepsMount({
         current: 1,
         nextButtonProps: { theme: 'warning' },
@@ -191,7 +191,7 @@ describe('Guide', () => {
       expect(domWrapper).toHaveClass('t-button--theme-warning');
     });
 
-    test('prevButtonProps[object]', async () => {
+    it('prevButtonProps[object]', async () => {
       getGuideMultipleStepsMount({
         current: 2,
         prevButtonProps: { theme: 'warning' },
@@ -201,21 +201,21 @@ describe('Guide', () => {
       expect(domWrapper).toHaveClass('t-button--theme-warning');
     });
 
-    test('showOverlay', async () => {
+    it('showOverlay[boolean]', async () => {
       getGuideDefaultMount({ showOverlay: true });
       await mockDelay(60);
       const tGuideHighlightMaskDom = document.querySelectorAll('.t-guide__highlight--mask');
       expect(tGuideHighlightMaskDom.length).toBe(1);
     });
 
-    test('showOverlay[false]', async () => {
+    it('showOverlay[false]', async () => {
       getGuideDefaultMount({ showOverlay: false });
       await mockDelay(60);
       const tGuideHighlightMaskDom = document.querySelector('.t-guide__highlight--mask');
       expect(tGuideHighlightMaskDom).toBeFalsy();
     });
 
-    test('skipButtonProps[object]', async () => {
+    it('skipButtonProps[object]', async () => {
       getGuideMultipleStepsMount({
         current: 0,
         skipButtonProps: { theme: 'warning' },
@@ -225,7 +225,7 @@ describe('Guide', () => {
       expect(domWrapper).toHaveClass('t-button--theme-warning');
     });
 
-    test('steps[array<GuideStep>]', async () => {
+    it('steps[array<GuideStep>]', async () => {
       getGuideDefaultMount();
       await mockDelay(60);
       const tGuideCounterDom = document.querySelector('.t-guide__counter');
@@ -244,7 +244,7 @@ describe('Guide', () => {
       expect(tGuideActionTGuideFinishDom.length).toBe(1);
     });
 
-    test('zIndex[string]', async () => {
+    it('zIndex[string]', async () => {
       getGuideDefaultMount({ zIndex: '5000' });
       await mockDelay(60);
       const domWrapper = document.querySelector('.t-guide__overlay') as HTMLElement;
@@ -253,7 +253,7 @@ describe('Guide', () => {
       expect(domWrapper1.style.zIndex).toBe('4999');
     });
 
-    test('counter[TNode]', async () => {
+    it('counter[TNode]', async () => {
       getGuideDefaultMount({
         counter: <span className="custom-node">TNode</span>,
       });
@@ -264,7 +264,7 @@ describe('Guide', () => {
       expect(tGuideCounterDom).toBeTruthy();
     });
 
-    test('counter[function]', async () => {
+    it('counter[function]', async () => {
       const fn = vi.fn();
       getGuideDefaultMount({ counter: fn });
       await mockDelay(60);
@@ -274,7 +274,7 @@ describe('Guide', () => {
     });
 
     describe('GuideStep', () => {
-      test('highlightPadding[number]', async () => {
+      it('highlightPadding[number]', async () => {
         getCustomGuideStepMount({ highlightPadding: 32 });
         await mockDelay(60);
         const domWrapper = document.querySelector('.t-guide__highlight--mask') as HTMLElement;
@@ -291,7 +291,7 @@ describe('Guide', () => {
 
       const modeExpectedDom = ['.t-popup', '.t-guide__dialog'];
       (['popup', 'dialog'] as const).forEach((item, index) => {
-        test(`mode[${item}]`, async () => {
+        it(`mode[${item}]`, async () => {
           const { container } = getCustomGuideStepMount({ mode: item });
           await mockDelay(60);
           const modeExpectedDomIndexDom = document.querySelector(modeExpectedDom[index]);
@@ -300,7 +300,7 @@ describe('Guide', () => {
         });
       });
 
-      test('nextButtonProps[object]', async () => {
+      it('nextButtonProps[object]', async () => {
         getCustomMultipleGuideStepMount({
           current: 1,
           nextButtonProps: { theme: 'warning' },
@@ -310,7 +310,7 @@ describe('Guide', () => {
         expect(domWrapper).toHaveClass('t-button--theme-warning');
       });
 
-      test('placement[bottom-left]', async () => {
+      it('placement[bottom-left]', async () => {
         getCustomGuideStepMount({ placement: 'bottom-left' });
         await mockDelay(60);
         const domWrapper = document.querySelector('.t-popup');
@@ -318,14 +318,14 @@ describe('Guide', () => {
         expect(document.body).toMatchSnapshot();
       });
 
-      test('popupProps.placement[top-left]', async () => {
+      it('popupProps[PopupProps].placement[top-left]', async () => {
         getCustomGuideStepMount({ popupProps: { placement: 'top-left' } });
         await mockDelay(60);
         const domWrapper = document.querySelector('.t-popup');
         expect(domWrapper.getAttribute('data-popper-placement')).toBe('top-start');
       });
 
-      test('prevButtonProps[object]', async () => {
+      it('prevButtonProps[object]', async () => {
         getCustomMultipleGuideStepMount({
           current: 2,
           prevButtonProps: { theme: 'warning' },
@@ -335,21 +335,21 @@ describe('Guide', () => {
         expect(domWrapper).toHaveClass('t-button--theme-warning');
       });
 
-      test('showOverlay', async () => {
+      it('showOverlay[boolean]', async () => {
         getCustomMultipleGuideStepMount({ showOverlay: true });
         await mockDelay(60);
         const tGuideHighlightMaskDom = document.querySelectorAll('.t-guide__highlight--mask');
         expect(tGuideHighlightMaskDom.length).toBe(1);
       });
 
-      test('showOverlay[false]', async () => {
+      it('showOverlay[false]', async () => {
         getCustomMultipleGuideStepMount({ showOverlay: false });
         await mockDelay(60);
         const tGuideHighlightMaskDom = document.querySelector('.t-guide__highlight--mask');
         expect(tGuideHighlightMaskDom).toBeFalsy();
       });
 
-      test('skipButtonProps[object]', async () => {
+      it('skipButtonProps[object]', async () => {
         getCustomMultipleGuideStepMount({
           current: 1,
           skipButtonProps: { theme: 'warning' },
@@ -359,7 +359,7 @@ describe('Guide', () => {
         expect(domWrapper).toHaveClass('t-button--theme-warning');
       });
 
-      test('stepOverlayClass', async () => {
+      it('stepOverlayClass[string]', async () => {
         getCustomGuideStepMount({
           stepOverlayClass: 't-test-guide-step-overlay',
         });
@@ -369,7 +369,7 @@ describe('Guide', () => {
         expect(document.body).toMatchSnapshot();
       });
 
-      test('body[TNode]', async () => {
+      it('body[TNode]', async () => {
         getCustomGuideStepMount({
           body: <span className="custom-node">TNode</span>,
         });
@@ -379,7 +379,7 @@ describe('Guide', () => {
         expect(document.body).toMatchSnapshot();
       });
 
-      test('content and children', async () => {
+      it('content[TElement] and children[TNode]', async () => {
         const childrenWrapper = getCustomGuideStepMount({
           children: <span className="custom-children-node">TNode</span>,
         });
@@ -396,7 +396,7 @@ describe('Guide', () => {
         expect(document.body).toMatchSnapshot();
       });
 
-      test('highlightContent[TNode]', async () => {
+      it('highlightContent[TNode]', async () => {
         getCustomGuideStepMount({
           highlightContent: <span className="custom-node">TNode</span>,
         });
@@ -406,7 +406,7 @@ describe('Guide', () => {
         expect(document.body).toMatchSnapshot();
       });
 
-      test('title[TNode]', async () => {
+      it('title[TNode]', async () => {
         getCustomGuideStepMount({
           title: <span className="custom-node">TNode</span>,
         });
@@ -419,7 +419,7 @@ describe('Guide', () => {
   });
 
   describe('events', () => {
-    test('onChange', async () => {
+    it('onChange', async () => {
       const onNextChangeFn = vi.fn();
       getGuideMultipleStepsMount({ current: 0 }, { onChange: onNextChangeFn });
       await mockDelay(60);
@@ -440,7 +440,7 @@ describe('Guide', () => {
       expect(onPrevChangeFn.mock.calls[0][1].total).toBe(3);
     });
 
-    test('onFinish', async () => {
+    it('onFinish', async () => {
       const onFinishFn = vi.fn();
       getGuideMultipleStepsMount({ current: 2 }, { onFinish: onFinishFn });
       await mockDelay(60);
@@ -451,7 +451,7 @@ describe('Guide', () => {
       expect(onFinishFn.mock.calls[0][0].total).toBe(3);
     });
 
-    test('onNextStepClick', async () => {
+    it('onNextStepClick', async () => {
       const onNextStepClickFn = vi.fn();
       getGuideMultipleStepsMount({ current: 1 }, { onNextStepClick: onNextStepClickFn });
       await mockDelay(60);
@@ -463,7 +463,7 @@ describe('Guide', () => {
       expect(onNextStepClickFn.mock.calls[0][0].total).toBe(3);
     });
 
-    test('onPrevStepClick', async () => {
+    it('onPrevStepClick', async () => {
       const onPrevStepClickFn = vi.fn();
       getGuideMultipleStepsMount({ current: 1 }, { onPrevStepClick: onPrevStepClickFn });
       await mockDelay(60);
@@ -475,7 +475,7 @@ describe('Guide', () => {
       expect(onPrevStepClickFn.mock.calls[0][0].total).toBe(3);
     });
 
-    test('onSkip', async () => {
+    it('onSkip', async () => {
       const onSkipFn = vi.fn();
       getGuideMultipleStepsMount({ current: 0 }, { onSkip: onSkipFn });
       await mockDelay(60);

@@ -8,31 +8,41 @@ describe('Alert', () => {
   const text = 'Alert内容';
 
   describe('props', () => {
-    test('theme', () => {
-      const { container: container1 } = render(<Alert title="title content" />);
-      expect(container1.querySelector('.t-icon-info-circle-filled')).toBeInTheDocument();
-      const { container: container2 } = render(<Alert theme="success" title="title content" />);
-      expect(container2.querySelector('.t-icon-check-circle-filled')).toBeInTheDocument();
+    it('theme[success/info/warning/error]', () => {
+      const { container: defaultContainer } = render(<Alert title="title content" />);
+      expect(defaultContainer.querySelector('.t-icon-info-circle-filled')).toBeInTheDocument();
+
+      const themes = [
+        ['success', 't-icon-check-circle-filled'],
+        ['info', 't-icon-info-circle-filled'],
+        ['warning', 't-icon-error-circle-filled'],
+        ['error', 't-icon-error-circle-filled'],
+      ] as const;
+
+      themes.forEach(([theme, iconClass]) => {
+        const { container } = render(<Alert theme={theme} title="title content" />);
+        expect(container.querySelector(`.${iconClass}`)).toBeInTheDocument();
+      });
     });
 
-    test('className', () => {
+    it('className[string]', () => {
       const { container } = render(<Alert theme="success" message="这是一条成功的消息提示" className="custom-class" />);
       expect(container.querySelector('.custom-class')).not.toBeNull();
     });
 
-    test('style', () => {
+    it('style[CSSProperties]', () => {
       const { container } = render(<Alert theme="success" message="这是一条成功的消息提示" style={{ color: 'red' }} />);
       const element = container.querySelector('.t-alert') as HTMLElement;
       expect(element?.style.color).toBe('red');
     });
 
-    test('closeBtn[true]', () => {
+    it('closeBtn[true]', () => {
       const { container } = render(<Alert theme="error" title="title content" closeBtn />);
       expect(container.querySelector('.t-icon-close')).not.toBeNull();
       expect(container.querySelector('.t-icon-close')).toBeInTheDocument();
     });
 
-    test('closeBtn[TNode]', () => {
+    it('closeBtn[TNode]', () => {
       const { queryByTestId } = render(
         <Alert theme="error" title="title content" closeBtn={<div data-testid={testId}>{text}</div>} />,
       );
@@ -40,14 +50,14 @@ describe('Alert', () => {
       expect(queryByTestId(testId)).toBeInTheDocument();
     });
 
-    test('icon[TNode]', () => {
+    it('icon[TNode]', () => {
       const { queryByText } = render(<Alert icon={<span>custom icon</span>} title="title content" />);
 
       expect(queryByText('custom icon')).not.toBeNull();
       expect(queryByText('custom icon')).toBeInTheDocument();
     });
 
-    test('maxLine[number]', () => {
+    it('maxLine[number]', () => {
       const message = [
         <div key={0}>{text}</div>,
         <div key={1}>{text}</div>,
@@ -66,7 +76,7 @@ describe('Alert', () => {
   });
 
   describe('events', () => {
-    test('onClose and onClosed', async () => {
+    it('onClose and onClosed', async () => {
       const onClose = vi.fn();
       const onClosed = vi.fn();
 
@@ -105,7 +115,7 @@ describe('Alert', () => {
   });
 
   describe('scenarios', () => {
-    test('maxLine toggles message expansion and collapse', async () => {
+    it('maxLine toggles message expansion and collapse', async () => {
       const massage = [
         <div key={0}>{text}</div>,
         <div key={1}>{text}</div>,

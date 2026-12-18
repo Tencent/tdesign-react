@@ -67,7 +67,7 @@ const options2 = [
 
 describe('CascaderPanel', () => {
   describe('props', () => {
-    test('trigger[hover]', () => {
+    it('trigger[hover]', () => {
       const { container, getByText } = render(<CascaderPanel options={options} trigger="hover" />);
       expect(container.querySelectorAll('.t-cascader__menu').length).toBe(1);
       fireEvent.mouseEnter(getByText('选项一'));
@@ -77,7 +77,7 @@ describe('CascaderPanel', () => {
   });
 
   describe('scenarios', () => {
-    test('multiple coordinates parent and child selection states', () => {
+    it('multiple coordinates parent and child selection states', () => {
       const { getByText, getByTitle } = render(<CascaderPanel options={options} multiple />);
       fireEvent.click(getByText('选项一'));
       expect(getByTitle('子选项一')).not.toHaveClass('t-is-checked');
@@ -91,7 +91,7 @@ describe('CascaderPanel', () => {
       expect(getByTitle('子选项二')).toHaveClass('t-is-checked');
     });
 
-    test('columnHeader and columnFooter coordinate filtering across columns', () => {
+    it('columnHeader and columnFooter coordinate filtering across columns', () => {
       const columnHeader = ({ panelIndex, filteredOptions, onFilter }) => (
         <div data-testid={`header-${panelIndex}`}>
           <input
@@ -122,7 +122,7 @@ describe('CascaderPanel', () => {
       expect(getByTestId('footer-1')).toHaveTextContent('1/2');
     });
 
-    test('columnHeader onFilter predicate filters options', () => {
+    it('columnHeader onFilter predicate filters options', () => {
       const { getByText, queryByText } = render(
         <CascaderPanel
           options={options}
@@ -137,7 +137,7 @@ describe('CascaderPanel', () => {
       expect(queryByText('选项二')).not.toBeInTheDocument();
     });
 
-    test('columnHeader onFilter query resets child columns', () => {
+    it('columnHeader onFilter query resets child columns', () => {
       const { container, getByLabelText, getByText, queryByText } = render(
         <CascaderPanel
           options={options2}
@@ -164,7 +164,7 @@ describe('CascaderPanel', () => {
       expect(container.querySelectorAll('.t-cascader__menu')).toHaveLength(1);
     });
 
-    test('max with multiple updates disabled selection state', async () => {
+    it('max with multiple updates disabled selection state', async () => {
       const btnText = 'set max 1';
       const TestComponent = () => {
         const [max, setMax] = useState(3);
@@ -195,7 +195,7 @@ describe('CascaderPanel', () => {
       expect(getByTitle('选项二')).toHaveClass('t-is-disabled');
     });
 
-    test('value and multiple update the controlled panel', () => {
+    it('value and multiple update the controlled panel', () => {
       const btnText = 'change';
       const TestComponent = () => {
         const [value, setValue] = useState();

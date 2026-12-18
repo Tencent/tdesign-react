@@ -11,69 +11,94 @@ const footerText = '列表底部';
 
 describe('List', () => {
   describe('props', () => {
-    it(': className', () => {
+    it('className[string]', () => {
       const className = 'custom-class';
       const { container } = render(<List className={className} />);
       expect(container.firstChild).toHaveClass(className);
       expect(container.firstChild).toHaveClass(`${prefix}-list`);
     });
 
-    it(': style', () => {
+    it('style[CSSProperties]', () => {
       const style = { backgroundColor: 'red' };
       const { container } = render(<List style={style} />);
       expect(container.firstChild).toHaveAttribute('style', expect.stringContaining('background-color: red'));
     });
 
-    it(': children', () => {
+    it('children[React.ReactNode]', () => {
       const { container } = render(<List>{listText}</List>);
       expect(container.innerHTML).toContain(listText);
     });
 
-    it(': header as string', () => {
+    it('header[TNode] as string', () => {
       const { container } = render(<List header={headerText} />);
       expect(container.innerHTML).toContain(headerText);
     });
 
-    it(': header as ReactNode', () => {
+    it('header[TNode] as ReactNode', () => {
       const { container } = render(<List header={<div className="custom-header">{headerText}</div>} />);
       expect(container.querySelector('.custom-header')).toHaveTextContent(headerText);
     });
 
-    it(': footer as string', () => {
+    it('footer[TNode] as string', () => {
       const { container } = render(<List footer={footerText} />);
       expect(container.innerHTML).toContain(footerText);
     });
 
-    it(': footer as ReactNode', () => {
+    it('footer[TNode] as ReactNode', () => {
       const { container } = render(<List footer={<div className="custom-footer">{footerText}</div>} />);
       expect(container.querySelector('.custom-footer')).toHaveTextContent(footerText);
     });
 
-    it(': asyncLoading="loading" renders TLoading with indicator and "加载中" text', () => {
+    it('asyncLoading[TNode]="loading" renders TLoading with indicator and "加载中" text', () => {
       const { container } = render(<List asyncLoading="loading" />);
       expect(container.querySelector('.t-loading')).toBeInTheDocument();
       expect(container.querySelector('.t-loading__text')).toHaveTextContent('加载中');
     });
 
-    it(': asyncLoading="load-more" renders TLoading with "加载更多" text and no indicator', () => {
+    it('asyncLoading[TNode]="load-more" renders TLoading with "加载更多" text and no indicator', () => {
       const { container } = render(<List asyncLoading="load-more" />);
       expect(container.querySelector('.t-loading')).toBeInTheDocument();
       expect(container.querySelector('.t-loading__text')).toHaveTextContent('加载更多');
     });
 
-    it(': asyncLoading invalid string does not render TLoading', () => {
+    it('asyncLoading[TNode] invalid string does not render TLoading', () => {
       const { container } = render(<List asyncLoading={'invalid' as any} />);
       expect(container.querySelector('.t-loading')).not.toBeInTheDocument();
     });
 
-    it(': asyncLoading non-string value does not render TLoading', () => {
+    it('asyncLoading[TNode] non-string value does not render TLoading', () => {
       const { container } = render(<List asyncLoading={false as any} />);
       expect(container.querySelector('.t-loading')).not.toBeInTheDocument();
     });
 
-    it(': loading wrapper exists regardless of asyncLoading', () => {
+    it('asyncLoading[TNode] - loading wrapper exists regardless of asyncLoading', () => {
       const { container } = render(<List />);
       expect(container.querySelector(`${name}__loading--wrapper`)).toBeInTheDocument();
+    });
+
+    it('header[TNode] and children[React.ReactNode] and footer[TNode] - render header / children / footer together', () => {
+      const { container } = render(
+        <List header={headerText} footer={footerText}>
+          <div className="list-item">{listText}</div>
+        </List>,
+      );
+
+      expect(container.innerHTML).toContain(headerText);
+      expect(container.querySelector('.list-item')).toHaveTextContent(listText);
+      expect(container.innerHTML).toContain(footerText);
+    });
+
+    it('header[TNode] and children[React.ReactNode] and footer[TNode] and asyncLoading[TNode] - render with header / children / footer and asyncLoading together', () => {
+      const { container } = render(
+        <List header={headerText} footer={footerText} asyncLoading="load-more">
+          <div className="list-item">{listText}</div>
+        </List>,
+      );
+
+      expect(container.innerHTML).toContain(headerText);
+      expect(container.querySelector('.list-item')).toHaveTextContent(listText);
+      expect(container.innerHTML).toContain(footerText);
+      expect(container.querySelector('.t-loading__text')).toHaveTextContent('加载更多');
     });
   });
 
@@ -208,33 +233,6 @@ describe('List', () => {
       vi.doUnmock('react');
       vi.doUnmock('../../_util/getScrollParent');
       vi.resetModules();
-    });
-  });
-
-  describe('slots', () => {
-    it(': render header / children / footer together', () => {
-      const { container } = render(
-        <List header={headerText} footer={footerText}>
-          <div className="list-item">{listText}</div>
-        </List>,
-      );
-
-      expect(container.innerHTML).toContain(headerText);
-      expect(container.querySelector('.list-item')).toHaveTextContent(listText);
-      expect(container.innerHTML).toContain(footerText);
-    });
-
-    it(': render with header / children / footer and asyncLoading together', () => {
-      const { container } = render(
-        <List header={headerText} footer={footerText} asyncLoading="load-more">
-          <div className="list-item">{listText}</div>
-        </List>,
-      );
-
-      expect(container.innerHTML).toContain(headerText);
-      expect(container.querySelector('.list-item')).toHaveTextContent(listText);
-      expect(container.innerHTML).toContain(footerText);
-      expect(container.querySelector('.t-loading__text')).toHaveTextContent('加载更多');
     });
   });
 });

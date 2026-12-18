@@ -96,25 +96,25 @@ describe('Fab', () => {
   };
 
   describe('props', () => {
-    it(': buttonProps', () => {
+    it('buttonProps[ButtonProps]', () => {
       const { container } = render(<Fab buttonProps={{ theme: 'danger', size: 'medium', disabled: true }} />);
       const buttonElement = container.querySelector(`.${prefix}-button`);
       expect(buttonElement?.classList.contains(`${prefix}-button--danger`)).toBeTruthy();
       expect(buttonElement?.classList.contains(`${prefix}-button--disabled`)).toBeTruthy();
     });
 
-    it(': icon', () => {
+    it('icon[TElement]', () => {
       const { container } = render(<Fab icon={<AddIcon />} />);
       const iconElement = container.querySelector('.t-icon-add');
       expect(iconElement).toBeTruthy();
     });
 
-    it(': text', () => {
+    it('text[string]', () => {
       const { queryByText } = render(<Fab text="添加" />);
       expect(queryByText('添加')).toBeTruthy();
     });
 
-    it(': yBounds', () => {
+    it('yBounds[array<string | number>]', () => {
       const yBounds = [48, 48];
       const { container } = render(<Fab yBounds={yBounds} />);
       const fabElement = container.querySelector(name) as HTMLElement;
@@ -123,7 +123,7 @@ describe('Fab', () => {
       expect(fabElement.style.bottom).toBe('32px');
     });
 
-    it(': xBounds', async () => {
+    it('xBounds[array<string | number>]', async () => {
       const xBounds = [100, 16];
       const { container } = render(<Fab draggable="horizontal" xBounds={xBounds} />);
       const fabElement = container.querySelector(name) as HTMLElement;
@@ -147,7 +147,7 @@ describe('Fab', () => {
       expect(rightVal).toBeLessThanOrEqual(375 - 48 - 100);
     });
 
-    it(': draggable', async () => {
+    it('draggable[boolean/FabDirectionEnum]', async () => {
       const onDragEnd = vi.fn();
       // draggable=true
       const { container, rerender } = render(<Fab draggable onDragEnd={onDragEnd} />);
@@ -241,6 +241,16 @@ describe('Fab', () => {
       await waitFor(() => {
         expect(fabElementWithStyle.style.right).not.toBe('16px');
       });
+    });
+
+    it('className[string] - custom', () => {
+      const { container } = render(
+        <Fab>
+          <div className="custom-content">Custom Content</div>
+        </Fab>,
+      );
+      const buttonElement = container.querySelector(`.${prefix}-fab__button`);
+      expect(buttonElement).toBeFalsy();
     });
   });
 
@@ -405,18 +415,6 @@ describe('Fab', () => {
         const updatedFab = container.querySelector(name) as HTMLElement;
         expect(updatedFab.classList.contains(`${prefix}-fab--animation`)).toBeTruthy();
       });
-    });
-  });
-
-  describe('slots', () => {
-    it(': custom', () => {
-      const { container } = render(
-        <Fab>
-          <div className="custom-content">Custom Content</div>
-        </Fab>,
-      );
-      const buttonElement = container.querySelector(`.${prefix}-fab__button`);
-      expect(buttonElement).toBeFalsy();
     });
   });
 });

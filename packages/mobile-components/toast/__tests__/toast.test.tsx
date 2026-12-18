@@ -22,7 +22,7 @@ describe('Toast', () => {
   });
 
   describe('props', () => {
-    it(': message', async () => {
+    it('message[TNode]', async () => {
       const message = 'Hello TDesign';
       expect(document.querySelector('.t-toast')).toBeFalsy();
 
@@ -33,7 +33,7 @@ describe('Toast', () => {
       expect(document.querySelector('.t-toast__text').innerHTML.trim()).toBe(message);
     });
 
-    it(': direction', async () => {
+    it('direction[row/column]', async () => {
       const textDirection = async (direction, target?: string) => {
         await act(async () => {
           await Toast({ direction });
@@ -45,7 +45,7 @@ describe('Toast', () => {
       await textDirection(undefined, 'row');
     });
 
-    it(': icon', async () => {
+    it('icon[TElement]', async () => {
       expect(document.querySelector('.t-icon-app')).toBeFalsy();
       await act(async () => {
         await Toast({
@@ -55,7 +55,7 @@ describe('Toast', () => {
       expect(document.querySelector('.t-icon-app')).toBeTruthy();
     });
 
-    it(': theme', async () => {
+    it('theme[loading/success/warning/error]', async () => {
       const testTheme = async (theme, target) => {
         expect(document.querySelector(target)).toBeFalsy();
         await act(async () => {
@@ -72,7 +72,7 @@ describe('Toast', () => {
       await testTheme('error', ICON_CLASS_MAP.error);
     });
 
-    it(': showOverlay', async () => {
+    it('showOverlay[boolean]', async () => {
       const testShowOverlay = async (showOverlay) => {
         await act(async () => {
           await Toast({
@@ -90,7 +90,7 @@ describe('Toast', () => {
       await testShowOverlay(false);
     });
 
-    it(': overlayProps', async () => {
+    it('overlayProps[OverlayProps]', async () => {
       const duration = 1000;
       await act(async () => {
         await Toast({
@@ -105,7 +105,7 @@ describe('Toast', () => {
       expect(window.getComputedStyle(overlay).animationDuration).toBe(`${duration}ms`);
     });
 
-    it(': placement', async () => {
+    it('placement[top/middle/bottom]', async () => {
       const testPlacement = async (placement, target) => {
         await act(async () => {
           await Toast({
@@ -122,7 +122,7 @@ describe('Toast', () => {
       await testPlacement(undefined, '45%');
     });
 
-    it(': preventScrollThrough', async () => {
+    it('preventScrollThrough[boolean]', async () => {
       const testPreventScrollThrough = async (preventScrollThrough, target) => {
         const lockClass = 't-toast--lock';
         document.body.classList.remove(lockClass);
@@ -137,7 +137,7 @@ describe('Toast', () => {
       await testPreventScrollThrough(false, false);
     });
     // vi.useFakeTimers() 只能模拟 setTimeout ，无法模拟 CSS 动画，如果不想用 sleep()，可以使用 Mock CSSTransition 跳过动画
-    it(': duration(vi.useFakeTimers())', async () => {
+    it('duration[number](vi.useFakeTimers())', async () => {
       vi.mock('react-transition-group', () => ({
         CSSTransition: ({ children, in: visible }) => (visible ? children : null),
       }));
@@ -160,7 +160,7 @@ describe('Toast', () => {
     });
 
     // sleep() + act() 可以模拟 CSS 动画，但是会阻塞测试，建议使用 vi.useFakeTimers()
-    // it(': duration', async () => {
+    // it('duration[number]', async () => {
     //   const sleep = (time) =>
     //     new Promise((resolve) => {
     //       setTimeout(resolve, time);
@@ -188,7 +188,7 @@ describe('Toast', () => {
     // });
   });
 
-  describe('event', () => {
+  describe('events', () => {
     it(': close and destroy after duration', async () => {
       const onClose = vi.fn();
       const onDestroy = vi.fn();
@@ -224,79 +224,81 @@ describe('Toast', () => {
     });
   });
 
-  describe('method', () => {
-    it.each([0, 10000])(': clear releases the interaction lock with duration %i', async (duration) => {
-      const onDestroy = vi.fn();
-      const onClose = vi.fn();
-      await act(async () => {
-        Toast({
-          theme: 'loading',
-          preventScrollThrough: true,
-          duration,
-          onDestroy,
-          onClose,
-        });
-      });
-      expect(document.body).toHaveClass('t-toast--lock');
-
-      await act(async () => {
-        Toast.clear();
-        Toast.clear();
-      });
-
-      expect(document.querySelector('.t-toast')).toBeNull();
-      expect(document.body).not.toHaveClass('t-toast--lock');
-      expect(onClose).toHaveBeenCalledTimes(1);
-      expect(onDestroy).not.toHaveBeenCalled();
-      await act(async () => {
-        vi.advanceTimersByTime(10000);
-      });
-      expect(onDestroy).not.toHaveBeenCalled();
-    });
-
-    it(': method', async () => {
-      const testMethod = async (method, target, props) => {
-        let handler;
+  describe('instanceFunctions', () => {
+    describe('method', () => {
+      it.each([0, 10000])(': clear releases the interaction lock with duration %i', async (duration) => {
+        const onDestroy = vi.fn();
+        const onClose = vi.fn();
         await act(async () => {
-          handler = await Toast[method](props); // 调用 Toast 方法
+          Toast({
+            theme: 'loading',
+            preventScrollThrough: true,
+            duration,
+            onDestroy,
+            onClose,
+          });
         });
-        await act(async () => {
-          vi.advanceTimersByTime(300);
-        });
-        expect(document.querySelector(target)).toBeTruthy();
-        await act(async () => {
-          await handler.destroy?.();
-        });
-      };
-      const message = 'Hello';
-      await testMethod('loading', ICON_CLASS_MAP.loading, message);
-      await testMethod('success', ICON_CLASS_MAP.success, message);
-      await testMethod('error', ICON_CLASS_MAP.error, { message });
-      await testMethod('warning', ICON_CLASS_MAP.warning, { message });
-    });
+        expect(document.body).toHaveClass('t-toast--lock');
 
-    it(': attach', async () => {
-      const spyConsole = vi.spyOn(console, 'error');
-      await act(async () => {
-        await Toast({
-          message: ' ',
-          attach: 'abc',
+        await act(async () => {
+          Toast.clear();
+          Toast.clear();
         });
-      });
-      expect(spyConsole).toHaveBeenCalledWith('attach is not exist');
-      expect(document.querySelector('.t-toast')).toBeFalsy();
 
-      const testClass = 'test-toast';
-      const testDom = document.createElement('div');
-      testDom.classList.add(testClass);
-      document.body.appendChild(testDom);
-      await act(async () => {
-        await Toast({
-          message: ' ',
-          attach: `.${testClass}`,
+        expect(document.querySelector('.t-toast')).toBeNull();
+        expect(document.body).not.toHaveClass('t-toast--lock');
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(onDestroy).not.toHaveBeenCalled();
+        await act(async () => {
+          vi.advanceTimersByTime(10000);
         });
+        expect(onDestroy).not.toHaveBeenCalled();
       });
-      expect(testDom.querySelector('.t-toast')).toBeTruthy();
+
+      it(': method', async () => {
+        const testMethod = async (method, target, props) => {
+          let handler;
+          await act(async () => {
+            handler = await Toast[method](props); // 调用 Toast 方法
+          });
+          await act(async () => {
+            vi.advanceTimersByTime(300);
+          });
+          expect(document.querySelector(target)).toBeTruthy();
+          await act(async () => {
+            await handler.destroy?.();
+          });
+        };
+        const message = 'Hello';
+        await testMethod('loading', ICON_CLASS_MAP.loading, message);
+        await testMethod('success', ICON_CLASS_MAP.success, message);
+        await testMethod('error', ICON_CLASS_MAP.error, { message });
+        await testMethod('warning', ICON_CLASS_MAP.warning, { message });
+      });
+
+      it(': attach', async () => {
+        const spyConsole = vi.spyOn(console, 'error');
+        await act(async () => {
+          await Toast({
+            message: ' ',
+            attach: 'abc',
+          });
+        });
+        expect(spyConsole).toHaveBeenCalledWith('attach is not exist');
+        expect(document.querySelector('.t-toast')).toBeFalsy();
+
+        const testClass = 'test-toast';
+        const testDom = document.createElement('div');
+        testDom.classList.add(testClass);
+        document.body.appendChild(testDom);
+        await act(async () => {
+          await Toast({
+            message: ' ',
+            attach: `.${testClass}`,
+          });
+        });
+        expect(testDom.querySelector('.t-toast')).toBeTruthy();
+      });
     });
   });
 });

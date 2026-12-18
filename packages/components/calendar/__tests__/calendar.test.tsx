@@ -8,12 +8,12 @@ MockDate.set('2021-08-27');
 
 describe('Calendar', () => {
   describe('props', () => {
-    test('theme[card]', () => {
+    it('theme[card]', () => {
       const { container } = render(<Calendar theme={'card'}></Calendar>);
       expect(container.children[0].classList.contains('t-calendar--card')).toBeTruthy();
     });
 
-    test('fillWithZero', () => {
+    it('fillWithZero[boolean]', () => {
       const { getAllByText } = render(<Calendar fillWithZero={true} />);
       const tableCell = getAllByText(/^0/i);
       expect(tableCell[0]).toBeInTheDocument();
@@ -21,14 +21,14 @@ describe('Calendar', () => {
   });
 
   describe('events', () => {
-    test('onCellClick', async () => {
+    it('onCellClick', async () => {
       const mockFn = vi.fn();
       const { container } = render(<Calendar onCellClick={mockFn}></Calendar>);
       fireEvent.click(container.querySelector('.t-calendar__table-body-cell'));
       expect(mockFn).toHaveBeenCalled();
     });
 
-    test('onCellDoubleClick', async () => {
+    it('onCellDoubleClick', async () => {
       const mockFn = vi.fn();
       const { container } = render(<Calendar onCellDoubleClick={mockFn}></Calendar>);
       fireEvent.doubleClick(container.querySelector('.t-calendar__table-body-cell'));

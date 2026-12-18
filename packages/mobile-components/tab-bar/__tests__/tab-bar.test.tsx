@@ -21,12 +21,12 @@ const renderTabBar = () =>
 
 describe('TabBar', () => {
   describe('props', () => {
-    it(': className', () => {
+    it('className[string]', () => {
       const { container } = render(<TabBar className="custom-class" />);
       expect(container.querySelector('.custom-class')).toBeTruthy();
     });
 
-    it(': style', () => {
+    it('style[CSSProperties]', () => {
       const { container } = render(<TabBar style={{ color: '#0052d9' }} />);
       expect(container.querySelector(`.${prefixClass}`)).toBeTruthy();
       expect(container.querySelector(`.${prefixClass}`)).toHaveStyle({
@@ -34,28 +34,28 @@ describe('TabBar', () => {
       });
     });
 
-    it(': bordered', async () => {
+    it('bordered[boolean]', async () => {
       const { container, rerender } = render(<TabBar bordered={true} />);
       expect(container.querySelector(`.${prefixClass}--bordered`)).toBeTruthy();
       rerender(<TabBar bordered={false} />);
       expect(container.querySelector(`.${prefixClass}--bordered`)).toBeFalsy();
     });
 
-    it(': fixed', async () => {
+    it('fixed[boolean]', async () => {
       const { container, rerender } = render(<TabBar fixed={true} />);
       expect(container.querySelector(`.${prefixClass}--fixed`)).toBeTruthy();
       rerender(<TabBar fixed={false} />);
       expect(container.querySelector(`.${prefixClass}--fixed`)).toBeFalsy();
     });
 
-    it(': safeAreaInsetBottom', async () => {
+    it('safeAreaInsetBottom[boolean]', async () => {
       const { container, rerender } = render(<TabBar fixed={true} />);
       expect(container.querySelector(`.${prefixClass}--safe`)).toBeTruthy();
       rerender(<TabBar safeAreaInsetBottom={false} />);
       expect(container.querySelector(`.${prefixClass}--safe`)).toBeFalsy();
     });
 
-    it(': shape', () => {
+    it('shape[normal/round]', () => {
       const testShape = (shape, target) => {
         const { container } = render(<TabBar shape={shape} />);
         expect(container.querySelector(target)).toBeTruthy();
@@ -65,14 +65,14 @@ describe('TabBar', () => {
       testShape('round', `.${prefixClass}--round`);
     });
 
-    it(': split', () => {
+    it('split[boolean]', () => {
       const { container } = render(<TabBar split={true}>{renderTabBar()}</TabBar>);
       const splits = container.querySelectorAll(`.${prefixClass}-item--split`);
       expect(splits[0]).toBeTruthy();
       expect(splits).toHaveLength(list.length);
     });
 
-    it(': theme', () => {
+    it('theme[normal/tag]', () => {
       const testTheme = (theme, target) => {
         const { container } = render(<TabBar theme={theme}> {renderTabBar()} </TabBar>);
         expect(container.querySelector(target)).toBeTruthy();
@@ -82,7 +82,7 @@ describe('TabBar', () => {
       testTheme('tag', `.${prefixClass}-item__content--tag`);
     });
 
-    it(': value', async () => {
+    it('value[string/number/array<string | number>]', async () => {
       const { container, rerender } = render(<TabBar> {renderTabBar()} </TabBar>);
       expect(container.querySelectorAll(`.${prefixClass}-item`)).toHaveLength(list.length);
 
@@ -92,7 +92,7 @@ describe('TabBar', () => {
       expect(activeItem).toHaveTextContent(list[0].label);
     });
 
-    it(': defaultValue', async () => {
+    it('defaultValue[string/number/array<string | number>]', async () => {
       const { container } = render(<TabBar defaultValue={1}> {renderTabBar()} </TabBar>);
       expect(container.querySelectorAll(`.${prefixClass}-item`)).toHaveLength(list.length);
       const activeItem = container.querySelector(`.${prefixClass}-item__content--checked`);
@@ -100,17 +100,17 @@ describe('TabBar', () => {
       expect(activeItem).toHaveTextContent(list[0].label);
     });
   });
-});
 
-describe('events', () => {
-  it(': onChange', async () => {
-    const onChange = vi.fn();
-    const { container } = render(<TabBar onChange={onChange}> {renderTabBar()} </TabBar>);
-    const tabBarItems = container.querySelectorAll(`.${prefixClass}-item__content`);
+  describe('events', () => {
+    it(': onChange', async () => {
+      const onChange = vi.fn();
+      const { container } = render(<TabBar onChange={onChange}> {renderTabBar()} </TabBar>);
+      const tabBarItems = container.querySelectorAll(`.${prefixClass}-item__content`);
 
-    expect(onChange).toHaveBeenCalledTimes(0);
-    fireEvent.click(tabBarItems[1]);
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveBeenCalledWith({ value: expect.any(Number) });
+      expect(onChange).toHaveBeenCalledTimes(0);
+      fireEvent.click(tabBarItems[1]);
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith({ value: expect.any(Number) });
+    });
   });
 });

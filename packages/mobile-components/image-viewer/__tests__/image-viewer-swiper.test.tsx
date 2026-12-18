@@ -106,7 +106,7 @@ describe('ImageViewer onSwiperChange', () => {
   });
 
   describe('props', () => {
-    it(': swiper disabled prop when scale !== 1', () => {
+    it('images[array<string | ImageInfo>] and visible[boolean] and defaultIndex[number] - swiper disabled prop when scale !== 1', () => {
       vi.useFakeTimers();
       const { container, getByTestId } = render(<ImageViewer images={images} visible defaultIndex={0} />);
       const img = container.querySelector('.t-image-viewer__img') as HTMLImageElement;
@@ -125,14 +125,14 @@ describe('ImageViewer onSwiperChange', () => {
       vi.useRealTimers();
     });
 
-    it(': currentIndex undefined fallback in showIndex display', () => {
+    it('showIndex[boolean] - currentIndex undefined fallback in showIndex display', () => {
       // When index is not provided and defaultIndex is not set, currentIndex should fallback
       const { container } = render(<ImageViewer images={images} visible showIndex />);
       const indexEl = container.querySelector('.t-image-viewer__nav-index');
       expect(indexEl?.textContent).toBe('1/3');
     });
 
-    it(': pinch zoom returns early when swiperRootRef has transform', () => {
+    it('images[array<string | ImageInfo>] and visible[boolean] and defaultIndex[number] - pinch zoom returns early when swiperRootRef has transform', () => {
       vi.useFakeTimers();
       const { container, getByTestId } = render(<ImageViewer images={images} visible defaultIndex={0} />);
       const img = container.querySelector('.t-image-viewer__img') as HTMLImageElement;
@@ -170,7 +170,7 @@ describe('ImageViewer onSwiperChange', () => {
       vi.useRealTimers();
     });
 
-    it(': single finger drag when zoomed in triggers move branch', () => {
+    it('images[array<string | ImageInfo>] and visible[boolean] and defaultIndex[number] - single finger drag when zoomed in triggers move branch', () => {
       vi.useFakeTimers();
       const { container } = render(<ImageViewer images={images} visible defaultIndex={0} />);
       const img = container.querySelector('.t-image-viewer__img') as HTMLImageElement;
@@ -206,7 +206,7 @@ describe('ImageViewer onSwiperChange', () => {
       vi.useRealTimers();
     });
 
-    it(': touchEnd with scale < minScale resets transform', () => {
+    it('images[array<string | ImageInfo>] and visible[boolean] and defaultIndex[number] - touchEnd with scale < minScale resets transform', () => {
       vi.useFakeTimers();
       const { container } = render(<ImageViewer images={images} visible defaultIndex={0} />);
       const img = container.querySelector('.t-image-viewer__img') as HTMLImageElement;
@@ -242,7 +242,7 @@ describe('ImageViewer onSwiperChange', () => {
       vi.useRealTimers();
     });
 
-    it(': touchEnd with scale >= minScale calls getFixScaleEleTransPosition', () => {
+    it('images[array<string | ImageInfo>] and visible[boolean] and defaultIndex[number] - touchEnd with scale >= minScale calls getFixScaleEleTransPosition', () => {
       vi.useFakeTimers();
       const { container } = render(<ImageViewer images={images} visible defaultIndex={0} />);
       const img = container.querySelector('.t-image-viewer__img') as HTMLImageElement;

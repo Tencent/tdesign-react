@@ -28,7 +28,7 @@ describe('Tabs', () => {
   });
 
   describe('props', () => {
-    it(': bottomLineMode', async () => {
+    it('bottomLineMode[fixed/auto/full]', async () => {
       const modes = ['fixed', 'auto', 'full'] as const;
 
       modes.forEach((mode) => {
@@ -89,7 +89,7 @@ describe('Tabs', () => {
       expect(autoContainer.querySelector(`${name}__item--active`)).toHaveTextContent('Tab 2');
     });
 
-    it(': children', () => {
+    it('children[ReactNode]', () => {
       const { queryByText } = render(
         <Tabs defaultValue="1">
           <TabPanel label="Tab 1" value="1">
@@ -104,7 +104,7 @@ describe('Tabs', () => {
       expect(queryByText('Content 1')).toBeInTheDocument();
     });
 
-    it(': list', () => {
+    it('list[array<TdTabPanelProps>]', () => {
       const list = [
         { label: 'Item 1', value: 'a' },
         { label: 'Item 2', value: 'b' },
@@ -113,18 +113,20 @@ describe('Tabs', () => {
       expect(queryByText2('Item 1')).toBeInTheDocument();
     });
 
-    it(': size', () => {
-      const { container } = render(
-        <Tabs size="large" defaultValue="1">
-          <TabPanel label="Tab 1" value="1">
-            Content 1
-          </TabPanel>
-        </Tabs>,
-      );
-      expect(container.querySelector('.large')).toBeTruthy();
+    it('size[medium/large]', () => {
+      (['medium', 'large'] as const).forEach((size) => {
+        const { container } = render(
+          <Tabs size={size} defaultValue="1">
+            <TabPanel label="Tab 1" value="1">
+              Content 1
+            </TabPanel>
+          </Tabs>,
+        );
+        expect(container.querySelector(`.${size}`)).toBeTruthy();
+      });
     });
 
-    it(': spaceEvenly', () => {
+    it('spaceEvenly[boolean]', () => {
       const { container } = render(
         <Tabs spaceEvenly defaultValue="1">
           <TabPanel label="Tab 1" value="1">
@@ -135,7 +137,7 @@ describe('Tabs', () => {
       expect(container.querySelector(`${name}__item--evenly`)).toBeTruthy();
     });
 
-    it(': theme', () => {
+    it('theme[line/tag/card]', () => {
       const themes = ['line', 'tag', 'card'] as const;
       themes.forEach((theme) => {
         const { container } = render(
@@ -165,7 +167,7 @@ describe('Tabs', () => {
       expect(container.querySelector(`${name}__item-suffix`)).toBeTruthy();
     });
 
-    it(': value', () => {
+    it('value[TabValue]', () => {
       const { container } = render(
         <Tabs value="2">
           <TabPanel label="Tab 1" value="1">
@@ -179,7 +181,7 @@ describe('Tabs', () => {
       expect(container.querySelector(`${name}__item--active`)).toHaveTextContent('Tab 2');
     });
 
-    it(': defaultValue', () => {
+    it('defaultValue[TabValue]', () => {
       const { container } = render(
         <Tabs defaultValue="1">
           <TabPanel label="Tab 1" value="1">
@@ -193,7 +195,7 @@ describe('Tabs', () => {
       expect(container.querySelector(`${name}__item--active`)).toHaveTextContent('Tab 1');
     });
 
-    it(': swipeable', () => {
+    it('swipeable[boolean]', () => {
       const { container } = render(
         <Tabs swipeable={false} defaultValue="1">
           <TabPanel label="Tab 1" value="1">
@@ -216,7 +218,7 @@ describe('Tabs', () => {
       expect(container.querySelector(`${name}__item--active`)).toHaveTextContent('Tab 1');
     });
 
-    it(': stickyProps', () => {
+    it('stickyProps[StickyProps]', () => {
       const { container } = render(
         <Tabs defaultValue="1" stickyProps={{ offsetTop: 0 }}>
           <TabPanel label="Tab 1" value="1">
@@ -227,7 +229,7 @@ describe('Tabs', () => {
       expect(container.querySelector(name)).toBeTruthy();
     });
 
-    it(': animation', async () => {
+    it('animation[TabAnimation]', async () => {
       const { container } = render(
         <Tabs defaultValue="1" showBottomLine animation={{ duration: 300 }}>
           <TabPanel label="Tab 1" value="1">
@@ -268,7 +270,7 @@ describe('Tabs', () => {
       expect(container.querySelector(`${name}__item--active`)).toHaveTextContent('Tab 1');
     });
 
-    it(': disabled', () => {
+    it('disabled[boolean]', () => {
       const handleChange = vi.fn();
       const { container } = render(
         <Tabs defaultValue="1" onChange={handleChange}>
@@ -329,411 +331,413 @@ describe('Tabs', () => {
     });
   });
 
-  describe('swipe gestures', () => {
-    it(': swipe left to next tab', () => {
-      const onChange = vi.fn();
-      const { container } = render(
-        <Tabs defaultValue="1" swipeable onChange={onChange}>
-          <TabPanel label="Tab 1" value="1">
-            Content 1
-          </TabPanel>
-          <TabPanel label="Tab 2" value="2">
-            Content 2
-          </TabPanel>
-        </Tabs>,
-      );
+  describe('scenarios', () => {
+    describe('swipe gestures', () => {
+      it(': swipe left to next tab', () => {
+        const onChange = vi.fn();
+        const { container } = render(
+          <Tabs defaultValue="1" swipeable onChange={onChange}>
+            <TabPanel label="Tab 1" value="1">
+              Content 1
+            </TabPanel>
+            <TabPanel label="Tab 2" value="2">
+              Content 2
+            </TabPanel>
+          </Tabs>,
+        );
 
-      const content = container.querySelector(`${name}__content`);
-      // 向左滑动：startX > endX，切换到下一个 tab
-      fireEvent.touchStart(content, {
-        targetTouches: [{ clientX: 150, clientY: 50 }],
-      });
-      fireEvent.touchMove(content, {
-        targetTouches: [{ clientX: 100, clientY: 50 }],
-      });
-      fireEvent.touchMove(content, {
-        targetTouches: [{ clientX: 50, clientY: 50 }],
-      });
-      fireEvent.touchEnd(content);
-
-      expect(onChange).toHaveBeenCalledWith('2', 'Tab 2');
-    });
-
-    it(': swipe right from middle tab triggers onChange', () => {
-      const onChange = vi.fn();
-      const { container } = render(
-        <Tabs defaultValue="2" swipeable onChange={onChange}>
-          <TabPanel label="Tab 1" value="1">
-            Content 1
-          </TabPanel>
-          <TabPanel label="Tab 2" value="2">
-            Content 2
-          </TabPanel>
-          <TabPanel label="Tab 3" value="3">
-            Content 3
-          </TabPanel>
-        </Tabs>,
-      );
-
-      const content = container.querySelector(`${name}__content`);
-      // 向右滑动：startX < endX，从中间 tab 切换到上一个
-      fireEvent.touchStart(content, {
-        targetTouches: [{ clientX: 50, clientY: 50 }],
-      });
-      fireEvent.touchMove(content, {
-        targetTouches: [{ clientX: 100, clientY: 50 }],
-      });
-      fireEvent.touchMove(content, {
-        targetTouches: [{ clientX: 150, clientY: 50 }],
-      });
-      fireEvent.touchEnd(content);
-
-      expect(onChange).toHaveBeenCalledWith('1', 'Tab 1');
-    });
-
-    it(': swipe right from middle tab', () => {
-      const { container } = render(
-        <Tabs defaultValue="2" swipeable>
-          <TabPanel label="Tab 1" value="1">
-            Content 1
-          </TabPanel>
-          <TabPanel label="Tab 2" value="2">
-            Content 2
-          </TabPanel>
-          <TabPanel label="Tab 3" value="3">
-            Content 3
-          </TabPanel>
-        </Tabs>,
-      );
-
-      const content = container.querySelector(`${name}__content`);
-      fireEvent.touchStart(content, {
-        targetTouches: [{ clientX: 10, clientY: 50 }],
-      });
-      fireEvent.touchMove(content, {
-        targetTouches: [{ clientX: 100, clientY: 50 }],
-      });
-      fireEvent.touchEnd(content);
-
-      expect(container.querySelector(name)).toBeTruthy();
-    });
-
-    it(': swipe left from last tab (boundary)', () => {
-      const onChange = vi.fn();
-      const { container } = render(
-        <Tabs defaultValue="2" swipeable onChange={onChange}>
-          <TabPanel label="Tab 1" value="1">
-            Content 1
-          </TabPanel>
-          <TabPanel label="Tab 2" value="2">
-            Content 2
-          </TabPanel>
-        </Tabs>,
-      );
-
-      const content = container.querySelector(`${name}__content`);
-      // 从最后一个 tab 向左滑动，不应切换
-      fireEvent.touchStart(content, {
-        targetTouches: [{ clientX: 150, clientY: 50 }],
-      });
-      fireEvent.touchMove(content, {
-        targetTouches: [{ clientX: 100, clientY: 50 }],
-      });
-      fireEvent.touchMove(content, {
-        targetTouches: [{ clientX: 50, clientY: 50 }],
-      });
-      fireEvent.touchEnd(content);
-
-      expect(onChange).not.toHaveBeenCalled();
-    });
-
-    it(': boundary swipe (first tab right)', () => {
-      const onChange = vi.fn();
-      const { container } = render(
-        <Tabs defaultValue="1" swipeable onChange={onChange}>
-          <TabPanel label="Tab 1" value="1">
-            Content 1
-          </TabPanel>
-          <TabPanel label="Tab 2" value="2">
-            Content 2
-          </TabPanel>
-        </Tabs>,
-      );
-
-      const content = container.querySelector(`${name}__content`);
-
-      fireEvent.touchStart(content, {
-        targetTouches: [{ clientX: 50, clientY: 50 }],
-      });
-      fireEvent.touchMove(content, {
-        targetTouches: [{ clientX: 100, clientY: 50 }],
-      });
-      fireEvent.touchMove(content, {
-        targetTouches: [{ clientX: 150, clientY: 50 }],
-      });
-      fireEvent.touchEnd(content);
-
-      expect(onChange).not.toHaveBeenCalled();
-    });
-
-    it(': vertical swipe ignored', () => {
-      const { container } = render(
-        <Tabs defaultValue="1" swipeable>
-          <TabPanel label="Tab 1" value="1">
-            Content 1
-          </TabPanel>
-          <TabPanel label="Tab 2" value="2">
-            Content 2
-          </TabPanel>
-        </Tabs>,
-      );
-
-      const content = container.querySelector(`${name}__content`);
-      // 垂直滑动：dValueY > dValueX，不会触发水平切换
-      fireEvent.touchStart(content, {
-        targetTouches: [{ clientX: 100, clientY: 50 }],
-      });
-      fireEvent.touchMove(content, {
-        targetTouches: [{ clientX: 110, clientY: 150 }],
-      });
-      fireEvent.touchMove(content, {
-        targetTouches: [{ clientX: 120, clientY: 250 }],
-      });
-      fireEvent.touchEnd(content);
-
-      // 验证组件正常工作
-      expect(container.querySelector(name)).toBeTruthy();
-    });
-
-    it(': canMove prevents multiple swipes', () => {
-      const { container } = render(
-        <Tabs defaultValue="1" swipeable>
-          <TabPanel label="Tab 1" value="1">
-            Content 1
-          </TabPanel>
-          <TabPanel label="Tab 2" value="2">
-            Content 2
-          </TabPanel>
-        </Tabs>,
-      );
-
-      const content = container.querySelector(`${name}__content`);
-      fireEvent.touchStart(content, {
-        targetTouches: [{ clientX: 100, clientY: 50 }],
-      });
-      fireEvent.touchMove(content, {
-        targetTouches: [{ clientX: 50, clientY: 50 }],
-      });
-      fireEvent.touchMove(content, {
-        targetTouches: [{ clientX: 10, clientY: 50 }],
-      });
-      fireEvent.touchEnd(content);
-
-      expect(container.querySelector(name)).toBeTruthy();
-    });
-
-    it(': small swipe distance ignored', () => {
-      const { container } = render(
-        <Tabs defaultValue="2" swipeable>
-          <TabPanel label="Tab 1" value="1">
-            Content 1
-          </TabPanel>
-          <TabPanel label="Tab 2" value="2">
-            Content 2
-          </TabPanel>
-        </Tabs>,
-      );
-
-      const content = container.querySelector(`${name}__content`);
-      fireEvent.touchStart(content, {
-        targetTouches: [{ clientX: 50, clientY: 50 }],
-      });
-      fireEvent.touchMove(content, {
-        targetTouches: [{ clientX: 30, clientY: 50 }],
-      });
-      fireEvent.touchMove(content, {
-        targetTouches: [{ clientX: 35, clientY: 50 }],
-      });
-      fireEvent.touchEnd(content);
-
-      expect(container.querySelector(name)).toBeTruthy();
-    });
-  });
-
-  describe('edge cases', () => {
-    it(': should handle non-TabPanel children filtering', () => {
-      const { container, queryByText } = render(
-        <Tabs defaultValue="1">
-          <TabPanel label="Tab 1" value="1">
-            Content 1
-          </TabPanel>
-          <div>Not a TabPanel</div>
-          <TabPanel label="Tab 2" value="2">
-            Content 2
-          </TabPanel>
-        </Tabs>,
-      );
-
-      expect(queryByText('Tab 1')).toBeInTheDocument();
-      expect(queryByText('Tab 2')).toBeInTheDocument();
-      expect(container.querySelector(`${name}__item--active`)).toHaveTextContent('Tab 1');
-    });
-
-    it(': should handle moveToActiveTab with no active tab', async () => {
-      const { container } = render(
-        <Tabs defaultValue="nonexistent" showBottomLine>
-          <TabPanel label="Tab 1" value="1">
-            Content 1
-          </TabPanel>
-          <TabPanel label="Tab 2" value="2">
-            Content 2
-          </TabPanel>
-        </Tabs>,
-      );
-
-      await act(async () => {
-        await new Promise((resolve) => {
-          setTimeout(resolve, 400);
+        const content = container.querySelector(`${name}__content`);
+        // 向左滑动：startX > endX，切换到下一个 tab
+        fireEvent.touchStart(content, {
+          targetTouches: [{ clientX: 150, clientY: 50 }],
         });
-      });
-
-      const tab1 = container.querySelectorAll(`${name}__item`)[0];
-      fireEvent.click(tab1);
-
-      await act(async () => {
-        await new Promise((resolve) => {
-          setTimeout(resolve, 10);
+        fireEvent.touchMove(content, {
+          targetTouches: [{ clientX: 100, clientY: 50 }],
         });
-      });
-
-      expect(container.querySelector(`${name}__item--active`)).toHaveTextContent('Tab 1');
-    });
-
-    it(': should handle empty items array', () => {
-      const onChange = vi.fn();
-      const { container } = render(<Tabs defaultValue="nonexistent" swipeable list={[]} onChange={onChange} />);
-
-      const content = container.querySelector(`${name}__content`);
-      fireEvent.touchStart(content, {
-        targetTouches: [{ clientX: 150, clientY: 50 }],
-      });
-      fireEvent.touchMove(content, {
-        targetTouches: [{ clientX: 100, clientY: 50 }],
-      });
-      fireEvent.touchMove(content, {
-        targetTouches: [{ clientX: 50, clientY: 50 }],
-      });
-      fireEvent.touchEnd(content);
-
-      expect(onChange).not.toHaveBeenCalled();
-    });
-
-    it(': should handle navScroll with no active tab early return', async () => {
-      const { rerender } = render(
-        <Tabs defaultValue="nonexistent">
-          <TabPanel label="Tab 1" value="1">
-            Content 1
-          </TabPanel>
-        </Tabs>,
-      );
-
-      await act(async () => {
-        await new Promise((resolve) => {
-          setTimeout(resolve, 350);
+        fireEvent.touchMove(content, {
+          targetTouches: [{ clientX: 50, clientY: 50 }],
         });
+        fireEvent.touchEnd(content);
+
+        expect(onChange).toHaveBeenCalledWith('2', 'Tab 2');
       });
 
-      rerender(
-        <Tabs value="nonexistent">
-          <TabPanel label="Tab 1" value="1">
-            Content 1
-          </TabPanel>
-        </Tabs>,
-      );
+      it(': swipe right from middle tab triggers onChange', () => {
+        const onChange = vi.fn();
+        const { container } = render(
+          <Tabs defaultValue="2" swipeable onChange={onChange}>
+            <TabPanel label="Tab 1" value="1">
+              Content 1
+            </TabPanel>
+            <TabPanel label="Tab 2" value="2">
+              Content 2
+            </TabPanel>
+            <TabPanel label="Tab 3" value="3">
+              Content 3
+            </TabPanel>
+          </Tabs>,
+        );
 
-      await act(async () => {
-        await new Promise((resolve) => {
-          setTimeout(resolve, 30);
-        });
-      });
-
-      fireEvent(window, new Event('resize'));
-      await act(async () => {
-        await new Promise((resolve) => {
-          setTimeout(resolve, 30);
-        });
-      });
-    });
-
-    it(': should handle swipe right branch execution', async () => {
-      const onChange = vi.fn();
-      const { container } = render(
-        <Tabs defaultValue="2" swipeable onChange={onChange}>
-          <TabPanel label="Tab 1" value="1">
-            Content 1
-          </TabPanel>
-          <TabPanel label="Tab 2" value="2">
-            Content 2
-          </TabPanel>
-          <TabPanel label="Tab 3" value="3">
-            Content 3
-          </TabPanel>
-        </Tabs>,
-      );
-
-      const content = container.querySelector(`${name}__content`);
-      await act(async () => {
+        const content = container.querySelector(`${name}__content`);
+        // 向右滑动：startX < endX，从中间 tab 切换到上一个
         fireEvent.touchStart(content, {
           targetTouches: [{ clientX: 50, clientY: 50 }],
         });
-      });
-      await act(async () => {
         fireEvent.touchMove(content, {
-          targetTouches: [{ clientX: 120, clientY: 50 }],
+          targetTouches: [{ clientX: 100, clientY: 50 }],
         });
-      });
-      await act(async () => {
         fireEvent.touchMove(content, {
-          targetTouches: [{ clientX: 240, clientY: 50 }],
+          targetTouches: [{ clientX: 150, clientY: 50 }],
         });
-      });
-      await act(async () => {
         fireEvent.touchEnd(content);
+
+        expect(onChange).toHaveBeenCalledWith('1', 'Tab 1');
       });
 
-      expect(onChange).toHaveBeenCalledWith('1', 'Tab 1');
+      it(': swipe right from middle tab', () => {
+        const { container } = render(
+          <Tabs defaultValue="2" swipeable>
+            <TabPanel label="Tab 1" value="1">
+              Content 1
+            </TabPanel>
+            <TabPanel label="Tab 2" value="2">
+              Content 2
+            </TabPanel>
+            <TabPanel label="Tab 3" value="3">
+              Content 3
+            </TabPanel>
+          </Tabs>,
+        );
+
+        const content = container.querySelector(`${name}__content`);
+        fireEvent.touchStart(content, {
+          targetTouches: [{ clientX: 10, clientY: 50 }],
+        });
+        fireEvent.touchMove(content, {
+          targetTouches: [{ clientX: 100, clientY: 50 }],
+        });
+        fireEvent.touchEnd(content);
+
+        expect(container.querySelector(name)).toBeTruthy();
+      });
+
+      it(': swipe left from last tab (boundary)', () => {
+        const onChange = vi.fn();
+        const { container } = render(
+          <Tabs defaultValue="2" swipeable onChange={onChange}>
+            <TabPanel label="Tab 1" value="1">
+              Content 1
+            </TabPanel>
+            <TabPanel label="Tab 2" value="2">
+              Content 2
+            </TabPanel>
+          </Tabs>,
+        );
+
+        const content = container.querySelector(`${name}__content`);
+        // 从最后一个 tab 向左滑动，不应切换
+        fireEvent.touchStart(content, {
+          targetTouches: [{ clientX: 150, clientY: 50 }],
+        });
+        fireEvent.touchMove(content, {
+          targetTouches: [{ clientX: 100, clientY: 50 }],
+        });
+        fireEvent.touchMove(content, {
+          targetTouches: [{ clientX: 50, clientY: 50 }],
+        });
+        fireEvent.touchEnd(content);
+
+        expect(onChange).not.toHaveBeenCalled();
+      });
+
+      it(': boundary swipe (first tab right)', () => {
+        const onChange = vi.fn();
+        const { container } = render(
+          <Tabs defaultValue="1" swipeable onChange={onChange}>
+            <TabPanel label="Tab 1" value="1">
+              Content 1
+            </TabPanel>
+            <TabPanel label="Tab 2" value="2">
+              Content 2
+            </TabPanel>
+          </Tabs>,
+        );
+
+        const content = container.querySelector(`${name}__content`);
+
+        fireEvent.touchStart(content, {
+          targetTouches: [{ clientX: 50, clientY: 50 }],
+        });
+        fireEvent.touchMove(content, {
+          targetTouches: [{ clientX: 100, clientY: 50 }],
+        });
+        fireEvent.touchMove(content, {
+          targetTouches: [{ clientX: 150, clientY: 50 }],
+        });
+        fireEvent.touchEnd(content);
+
+        expect(onChange).not.toHaveBeenCalled();
+      });
+
+      it(': vertical swipe ignored', () => {
+        const { container } = render(
+          <Tabs defaultValue="1" swipeable>
+            <TabPanel label="Tab 1" value="1">
+              Content 1
+            </TabPanel>
+            <TabPanel label="Tab 2" value="2">
+              Content 2
+            </TabPanel>
+          </Tabs>,
+        );
+
+        const content = container.querySelector(`${name}__content`);
+        // 垂直滑动：dValueY > dValueX，不会触发水平切换
+        fireEvent.touchStart(content, {
+          targetTouches: [{ clientX: 100, clientY: 50 }],
+        });
+        fireEvent.touchMove(content, {
+          targetTouches: [{ clientX: 110, clientY: 150 }],
+        });
+        fireEvent.touchMove(content, {
+          targetTouches: [{ clientX: 120, clientY: 250 }],
+        });
+        fireEvent.touchEnd(content);
+
+        // 验证组件正常工作
+        expect(container.querySelector(name)).toBeTruthy();
+      });
+
+      it(': canMove prevents multiple swipes', () => {
+        const { container } = render(
+          <Tabs defaultValue="1" swipeable>
+            <TabPanel label="Tab 1" value="1">
+              Content 1
+            </TabPanel>
+            <TabPanel label="Tab 2" value="2">
+              Content 2
+            </TabPanel>
+          </Tabs>,
+        );
+
+        const content = container.querySelector(`${name}__content`);
+        fireEvent.touchStart(content, {
+          targetTouches: [{ clientX: 100, clientY: 50 }],
+        });
+        fireEvent.touchMove(content, {
+          targetTouches: [{ clientX: 50, clientY: 50 }],
+        });
+        fireEvent.touchMove(content, {
+          targetTouches: [{ clientX: 10, clientY: 50 }],
+        });
+        fireEvent.touchEnd(content);
+
+        expect(container.querySelector(name)).toBeTruthy();
+      });
+
+      it(': small swipe distance ignored', () => {
+        const { container } = render(
+          <Tabs defaultValue="2" swipeable>
+            <TabPanel label="Tab 1" value="1">
+              Content 1
+            </TabPanel>
+            <TabPanel label="Tab 2" value="2">
+              Content 2
+            </TabPanel>
+          </Tabs>,
+        );
+
+        const content = container.querySelector(`${name}__content`);
+        fireEvent.touchStart(content, {
+          targetTouches: [{ clientX: 50, clientY: 50 }],
+        });
+        fireEvent.touchMove(content, {
+          targetTouches: [{ clientX: 30, clientY: 50 }],
+        });
+        fireEvent.touchMove(content, {
+          targetTouches: [{ clientX: 35, clientY: 50 }],
+        });
+        fireEvent.touchEnd(content);
+
+        expect(container.querySelector(name)).toBeTruthy();
+      });
     });
 
-    it(': should handle swipe right branch with list data', async () => {
-      const onChange = vi.fn();
-      const list = [
-        { label: 'Tab 1', value: '1' },
-        { label: 'Tab 2', value: '2' },
-        { label: 'Tab 3', value: '3' },
-      ];
-      const { container } = render(<Tabs defaultValue="2" swipeable list={list} onChange={onChange} />);
+    describe('edge cases', () => {
+      it(': should handle non-TabPanel children filtering', () => {
+        const { container, queryByText } = render(
+          <Tabs defaultValue="1">
+            <TabPanel label="Tab 1" value="1">
+              Content 1
+            </TabPanel>
+            <div>Not a TabPanel</div>
+            <TabPanel label="Tab 2" value="2">
+              Content 2
+            </TabPanel>
+          </Tabs>,
+        );
 
-      const content = container.querySelector(`${name}__content`);
-      await act(async () => {
+        expect(queryByText('Tab 1')).toBeInTheDocument();
+        expect(queryByText('Tab 2')).toBeInTheDocument();
+        expect(container.querySelector(`${name}__item--active`)).toHaveTextContent('Tab 1');
+      });
+
+      it(': should handle moveToActiveTab with no active tab', async () => {
+        const { container } = render(
+          <Tabs defaultValue="nonexistent" showBottomLine>
+            <TabPanel label="Tab 1" value="1">
+              Content 1
+            </TabPanel>
+            <TabPanel label="Tab 2" value="2">
+              Content 2
+            </TabPanel>
+          </Tabs>,
+        );
+
+        await act(async () => {
+          await new Promise((resolve) => {
+            setTimeout(resolve, 400);
+          });
+        });
+
+        const tab1 = container.querySelectorAll(`${name}__item`)[0];
+        fireEvent.click(tab1);
+
+        await act(async () => {
+          await new Promise((resolve) => {
+            setTimeout(resolve, 10);
+          });
+        });
+
+        expect(container.querySelector(`${name}__item--active`)).toHaveTextContent('Tab 1');
+      });
+
+      it(': should handle empty items array', () => {
+        const onChange = vi.fn();
+        const { container } = render(<Tabs defaultValue="nonexistent" swipeable list={[]} onChange={onChange} />);
+
+        const content = container.querySelector(`${name}__content`);
         fireEvent.touchStart(content, {
-          targetTouches: [{ clientX: 30, clientY: 40 }],
+          targetTouches: [{ clientX: 150, clientY: 50 }],
         });
-      });
-      await act(async () => {
         fireEvent.touchMove(content, {
-          targetTouches: [{ clientX: 110, clientY: 40 }],
+          targetTouches: [{ clientX: 100, clientY: 50 }],
         });
-      });
-      await act(async () => {
         fireEvent.touchMove(content, {
-          targetTouches: [{ clientX: 220, clientY: 40 }],
+          targetTouches: [{ clientX: 50, clientY: 50 }],
         });
-      });
-      await act(async () => {
         fireEvent.touchEnd(content);
+
+        expect(onChange).not.toHaveBeenCalled();
       });
 
-      expect(onChange).toHaveBeenCalledWith('1', 'Tab 1');
+      it(': should handle navScroll with no active tab early return', async () => {
+        const { rerender } = render(
+          <Tabs defaultValue="nonexistent">
+            <TabPanel label="Tab 1" value="1">
+              Content 1
+            </TabPanel>
+          </Tabs>,
+        );
+
+        await act(async () => {
+          await new Promise((resolve) => {
+            setTimeout(resolve, 350);
+          });
+        });
+
+        rerender(
+          <Tabs value="nonexistent">
+            <TabPanel label="Tab 1" value="1">
+              Content 1
+            </TabPanel>
+          </Tabs>,
+        );
+
+        await act(async () => {
+          await new Promise((resolve) => {
+            setTimeout(resolve, 30);
+          });
+        });
+
+        fireEvent(window, new Event('resize'));
+        await act(async () => {
+          await new Promise((resolve) => {
+            setTimeout(resolve, 30);
+          });
+        });
+      });
+
+      it(': should handle swipe right branch execution', async () => {
+        const onChange = vi.fn();
+        const { container } = render(
+          <Tabs defaultValue="2" swipeable onChange={onChange}>
+            <TabPanel label="Tab 1" value="1">
+              Content 1
+            </TabPanel>
+            <TabPanel label="Tab 2" value="2">
+              Content 2
+            </TabPanel>
+            <TabPanel label="Tab 3" value="3">
+              Content 3
+            </TabPanel>
+          </Tabs>,
+        );
+
+        const content = container.querySelector(`${name}__content`);
+        await act(async () => {
+          fireEvent.touchStart(content, {
+            targetTouches: [{ clientX: 50, clientY: 50 }],
+          });
+        });
+        await act(async () => {
+          fireEvent.touchMove(content, {
+            targetTouches: [{ clientX: 120, clientY: 50 }],
+          });
+        });
+        await act(async () => {
+          fireEvent.touchMove(content, {
+            targetTouches: [{ clientX: 240, clientY: 50 }],
+          });
+        });
+        await act(async () => {
+          fireEvent.touchEnd(content);
+        });
+
+        expect(onChange).toHaveBeenCalledWith('1', 'Tab 1');
+      });
+
+      it(': should handle swipe right branch with list data', async () => {
+        const onChange = vi.fn();
+        const list = [
+          { label: 'Tab 1', value: '1' },
+          { label: 'Tab 2', value: '2' },
+          { label: 'Tab 3', value: '3' },
+        ];
+        const { container } = render(<Tabs defaultValue="2" swipeable list={list} onChange={onChange} />);
+
+        const content = container.querySelector(`${name}__content`);
+        await act(async () => {
+          fireEvent.touchStart(content, {
+            targetTouches: [{ clientX: 30, clientY: 40 }],
+          });
+        });
+        await act(async () => {
+          fireEvent.touchMove(content, {
+            targetTouches: [{ clientX: 110, clientY: 40 }],
+          });
+        });
+        await act(async () => {
+          fireEvent.touchMove(content, {
+            targetTouches: [{ clientX: 220, clientY: 40 }],
+          });
+        });
+        await act(async () => {
+          fireEvent.touchEnd(content);
+        });
+
+        expect(onChange).toHaveBeenCalledWith('1', 'Tab 1');
+      });
     });
   });
 });

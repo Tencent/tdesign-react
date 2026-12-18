@@ -8,7 +8,7 @@ import { LoadingPlugin as loading } from '../plugin';
 
 describe('Loading', () => {
   describe('props', () => {
-    test('loading[boolean]', () => {
+    it('loading[boolean]', () => {
       const { container: loadingContainer } = render(<Loading loading={true}></Loading>);
       expect(loadingContainer.querySelector('.t-loading')).toBeTruthy();
 
@@ -16,28 +16,28 @@ describe('Loading', () => {
       expect(idleContainer.querySelector('.t-loading')).toBeNull();
     });
 
-    test('className', () => {
+    it('className[string]', () => {
       const { container } = render(<Loading loading={true} className="t-custom-loading"></Loading>);
       expect(container.querySelector('.t-custom-loading')).toBeTruthy();
     });
 
-    test('style', () => {
+    it('style[CSSProperties]', () => {
       const { container } = render(<Loading loading={true} style={{ color: 'red' }}></Loading>);
       expect(container.querySelector('.t-loading').getAttribute('style')).toBe('color: red;');
     });
 
-    test('text[string]', () => {
+    it('text[string]', () => {
       const { container } = render(<Loading loading={true} text="加载中"></Loading>);
       expect(container.querySelector('.t-loading').querySelector('.t-loading__text').innerHTML).toBe('加载中');
     });
 
-    test('size[string]', () => {
+    it('size[string]', () => {
       const { container } = render(<Loading loading={true} size="36px"></Loading>);
       expect(container.querySelector('.t-loading').getAttribute('style')).toBe('font-size: 36px;');
       expect(container.querySelector('.t-size-m')).toBeNull();
     });
 
-    test('indicator[TNode]', () => {
+    it('indicator[TNode]', () => {
       const { container } = render(<Loading loading={true} indicator={<div>indicator</div>}></Loading>);
       expect(container.querySelector('.t-loading').querySelector('div')).toBeTruthy();
       expect(container.querySelector('.t-loading').querySelector('.t-loading__gradient-conic')).toBeNull();
@@ -45,7 +45,7 @@ describe('Loading', () => {
   });
 
   describe('scenarios', () => {
-    test('ConfigContext loading config supplies component defaults', async () => {
+    it('ConfigContext loading config supplies component defaults', async () => {
       const { container } = render(
         <ConfigContext.Provider
           value={{
@@ -66,7 +66,7 @@ describe('Loading', () => {
       });
     });
 
-    test('text and size override ConfigContext loading defaults', async () => {
+    it('text and size override ConfigContext loading defaults', async () => {
       const { container } = render(
         <ConfigContext.Provider
           value={{
@@ -86,7 +86,7 @@ describe('Loading', () => {
   });
 
   describe('instanceFunctions', () => {
-    test('LoadingPlugin attaches an instance to the configured container', async () => {
+    it('LoadingPlugin attaches an instance to the configured container', async () => {
       const { container } = render(
         <div>
           <div

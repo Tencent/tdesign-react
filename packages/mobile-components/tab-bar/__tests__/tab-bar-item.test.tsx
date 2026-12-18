@@ -33,7 +33,7 @@ const list = [
 
 describe('TabBarItem', () => {
   describe('props', () => {
-    it(': className', () => {
+    it('className[string]', () => {
       const { container } = render(
         <TabBar>
           {list.map((item) => (
@@ -47,7 +47,7 @@ describe('TabBarItem', () => {
       expect(container.querySelectorAll('.custom-class')).toHaveLength(list.length);
     });
 
-    it(': style', () => {
+    it('style[CSSProperties]', () => {
       const { container } = render(
         <TabBar>
           {list.map((item) => (
@@ -62,7 +62,7 @@ describe('TabBarItem', () => {
       expect(tabBarItems[0]).toHaveStyle({ color: '#0052d9' });
     });
 
-    it(': badgeProps', () => {
+    it('badgeProps[BadgeProps]', () => {
       const { container, rerender } = render(
         <TabBar>
           {list.map((item) => (
@@ -86,31 +86,7 @@ describe('TabBarItem', () => {
       expect(container.querySelectorAll(`.${prefix}-badge__content`)).toHaveLength(list.length);
     });
 
-    it(': badgeProps', () => {
-      const { container, rerender } = render(
-        <TabBar>
-          {list.map((item) => (
-            <TabBarItem key={item.value} {...item} badgeProps={{ dot: true }}>
-              {item.label}
-            </TabBarItem>
-          ))}
-        </TabBar>,
-      );
-      expect(container.querySelectorAll(`.${prefix}-badge--dot`)).toHaveLength(list.length);
-
-      rerender(
-        <TabBar>
-          {list.map((item) => (
-            <TabBarItem key={item.value} {...item} badgeProps={{ count: 16 }}>
-              {item.label}
-            </TabBarItem>
-          ))}
-        </TabBar>,
-      );
-      expect(container.querySelectorAll(`.${prefix}-badge__content`)).toHaveLength(list.length);
-    });
-
-    it(': icon', () => {
+    it('icon[TElement]', () => {
       const { container } = render(
         <TabBar>
           {list.map((item) => (
@@ -126,7 +102,7 @@ describe('TabBarItem', () => {
     });
 
     // tabBarItem 无value属性时,通过一个递增的 defaultIndex 生成一个临时的当前组件唯一值
-    it(': value', async () => {
+    it('value[string/number/array<string | number>]', async () => {
       const { container } = render(
         <TabBar value={1}>
           {list.map((item) => (
@@ -140,7 +116,7 @@ describe('TabBarItem', () => {
       expect(activeItem).toHaveTextContent(list[1].label);
     });
 
-    it(': subTabBar', async () => {
+    it('subTabBar[array<SubTabBarItem>]', async () => {
       const onChange = vi.fn();
       const { container, getByText } = render(
         <TabBar onChange={onChange}>
@@ -168,7 +144,7 @@ describe('TabBarItem', () => {
     });
   });
 
-  describe('event', () => {
+  describe('events', () => {
     it(': tabBar click', async () => {
       const { container, getByText } = render(
         <TabBar>

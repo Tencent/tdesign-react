@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Skeleton > props > : other sense 1`] = `
+exports[`Skeleton > props > theme[null] and rowCol[null] - other sense 1`] = `
 <div>
   <div
     class="t-skeleton__row"

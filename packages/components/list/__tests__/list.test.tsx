@@ -14,14 +14,14 @@ describe('List', () => {
   ];
 
   describe('props', () => {
-    test('asyncLoading[loading]', () => {
+    it('asyncLoading[loading]', () => {
       const { container } = render(<List asyncLoading="loading" />);
 
       expect(container.querySelector('.t-loading')).not.toBeNull();
       expect(container.querySelector('.t-loading')).toBeInTheDocument();
     });
 
-    test('header[string] and footer[string]', () => {
+    it('header[string] and footer[string]', () => {
       const header = 'header content';
       const footer = 'footer content';
       const { queryByText } = render(<List header={header} footer={footer} />);
@@ -32,7 +32,7 @@ describe('List', () => {
   });
 
   describe('events', () => {
-    test('onScroll', () => {
+    it('onScroll', () => {
       const fn = vi.fn();
       const { container } = render(
         <List
@@ -51,7 +51,7 @@ describe('List', () => {
       expect(fn).toHaveBeenCalled();
     });
 
-    test('onLoadMore', () => {
+    it('onLoadMore', () => {
       const clickFn = vi.fn();
       const { container, queryByText } = render(
         <List
@@ -75,7 +75,7 @@ describe('List', () => {
 
 describe('ListItem', () => {
   describe('props', () => {
-    test('content and children', () => {
+    it('content[TNode] and children[TNode]', () => {
       const contextText = 'content render';
       const { container } = render(<ListItem content={<div id="content_id">{contextText}</div>} />);
 
@@ -91,7 +91,7 @@ describe('ListItem', () => {
       expect(childContainer.querySelector('#child_test')).toBeInTheDocument();
     });
 
-    test('action[TNode]', () => {
+    it('action[TNode]', () => {
       const { queryByText } = render(<ListItem action={<span>操作1</span>} />);
 
       expect(queryByText('操作1')).not.toBeNull();
@@ -104,21 +104,21 @@ describe('ListItemMeta', () => {
   describe('props', () => {
     const imgSrc = 'https://tdesign.gtimg.com/site/images/list-icon.png';
     const description = 'Test Description';
-    test('image[string]', () => {
+    it('image[string]', () => {
       const { container } = render(<ListItemMeta image={imgSrc} />);
 
       expect(container.querySelector('img')).not.toBeNull();
       expect(container.querySelector('img')).toBeInTheDocument();
     });
 
-    test('description[string]', () => {
+    it('description[string]', () => {
       const { queryByText } = render(<ListItemMeta description={description} />);
 
       expect(queryByText(description)).not.toBeNull();
       expect(queryByText(description)).toBeInTheDocument();
     });
 
-    test('image[TNode]', () => {
+    it('image[TNode]', () => {
       const Img = () => <img id="img_test" src={imgSrc} alt="test img" />;
       const { container } = render(<ListItemMeta image={<Img />} />);
 
@@ -126,7 +126,7 @@ describe('ListItemMeta', () => {
       expect(container.querySelector('#img_test')).toBeInTheDocument();
     });
 
-    test('description[TNode]', () => {
+    it('description[TNode]', () => {
       const Description = () => <div id="description_test">{description}</div>;
       const { container } = render(<ListItemMeta description={<Description />} />);
 

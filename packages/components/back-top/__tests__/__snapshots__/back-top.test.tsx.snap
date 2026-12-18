@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`BackTop > props > content, children and default 1`] = `
+exports[`BackTop > props > content[TNode], children[TNode] and default[TNode] 1`] = `
 <div>
   <button
     class="t-back-top t-back-top--theme-light t-back-top--square t-size-m"
@@ -16,7 +16,7 @@ exports[`BackTop > props > content, children and default 1`] = `
 </div>
 `;
 
-exports[`BackTop > props > content, children and default 2`] = `
+exports[`BackTop > props > content[TNode], children[TNode] and default[TNode] 2`] = `
 <div>
   <button
     class="t-back-top t-back-top--theme-light t-back-top--square t-size-m"
@@ -32,7 +32,7 @@ exports[`BackTop > props > content, children and default 2`] = `
 </div>
 `;
 
-exports[`BackTop > props > content, children and default 3`] = `
+exports[`BackTop > props > content[TNode], children[TNode] and default[TNode] 3`] = `
 <div>
   <button
     class="t-back-top t-back-top--theme-light t-back-top--square t-size-m"

@@ -24,25 +24,22 @@ describe('Overlay', () => {
     vi.useRealTimers();
   });
 
-  // props 测试
   describe('props', () => {
     // visible 属性
-    describe('visible', () => {
-      it(':visible true', () => {
-        const { container } = render(<Overlay visible>测试内容</Overlay>);
-        expect(container.querySelector('.t-overlay')).toBeInTheDocument();
-        expect(screen.getByText('测试内容')).toBeInTheDocument();
-      });
+    it('visible[boolean] true', () => {
+      const { container } = render(<Overlay visible>测试内容</Overlay>);
+      expect(container.querySelector('.t-overlay')).toBeInTheDocument();
+      expect(screen.getByText('测试内容')).toBeInTheDocument();
+    });
 
-      it(':visible false', () => {
-        const { container } = render(<Overlay visible={false}>测试内容</Overlay>);
-        expect(container.querySelector('.t-overlay')).not.toBeInTheDocument();
-      });
+    it('visible[boolean] false', () => {
+      const { container } = render(<Overlay visible={false}>测试内容</Overlay>);
+      expect(container.querySelector('.t-overlay')).not.toBeInTheDocument();
     });
 
     // 样式相关属性
     describe('style props', () => {
-      it(':className and style', () => {
+      it('className[string] and style[CSSProperties]', () => {
         const { container } = render(
           <Overlay visible className="custom-overlay-class" style={{ position: 'fixed' }}>
             测试内容
@@ -54,7 +51,7 @@ describe('Overlay', () => {
         expect(overlay).toHaveStyle('position: fixed');
       });
 
-      it(':backgroundColor', () => {
+      it('backgroundColor[string]', () => {
         const customBgColor = 'rgba(0, 0, 0, 0.8)';
         const { container } = render(
           <Overlay visible backgroundColor={customBgColor}>
@@ -66,7 +63,7 @@ describe('Overlay', () => {
         expect(overlay).toHaveStyle(`background-color: ${customBgColor}`);
       });
 
-      it(':duration', async () => {
+      it('duration[number]', async () => {
         const customDuration = 500;
         const { container, rerender } = render(
           <Overlay visible={false} duration={customDuration}>
@@ -98,7 +95,7 @@ describe('Overlay', () => {
         expect(overlay.classList.contains('t-overlay-fade-enter-active')).toBeFalsy();
       });
 
-      it(':duration 0', () => {
+      it('duration[number] 0', () => {
         const { container } = render(
           <Overlay visible duration={0}>
             测试内容
@@ -110,7 +107,7 @@ describe('Overlay', () => {
         expect(overlay.classList.contains('t-overlay-fade-enter-active')).toBeFalsy();
       });
 
-      it(':zIndex', () => {
+      it('zIndex[number]', () => {
         const { container } = render(
           <Overlay visible zIndex={9999}>
             测试内容
@@ -127,87 +124,85 @@ describe('Overlay', () => {
     });
 
     // preventScrollThrough 属性
-    describe('preventScrollThrough', () => {
-      it(':preventScrollThrough true', () => {
-        // 保存原始的 document.addEventListener 方法
-        const originalAddEventListener = document.addEventListener;
-        const eventListenerSpy = vi.fn();
+    it('preventScrollThrough[boolean] true', () => {
+      // 保存原始的 document.addEventListener 方法
+      const originalAddEventListener = document.addEventListener;
+      const eventListenerSpy = vi.fn();
 
-        // 模拟 document.addEventListener 方法
-        document.addEventListener = vi.fn().mockImplementation(eventListenerSpy);
+      // 模拟 document.addEventListener 方法
+      document.addEventListener = vi.fn().mockImplementation(eventListenerSpy);
 
-        // 保存原始的 classList
-        const originalClassList = document.body.classList;
-        const classListAddSpy = vi.fn();
+      // 保存原始的 classList
+      const originalClassList = document.body.classList;
+      const classListAddSpy = vi.fn();
 
-        // 模拟 classList.add 方法
-        Object.defineProperty(document.body, 'classList', {
-          value: {
-            add: classListAddSpy,
-            remove: vi.fn(),
-            contains: vi.fn().mockReturnValue(false),
-          },
-          configurable: true,
-        });
-
-        const { container, unmount } = render(
-          <Overlay visible preventScrollThrough={true}>
-            测试内容
-          </Overlay>,
-        );
-
-        expect(container.querySelector('.t-overlay')).toBeInTheDocument();
-
-        // 验证 document.addEventListener 被调用
-        expect(document.addEventListener).toHaveBeenCalled();
-
-        // 验证 classList.add 被调用
-        expect(classListAddSpy).toHaveBeenCalled();
-
-        // 清理
-        unmount();
-        document.addEventListener = originalAddEventListener;
-        Object.defineProperty(document.body, 'classList', {
-          value: originalClassList,
-          configurable: true,
-        });
+      // 模拟 classList.add 方法
+      Object.defineProperty(document.body, 'classList', {
+        value: {
+          add: classListAddSpy,
+          remove: vi.fn(),
+          contains: vi.fn().mockReturnValue(false),
+        },
+        configurable: true,
       });
 
-      it(':preventScrollThrough false', () => {
-        // 保存原始的 document.addEventListener 方法
-        const originalAddEventListener = document.addEventListener;
-        const eventListenerSpy = vi.fn();
+      const { container, unmount } = render(
+        <Overlay visible preventScrollThrough={true}>
+          测试内容
+        </Overlay>,
+      );
 
-        // 模拟 document.addEventListener 方法
-        document.addEventListener = vi.fn().mockImplementation(eventListenerSpy);
+      expect(container.querySelector('.t-overlay')).toBeInTheDocument();
 
-        const { container, unmount } = render(
-          <Overlay visible preventScrollThrough={false}>
-            测试内容
-          </Overlay>,
-        );
+      // 验证 document.addEventListener 被调用
+      expect(document.addEventListener).toHaveBeenCalled();
 
-        expect(container.querySelector('.t-overlay')).toBeInTheDocument();
+      // 验证 classList.add 被调用
+      expect(classListAddSpy).toHaveBeenCalled();
 
-        // 验证 document.addEventListener 没有被调用
-        expect(document.addEventListener).not.toHaveBeenCalled();
-
-        // 清理
-        unmount();
-        document.addEventListener = originalAddEventListener;
+      // 清理
+      unmount();
+      document.addEventListener = originalAddEventListener;
+      Object.defineProperty(document.body, 'classList', {
+        value: originalClassList,
+        configurable: true,
       });
+    });
+
+    it('preventScrollThrough[boolean] false', () => {
+      // 保存原始的 document.addEventListener 方法
+      const originalAddEventListener = document.addEventListener;
+      const eventListenerSpy = vi.fn();
+
+      // 模拟 document.addEventListener 方法
+      document.addEventListener = vi.fn().mockImplementation(eventListenerSpy);
+
+      const { container, unmount } = render(
+        <Overlay visible preventScrollThrough={false}>
+          测试内容
+        </Overlay>,
+      );
+
+      expect(container.querySelector('.t-overlay')).toBeInTheDocument();
+
+      // 验证 document.addEventListener 没有被调用
+      expect(document.addEventListener).not.toHaveBeenCalled();
+
+      // 清理
+      unmount();
+      document.addEventListener = originalAddEventListener;
     });
 
     // 默认值测试
     describe('default props', () => {
-      it('uses default duration when not provided', () => {
+      it('duration[number] - uses default duration when not provided', () => {
         const { container } = render(<Overlay visible>测试内容</Overlay>);
         const overlay = container.querySelector('.t-overlay');
         expect(overlay).toBeInTheDocument();
         expect(overlay).toHaveStyle(`animation-duration: ${overlayDefaultProps.duration}ms`);
       });
 
-      it('uses default preventScrollThrough when not provided', () => {
+      it('preventScrollThrough[boolean] - uses default preventScrollThrough when not provided', () => {
         // 保存原始的 document.addEventListener 方法
         const originalAddEventListener = document.addEventListener;
         const eventListenerSpy = vi.fn();
@@ -248,13 +243,13 @@ describe('Overlay', () => {
         });
       });
 
-      it('uses default visible when not provided', () => {
+      it('visible[boolean] - uses default visible when not provided', () => {
         const { container } = render(<Overlay>测试内容</Overlay>);
         // 默认 visible 为 false，所以不应该渲染
         expect(container.querySelector('.t-overlay')).not.toBeInTheDocument();
       });
 
-      it('applies all default props correctly when no props provided', () => {
+      it('visible[boolean] - applies all default props correctly when no props provided', () => {
         // 保存原始的 document.addEventListener 方法
         const originalAddEventListener = document.addEventListener;
         document.addEventListener = vi.fn();
@@ -282,78 +277,74 @@ describe('Overlay', () => {
     });
 
     // CSSTransition 相关测试
-    describe('CSSTransition', () => {
-      it('unmounts content when not visible (unmountOnExit)', async () => {
-        const { container, rerender } = render(<Overlay visible>测试内容</Overlay>);
-        expect(container.querySelector('.t-overlay')).toBeInTheDocument();
+    it('visible[boolean] - unmounts content when not visible (unmountOnExit)', async () => {
+      const { container, rerender } = render(<Overlay visible>测试内容</Overlay>);
+      expect(container.querySelector('.t-overlay')).toBeInTheDocument();
 
-        rerender(<Overlay visible={false}>测试内容</Overlay>);
+      rerender(<Overlay visible={false}>测试内容</Overlay>);
 
-        // 等待动画完成
-        await act(async () => {
-          vi.advanceTimersByTime(overlayDefaultProps.duration);
-        });
-
-        expect(container.querySelector('.t-overlay')).not.toBeInTheDocument();
+      // 等待动画完成
+      await act(async () => {
+        vi.advanceTimersByTime(overlayDefaultProps.duration);
       });
 
-      it('applies correct classNames for CSSTransition', () => {
-        const { container } = render(<Overlay visible>测试内容</Overlay>);
-        const overlay = container.querySelector('.t-overlay');
-
-        // 检查元素是否存在，而不是检查特定的动画类名
-        expect(overlay).toBeInTheDocument();
-        expect(overlay).toHaveClass('t-overlay');
-      });
+      expect(container.querySelector('.t-overlay')).not.toBeInTheDocument();
     });
-  });
 
-  // slots 测试
-  describe('slots', () => {
-    it('renders string children correctly', () => {
+    it('visible[boolean] - applies correct classNames for CSSTransition', () => {
       const { container } = render(<Overlay visible>测试内容</Overlay>);
-      expect(container.querySelector('.t-overlay')).toBeInTheDocument();
-      expect(screen.getByText('测试内容')).toBeInTheDocument();
+      const overlay = container.querySelector('.t-overlay');
+
+      // 检查元素是否存在，而不是检查特定的动画类名
+      expect(overlay).toBeInTheDocument();
+      expect(overlay).toHaveClass('t-overlay');
     });
 
-    it('renders React element children correctly', () => {
-      const TestComponent = () => <div data-testid="test-component">自定义组件</div>;
-      const { container } = render(
-        <Overlay visible>
-          <TestComponent />
-        </Overlay>,
-      );
-      expect(container.querySelector('.t-overlay')).toBeInTheDocument();
-      expect(screen.getByTestId('test-component')).toBeInTheDocument();
-      expect(screen.getByText('自定义组件')).toBeInTheDocument();
-    });
+    describe('slots', () => {
+      it('children[TNode] - renders string children correctly', () => {
+        const { container } = render(<Overlay visible>测试内容</Overlay>);
+        expect(container.querySelector('.t-overlay')).toBeInTheDocument();
+        expect(screen.getByText('测试内容')).toBeInTheDocument();
+      });
 
-    it('renders function children correctly', () => {
-      const { container } = render(
-        <Overlay visible>{() => <div data-testid="function-result">函数返回的内容</div>}</Overlay>,
-      );
-      expect(container.querySelector('.t-overlay')).toBeInTheDocument();
-      expect(screen.getByTestId('function-result')).toBeInTheDocument();
-      expect(screen.getByText('函数返回的内容')).toBeInTheDocument();
-    });
+      it('children[TNode] - renders React element children correctly', () => {
+        const TestComponent = () => <div data-testid="test-component">自定义组件</div>;
+        const { container } = render(
+          <Overlay visible>
+            <TestComponent />
+          </Overlay>,
+        );
+        expect(container.querySelector('.t-overlay')).toBeInTheDocument();
+        expect(screen.getByTestId('test-component')).toBeInTheDocument();
+        expect(screen.getByText('自定义组件')).toBeInTheDocument();
+      });
 
-    it('renders null children correctly', () => {
-      const { container } = render(<Overlay visible>{null}</Overlay>);
-      expect(container.querySelector('.t-overlay')).toBeInTheDocument();
-    });
+      it('children[TNode] - renders function children correctly', () => {
+        const { container } = render(
+          <Overlay visible>{() => <div data-testid="function-result">函数返回的内容</div>}</Overlay>,
+        );
+        expect(container.querySelector('.t-overlay')).toBeInTheDocument();
+        expect(screen.getByTestId('function-result')).toBeInTheDocument();
+        expect(screen.getByText('函数返回的内容')).toBeInTheDocument();
+      });
 
-    it('renders undefined children correctly', () => {
-      const { container } = render(<Overlay visible>{undefined}</Overlay>);
-      expect(container.querySelector('.t-overlay')).toBeInTheDocument();
-    });
+      it('children[TNode] - renders null children correctly', () => {
+        const { container } = render(<Overlay visible>{null}</Overlay>);
+        expect(container.querySelector('.t-overlay')).toBeInTheDocument();
+      });
 
-    it('renders empty children correctly', () => {
-      const { container } = render(<Overlay visible></Overlay>);
-      expect(container.querySelector('.t-overlay')).toBeInTheDocument();
+      it('children[TNode] - renders undefined children correctly', () => {
+        const { container } = render(<Overlay visible>{undefined}</Overlay>);
+        expect(container.querySelector('.t-overlay')).toBeInTheDocument();
+      });
+
+      it('children[TNode] - renders empty children correctly', () => {
+        const { container } = render(<Overlay visible></Overlay>);
+        expect(container.querySelector('.t-overlay')).toBeInTheDocument();
+      });
     });
   });
 
-  // events 测试
   describe('events', () => {
     it('calls onClick when clicked', () => {
       const handleClick = vi.fn();

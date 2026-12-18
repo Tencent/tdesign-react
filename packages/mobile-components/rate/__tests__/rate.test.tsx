@@ -25,24 +25,24 @@ vi.mock('ahooks', async () => {
 
 describe('Rate', () => {
   describe('props', () => {
-    it('should render default rate component', () => {
+    it('count[number] - should render default rate component', () => {
       const { container } = render(<Rate />);
       expect(container.querySelector('.t-rate')).toBeInTheDocument();
       expect(container.querySelectorAll('.t-rate__icon')).toHaveLength(5);
     });
 
-    it(':count', () => {
+    it('count[number]', () => {
       const { container } = render(<Rate count={3} />);
       expect(container.querySelectorAll('.t-rate__icon')).toHaveLength(3);
     });
 
-    it(':size', () => {
+    it('size[string]', () => {
       const { container } = render(<Rate size="32" />);
       const icons = container.querySelectorAll('.t-rate__icon');
       expect(icons[0]).toHaveStyle('font-size: 32px');
     });
 
-    it(':size with invalid value', () => {
+    it('size[string] with invalid value', () => {
       const { container } = render(<Rate size="aa" />);
       const icons = container.querySelectorAll('.t-rate__icon');
       icons.forEach((icon) => {
@@ -50,38 +50,38 @@ describe('Rate', () => {
       });
     });
 
-    it(':color', () => {
+    it('color[string/array<string>]', () => {
       const { container } = render(<Rate color="#ff0000" />);
       const icons = container.querySelectorAll('.t-rate__icon');
       expect(icons[0]).toHaveStyle('--td-rate-selected-color: #ff0000');
     });
 
-    it(':color with array', () => {
+    it('color[string/array<string>] with array', () => {
       const { container } = render(<Rate color={['#ff0000', '#000000']} />);
       const icons = container.querySelectorAll('.t-rate__icon');
       expect(icons[0]).toHaveStyle('--td-rate-selected-color: #ff0000');
       expect(icons[0]).toHaveStyle('--td-rate-unselected-color: #000000');
     });
 
-    it(':gap', () => {
+    it('gap[string/number]', () => {
       const { container } = render(<Rate gap={16} />);
       const wrapper = container.querySelector('.t-rate__wrapper');
       expect(wrapper).toHaveStyle('gap: 16px');
     });
 
-    it(':icon with custom elements', () => {
+    it('icon[array<TNode | Function>] with custom elements', () => {
       const customIcon = [<span key="1">★</span>, <span key="2">☆</span>];
       const { container } = render(<Rate icon={customIcon} />);
       expect(container.querySelector('.t-rate')).toBeInTheDocument();
     });
 
-    it(':icon with custom functions', () => {
+    it('icon[array<TNode | Function>] with custom functions', () => {
       const customIcon = [() => <span key="1">★</span>, () => <span key="2">☆</span>];
       const { container } = render(<Rate icon={customIcon} />);
       expect(container.querySelector('.t-rate')).toBeInTheDocument();
     });
 
-    it(':value', () => {
+    it('value[number]', () => {
       const { container } = render(<Rate value={3} />);
       const icons = container.querySelectorAll('.t-rate__icon');
       expect(icons[0]).toHaveClass('t-rate__icon--selected');
@@ -90,7 +90,7 @@ describe('Rate', () => {
       expect(icons[3]).not.toHaveClass('t-rate__icon--selected');
     });
 
-    it(':defaultValue', () => {
+    it('defaultValue[number]', () => {
       const { container } = render(<Rate defaultValue={2} />);
       const icons = container.querySelectorAll('.t-rate__icon');
       expect(icons[0]).toHaveClass('t-rate__icon--selected');
@@ -98,7 +98,7 @@ describe('Rate', () => {
       expect(icons[2]).not.toHaveClass('t-rate__icon--selected');
     });
 
-    it(':allowHalf', () => {
+    it('allowHalf[boolean]', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate allowHalf onChange={handleChange} />);
 
@@ -126,7 +126,7 @@ describe('Rate', () => {
       expect(handleChange).toHaveBeenCalledWith(3);
     });
 
-    it(':disabled', () => {
+    it('disabled[boolean]', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate disabled onChange={handleChange} />);
 
@@ -138,470 +138,474 @@ describe('Rate', () => {
       expect(handleChange).not.toHaveBeenCalled();
     });
 
-    it(':showText', () => {
+    it('showText[boolean]', () => {
       const { container } = render(<Rate showText />);
       expect(container.querySelector('.t-rate__text')).toBeInTheDocument();
     });
 
-    it(':texts', () => {
+    it('texts[array<string>]', () => {
       const texts = ['很差', '差', '一般', '好', '很好'];
       render(<Rate showText texts={texts} value={3} />);
       expect(screen.getByText('一般')).toBeInTheDocument();
     });
 
-    it(':placement', () => {
-      const { container } = render(<Rate placement="bottom" />);
-      expect(container.querySelector('.t-rate')).toBeInTheDocument();
+    it('placement[top/bottom]', () => {
+      (['top', 'bottom'] as const).forEach((placement) => {
+        const { container } = render(<Rate placement={placement} />);
+        expect(container.querySelector('.t-rate')).toBeInTheDocument();
+      });
     });
 
-    it(':className', () => {
+    it('className[string]', () => {
       const { container } = render(<Rate className="custom-class" />);
       expect(container.querySelector('.t-rate')).toHaveClass('custom-class');
     });
 
-    it(':style', () => {
+    it('style[CSSProperties]', () => {
       const { container } = render(<Rate style={{ margin: '10px' }} />);
       expect(container.querySelector('.t-rate')).toHaveStyle('margin: 10px');
     });
   });
 
-  describe('event', () => {
-    it(':onChange', () => {
-      const handleChange = vi.fn();
-      const { container } = render(<Rate onChange={handleChange} />);
+  describe('events', () => {
+    describe('event', () => {
+      it(':onChange', () => {
+        const handleChange = vi.fn();
+        const { container } = render(<Rate onChange={handleChange} />);
 
-      const icons = container.querySelectorAll('.t-rate__icon');
-      fireEvent.click(icons[2]);
+        const icons = container.querySelectorAll('.t-rate__icon');
+        fireEvent.click(icons[2]);
 
-      expect(handleChange).toHaveBeenCalledWith(3);
-    });
-
-    it(':click', () => {
-      const handleChange = vi.fn();
-      const { container } = render(<Rate onChange={handleChange} />);
-
-      const icons = container.querySelectorAll('.t-rate__icon');
-      fireEvent.click(icons[0]);
-      expect(handleChange).toHaveBeenCalledWith(1);
-
-      fireEvent.click(icons[4]);
-      expect(handleChange).toHaveBeenCalledWith(5);
-    });
-
-    it(':touch events', () => {
-      const handleChange = vi.fn();
-      const { container } = render(<Rate onChange={handleChange} />);
-
-      const wrapper = container.querySelector('.t-rate__wrapper');
-
-      // Mock getBoundingClientRect for wrapper
-      Object.defineProperty(wrapper, 'getBoundingClientRect', {
-        value: () => ({
-          x: 0,
-          width: 200,
-          height: 40,
-          y: 0,
-          top: 0,
-          bottom: 40,
-          left: 0,
-          right: 200,
-        }),
+        expect(handleChange).toHaveBeenCalledWith(3);
       });
 
-      // Touch start
-      fireEvent.touchStart(wrapper, { touches: [{ clientX: 50 }] });
+      it(':click', () => {
+        const handleChange = vi.fn();
+        const { container } = render(<Rate onChange={handleChange} />);
 
-      // Touch move
-      fireEvent.touchMove(wrapper, { touches: [{ clientX: 80 }] });
+        const icons = container.querySelectorAll('.t-rate__icon');
+        fireEvent.click(icons[0]);
+        expect(handleChange).toHaveBeenCalledWith(1);
 
-      // Touch end
-      fireEvent.touchEnd(wrapper);
-
-      expect(handleChange).toHaveBeenCalled();
-    });
-
-    it(':touch events with allowHalf', () => {
-      const handleChange = vi.fn();
-      const { container } = render(<Rate allowHalf onChange={handleChange} />);
-
-      const wrapper = container.querySelector('.t-rate__wrapper');
-
-      // Mock getBoundingClientRect for wrapper
-      Object.defineProperty(wrapper, 'getBoundingClientRect', {
-        value: () => ({
-          x: 0,
-          width: 200,
-          height: 40,
-          y: 0,
-          top: 0,
-          bottom: 40,
-          left: 0,
-          right: 200,
-        }),
+        fireEvent.click(icons[4]);
+        expect(handleChange).toHaveBeenCalledWith(5);
       });
 
-      // Touch start
-      fireEvent.touchStart(wrapper, { touches: [{ clientX: 50 }] });
+      it(':touch events', () => {
+        const handleChange = vi.fn();
+        const { container } = render(<Rate onChange={handleChange} />);
 
-      // Touch move
-      fireEvent.touchMove(wrapper, { touches: [{ clientX: 85 }] });
+        const wrapper = container.querySelector('.t-rate__wrapper');
 
-      // Touch end
-      fireEvent.touchEnd(wrapper);
+        // Mock getBoundingClientRect for wrapper
+        Object.defineProperty(wrapper, 'getBoundingClientRect', {
+          value: () => ({
+            x: 0,
+            width: 200,
+            height: 40,
+            y: 0,
+            top: 0,
+            bottom: 40,
+            left: 0,
+            right: 200,
+          }),
+        });
 
-      expect(handleChange).toHaveBeenCalled();
-    });
+        // Touch start
+        fireEvent.touchStart(wrapper, { touches: [{ clientX: 50 }] });
 
-    it(':count with edge cases', () => {
-      // Zero count
-      const { container: container1 } = render(<Rate count={0} />);
-      expect(container1.querySelectorAll('.t-rate__icon')).toHaveLength(0);
+        // Touch move
+        fireEvent.touchMove(wrapper, { touches: [{ clientX: 80 }] });
 
-      // Single count
-      const { container: container2 } = render(<Rate count={1} />);
-      expect(container2.querySelectorAll('.t-rate__icon')).toHaveLength(1);
+        // Touch end
+        fireEvent.touchEnd(wrapper);
 
-      // Large count
-      const { container: container3 } = render(<Rate count={10} />);
-      expect(container3.querySelectorAll('.t-rate__icon')).toHaveLength(10);
-    });
-
-    it(':gap with decimal value', () => {
-      const { container } = render(<Rate gap={8.5} />);
-      const wrapper = container.querySelector('.t-rate__wrapper');
-      expect(wrapper).toHaveStyle('gap: 8.5px');
-    });
-
-    it(':size with string value', () => {
-      const { container } = render(<Rate size="32px" />);
-      const icons = container.querySelectorAll('.t-rate__icon');
-      expect(icons[0]).toHaveStyle('font-size: 32px');
-    });
-
-    it(':value with edge cases', () => {
-      // Zero value
-      const { container: container1 } = render(<Rate value={0} />);
-      const icons1 = container1.querySelectorAll('.t-rate__icon');
-      icons1.forEach((icon) => {
-        expect(icon).not.toHaveClass('t-rate__icon--selected');
+        expect(handleChange).toHaveBeenCalled();
       });
 
-      // Maximum value
-      const { container: container2 } = render(<Rate value={5} />);
-      const icons2 = container2.querySelectorAll('.t-rate__icon');
-      icons2.forEach((icon) => {
-        expect(icon).toHaveClass('t-rate__icon--selected');
+      it(':touch events with allowHalf', () => {
+        const handleChange = vi.fn();
+        const { container } = render(<Rate allowHalf onChange={handleChange} />);
+
+        const wrapper = container.querySelector('.t-rate__wrapper');
+
+        // Mock getBoundingClientRect for wrapper
+        Object.defineProperty(wrapper, 'getBoundingClientRect', {
+          value: () => ({
+            x: 0,
+            width: 200,
+            height: 40,
+            y: 0,
+            top: 0,
+            bottom: 40,
+            left: 0,
+            right: 200,
+          }),
+        });
+
+        // Touch start
+        fireEvent.touchStart(wrapper, { touches: [{ clientX: 50 }] });
+
+        // Touch move
+        fireEvent.touchMove(wrapper, { touches: [{ clientX: 85 }] });
+
+        // Touch end
+        fireEvent.touchEnd(wrapper);
+
+        expect(handleChange).toHaveBeenCalled();
       });
 
-      // Value greater than count
-      const { container: container3 } = render(<Rate value={10} count={5} />);
-      const icons3 = container3.querySelectorAll('.t-rate__icon');
-      icons3.forEach((icon) => {
-        expect(icon).toHaveClass('t-rate__icon--selected');
+      it(':count with edge cases', () => {
+        // Zero count
+        const { container: container1 } = render(<Rate count={0} />);
+        expect(container1.querySelectorAll('.t-rate__icon')).toHaveLength(0);
+
+        // Single count
+        const { container: container2 } = render(<Rate count={1} />);
+        expect(container2.querySelectorAll('.t-rate__icon')).toHaveLength(1);
+
+        // Large count
+        const { container: container3 } = render(<Rate count={10} />);
+        expect(container3.querySelectorAll('.t-rate__icon')).toHaveLength(10);
       });
 
-      // Negative value
-      const { container: container4 } = render(<Rate value={-1} />);
-      const icons4 = container4.querySelectorAll('.t-rate__icon');
-      icons4.forEach((icon) => {
-        expect(icon).not.toHaveClass('t-rate__icon--selected');
+      it(':gap with decimal value', () => {
+        const { container } = render(<Rate gap={8.5} />);
+        const wrapper = container.querySelector('.t-rate__wrapper');
+        expect(wrapper).toHaveStyle('gap: 8.5px');
       });
 
-      // Decimal value
-      const { container: container5 } = render(<Rate value={2.5} />);
-      const icons5 = container5.querySelectorAll('.t-rate__icon');
-      expect(icons5[0]).toHaveClass('t-rate__icon--selected');
-      expect(icons5[1]).toHaveClass('t-rate__icon--selected');
-      expect(icons5[2]).toHaveClass('t-rate__icon--unselected');
-      expect(icons5[2].querySelector('.t-rate__icon-left--selected')).toBeInTheDocument();
-    });
-
-    it(':placement with empty value', () => {
-      const { container } = render(<Rate placement="" />);
-      expect(container.querySelector('.t-rate')).toBeInTheDocument();
-    });
-
-    it('should handle ref forwarding', () => {
-      const ref = React.createRef<HTMLDivElement>();
-      const { container } = render(<Rate ref={ref} />);
-
-      expect(ref.current).toBe(container.querySelector('.t-rate'));
-    });
-
-    it('should handle component unmount', () => {
-      const { container, unmount } = render(<Rate />);
-      expect(container.querySelector('.t-rate')).toBeInTheDocument();
-
-      unmount();
-      expect(container.querySelector('.t-rate')).not.toBeInTheDocument();
-    });
-  });
-
-  describe('event', () => {
-    it(':onChange', () => {
-      const handleChange = vi.fn();
-      const { container } = render(<Rate onChange={handleChange} />);
-
-      const icons = container.querySelectorAll('.t-rate__icon');
-      fireEvent.click(icons[2]);
-
-      expect(handleChange).toHaveBeenCalledWith(3);
-    });
-
-    it(':click', () => {
-      const handleChange = vi.fn();
-      const { container } = render(<Rate onChange={handleChange} />);
-
-      const icons = container.querySelectorAll('.t-rate__icon');
-      fireEvent.click(icons[0]);
-      expect(handleChange).toHaveBeenCalledWith(1);
-
-      fireEvent.click(icons[4]);
-      expect(handleChange).toHaveBeenCalledWith(5);
-    });
-
-    it(':touch events', () => {
-      const handleChange = vi.fn();
-      const { container } = render(<Rate onChange={handleChange} />);
-
-      const wrapper = container.querySelector('.t-rate__wrapper');
-
-      // Mock getBoundingClientRect for wrapper
-      Object.defineProperty(wrapper, 'getBoundingClientRect', {
-        value: () => ({
-          x: 0,
-          width: 200,
-          height: 40,
-          y: 0,
-          top: 0,
-          bottom: 40,
-          left: 0,
-          right: 200,
-        }),
+      it(':size with string value', () => {
+        const { container } = render(<Rate size="32px" />);
+        const icons = container.querySelectorAll('.t-rate__icon');
+        expect(icons[0]).toHaveStyle('font-size: 32px');
       });
 
-      // Touch start
-      fireEvent.touchStart(wrapper, { touches: [{ clientX: 50 }] });
+      it(':value with edge cases', () => {
+        // Zero value
+        const { container: container1 } = render(<Rate value={0} />);
+        const icons1 = container1.querySelectorAll('.t-rate__icon');
+        icons1.forEach((icon) => {
+          expect(icon).not.toHaveClass('t-rate__icon--selected');
+        });
 
-      // Touch move
-      fireEvent.touchMove(wrapper, { touches: [{ clientX: 80 }] });
+        // Maximum value
+        const { container: container2 } = render(<Rate value={5} />);
+        const icons2 = container2.querySelectorAll('.t-rate__icon');
+        icons2.forEach((icon) => {
+          expect(icon).toHaveClass('t-rate__icon--selected');
+        });
 
-      // Touch end
-      fireEvent.touchEnd(wrapper);
+        // Value greater than count
+        const { container: container3 } = render(<Rate value={10} count={5} />);
+        const icons3 = container3.querySelectorAll('.t-rate__icon');
+        icons3.forEach((icon) => {
+          expect(icon).toHaveClass('t-rate__icon--selected');
+        });
 
-      expect(handleChange).toHaveBeenCalled();
-    });
+        // Negative value
+        const { container: container4 } = render(<Rate value={-1} />);
+        const icons4 = container4.querySelectorAll('.t-rate__icon');
+        icons4.forEach((icon) => {
+          expect(icon).not.toHaveClass('t-rate__icon--selected');
+        });
 
-    it(':touch events with allowHalf', () => {
-      const handleChange = vi.fn();
-      const { container } = render(<Rate allowHalf onChange={handleChange} />);
-
-      const wrapper = container.querySelector('.t-rate__wrapper');
-
-      // Mock getBoundingClientRect for wrapper
-      Object.defineProperty(wrapper, 'getBoundingClientRect', {
-        value: () => ({
-          x: 0,
-          width: 200,
-          height: 40,
-          y: 0,
-          top: 0,
-          bottom: 40,
-          left: 0,
-          right: 200,
-        }),
+        // Decimal value
+        const { container: container5 } = render(<Rate value={2.5} />);
+        const icons5 = container5.querySelectorAll('.t-rate__icon');
+        expect(icons5[0]).toHaveClass('t-rate__icon--selected');
+        expect(icons5[1]).toHaveClass('t-rate__icon--selected');
+        expect(icons5[2]).toHaveClass('t-rate__icon--unselected');
+        expect(icons5[2].querySelector('.t-rate__icon-left--selected')).toBeInTheDocument();
       });
 
-      // Touch start
-      fireEvent.touchStart(wrapper, { touches: [{ clientX: 50 }] });
-
-      // Touch move
-      fireEvent.touchMove(wrapper, { touches: [{ clientX: 85 }] });
-
-      // Touch end
-      fireEvent.touchEnd(wrapper);
-
-      expect(handleChange).toHaveBeenCalled();
-    });
-
-    it(':touch events when disabled', () => {
-      const handleChange = vi.fn();
-      const { container } = render(<Rate disabled onChange={handleChange} />);
-
-      const wrapper = container.querySelector('.t-rate__wrapper');
-
-      // Touch start
-      fireEvent.touchStart(wrapper, { touches: [{ clientX: 50 }] });
-
-      // Touch move
-      fireEvent.touchMove(wrapper, { touches: [{ clientX: 80 }] });
-
-      // Touch end
-      fireEvent.touchEnd(wrapper);
-
-      expect(handleChange).not.toHaveBeenCalled();
-    });
-
-    it(':touch cancel', () => {
-      const handleChange = vi.fn();
-      const { container } = render(<Rate onChange={handleChange} />);
-
-      const wrapper = container.querySelector('.t-rate__wrapper');
-
-      // Touch start
-      fireEvent.touchStart(wrapper, { touches: [{ clientX: 50 }] });
-
-      // Touch move
-      fireEvent.touchMove(wrapper, { touches: [{ clientX: 80 }] });
-
-      // Touch cancel
-      fireEvent.touchCancel(wrapper);
-
-      expect(handleChange).toHaveBeenCalled();
-    });
-
-    it(':touch events with minimum movement', () => {
-      const handleChange = vi.fn();
-      const { container } = render(<Rate onChange={handleChange} />);
-
-      const wrapper = container.querySelector('.t-rate__wrapper');
-
-      // Mock getBoundingClientRect for wrapper
-      Object.defineProperty(wrapper, 'getBoundingClientRect', {
-        value: () => ({
-          x: 0,
-          width: 200,
-          height: 40,
-          y: 0,
-          top: 0,
-          bottom: 40,
-          left: 0,
-          right: 200,
-        }),
-      });
-
-      // Touch start
-      fireEvent.touchStart(wrapper, { touches: [{ clientX: 50 }] });
-
-      // Touch move with small movement (less than 5px)
-      fireEvent.touchMove(wrapper, { touches: [{ clientX: 52 }] });
-
-      // Touch end
-      fireEvent.touchEnd(wrapper);
-
-      // Should not trigger change due to small movement
-      expect(handleChange).not.toHaveBeenCalled();
-    });
-
-    it(':touch events with count less than 1', () => {
-      const handleChange = vi.fn();
-      const { container } = render(<Rate count={0} onChange={handleChange} />);
-
-      const wrapper = container.querySelector('.t-rate__wrapper');
-
-      // Touch start
-      fireEvent.touchStart(wrapper, { touches: [{ clientX: 50 }] });
-
-      // Touch move
-      fireEvent.touchMove(wrapper, { touches: [{ clientX: 80 }] });
-
-      // Touch end
-      fireEvent.touchEnd(wrapper);
-
-      expect(handleChange).not.toHaveBeenCalled();
-    });
-
-    it(':onChange with same value', () => {
-      const handleChange = vi.fn();
-      const { container } = render(<Rate value={3} onChange={handleChange} />);
-
-      const icons = container.querySelectorAll('.t-rate__icon');
-      fireEvent.click(icons[2]);
-
-      expect(handleChange).toHaveBeenCalledWith(3);
-    });
-
-    it(':tips visibility with placement', async () => {
-      const { container } = render(<Rate placement="top" />);
-
-      const icons = container.querySelectorAll('.t-rate__icon');
-      fireEvent.click(icons[2]);
-
-      // Wait for tips to potentially appear
-      await waitFor(() => {
+      it(':placement with empty value', () => {
+        const { container } = render(<Rate placement="" />);
         expect(container.querySelector('.t-rate')).toBeInTheDocument();
       });
+
+      it('should handle ref forwarding', () => {
+        const ref = React.createRef<HTMLDivElement>();
+        const { container } = render(<Rate ref={ref} />);
+
+        expect(ref.current).toBe(container.querySelector('.t-rate'));
+      });
+
+      it('should handle component unmount', () => {
+        const { container, unmount } = render(<Rate />);
+        expect(container.querySelector('.t-rate')).toBeInTheDocument();
+
+        unmount();
+        expect(container.querySelector('.t-rate')).not.toBeInTheDocument();
+      });
     });
 
-    it(':tips click outside', () => {
-      const { container } = render(<Rate placement="top" />);
-      expect(container.querySelector('.t-rate')).toBeInTheDocument();
-    });
+    describe('event', () => {
+      it(':onChange', () => {
+        const handleChange = vi.fn();
+        const { container } = render(<Rate onChange={handleChange} />);
 
-    it(':tips with allowHalf', () => {
-      const { container } = render(<Rate allowHalf placement="top" />);
+        const icons = container.querySelectorAll('.t-rate__icon');
+        fireEvent.click(icons[2]);
 
-      const icons = container.querySelectorAll('.t-rate__icon');
-      fireEvent.click(icons[2]);
+        expect(handleChange).toHaveBeenCalledWith(3);
+      });
 
-      expect(container.querySelector('.t-rate')).toBeInTheDocument();
-    });
+      it(':click', () => {
+        const handleChange = vi.fn();
+        const { container } = render(<Rate onChange={handleChange} />);
 
-    it(':tips data correctly', () => {
-      const { container } = render(<Rate placement="top" />);
-      expect(container.querySelector('.t-rate')).toBeInTheDocument();
-    });
+        const icons = container.querySelectorAll('.t-rate__icon');
+        fireEvent.click(icons[0]);
+        expect(handleChange).toHaveBeenCalledWith(1);
 
-    it('should not trigger onChange when RateTips option value equals innerValue', () => {
-      const handleChange = vi.fn();
-      const { container } = render(<Rate value={2} placement="top" onChange={handleChange} />);
-      const icons = container.querySelectorAll('.t-rate__icon');
+        fireEvent.click(icons[4]);
+        expect(handleChange).toHaveBeenCalledWith(5);
+      });
 
-      fireEvent.click(icons[1]);
-      // 此时tips应该显示，且currentValue为2
-      const tips = container.querySelector('.t-rate__tips');
-      expect(tips).toBeInTheDocument();
+      it(':touch events', () => {
+        const handleChange = vi.fn();
+        const { container } = render(<Rate onChange={handleChange} />);
 
-      if (tips) {
-        // 找到tips中的选项（value应该等于2，与innerValue相同）
-        const tipOptions = tips.querySelectorAll('.t-rate__tips-item');
-        expect(tipOptions.length).toBeGreaterThan(0);
-        console.log('tipOptions', tipOptions[0].innerHTML);
+        const wrapper = container.querySelector('.t-rate__wrapper');
 
-        // 点击与当前值相同的选项
-        fireEvent.click(tipOptions[0]);
-      }
+        // Mock getBoundingClientRect for wrapper
+        Object.defineProperty(wrapper, 'getBoundingClientRect', {
+          value: () => ({
+            x: 0,
+            width: 200,
+            height: 40,
+            y: 0,
+            top: 0,
+            bottom: 40,
+            left: 0,
+            right: 200,
+          }),
+        });
 
-      // 由于value === innerValue，不应触发onChange
-      expect(handleChange).toHaveBeenCalledOnce();
-    });
+        // Touch start
+        fireEvent.touchStart(wrapper, { touches: [{ clientX: 50 }] });
 
-    it('should trigger onChange when RateTips option value not equals innerValue', () => {
-      const handleChange = vi.fn();
-      const { container } = render(<Rate value={2} placement="top" onChange={handleChange} />);
-      const icons = container.querySelectorAll('.t-rate__icon');
+        // Touch move
+        fireEvent.touchMove(wrapper, { touches: [{ clientX: 80 }] });
 
-      fireEvent.click(icons[2]);
-      // 此时tips应该显示，且currentValue为2
-      const tips = container.querySelector('.t-rate__tips');
-      expect(tips).toBeInTheDocument();
+        // Touch end
+        fireEvent.touchEnd(wrapper);
 
-      if (tips) {
-        // 找到tips中的选项（value应该等于2，与innerValue相同）
-        const tipOptions = tips.querySelectorAll('.t-rate__tips-item');
-        expect(tipOptions.length).toBeGreaterThan(0);
-        console.log('tipOptions', tipOptions[0].innerHTML);
+        expect(handleChange).toHaveBeenCalled();
+      });
 
-        // 点击与当前值相同的选项
-        fireEvent.click(tipOptions[0]);
-      }
+      it(':touch events with allowHalf', () => {
+        const handleChange = vi.fn();
+        const { container } = render(<Rate allowHalf onChange={handleChange} />);
 
-      // 由于value !== innerValue，应再次触发onChange
-      expect(handleChange).toHaveBeenCalledTimes(2);
+        const wrapper = container.querySelector('.t-rate__wrapper');
+
+        // Mock getBoundingClientRect for wrapper
+        Object.defineProperty(wrapper, 'getBoundingClientRect', {
+          value: () => ({
+            x: 0,
+            width: 200,
+            height: 40,
+            y: 0,
+            top: 0,
+            bottom: 40,
+            left: 0,
+            right: 200,
+          }),
+        });
+
+        // Touch start
+        fireEvent.touchStart(wrapper, { touches: [{ clientX: 50 }] });
+
+        // Touch move
+        fireEvent.touchMove(wrapper, { touches: [{ clientX: 85 }] });
+
+        // Touch end
+        fireEvent.touchEnd(wrapper);
+
+        expect(handleChange).toHaveBeenCalled();
+      });
+
+      it(':touch events when disabled', () => {
+        const handleChange = vi.fn();
+        const { container } = render(<Rate disabled onChange={handleChange} />);
+
+        const wrapper = container.querySelector('.t-rate__wrapper');
+
+        // Touch start
+        fireEvent.touchStart(wrapper, { touches: [{ clientX: 50 }] });
+
+        // Touch move
+        fireEvent.touchMove(wrapper, { touches: [{ clientX: 80 }] });
+
+        // Touch end
+        fireEvent.touchEnd(wrapper);
+
+        expect(handleChange).not.toHaveBeenCalled();
+      });
+
+      it(':touch cancel', () => {
+        const handleChange = vi.fn();
+        const { container } = render(<Rate onChange={handleChange} />);
+
+        const wrapper = container.querySelector('.t-rate__wrapper');
+
+        // Touch start
+        fireEvent.touchStart(wrapper, { touches: [{ clientX: 50 }] });
+
+        // Touch move
+        fireEvent.touchMove(wrapper, { touches: [{ clientX: 80 }] });
+
+        // Touch cancel
+        fireEvent.touchCancel(wrapper);
+
+        expect(handleChange).toHaveBeenCalled();
+      });
+
+      it(':touch events with minimum movement', () => {
+        const handleChange = vi.fn();
+        const { container } = render(<Rate onChange={handleChange} />);
+
+        const wrapper = container.querySelector('.t-rate__wrapper');
+
+        // Mock getBoundingClientRect for wrapper
+        Object.defineProperty(wrapper, 'getBoundingClientRect', {
+          value: () => ({
+            x: 0,
+            width: 200,
+            height: 40,
+            y: 0,
+            top: 0,
+            bottom: 40,
+            left: 0,
+            right: 200,
+          }),
+        });
+
+        // Touch start
+        fireEvent.touchStart(wrapper, { touches: [{ clientX: 50 }] });
+
+        // Touch move with small movement (less than 5px)
+        fireEvent.touchMove(wrapper, { touches: [{ clientX: 52 }] });
+
+        // Touch end
+        fireEvent.touchEnd(wrapper);
+
+        // Should not trigger change due to small movement
+        expect(handleChange).not.toHaveBeenCalled();
+      });
+
+      it(':touch events with count less than 1', () => {
+        const handleChange = vi.fn();
+        const { container } = render(<Rate count={0} onChange={handleChange} />);
+
+        const wrapper = container.querySelector('.t-rate__wrapper');
+
+        // Touch start
+        fireEvent.touchStart(wrapper, { touches: [{ clientX: 50 }] });
+
+        // Touch move
+        fireEvent.touchMove(wrapper, { touches: [{ clientX: 80 }] });
+
+        // Touch end
+        fireEvent.touchEnd(wrapper);
+
+        expect(handleChange).not.toHaveBeenCalled();
+      });
+
+      it(':onChange with same value', () => {
+        const handleChange = vi.fn();
+        const { container } = render(<Rate value={3} onChange={handleChange} />);
+
+        const icons = container.querySelectorAll('.t-rate__icon');
+        fireEvent.click(icons[2]);
+
+        expect(handleChange).toHaveBeenCalledWith(3);
+      });
+
+      it(':tips visibility with placement', async () => {
+        const { container } = render(<Rate placement="top" />);
+
+        const icons = container.querySelectorAll('.t-rate__icon');
+        fireEvent.click(icons[2]);
+
+        // Wait for tips to potentially appear
+        await waitFor(() => {
+          expect(container.querySelector('.t-rate')).toBeInTheDocument();
+        });
+      });
+
+      it(':tips click outside', () => {
+        const { container } = render(<Rate placement="top" />);
+        expect(container.querySelector('.t-rate')).toBeInTheDocument();
+      });
+
+      it(':tips with allowHalf', () => {
+        const { container } = render(<Rate allowHalf placement="top" />);
+
+        const icons = container.querySelectorAll('.t-rate__icon');
+        fireEvent.click(icons[2]);
+
+        expect(container.querySelector('.t-rate')).toBeInTheDocument();
+      });
+
+      it(':tips data correctly', () => {
+        const { container } = render(<Rate placement="top" />);
+        expect(container.querySelector('.t-rate')).toBeInTheDocument();
+      });
+
+      it('should not trigger onChange when RateTips option value equals innerValue', () => {
+        const handleChange = vi.fn();
+        const { container } = render(<Rate value={2} placement="top" onChange={handleChange} />);
+        const icons = container.querySelectorAll('.t-rate__icon');
+
+        fireEvent.click(icons[1]);
+        // 此时tips应该显示，且currentValue为2
+        const tips = container.querySelector('.t-rate__tips');
+        expect(tips).toBeInTheDocument();
+
+        if (tips) {
+          // 找到tips中的选项（value应该等于2，与innerValue相同）
+          const tipOptions = tips.querySelectorAll('.t-rate__tips-item');
+          expect(tipOptions.length).toBeGreaterThan(0);
+          console.log('tipOptions', tipOptions[0].innerHTML);
+
+          // 点击与当前值相同的选项
+          fireEvent.click(tipOptions[0]);
+        }
+
+        // 由于value === innerValue，不应触发onChange
+        expect(handleChange).toHaveBeenCalledOnce();
+      });
+
+      it('should trigger onChange when RateTips option value not equals innerValue', () => {
+        const handleChange = vi.fn();
+        const { container } = render(<Rate value={2} placement="top" onChange={handleChange} />);
+        const icons = container.querySelectorAll('.t-rate__icon');
+
+        fireEvent.click(icons[2]);
+        // 此时tips应该显示，且currentValue为2
+        const tips = container.querySelector('.t-rate__tips');
+        expect(tips).toBeInTheDocument();
+
+        if (tips) {
+          // 找到tips中的选项（value应该等于2，与innerValue相同）
+          const tipOptions = tips.querySelectorAll('.t-rate__tips-item');
+          expect(tipOptions.length).toBeGreaterThan(0);
+          console.log('tipOptions', tipOptions[0].innerHTML);
+
+          // 点击与当前值相同的选项
+          fireEvent.click(tipOptions[0]);
+        }
+
+        // 由于value !== innerValue，应再次触发onChange
+        expect(handleChange).toHaveBeenCalledTimes(2);
+      });
     });
   });
 
-  describe('currentValue and innerValue display logic', () => {
+  describe('scenarios', () => {
     it('should display currentValue when dragging, and innerValue when not dragging', async () => {
       const { container } = render(<Rate showText defaultValue={2} />);
       const rateWrapper = container.querySelector('.t-rate__wrapper') as HTMLElement;

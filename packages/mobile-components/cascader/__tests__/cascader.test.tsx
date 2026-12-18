@@ -82,7 +82,7 @@ describe('Cascader', () => {
   });
 
   describe('props', () => {
-    it(': visible', async () => {
+    it('visible[boolean]', async () => {
       const onClose = vi.fn();
       await render(<Cascader options={data.areaList} onClose={onClose} visible={true} value="110000" />);
       expect(document.querySelector(`.${prefix}-popup`)).not.toHaveStyle({
@@ -92,12 +92,12 @@ describe('Cascader', () => {
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 
-    it(': closeBtn', async () => {
+    it('closeBtn[TNode]', async () => {
       await render(<Cascader options={data.areaList} closeBtn={true} visible={true} value="110000" theme="tab" />);
       expect(document.querySelector(`.${prefix}-icon-close`)).toBeTruthy();
     });
 
-    it(': closeBtn - custom', async () => {
+    it('closeBtn[TNode] - custom', async () => {
       await render(
         <Cascader
           options={data.areaList}
@@ -110,30 +110,30 @@ describe('Cascader', () => {
       expect(document.querySelector('.close-button')).toBeTruthy();
     });
 
-    it(': title', async () => {
+    it('title[TNode]', async () => {
       const title = '标题';
       await render(<Cascader options={data.areaList} title={title} visible={true} value="110000" theme="tab" />);
       expect(document.querySelector(`${name}__title`).innerHTML).toBe(title);
     });
 
-    it(': options', async () => {
+    it('options[array<CascaderOption>]', async () => {
       await render(<Cascader options={data.areaList} visible={true} value="110000" theme="tab" />);
       expect(document.querySelectorAll(`${name}__options`).length).toBe(1);
       expect(document.querySelectorAll(`.${prefix}-radio`).length).toBe(2);
     });
 
-    it(': value', async () => {
+    it('value[string/number]', async () => {
       await render(<Cascader options={data.areaList} visible={true} value="110114" />);
       expect(document.querySelector(`${name}__step-label--active`).innerHTML).toBe('昌平区');
     });
 
-    it(': placeholder', async () => {
+    it('placeholder[string]', async () => {
       const placeholder = '请选择';
       await render(<Cascader options={data.areaList} placeholder={placeholder} visible={true} />);
       expect(document.querySelector(`${name}__step-label--active`).innerHTML).toBe(placeholder);
     });
 
-    it(': placeholder - global config fallback', async () => {
+    it('placeholder[string] - global config fallback', async () => {
       const placeholder = '全局占位';
       await render(
         <ConfigProvider globalConfig={{ cascader: { placeholder } }}>
@@ -143,7 +143,7 @@ describe('Cascader', () => {
       expect(document.querySelector(`${name}__step-label--active`).innerHTML).toBe(placeholder);
     });
 
-    it(': placeholder - prop has higher priority', async () => {
+    it('placeholder[string] - prop has higher priority', async () => {
       const placeholder = '组件占位';
       await render(
         <ConfigProvider globalConfig={{ cascader: { placeholder: '全局占位' } }}>
@@ -153,18 +153,18 @@ describe('Cascader', () => {
       expect(document.querySelector(`${name}__step-label--active`).innerHTML).toBe(placeholder);
     });
 
-    it(': theme - step', async () => {
+    it('theme[step] - step', async () => {
       await render(<Cascader options={data.areaList} visible={true} value="110000" theme="step" />);
       expect(document.querySelector(`${name}__steps`)).toBeTruthy();
     });
 
-    it(': subTitles', async () => {
+    it('subTitles[array<string>]', async () => {
       const subTitles = ['一级', '二级', '三级'];
       await render(<Cascader options={data.areaList} subTitles={subTitles} visible={true} theme="tab" />);
       expect(document.querySelector(`${name}__options-title`).innerHTML).toBe(subTitles[0]);
     });
 
-    it(': checkStrictly', async () => {
+    it('checkStrictly[boolean]', async () => {
       const onChange = vi.fn();
       const { rerender } = await render(
         <Cascader
@@ -200,7 +200,7 @@ describe('Cascader', () => {
       expect(onChange).toHaveBeenCalledWith('', [{ value: '', label: '' }]);
     });
 
-    it(': load', async () => {
+    it('load[function]', async () => {
       const option = {
         value: '110000',
         label: '北京市',
@@ -275,7 +275,7 @@ describe('Cascader', () => {
       expect(onClose).toHaveBeenCalledExactlyOnceWith('finish');
     });
 
-    it(': load - empty children opens the next step', async () => {
+    it('load[function] - empty children opens the next step', async () => {
       const load = vi.fn().mockResolvedValue([]);
       const onChange = vi.fn();
       const onClose = vi.fn();
@@ -304,7 +304,7 @@ describe('Cascader', () => {
       expect(onClose).not.toHaveBeenCalled();
     });
 
-    it(': load - rejected promise', async () => {
+    it('load[function] - rejected promise', async () => {
       const error = new Error('load failed');
       const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
       const load = vi.fn().mockRejectedValue(error);
@@ -334,7 +334,7 @@ describe('Cascader', () => {
       }
     });
 
-    it(': load - keys and nested lazy children', async () => {
+    it('load[function] - keys and nested lazy children', async () => {
       const option = {
         code: '440000',
         name: '广东省',
@@ -392,7 +392,7 @@ describe('Cascader', () => {
       ]);
     });
 
-    it(': load - switching branches reloads children without caching', async () => {
+    it('load[function] - switching branches reloads children without caching', async () => {
       const options = [
         { value: '440000', label: '广东省', children: true },
         {
@@ -433,7 +433,7 @@ describe('Cascader', () => {
       expect(options[0].children).toBe(true);
     });
 
-    it(': close when select leaf item', async () => {
+    it('visible[boolean] and onClose[function] and options[array<CascaderOption>] - close when select leaf item', async () => {
       const onClose = vi.fn();
 
       await render(
@@ -462,7 +462,7 @@ describe('Cascader', () => {
       expect(onClose).toHaveBeenCalledWith('finish');
     });
 
-    it(': filterable', async () => {
+    it('filterable[boolean]', async () => {
       const filterableOptions = [
         {
           label: '北京市',
@@ -531,7 +531,7 @@ describe('Cascader', () => {
       expect(document.querySelector(`${name}__filter-empty`)).toBeTruthy();
     });
 
-    it(': filterable - custom filter function', async () => {
+    it('filterable[boolean] - custom filter function', async () => {
       const filterableOptions = [
         {
           label: '北京市',
@@ -569,7 +569,7 @@ describe('Cascader', () => {
       expect(customFilter).toHaveBeenCalled();
     });
 
-    it(': filterable - selecting result closes cascader', async () => {
+    it('filterable[boolean] - selecting result closes cascader', async () => {
       const filterableOptions = [
         {
           label: '北京市',
@@ -602,7 +602,7 @@ describe('Cascader', () => {
       expect(onClose).toHaveBeenCalledWith('finish');
     });
 
-    it(': filterable - checkStrictly matches parent nodes', async () => {
+    it('filterable[boolean] - checkStrictly matches parent nodes', async () => {
       const filterableOptions = [
         {
           label: '广东省',
@@ -654,7 +654,7 @@ describe('Cascader', () => {
       expect(leafOnlyResults.length).toBe(1);
     });
 
-    it(': filterable - selecting lazy node triggers load and exits search', async () => {
+    it('filterable[boolean] - selecting lazy node triggers load and exits search', async () => {
       const option = { value: '440000', label: '广东省', children: true };
       const children = [
         { value: '440300', label: '深圳市', children: [] },
@@ -709,38 +709,6 @@ describe('Cascader', () => {
     });
   });
 
-  it(': lazy demo unlocks after loading and allows selection', async () => {
-    const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => {});
-    const { container } = render(<LoadDemo />);
-
-    try {
-      fireEvent.click(container.querySelector('.t-cell'));
-      await act(async () => {
-        fireEvent.click(document.querySelector('.t-radio'));
-      });
-      expect(document.body).toHaveClass('t-toast--lock', 't-popup--lock', 't-overlay--lock');
-
-      await act(async () => {
-        vi.advanceTimersByTime(500);
-      });
-
-      expect(document.querySelector('.t-toast')).toBeNull();
-      expect(document.body).not.toHaveClass('t-toast--lock');
-      expect(document.body).toHaveClass('t-popup--lock', 't-overlay--lock');
-      const childOptions = document.querySelectorAll(`${name}__options`)[1];
-      expect(childOptions).toHaveTextContent('福田区');
-      fireEvent.click(childOptions.querySelector('.t-radio'));
-      expect(container.querySelector('.t-cell')).toHaveTextContent('深圳市/福田区');
-      expect(document.body).not.toHaveClass('t-popup--lock');
-      expect(document.body).not.toHaveClass('t-overlay--lock');
-    } finally {
-      await act(async () => {
-        Toast.clear();
-      });
-      consoleLog.mockRestore();
-    }
-  });
-
   describe('events', () => {
     it(': onChange', async () => {
       const onChange = vi.fn();
@@ -771,6 +739,40 @@ describe('Cascader', () => {
       await render(<Cascader options={data.areaList} onClose={onClose} visible={true} value="110000" theme="tab" />);
       fireEvent.click(document.querySelector(`.${prefix}-icon-close`));
       expect(onClose).toHaveBeenCalled();
+    });
+  });
+
+  describe('scenarios', () => {
+    it(': lazy demo unlocks after loading and allows selection', async () => {
+      const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => {});
+      const { container } = render(<LoadDemo />);
+
+      try {
+        fireEvent.click(container.querySelector('.t-cell'));
+        await act(async () => {
+          fireEvent.click(document.querySelector('.t-radio'));
+        });
+        expect(document.body).toHaveClass('t-toast--lock', 't-popup--lock', 't-overlay--lock');
+
+        await act(async () => {
+          vi.advanceTimersByTime(500);
+        });
+
+        expect(document.querySelector('.t-toast')).toBeNull();
+        expect(document.body).not.toHaveClass('t-toast--lock');
+        expect(document.body).toHaveClass('t-popup--lock', 't-overlay--lock');
+        const childOptions = document.querySelectorAll(`${name}__options`)[1];
+        expect(childOptions).toHaveTextContent('福田区');
+        fireEvent.click(childOptions.querySelector('.t-radio'));
+        expect(container.querySelector('.t-cell')).toHaveTextContent('深圳市/福田区');
+        expect(document.body).not.toHaveClass('t-popup--lock');
+        expect(document.body).not.toHaveClass('t-overlay--lock');
+      } finally {
+        await act(async () => {
+          Toast.clear();
+        });
+        consoleLog.mockRestore();
+      }
     });
   });
 });

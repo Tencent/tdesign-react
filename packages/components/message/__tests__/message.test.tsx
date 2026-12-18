@@ -57,7 +57,7 @@ beforeAll(() => {
 describe('Message', () => {
   describe('props', () => {
     THEME_LIST.forEach((t) => {
-      test(`theme[${t}]`, () => {
+      it(`theme[${t}]`, () => {
         const { container, unmount } = render(<Message theme={t}>{t}</Message>);
         expect(container.firstChild).toHaveClass(`t-is-${t}`);
         expect(() => {
@@ -66,7 +66,7 @@ describe('Message', () => {
       });
     });
 
-    test('content and children', () => {
+    it('content[TNode] and children[React.ReactNode]', () => {
       const { container, unmount } = render(<Message>{defaultMessage}</Message>);
       const contentWrapper = render(<Message content={defaultMessage} />);
 
@@ -80,20 +80,20 @@ describe('Message', () => {
       }).not.toThrow();
     });
 
-    test('closeBtn', () => {
+    it('closeBtn[boolean]', () => {
       const { container } = render(<Message closeBtn={true}>{defaultMessage}</Message>);
       expect(container.firstChild).toHaveClass('t-is-closable');
       expect(container.getElementsByClassName('t-message__close').length).toBe(1);
     });
 
-    test('icon[false]', () => {
+    it('icon[false]', () => {
       const { container } = render(<Message icon={false}>{defaultMessage}</Message>);
       expect(container.firstChild).not.toHaveClass('t-icon');
     });
 
     const style = { backgroundColor: 'rgb(51, 51, 51)' };
     THEME_LIST.forEach((t) => {
-      test(`style[object] theme[${t}]`, () => {
+      it(`style[object] theme[${t}]`, () => {
         const { container } = render(
           <Message theme={t} style={style}>
             {defaultMessage}
@@ -104,26 +104,26 @@ describe('Message', () => {
     });
 
     THEME_LIST.forEach((t) => {
-      test(`content[string] theme[${t}]`, () => {
+      it(`content[string] theme[${t}]`, () => {
         const { container } = render(<Message theme={t} content={defaultMessage} />);
         expect(container.firstChild).toHaveTextContent(defaultMessage);
       });
     });
 
-    test('closeBtn[string]', () => {
+    it('closeBtn[string]', () => {
       const closeBtnTxt = '关闭';
       const { container, getByText } = render(<Message closeBtn={closeBtnTxt}>{defaultMessage}</Message>);
       expect(container.getElementsByClassName('t-message__close').length).toBe(1);
       expect(getByText(closeBtnTxt).textContent).toBe(closeBtnTxt);
     });
 
-    test('closeBtn[TNode]', () => {
+    it('closeBtn[TNode]', () => {
       const { container, getByText } = render(<Message closeBtn={<b>x</b>}>{defaultMessage}</Message>);
       expect(container.getElementsByClassName('t-message__close').length).toBe(1);
       expect(getByText('x')).toBeInTheDocument();
     });
 
-    test('icon[TNode]', () => {
+    it('icon[TNode]', () => {
       const { container } = render(
         <Message icon={(() => <HelpIcon></HelpIcon>) as unknown as TNode}>{defaultMessage}</Message>,
       );
@@ -132,14 +132,14 @@ describe('Message', () => {
 
     const contentNode = <p className="wrapper">{defaultMessage}</p>;
     THEME_LIST.forEach((t) => {
-      test(`content[ReactNode] theme[${t}]`, () => {
+      it(`content[ReactNode] theme[${t}]`, () => {
         const { container } = render(<Message theme={t} content={contentNode} />);
         expect(container.querySelector('.wrapper')).not.toBe(null);
         expect(container.querySelector('.wrapper')).toHaveTextContent(defaultMessage);
       });
     });
 
-    test('duration[number]', async () => {
+    it('duration[number]', async () => {
       const onClose = vi.fn();
       const duration = 300;
       render(
@@ -160,7 +160,7 @@ describe('Message', () => {
       document.getElementsByTagName('html')[0].innerHTML = '';
     });
 
-    test('open and close', async () => {
+    it('open and close', async () => {
       const openText = 'open';
       const closeText = 'close';
       const TestComponent = () => {
@@ -195,7 +195,7 @@ describe('Message', () => {
       );
     });
 
-    test('onCloseBtnClick', async () => {
+    it('onCloseBtnClick', async () => {
       const openText = 'open';
       const option: MessageInfoOptions = {
         content: defaultMessage,
@@ -224,7 +224,7 @@ describe('Message', () => {
       expect(document.querySelector('#testId')).toBeNull();
     });
 
-    test('duration', async () => {
+    it('duration', async () => {
       const duration = 2000;
       const openText = 'open';
       const { getByText } = render(
@@ -247,7 +247,7 @@ describe('Message', () => {
       await mockTimeout(() => expect(spy).toHaveBeenCalled(), duration + 100);
     });
 
-    test('attach[string]', async () => {
+    it('attach[string]', async () => {
       const openText = 'open';
       const option: MessageInfoOptions = {
         content: defaultMessage,
@@ -269,7 +269,7 @@ describe('Message', () => {
       await mockTimeout(() => expect(document.querySelector('#testId').querySelector('.t-message')).not.toBeNull());
     });
 
-    test('attach[function]', async () => {
+    it('attach[function]', async () => {
       const openText = 'open';
       const option: MessageInfoOptions = {
         content: defaultMessage,
@@ -291,7 +291,7 @@ describe('Message', () => {
       await mockTimeout(() => expect(document.querySelector('#testId').querySelector('.t-message')).not.toBeNull());
     });
 
-    test('offset', async () => {
+    it('offset', async () => {
       const openText = 'open';
       const [offsetX, offsetY] = [-10, 20];
       const option: MessageInfoOptions = {
@@ -313,7 +313,7 @@ describe('Message', () => {
       await mockTimeout(() => expect(document.querySelector('.t-message')).toHaveStyle(expectStyle));
     });
 
-    test.each(['center', 'top', 'left', 'right', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'])(
+    it.each(['center', 'top', 'left', 'right', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'])(
       'placement[%s]',
       async (placement: MessagePlacementList) => {
         const option: MessageInfoOptions = {
@@ -343,7 +343,7 @@ describe('Message', () => {
       },
     );
 
-    test('hover pause', async () => {
+    it('hover pause', async () => {
       const openText = 'open';
       const option: MessageInfoOptions = {
         content: defaultMessage,
