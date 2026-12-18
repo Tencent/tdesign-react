@@ -124,7 +124,7 @@ const SIMPLE_COLUMNS = [
 
 describe('Table', () => {
   describe('props', () => {
-    it('bordered[boolean]', () => {
+    test('bordered[boolean]', () => {
       const { container: container1 } = render(
         <Table rowKey="index" bordered data={data} columns={SIMPLE_COLUMNS}></Table>,
       );
@@ -141,7 +141,7 @@ describe('Table', () => {
       expect(container3.firstChild).toHaveClass('t-table');
     });
 
-    it('rowAttributes[object/array/function]', () => {
+    test('rowAttributes[object/array/function]', () => {
       const { container: objectContainer } = render(
         <Table rowKey="index" rowAttributes={{ 'data-level': 'level-1' }} data={data} columns={SIMPLE_COLUMNS}></Table>,
       );
@@ -187,7 +187,7 @@ describe('Table', () => {
       expect(mixedRow.getAttribute('data-name')).toBe('tdesign');
     });
 
-    it('rowClassName[string/object/array/function]', () => {
+    test('rowClassName[string/object/array/function]', () => {
       const { container: stringContainer } = render(
         <Table rowKey="index" rowClassName="tdesign-class" data={data} columns={SIMPLE_COLUMNS}></Table>,
       );
@@ -232,7 +232,7 @@ describe('Table', () => {
       expect(fnContainer.querySelector('tbody tr').getAttribute('class')).toBe('tdesign-class');
     });
 
-    it('empty[string/TNode]', () => {
+    test('empty[string/TNode]', () => {
       const { container: defaultContainer } = render(<Table rowKey="index" data={[]} columns={SIMPLE_COLUMNS}></Table>);
       expect(defaultContainer.querySelector('.t-table__empty')).toBeTruthy();
       expect(defaultContainer.querySelector('.t-table__empty').innerHTML).toBe('暂无数据');
@@ -254,7 +254,7 @@ describe('Table', () => {
       expect(nodeContainer.querySelector('.render-function-class').innerHTML).toBe(emptyText);
     });
 
-    it('firstFullRow[string/TNode]', () => {
+    test('firstFullRow[string/TNode]', () => {
       const { container: stringContainer } = render(
         <Table firstFullRow="This is a full row at first." rowKey="index" data={data} columns={SIMPLE_COLUMNS}></Table>,
       );
@@ -272,7 +272,7 @@ describe('Table', () => {
       expect(nodeContainer.querySelector('.t-table__first-full-row')).toBeTruthy();
     });
 
-    it('lastFullRow[string/TNode]', () => {
+    test('lastFullRow[string/TNode]', () => {
       const { container: stringContainer } = render(
         <Table lastFullRow="This is a full row at last." rowKey="index" data={data} columns={SIMPLE_COLUMNS}></Table>,
       );
@@ -290,7 +290,7 @@ describe('Table', () => {
       expect(nodeContainer.querySelector('.t-table__last-full-row')).toBeTruthy();
     });
 
-    it('loading[boolean/TNode]', () => {
+    test('loading[boolean/TNode]', () => {
       const { container: booleanContainer } = render(
         <Table rowKey="index" data={data} columns={SIMPLE_COLUMNS} loading={true}></Table>,
       );
@@ -316,7 +316,7 @@ describe('Table', () => {
       expect(propsContainer.querySelector('.t-loading__text').innerHTML).toBe('function loading');
     });
 
-    it('verticalAlign[top/middle/bottom]', () => {
+    test('verticalAlign[top/middle/bottom]', () => {
       const { container: topContainer } = render(
         <Table rowKey="index" data={data} columns={SIMPLE_COLUMNS} verticalAlign="top"></Table>,
       );
@@ -333,7 +333,7 @@ describe('Table', () => {
       expect(bottomContainer.querySelector('.t-table').getAttribute('class')).toBe('t-table t-vertical-align-bottom');
     });
 
-    it('topContent[string/TNode]', () => {
+    test('topContent[string/TNode]', () => {
       const topContentText = 'This is top content';
       const { container: stringContainer } = render(
         <Table topContent={topContentText} rowKey="index" data={data} columns={SIMPLE_COLUMNS}></Table>,
@@ -346,7 +346,7 @@ describe('Table', () => {
       expect(nodeContainer.querySelector('.t-table__top-content').innerHTML).toBe(`<span>${topContentText}</span>`);
     });
 
-    it('columns[align/attrs/className]', () => {
+    test('columns[align/attrs/className]', () => {
       const { container: alignContainer } = render(
         <Table
           rowKey="index"
@@ -425,7 +425,7 @@ describe('Table', () => {
       expect(classCells[3].classList.contains('tdesign-class1')).toBeFalsy();
     });
 
-    it('expandedRowKeys[array<TableRowValue>]', () => {
+    test('expandedRowKeys[array<TableRowValue>]', () => {
       const { container } = render(
         <Table
           expandedRowKeys={[]}
@@ -440,7 +440,7 @@ describe('Table', () => {
     });
 
     describe('pagination', () => {
-      it('pagination.current changed', () => {
+      test('pagination.current changed', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -470,7 +470,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination.pageSize changed', () => {
+      test('pagination.pageSize changed', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -499,7 +499,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(10);
       });
 
-      it('both pagination.pageSize and pagination.current changed', () => {
+      test('both pagination.pageSize and pagination.current changed', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -529,7 +529,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(10);
       });
 
-      it('data changed, data length changed, pagination not changed', () => {
+      test('data changed, data length changed, pagination not changed', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -557,7 +557,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('data changed, while data length not changed, pagination not changed', () => {
+      test('data changed, while data length not changed, pagination not changed', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -585,7 +585,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination.defaultCurrent', () => {
+      test('pagination.defaultCurrent', () => {
         const { container } = render(
           paginationTable({
             pagination: {
@@ -599,7 +599,7 @@ describe('Table', () => {
         expect(container.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination.defaultCurrent stays when data length changes', () => {
+      test('pagination.defaultCurrent stays when data length changes', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -627,7 +627,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination.defaultCurrent stays when data content changes', () => {
+      test('pagination.defaultCurrent stays when data content changes', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -655,7 +655,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination.defaultCurrent ignores later default changes', () => {
+      test('pagination.defaultCurrent ignores later default changes', () => {
         const tableData = getTableData(102);
         const { container, rerender } = render(
           paginationTable({
@@ -686,7 +686,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination.total is less than pagination.pageSize', () => {
+      test('pagination.total is less than pagination.pageSize', () => {
         const { container: container1 } = render(
           paginationTable({
             pagination: {
@@ -699,7 +699,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(2);
       });
 
-      it('pagination.defaultCurrent with remote data', () => {
+      test('pagination.defaultCurrent with remote data', () => {
         const { container } = render(
           paginationTable(
             {
@@ -716,7 +716,7 @@ describe('Table', () => {
         expect(container.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination.defaultCurrent stays when remote data content changes', () => {
+      test('pagination.defaultCurrent stays when remote data content changes', () => {
         const { container, rerender } = render(
           paginationTable(
             {
@@ -750,7 +750,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(10);
       });
 
-      it('pagination.current and pagination.pageSize change with remote data', () => {
+      test('pagination.current and pagination.pageSize change with remote data', () => {
         const { container, rerender } = render(
           paginationTable(
             {
@@ -788,7 +788,7 @@ describe('Table', () => {
 
   describe('events', () => {
     describe('pagination', () => {
-      it('onPageChange', async () => {
+      test('onPageChange', async () => {
         const onPageChange = vi.fn();
         const pagination = {
           current: 1,
@@ -837,7 +837,7 @@ describe('Table', () => {
         );
       });
 
-      it('onPageChange resets scroll position', async () => {
+      test('onPageChange resets scroll position', async () => {
         const onPageChange = vi.fn();
         const pagination = {
           current: 1,
@@ -875,7 +875,7 @@ describe('Table', () => {
       });
     });
 
-    it('onCellClick', () => {
+    test('onCellClick', () => {
       const fn = vi.fn();
       const { container } = render(
         <Table rowKey="index" bordered data={data} onCellClick={fn} columns={SIMPLE_COLUMNS}></Table>,
@@ -895,7 +895,7 @@ describe('Table', () => {
         { event: 'onRowMouseover', fire: 'mouseOver' },
       ] as const
     ).forEach(({ event, fire }) => {
-      it(event, () => {
+      test(event, () => {
         const fn = vi.fn();
         const { container } = render(
           <Table rowKey="index" bordered data={data} {...{ [event]: fn }} columns={SIMPLE_COLUMNS}></Table>,
@@ -905,7 +905,7 @@ describe('Table', () => {
       });
     });
 
-    it('onExpandChange', async () => {
+    test('onExpandChange', async () => {
       const expandedRowKeys = [101];
       const fn = vi.fn();
       const { container } = render(
@@ -1092,6 +1092,18 @@ describe('Table', () => {
       }
     });
 
+    test('unmounts safely after pressing a table header', () => {
+      vi.useFakeTimers();
+      try {
+        const { getByRole, unmount } = render(<Table rowKey="id" data={data} columns={SIMPLE_COLUMNS} />);
+        fireEvent.mouseDown(getByRole('columnheader', { name: 'Index' }));
+        unmount();
+        act(() => vi.runOnlyPendingTimers());
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     describe('columns[row-select] with selectedRowKeys state', () => {
       const selectColumns = [
         {
@@ -1131,7 +1143,7 @@ describe('Table', () => {
         />
       );
 
-      it('select-all and onSelectChange toggle every enabled row', async () => {
+      test('select-all and onSelectChange toggle every enabled row', async () => {
         const onSelectChange = vi.fn();
         const { container } = render(
           <TPrimaryTable selectData={getSelectTableData({ withDisabled: false })} onSelectChange={onSelectChange} />,
@@ -1151,7 +1163,7 @@ describe('Table', () => {
         expect(onSelectChange).toHaveBeenCalledWith([], expect.any(Object));
       });
 
-      it('select-all and disabled rows produce an indeterminate selection', async () => {
+      test('select-all and disabled rows produce an indeterminate selection', async () => {
         const onSelectChange = vi.fn();
         const { container } = render(<TPrimaryTable onSelectChange={onSelectChange} />);
 
@@ -1173,7 +1185,7 @@ describe('Table', () => {
         expect(onSelectChange).toHaveBeenCalledWith([], expect.any(Object));
       });
 
-      it('defaultSelectedRowKeys preserves disabled rows across select-all changes', async () => {
+      test('defaultSelectedRowKeys preserves disabled rows across select-all changes', async () => {
         const onSelectChange = vi.fn();
         const { container } = render(<TPrimaryTable defaultSelectedRowKeys={['2']} onSelectChange={onSelectChange} />);
 
@@ -1231,7 +1243,7 @@ describe('Table', () => {
           });
         }
 
-        it('selects only the uncontrolled page', async () => {
+        test('selects only the uncontrolled page', async () => {
           const onSelectChange = vi.fn();
           const { container } = render(
             <PageTable
@@ -1250,7 +1262,7 @@ describe('Table', () => {
           expectSelection(onSelectChange, [], 'uncheck');
         });
 
-        it('selects only the controlled page', async () => {
+        test('selects only the controlled page', async () => {
           const onSelectChange = vi.fn();
           const { container } = render(
             <PageTable pagination={{ current: 2, pageSize: 2, total: rows.length }} onSelectChange={onSelectChange} />,
@@ -1260,7 +1272,7 @@ describe('Table', () => {
           expectSelection(onSelectChange, [3, 4]);
         });
 
-        it('selects the page shown after navigation', async () => {
+        test('selects the page shown after navigation', async () => {
           const onSelectChange = vi.fn();
           const { container } = render(<PageTable onSelectChange={onSelectChange} />);
 
@@ -1269,7 +1281,7 @@ describe('Table', () => {
           expectSelection(onSelectChange, [3, 4]);
         });
 
-        it('keeps the accepted page while controlled pagination is pending', async () => {
+        test('keeps the accepted page while controlled pagination is pending', async () => {
           const onSelectChange = vi.fn();
           const pagination = {
             current: 1,
@@ -1296,7 +1308,7 @@ describe('Table', () => {
           expectSelection(onSelectChange, [3, 4]);
         });
 
-        it('disables select-all when the current page has no selectable rows', async () => {
+        test('disables select-all when the current page has no selectable rows', async () => {
           const onSelectChange = vi.fn();
           const { container } = render(
             <PageTable
@@ -1392,7 +1404,7 @@ describe('Table', () => {
           onFirstUpdate.mockClear();
         });
 
-        it('opens one popup at the virtual header and closes it without recreating Popper', async () => {
+        test('opens one popup at the virtual header and closes it without recreating Popper', async () => {
           const { container } = render(<VirtualFilterTable />);
           await clickFilter(container);
           await waitFor(() => expect(getReference()).toBe(getAffixedIcon(container)));
@@ -1404,7 +1416,7 @@ describe('Table', () => {
           expect(onFirstUpdate).toHaveBeenCalledTimes(1);
         });
 
-        it('switches anchors without remounting the filter when crossing the virtual scroll threshold', async () => {
+        test('switches anchors without remounting the filter when crossing the virtual scroll threshold', async () => {
           const { container } = render(<VirtualFilterTable />);
           await clickFilter(container);
           await waitFor(() => expect(getReference()).toBe(getAffixedIcon(container)));
@@ -1426,7 +1438,7 @@ describe('Table', () => {
           expect(checkbox).not.toBeChecked();
         });
 
-        it('respects popupProps.visible and forwards each visibility request once', async () => {
+        test('respects popupProps.visible and forwards each visibility request once', async () => {
           const onVisibleChange = vi.fn();
           const table = (visible: boolean, disabled = false) => (
             <VirtualFilterTable popupProps={{ visible, disabled, onVisibleChange }} />
@@ -1457,7 +1469,7 @@ describe('Table', () => {
           ]);
         });
 
-        it('requests a controlled popup close once per confirm, reset or Enter', async () => {
+        test('requests a controlled popup close once per confirm, reset or Enter', async () => {
           const onVisibleChange = vi.fn();
           const onFilterChange = vi.fn();
           const filter: TableColumnFilter = {
@@ -1496,7 +1508,7 @@ describe('Table', () => {
           expect(getRegularIcon(container)).toHaveClass('t-popup-open');
         });
 
-        it('isolates filter icons and popups across tables with the same colKey', async () => {
+        test('isolates filter icons and popups across tables with the same colKey', async () => {
           const { container, rerender } = render(
             <>
               <VirtualFilterTable />
@@ -1541,7 +1553,7 @@ describe('Table', () => {
           expect(getPopups()[0]).toBe(secondPopup);
         });
 
-        it('lets the affixed header own the popup when headerAffixedTop is enabled', async () => {
+        test('lets the affixed header own the popup when headerAffixedTop is enabled', async () => {
           const { container } = render(<VirtualFilterTable headerAffixedTop />);
           await clickFilter(container);
           await waitFor(() => expect(getReference()).toBe(getAffixedIcon(container)));
@@ -1590,7 +1602,7 @@ describe('Table', () => {
         restoreSizes();
       });
 
-      it.each([true, false])(
+      test.each([true, false])(
         'should not start resize drag on adjacent group header (mousemove: %s)',
         (shouldMoveOverGroup) => {
           const onColumnResizeChange = vi.fn();
@@ -1635,7 +1647,7 @@ describe('Table', () => {
         },
       );
 
-      it('should preserve custom cursor on group header', () => {
+      test('should preserve custom cursor on group header', () => {
         const { container } = render(
           <Table
             rowKey="id"
@@ -1658,7 +1670,7 @@ describe('Table', () => {
         expect(group).toHaveStyle({ cursor: 'pointer' });
       });
 
-      it.each([
+      test.each([
         {
           name: 'from right edge',
           colKey: 'category',
@@ -1708,7 +1720,7 @@ describe('Table', () => {
         });
       });
 
-      it('should resize from left edge when right fixed column shadow is active', () => {
+      test('should resize from left edge when right fixed column shadow is active', () => {
         vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
         vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(400);
         const onColumnResizeChange = vi.fn();
@@ -1746,6 +1758,73 @@ describe('Table', () => {
             valueB: 120,
           },
         });
+      });
+    });
+
+    describe('dragSort', () => {
+      const rows = [{ id: 1, name: 'Alex', role: 'Developer' }];
+
+      test('starts dragging only from the non-fixed column', () => {
+        const restoreSizes = mockElementSizes([
+          {
+            selector: '.t-table__content',
+            width: 200,
+            height: 100,
+            scrollWidth: 400,
+          },
+        ]);
+        const onChoose = vi.fn();
+        const columns: PrimaryTableCol[] = [
+          { colKey: 'name', title: 'Name', width: 300 },
+          {
+            colKey: 'role',
+            title: <button type="button">Role actions</button>,
+            width: 100,
+            fixed: 'right',
+          },
+        ];
+        try {
+          const { getByRole, getByText } = render(
+            <Table rowKey="id" columns={columns} data={rows} dragSort="col" dragSortOptions={{ onChoose }} />,
+          );
+          const canInteract = fireEvent.mouseDown(getByRole('button', { name: 'Role actions' }));
+          fireEvent.mouseUp(document);
+          expect(canInteract).toBe(true);
+          expect(onChoose).not.toHaveBeenCalled();
+
+          fireEvent.mouseDown(getByText('Name'));
+          fireEvent.mouseUp(document);
+          expect(onChoose).toHaveBeenCalledOnce();
+        } finally {
+          restoreSizes();
+        }
+      });
+
+      test.each([
+        { kind: 'selector', filter: 'button' },
+        {
+          kind: 'function',
+          filter: (event: Event) => event.target instanceof HTMLButtonElement,
+        },
+      ])('respects a custom $kind filter', ({ filter }) => {
+        const onChoose = vi.fn();
+        const { getByRole } = render(
+          <Table
+            rowKey="id"
+            columns={[
+              {
+                colKey: 'name',
+                title: <button type="button">Name actions</button>,
+              },
+            ]}
+            data={rows}
+            dragSort="col"
+            dragSortOptions={{ filter, onChoose }}
+          />,
+        );
+        fireEvent.mouseDown(getByRole('button', { name: 'Name actions' }));
+        fireEvent.mouseUp(document);
+        expect(onChoose).not.toHaveBeenCalled();
       });
     });
 
@@ -1798,7 +1877,7 @@ describe('Table', () => {
         vi.restoreAllMocks();
       });
 
-      it('synchronizes a header mounted after empty data loads', async () => {
+      test('synchronizes a header mounted after empty data loads', async () => {
         const { container, rerender } = render(<VirtualTable data={[]} loading />);
         await mockDelay(20);
         expect(container.querySelector('.t-table__affixed-header-elm')).toBeNull();
@@ -1812,7 +1891,7 @@ describe('Table', () => {
         expect(header.scrollLeft).toBe(360);
       });
 
-      it('synchronizes when data is available on the initial mount', async () => {
+      test('synchronizes when data is available on the initial mount', async () => {
         const { container } = render(<VirtualTable />);
         const header = await getHeader(container);
         const body = container.querySelector<HTMLElement>('.t-table__content');
@@ -1823,7 +1902,7 @@ describe('Table', () => {
         expect(header.scrollLeft).toBe(300);
       });
 
-      it('synchronizes a remounted header and releases the removed header', async () => {
+      test('synchronizes a remounted header and releases the removed header', async () => {
         const { container, rerender } = render(<VirtualTable />);
         const oldHeader = await getHeader(container);
         await mockDelay(20);
@@ -1843,7 +1922,7 @@ describe('Table', () => {
         expect(body.scrollLeft).toBe(420);
       });
 
-      it('keeps non-virtual affixed headers, footers and the body synchronized', async () => {
+      test('keeps non-virtual affixed headers, footers and the body synchronized', async () => {
         const { container } = render(
           <VirtualTable scroll={undefined} headerAffixedTop footerAffixedBottom footData={[DATA[0]]} />,
         );
@@ -1860,7 +1939,7 @@ describe('Table', () => {
         expect(footer.scrollLeft).toBe(300);
       });
 
-      it('releases horizontal scroll listeners when data and columns change with virtual scroll', async () => {
+      test('releases horizontal scroll listeners when data and columns change with virtual scroll', async () => {
         // listeners still attached per element: each stale one keeps the props (data, columns) of its render alive
         const attached = new Map<EventTarget, Set<unknown>>();
         const add = EventTarget.prototype.addEventListener;
@@ -1878,7 +1957,10 @@ describe('Table', () => {
         const table = (round: number) => (
           <Table
             rowKey="id"
-            data={Array.from({ length: 200 }, (_, id) => ({ id, name: `row ${id} @${round}` }))}
+            data={Array.from({ length: 200 }, (_, id) => ({
+              id,
+              name: `row ${id} @${round}`,
+            }))}
             columns={[{ colKey: 'name', title: 'Name' }]}
             scroll={{ type: 'virtual', rowHeight: 36, isFixedRowHeight: true }}
             maxHeight={300}
@@ -1898,7 +1980,7 @@ describe('Table', () => {
       describe('virtual full rows and cell spans', () => {
         const columns = [{ colKey: 'id' }, { colKey: 'name' }];
 
-        it('renders virtual full rows when the span callback does not cover business cells', () => {
+        test('renders virtual full rows when the span callback does not cover business cells', () => {
           const spanData = Array.from({ length: 150 }, (_, id) => ({
             id: id + 1,
             name: `item ${id}`,
@@ -1938,7 +2020,7 @@ describe('Table', () => {
           expect(callback).not.toHaveBeenCalled();
         });
 
-        it('only admits window rows from the current page when a full row makes an empty span map ready', () => {
+        test('only admits window rows from the current page when a full row makes an empty span map ready', () => {
           const rows = Array.from({ length: 150 }, (_, i) => ({ id: i + 1 }));
           const table = (current: number) => (
             <Table

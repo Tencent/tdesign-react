@@ -332,6 +332,10 @@ function useDragSort(props: TdEnhancedTableProps, options: DragSortOptions) {
   };
 
   const registerOneLevelColDragEvent = (container: HTMLElement, recover: boolean) => {
+    if (!container) return;
+
+    const { filter, preventOnFilter = true } = props.dragSortOptions ?? {};
+    const filterSelectors = typeof filter === 'string' ? filter.split(',').map((selector) => selector.trim()) : [];
     const options: Options = {
       animation: 150,
       dataIdAttr: 'data-colkey',
@@ -340,8 +344,6 @@ function useDragSort(props: TdEnhancedTableProps, options: DragSortOptions) {
       chosenClass: tableDraggableClasses.chosen,
       dragClass: tableDraggableClasses.dragging,
       handle: `.${tableBaseClass.thCellInner}`,
-      // 存在类名：t-table__th--drag-sort 的列才允许拖拽调整顺序（注意：添加 draggable 之后，固定列的表头 和 吸顶表头 位置顺序会错位，暂时注释）
-      // draggable: `th.${tableDraggableClasses.dragSortTh}`,
       onEnd: (evt: SortableEvent) => {
         if (evt.newIndex === evt.oldIndex) return;
         if (recover) {
@@ -378,8 +380,20 @@ function useDragSort(props: TdEnhancedTableProps, options: DragSortOptions) {
         onDragSortRef.current?.(params);
       },
       ...props.dragSortOptions,
+      // 固定列不发起拖拽，但仍参与 Sortable 的列索引计算
+      filter: (event, header, sortable) => {
+        const eventTarget = event.target as HTMLElement;
+        const originalTarget = (eventTarget?.shadowRoot && (event.composedPath?.()[0] as HTMLElement)) || eventTarget;
+        const isCustomFiltered =
+          typeof filter === 'function'
+            ? filter.call(sortable, event, header, sortable)
+            : filterSelectors.some((selector) => Sortable.utils.closest(originalTarget, selector, container));
+        if (isCustomFiltered && preventOnFilter) event.preventDefault();
+        return isCustomFiltered || Boolean(header && !header.classList.contains(tableDraggableClasses.dragSortTh));
+      },
+      // 内置过滤不取消默认交互，例如聚焦固定表头里的按钮
+      preventOnFilter: false,
     };
-    if (!container) return;
 
     dragColInstance.current = new Sortable(container, options);
     return dragColInstance.current;
