@@ -167,6 +167,14 @@ export const docs = [
         component: () => import('@tdesign/components/space/space.md'),
         componentEn: () => import('@tdesign/components/space/space.en-US.md'),
       },
+      {
+        title: 'Split 分割面板',
+        titleEn: 'Split',
+        name: 'split',
+        path: '/react/components/split',
+        component: () => import('@tdesign/components/split/split.md'),
+        componentEn: () => import('@tdesign/components/split/split.en-US.md'),
+      },
     ],
   },
   {

@@ -52,6 +52,7 @@ export * from './select-input';
 export * from './skeleton';
 export * from './slider';
 export * from './space';
+export * from './split';
 export * from './statistic';
 export * from './steps';
 export * from './sticky-tool';
