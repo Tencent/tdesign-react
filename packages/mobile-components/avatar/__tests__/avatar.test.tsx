@@ -91,7 +91,7 @@ describe('Avatar', () => {
       await testError(true);
     });
 
-    it('image[string] has alt attribute and overrides icon/children', () => {
+    it('image[string] - has alt attribute and overrides icon/children', () => {
       const image = 'https://tdesign.gtimg.com/mobile/demos/avatar1.png';
       const { container, queryByText } = render(
         <Avatar image={image} alt="my-avatar" icon={<UserIcon />}>
@@ -106,13 +106,13 @@ describe('Avatar', () => {
       expect(queryByText('C')).toBeNull();
     });
 
-    it('hideOnLoadFailed[boolean]=true falls back to icon when provided', () => {
+    it('hideOnLoadFailed[boolean] - true falls back to icon when provided', () => {
       const { container } = render(<Avatar image="https://example.com/xx.png" hideOnLoadFailed icon={<UserIcon />} />);
       expect(container.querySelector('img')).toBeFalsy();
       expect(container.querySelector('.t-avatar__icon')).toBeTruthy();
     });
 
-    it('hideOnLoadFailed[boolean]=true falls back to children when no icon', () => {
+    it('hideOnLoadFailed[boolean] - true falls back to children when no icon', () => {
       const { getByText, container } = render(
         <Avatar image="https://example.com/xx.png" hideOnLoadFailed>
           TXT
@@ -122,7 +122,7 @@ describe('Avatar', () => {
       expect(getByText('TXT')).toBeInTheDocument();
     });
 
-    it('className[string] is applied to wrapper', () => {
+    it('className[string] - is applied to wrapper', () => {
       const { container } = render(<Avatar className="my-extra">A</Avatar>);
       const wrapper = container.querySelector('.t-avatar__wrapper.my-extra');
       expect(wrapper).toBeTruthy();

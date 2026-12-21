@@ -12,7 +12,7 @@ const TEXT = 'tdesign-mobile-react';
 
 describe('Layout', () => {
   describe('scenarios', () => {
-    it('should work with multiple columns', () => {
+    it('work with multiple columns', () => {
       const { container } = render(
         <Row gutter={16}>
           <Col span={8}>Col-8</Col>
@@ -29,7 +29,7 @@ describe('Layout', () => {
       expect(cols[1]).toHaveClass(`${colName}--offset-8`);
     });
 
-    it('should handle nested rows and columns', () => {
+    it('handle nested rows and columns', () => {
       const { container } = render(
         <Row gutter={20}>
           <Col span={12}>
@@ -70,7 +70,7 @@ describe('Row', () => {
       expect(stringContainer.firstChild).toHaveStyle('margin-right: -20px; margin-left: -20px;');
     });
 
-    it('gutter[string/number] with zero value', () => {
+    it('gutter[string/number] - zero value', () => {
       const { container } = render(
         <Row gutter={0}>
           <Col />
@@ -172,7 +172,7 @@ describe('Col', () => {
       expect(col).toHaveStyle('color: rgb(0, 0, 255)');
     });
 
-    it('gutter[string/number] - should apply padding with gutter', () => {
+    it('gutter[string/number] - apply padding with gutter', () => {
       const { container } = render(
         <Row gutter={20}>
           <Col span={2} />
@@ -192,7 +192,7 @@ describe('Col', () => {
       expect(stringCol).toHaveStyle('padding-left: 10px');
     });
 
-    it('gutter[string/number] - should not apply padding when gutter is not provided', () => {
+    it('gutter[string/number] - not apply padding when gutter is not provided', () => {
       const { container } = render(
         <Row>
           <Col span={2} />
@@ -204,7 +204,7 @@ describe('Col', () => {
   });
 
   describe('scenarios', () => {
-    it('should handle zero values', () => {
+    it('handle zero values', () => {
       const { container } = render(
         <Row>
           <Col span={0} offset={0} />
@@ -214,7 +214,7 @@ describe('Col', () => {
       expect(container.querySelector(`.${colName}--offset-0`)).not.toBeNull();
     });
 
-    it('should handle negative offset', () => {
+    it('handle negative offset', () => {
       const { container } = render(
         <Row>
           <Col span={2} offset={-1} />

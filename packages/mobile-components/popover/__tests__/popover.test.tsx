@@ -6,7 +6,7 @@ import Popover from '../index';
 describe('Popover', () => {
   describe('props', () => {
     // 测试字符串内容渲染
-    it('content[TNode] string', async () => {
+    it('content[TNode] - string', async () => {
       const { container } = render(
         <Popover content="String content">
           <button>Trigger</button>
@@ -21,7 +21,7 @@ describe('Popover', () => {
     });
 
     // 测试JSX内容渲染
-    it('content[TNode] JSX', async () => {
+    it('content[TNode] - JSX', async () => {
       const { container } = render(
         <Popover content={<div className="custom-content">JSX content</div>}>
           <button>Trigger</button>
@@ -36,7 +36,7 @@ describe('Popover', () => {
     });
 
     // 测试空内容
-    it('content[TNode] null', async () => {
+    it('content[TNode] - null', async () => {
       const { container } = render(
         <Popover content={null}>
           <button>Trigger</button>
@@ -70,7 +70,7 @@ describe('Popover', () => {
     });
 
     // 测试复杂的方向放置
-    it('placement[top-left/top-right/bottom-left/bottom-right/left-top/left-bottom/right-top/right-bottom] complex', async () => {
+    it('placement[top-left/top-right/bottom-left/bottom-right/left-top/left-bottom/right-top/right-bottom] - complex', async () => {
       const complexPlacements = [
         'top-left',
         'top-right',
@@ -121,7 +121,7 @@ describe('Popover', () => {
 
     // 测试显示箭头
     /* eslint-disable no-await-in-loop */
-    it('showArrow[boolean] true', async () => {
+    it('showArrow[boolean] - true', async () => {
       const { container } = render(
         <Popover content="Test" showArrow={true}>
           <button>Trigger</button>
@@ -136,7 +136,7 @@ describe('Popover', () => {
     });
 
     // 测试不显示箭头
-    it('showArrow[boolean] false', async () => {
+    it('showArrow[boolean] - false', async () => {
       const { container } = render(
         <Popover content="Test" showArrow={false}>
           <button>Trigger</button>
@@ -214,7 +214,7 @@ describe('Popover', () => {
 
   describe('events', () => {
     // 测试内外点击，内部点击不关闭，外部点击关闭
-    it(':closeOnClickOutside', async () => {
+    it('closeOnClickOutside', async () => {
       const { container } = render(
         <div>
           <Popover content="Test" closeOnClickOutside={true}>
@@ -236,7 +236,7 @@ describe('Popover', () => {
     });
 
     // 测试closeOnClickOutside属性
-    it(':closeOnClickOutside false', async () => {
+    it('closeOnClickOutside false', async () => {
       const { container } = render(
         <div>
           <Popover content="Test" closeOnClickOutside={false}>
@@ -258,7 +258,7 @@ describe('Popover', () => {
     });
 
     // 测试点击内部关闭
-    it(':closeOnClickOutside trigger toggle', async () => {
+    it('closeOnClickOutside trigger toggle', async () => {
       const { container } = render(
         <Popover content="Test">
           <button>Trigger</button>
@@ -279,7 +279,7 @@ describe('Popover', () => {
     });
 
     // 测试vesible变化是否成功监听
-    it(':onVisibleChange', async () => {
+    it('onVisibleChange', async () => {
       const onVisibleChange = vi.fn();
       const { container } = render(
         <Popover content="Test" onVisibleChange={onVisibleChange}>
@@ -295,7 +295,7 @@ describe('Popover', () => {
     });
 
     // 测试组件ref暴露
-    it(':ref functionality', () => {
+    it('ref functionality', () => {
       const ref = React.createRef<any>();
       render(
         <Popover content="Test" ref={ref}>
@@ -309,7 +309,7 @@ describe('Popover', () => {
     });
 
     // 测试placement变化是否成功
-    it(':placement update', async () => {
+    it('placement update', async () => {
       const { container, rerender } = render(
         <Popover content="Test" placement="top" visible={true}>
           <button>Trigger</button>
@@ -332,7 +332,7 @@ describe('Popover', () => {
     });
 
     // 测试组件卸载是否成功
-    it(':component unmount cleanup', () => {
+    it('component unmount cleanup', () => {
       const { container, unmount } = render(
         <Popover content="Test" visible={true}>
           <button>Trigger</button>

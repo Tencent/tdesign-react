@@ -111,7 +111,7 @@ describe('PullDownRefresh', () => {
       expect(element).toHaveAttribute('style');
     });
 
-    it('children[React.ReactNode]', () => {
+    it('children[ReactNode]', () => {
       const { getByText } = render(
         <PullDownRefresh>
           <div data-testid="child">test content</div>
@@ -216,7 +216,7 @@ describe('PullDownRefresh', () => {
         vi.clearAllMocks();
       });
 
-      it('refreshTimeout[number] success', async () => {
+      it('refreshTimeout[number] - success', async () => {
         const { container } = render(
           <PullDownRefresh refreshTimeout={refreshTimeout} onRefresh={mockRefresh} onTimeout={mockTimeout}>
             <div>content</div>
@@ -236,7 +236,7 @@ describe('PullDownRefresh', () => {
         );
       });
 
-      it('refreshTimeout[number] timeout', async () => {
+      it('refreshTimeout[number] - timeout', async () => {
         const { container } = render(
           <PullDownRefresh refreshTimeout={refreshTimeout} onRefresh={mockRefreshOver} onTimeout={mockTimeout}>
             <div>content</div>
@@ -257,7 +257,7 @@ describe('PullDownRefresh', () => {
       });
     });
 
-    it('value[boolean] controlled', () => {
+    it('value[boolean] - controlled', () => {
       const { container, rerender } = render(
         <PullDownRefresh value={false}>
           <div>content</div>
@@ -288,7 +288,7 @@ describe('PullDownRefresh', () => {
 
   describe('events', () => {
     describe('events touch and pull', () => {
-      it(': touch direction X > Y', async () => {
+      it('touch direction X > Y', async () => {
         const mockRefresh = vi.fn();
 
         const { container } = render(
@@ -312,7 +312,7 @@ describe('PullDownRefresh', () => {
         expect(mockRefresh).not.toHaveBeenCalled();
       });
 
-      it(': touch direction Y > X', async () => {
+      it('touch direction Y > X', async () => {
         const mockRefresh = vi.fn();
 
         const { container } = render(
@@ -331,7 +331,7 @@ describe('PullDownRefresh', () => {
         expect(mockRefresh).toHaveBeenCalled();
       });
 
-      it(': touch pulling', async () => {
+      it('touch pulling', async () => {
         const mockRefresh = vi.fn(
           () =>
             new Promise((resolve) => {
@@ -364,7 +364,7 @@ describe('PullDownRefresh', () => {
         expect(mockRefresh).not.toHaveBeenCalled();
       });
 
-      it(': onRefresh timeout', async () => {
+      it('onRefresh - timeout', async () => {
         const mockRefresh = vi.fn(
           () =>
             new Promise((resolve) => {
@@ -394,7 +394,7 @@ describe('PullDownRefresh', () => {
       });
     });
 
-    it(': onScrollToLower', async () => {
+    it('onScrollToLower', async () => {
       const onScrollToLower = vi.fn();
       render(
         <PullDownRefresh onScrolltolower={onScrollToLower}>
@@ -413,7 +413,7 @@ describe('PullDownRefresh', () => {
       );
     });
 
-    it(': onScrollToLower undefined', async () => {
+    it('onScrollToLower - undefined', async () => {
       render(
         <PullDownRefresh>
           <div>content</div>
@@ -427,7 +427,7 @@ describe('PullDownRefresh', () => {
 
   describe('scenarios', () => {
     describe('status', () => {
-      it(': normal status ', () => {
+      it('normal status ', () => {
         const { container } = render(
           <PullDownRefresh>
             <div>content</div>
@@ -438,7 +438,7 @@ describe('PullDownRefresh', () => {
         expect(textElement).toBeTruthy();
       });
 
-      it(': loading status', () => {
+      it('loading status', () => {
         const { container } = render(
           <PullDownRefresh value={true}>
             <div>content</div>
@@ -448,7 +448,7 @@ describe('PullDownRefresh', () => {
         expect(container.querySelector('.t-loading')).toBeTruthy();
       });
 
-      it(': custom loading texts', () => {
+      it('custom loading texts', () => {
         const customTexts = ['拉下来', '放开手', '加载中', '完成了'];
         const { container } = render(
           <PullDownRefresh loadingTexts={customTexts} value={true}>
@@ -460,7 +460,7 @@ describe('PullDownRefresh', () => {
         expect(container.querySelector('.t-loading__text')).toHaveTextContent(customTexts[2]);
       });
 
-      it(': default locale texts', () => {
+      it('default locale texts', () => {
         const { container } = render(
           <PullDownRefresh value={true}>
             <div>content</div>
@@ -472,7 +472,7 @@ describe('PullDownRefresh', () => {
     });
 
     describe('hooks', () => {
-      it(': useTouch', () => {
+      it('useTouch', () => {
         const { result } = renderHook(() => useTouch());
 
         expect(result.current).toBeDefined();
@@ -496,13 +496,13 @@ describe('PullDownRefresh', () => {
         expect(result.current.diffY).toBe(10); // 20 - 10 = 10
       });
 
-      it(': easeDistance', () => {
+      it('easeDistance', () => {
         expect(easeDistance(25, 50)).toBe(25);
         expect(easeDistance(75, 50)).toBe(63);
         expect(easeDistance(150, 50)).toBe(88);
       });
 
-      it(': isReachTop', () => {
+      it('isReachTop', () => {
         // Mock a touch event with a target element
         const mockElement = document.createElement('div');
         const mockEvent = {
@@ -516,7 +516,7 @@ describe('PullDownRefresh', () => {
     });
 
     describe('edge cases', () => {
-      it(': value set to null', () => {
+      it('value set to null', () => {
         const { container } = render(
           <PullDownRefresh value={null}>
             <div>content</div>
@@ -530,7 +530,7 @@ describe('PullDownRefresh', () => {
         expect(loading).not.toBeTruthy();
       });
 
-      it(': touch change direction', async () => {
+      it('touch change direction', async () => {
         const { container } = render(
           <PullDownRefresh>
             <div>content</div>
@@ -570,7 +570,7 @@ describe('PullDownRefresh', () => {
         expect(track).not.toHaveClass(`${name}__track--loosing`);
       });
 
-      it(': large scrollHeight', async () => {
+      it('large scrollHeight', async () => {
         const onScrollToLower = vi.fn();
 
         render(

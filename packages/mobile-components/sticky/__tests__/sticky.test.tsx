@@ -17,7 +17,7 @@ describe('Sticky', () => {
       expect(container.querySelector(`.${name}`)).toBeTruthy();
     });
 
-    it('disabled[boolean] true', () => {
+    it('disabled[boolean] - true', () => {
       const { container } = render(
         <Sticky disabled={true}>
           <div>Content</div>
@@ -54,7 +54,7 @@ describe('Sticky', () => {
       expect(content).toBeTruthy();
     });
 
-    it('container[ScrollContainer] function', () => {
+    it('container[ScrollContainer] - function', () => {
       const { container } = render(
         <Sticky container={() => document.body}>
           <div>Content</div>
@@ -122,7 +122,7 @@ describe('Sticky', () => {
     });
 
     describe('scroll behavior', () => {
-      it('should trigger scroll handler when scroll event fires', async () => {
+      it('trigger scroll handler when scroll event fires', async () => {
         const { container } = render(
           <Sticky offsetTop={0}>
             <div>Content</div>
@@ -170,7 +170,7 @@ describe('Sticky', () => {
         }
       });
 
-      it('should apply fixed position when boxTop <= offsetTop without container', async () => {
+      it('apply fixed position when boxTop <= offsetTop without container', async () => {
         const onScroll = vi.fn();
         const { container, rerender } = render(
           <Sticky offsetTop={100} onScroll={onScroll}>
@@ -242,7 +242,7 @@ describe('Sticky', () => {
         }
       });
 
-      it('should call onScroll callback with correct parameters when fixed', async () => {
+      it('call onScroll callback with correct parameters when fixed', async () => {
         const onScroll = vi.fn();
         const { container } = render(
           <Sticky offsetTop={100} onScroll={onScroll}>
@@ -297,7 +297,7 @@ describe('Sticky', () => {
         }
       });
 
-      it('should call onScroll callback with isFixed false when not fixed', async () => {
+      it('call onScroll callback with isFixed false when not fixed', async () => {
         const onScroll = vi.fn();
         const { container } = render(
           <Sticky offsetTop={100} onScroll={onScroll}>
@@ -348,7 +348,7 @@ describe('Sticky', () => {
         }
       });
 
-      it('should handle container with transform when reaching bottom', async () => {
+      it('handle container with transform when reaching bottom', async () => {
         const mockContainer = document.createElement('div');
         mockContainer.id = 'test-container';
         document.body.appendChild(mockContainer);
@@ -423,7 +423,7 @@ describe('Sticky', () => {
         }
       });
 
-      it('should apply fixed position when boxTop <= offsetTop with container', async () => {
+      it('apply fixed position when boxTop <= offsetTop with container', async () => {
         const mockContainer = document.createElement('div');
         mockContainer.id = 'test-container-2';
         document.body.appendChild(mockContainer);
@@ -495,7 +495,7 @@ describe('Sticky', () => {
         }
       });
 
-      it('should clean up scroll event listener on unmount', () => {
+      it('clean up scroll event listener on unmount', () => {
         const { container, unmount } = render(
           <Sticky>
             <div>Content</div>
@@ -511,7 +511,7 @@ describe('Sticky', () => {
         expect(container.querySelector(`.${name}`)).toBeFalsy();
       });
 
-      it('should apply zIndex to content styles', () => {
+      it('apply zIndex to content styles', () => {
         const { container } = render(
           <Sticky zIndex={999}>
             <div>Content</div>
@@ -523,7 +523,7 @@ describe('Sticky', () => {
         expect(contentElement.style.zIndex).toBe('999');
       });
 
-      it('should handle disabled state correctly', () => {
+      it('handle disabled state correctly', () => {
         const { container } = render(
           <Sticky disabled={true} offsetTop={100} zIndex={200}>
             <div>Content</div>
@@ -536,7 +536,7 @@ describe('Sticky', () => {
         expect(contentElement.style.zIndex).toBe('200');
       });
 
-      it('should handle container as string selector', () => {
+      it('handle container as string selector', () => {
         const mockContainer = document.createElement('div');
         mockContainer.id = 'string-container';
         document.body.appendChild(mockContainer);
@@ -552,7 +552,7 @@ describe('Sticky', () => {
         document.body.removeChild(mockContainer);
       });
 
-      it('should apply fixed position when boxTop <= offsetTop without container (else if branch)', async () => {
+      it('apply fixed position when boxTop <= offsetTop without container (else if branch)', async () => {
         // 这个测试专门覆盖第 84-87 行的 else if 分支
         // 需要满足条件：containerRef.current 为 falsy 且 boxTop <= offsetTopNum
         const onScroll = vi.fn();
@@ -633,7 +633,7 @@ describe('Sticky', () => {
         }
       });
 
-      it('should handle container returning null from selector', async () => {
+      it('handle container returning null from selector', async () => {
         // 测试容器选择器找不到元素的情况（querySelector 返回 null）
         const onScroll = vi.fn();
         const { container } = render(

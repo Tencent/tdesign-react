@@ -210,7 +210,7 @@ describe('Cascader', () => {
   });
 
   describe('events', () => {
-    it('onChange returns a zero bigint', async () => {
+    it('onChange - returns a zero bigint', async () => {
       const onChange = vi.fn();
       const { container, getByText } = render(
         <Cascader options={[{ value: 0n, label: 'target' }]} onChange={onChange} />,

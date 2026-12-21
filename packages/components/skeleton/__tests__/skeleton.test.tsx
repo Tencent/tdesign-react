@@ -65,7 +65,7 @@ describe('Skeleton', () => {
       expect(customCol.style.height).toBe('20px');
     });
 
-    it('rowCol[SkeletonRowCol] nested columns', () => {
+    it('rowCol[SkeletonRowCol] - nested columns', () => {
       const { container } = mountSkeleton({
         loading: true,
         rowCol: [
@@ -81,7 +81,7 @@ describe('Skeleton', () => {
       expect((cols[0] as HTMLElement).style.width).toBe('40px');
     });
 
-    it('rowCol[SkeletonRowCol] with content', () => {
+    it('rowCol[SkeletonRowCol] - content', () => {
       const { container, getByText } = mountSkeleton({
         loading: true,
         rowCol: [{ type: 'text', content: 'slot content' }],

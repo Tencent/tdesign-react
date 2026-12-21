@@ -34,7 +34,7 @@ const images = [
 
 describe('ImageViewer onSwiperChange', () => {
   describe('events', () => {
-    it(': onIndexChange trigger next when index increases', () => {
+    it('onIndexChange - trigger next when index increases', () => {
       mockNextIndex = 1;
       const onIndexChange = vi.fn();
       const { getByTestId } = render(
@@ -48,7 +48,7 @@ describe('ImageViewer onSwiperChange', () => {
       expect(onIndexChange.mock.calls[0][1]).toMatchObject({ trigger: 'next' });
     });
 
-    it(': onIndexChange trigger prev when index decreases', () => {
+    it('onIndexChange - trigger prev when index decreases', () => {
       mockNextIndex = 0;
       const onIndexChange = vi.fn();
       const { getByTestId } = render(
@@ -62,7 +62,7 @@ describe('ImageViewer onSwiperChange', () => {
       expect(onIndexChange.mock.calls[0][1]).toMatchObject({ trigger: 'prev' });
     });
 
-    it(': onIndexChange not triggered when index unchanged', () => {
+    it('onIndexChange - not triggered when index unchanged', () => {
       mockNextIndex = 0;
       const onIndexChange = vi.fn();
       const { getByTestId } = render(
@@ -74,7 +74,7 @@ describe('ImageViewer onSwiperChange', () => {
       expect(onIndexChange).not.toHaveBeenCalled();
     });
 
-    it(': onIndexChange not triggered when scale !== 1 (early return)', () => {
+    it('onIndexChange - not triggered when scale !== 1 (early return)', () => {
       vi.useFakeTimers();
       mockNextIndex = 1;
       const onIndexChange = vi.fn();
@@ -96,7 +96,7 @@ describe('ImageViewer onSwiperChange', () => {
       vi.useRealTimers();
     });
 
-    it(': onIndexChange not triggered when show is false (early return)', () => {
+    it('onIndexChange - not triggered when show is false (early return)', () => {
       const onIndexChange = vi.fn();
       // Render as not visible - component won't mount due to CSSTransition unmountOnExit
       const { container } = render(<ImageViewer images={images} visible={false} onIndexChange={onIndexChange} />);

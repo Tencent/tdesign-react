@@ -93,12 +93,12 @@ describe('Slider', () => {
       expect(screen.getByText('100')).toBeInTheDocument();
     });
 
-    it('showExtremeValue[boolean] label', () => {
+    it('showExtremeValue[boolean] - label', () => {
       render(<Slider showExtremeValue label min={0} max={100} />);
       expect(screen.getByText('100')).toBeInTheDocument();
     });
 
-    it('min[number] range showExtremeValue', () => {
+    it('min[number] - range showExtremeValue', () => {
       render(<Slider range showExtremeValue defaultValue={[20, 60]} label={10} min={10} />);
       expect(screen.getByText('10')).toBeInTheDocument();
     });
@@ -119,263 +119,259 @@ describe('Slider', () => {
   });
 
   describe('events', () => {
-    describe('event', () => {
-      const mockVerticalSliderRect = () =>
-        vi.spyOn(HTMLDivElement.prototype, 'getBoundingClientRect').mockReturnValue({
-          top: 100,
-          bottom: 500,
-          height: 400,
-          left: 0,
-          right: 4,
-        } as DOMRect);
+    const mockVerticalSliderRect = () =>
+      vi.spyOn(HTMLDivElement.prototype, 'getBoundingClientRect').mockReturnValue({
+        top: 100,
+        bottom: 500,
+        height: 400,
+        left: 0,
+        right: 4,
+      } as DOMRect);
 
-      it(': vertical touch interaction', () => {
-        const handleChange = vi.fn();
-        const rectSpy = mockVerticalSliderRect();
-        const { container } = render(<Slider vertical defaultValue={30} onChange={handleChange} />);
-        const dot = container.querySelector(`${name}__dot`) as HTMLElement;
+    it('vertical touch interaction', () => {
+      const handleChange = vi.fn();
+      const rectSpy = mockVerticalSliderRect();
+      const { container } = render(<Slider vertical defaultValue={30} onChange={handleChange} />);
+      const dot = container.querySelector(`${name}__dot`) as HTMLElement;
 
+      fireEvent.touchMove(dot, {
+        changedTouches: [{ clientY: 300 } as Touch],
+      });
+      rectSpy.mockRestore();
+
+      expect(handleChange).toHaveBeenCalledWith(50);
+    });
+
+    it('vertical range right dot keeps the correct stepped value while dragging', () => {
+      const handleChange = vi.fn();
+      const rectSpy = mockVerticalSliderRect();
+      const { container } = render(<Slider vertical range step={20} defaultValue={[20, 80]} onChange={handleChange} />);
+      const rightDot = container.querySelector(`${name}__dot--right`) as HTMLElement;
+
+      fireEvent.touchMove(rightDot, {
+        changedTouches: [{ clientY: 260 } as Touch],
+      });
+      rectSpy.mockRestore();
+
+      expect(handleChange).toHaveBeenCalledWith([20, 40]);
+    });
+    it('touch drag prevents page scroll', () => {
+      const rectSpy = mockVerticalSliderRect();
+      const { container } = render(<Slider vertical defaultValue={30} />);
+      const dot = container.querySelector(`${name}__dot`) as HTMLElement;
+
+      // 未开始拖动时，touchmove 不应阻止默认行为（页面可正常滚动）
+      expect(
+        fireEvent.touchMove(dot, {
+          changedTouches: [{ clientY: 200 } as Touch],
+        }),
+      ).toBe(true);
+
+      // 拖动过程中，touchmove 应调用 preventDefault，阻止页面跟随滚动
+      fireEvent.touchStart(dot, { touches: [{ clientY: 200 } as Touch] });
+      expect(
         fireEvent.touchMove(dot, {
           changedTouches: [{ clientY: 300 } as Touch],
-        });
-        rectSpy.mockRestore();
+        }),
+      ).toBe(false);
 
-        expect(handleChange).toHaveBeenCalledWith(50);
+      // 拖动结束后，不应再阻止默认行为
+      fireEvent.touchEnd(dot, {
+        changedTouches: [{ clientY: 300 } as Touch],
       });
-
-      it(': vertical range right dot keeps the correct stepped value while dragging', () => {
-        const handleChange = vi.fn();
-        const rectSpy = mockVerticalSliderRect();
-        const { container } = render(
-          <Slider vertical range step={20} defaultValue={[20, 80]} onChange={handleChange} />,
-        );
-        const rightDot = container.querySelector(`${name}__dot--right`) as HTMLElement;
-
-        fireEvent.touchMove(rightDot, {
-          changedTouches: [{ clientY: 260 } as Touch],
-        });
-        rectSpy.mockRestore();
-
-        expect(handleChange).toHaveBeenCalledWith([20, 40]);
-      });
-      it(': touch drag prevents page scroll', () => {
-        const rectSpy = mockVerticalSliderRect();
-        const { container } = render(<Slider vertical defaultValue={30} />);
-        const dot = container.querySelector(`${name}__dot`) as HTMLElement;
-
-        // 未开始拖动时，touchmove 不应阻止默认行为（页面可正常滚动）
-        expect(
-          fireEvent.touchMove(dot, {
-            changedTouches: [{ clientY: 200 } as Touch],
-          }),
-        ).toBe(true);
-
-        // 拖动过程中，touchmove 应调用 preventDefault，阻止页面跟随滚动
-        fireEvent.touchStart(dot, { touches: [{ clientY: 200 } as Touch] });
-        expect(
-          fireEvent.touchMove(dot, {
-            changedTouches: [{ clientY: 300 } as Touch],
-          }),
-        ).toBe(false);
-
-        // 拖动结束后，不应再阻止默认行为
-        fireEvent.touchEnd(dot, {
-          changedTouches: [{ clientY: 300 } as Touch],
-        });
-        expect(
-          fireEvent.touchMove(dot, {
-            changedTouches: [{ clientY: 200 } as Touch],
-          }),
-        ).toBe(true);
-        rectSpy.mockRestore();
-      });
-
-      it(': multi-touch drag keeps preventing page scroll until last finger lifts', () => {
-        const rectSpy = mockVerticalSliderRect();
-        const { container } = render(<Slider vertical defaultValue={30} />);
-        const dot = container.querySelector(`${name}__dot`) as HTMLElement;
-
-        // 第一根手指按下开始拖动，第二根手指跟进
-        fireEvent.touchStart(dot, { touches: [{ clientY: 200 } as Touch] });
-        fireEvent.touchStart(dot, {
-          touches: [{ clientY: 200 }, { clientY: 250 }] as Touch[],
-        });
-
-        // 抬起第一根手指，第二根仍按住：拖动未结束，touchmove 仍应阻止页面滚动
-        fireEvent.touchEnd(dot, {
-          touches: [{ clientY: 250 } as Touch],
+      expect(
+        fireEvent.touchMove(dot, {
           changedTouches: [{ clientY: 200 } as Touch],
-        });
-        expect(
-          fireEvent.touchMove(dot, {
-            changedTouches: [{ clientY: 300 } as Touch],
-          }),
-        ).toBe(false);
+        }),
+      ).toBe(true);
+      rectSpy.mockRestore();
+    });
 
-        // 最后一根手指抬起后，不应再阻止默认行为
-        fireEvent.touchEnd(dot, {
-          touches: [],
+    it('multi-touch drag keeps preventing page scroll until last finger lifts', () => {
+      const rectSpy = mockVerticalSliderRect();
+      const { container } = render(<Slider vertical defaultValue={30} />);
+      const dot = container.querySelector(`${name}__dot`) as HTMLElement;
+
+      // 第一根手指按下开始拖动，第二根手指跟进
+      fireEvent.touchStart(dot, { touches: [{ clientY: 200 } as Touch] });
+      fireEvent.touchStart(dot, {
+        touches: [{ clientY: 200 }, { clientY: 250 }] as Touch[],
+      });
+
+      // 抬起第一根手指，第二根仍按住：拖动未结束，touchmove 仍应阻止页面滚动
+      fireEvent.touchEnd(dot, {
+        touches: [{ clientY: 250 } as Touch],
+        changedTouches: [{ clientY: 200 } as Touch],
+      });
+      expect(
+        fireEvent.touchMove(dot, {
           changedTouches: [{ clientY: 300 } as Touch],
-        });
-        expect(
-          fireEvent.touchMove(dot, {
-            changedTouches: [{ clientY: 200 } as Touch],
-          }),
-        ).toBe(true);
-        rectSpy.mockRestore();
+        }),
+      ).toBe(false);
+
+      // 最后一根手指抬起后，不应再阻止默认行为
+      fireEvent.touchEnd(dot, {
+        touches: [],
+        changedTouches: [{ clientY: 300 } as Touch],
+      });
+      expect(
+        fireEvent.touchMove(dot, {
+          changedTouches: [{ clientY: 200 } as Touch],
+        }),
+      ).toBe(true);
+      rectSpy.mockRestore();
+    });
+
+    it('onChange - single slider', () => {
+      const handleChange = vi.fn();
+      const { container } = render(<Slider defaultValue={30} onChange={handleChange} />);
+      const sliderLine = container.querySelector(`${name}__line`);
+      fireEvent.click(sliderLine, { clientX: 200 });
+      expect(handleChange).toHaveBeenCalled();
+    });
+
+    it('onChange - touch interaction', () => {
+      const handleChange = vi.fn();
+      const { container: container1 } = render(<Slider defaultValue={30} onChange={handleChange} />);
+      const { container: container2 } = render(<Slider disabled defaultValue={30} onChange={handleChange} />);
+      const dot1 = container1.querySelector(`${name}__dot`);
+      const dot2 = container2.querySelector(`${name}__dot`);
+      fireEvent.touchMove(dot1, {
+        changedTouches: [{ pageX: 250 } as Touch],
+      });
+      fireEvent.touchMove(dot1, {
+        changedTouches: undefined,
+      });
+      fireEvent.touchMove(dot2, {
+        changedTouches: [{ pageX: 250 } as Touch],
+      });
+      fireEvent.touchMove(dot2, {
+        changedTouches: undefined,
+      });
+      expect(handleChange).toHaveBeenCalled();
+    });
+
+    it('onDragStart', () => {
+      const onDragstart = vi.fn();
+      const { container } = render(<Slider defaultValue={30} onDragstart={onDragstart} />);
+      const dot = container.querySelector(`${name}__dot`);
+      fireEvent.touchStart(dot, {
+        touches: [{ pageX: 100 } as Touch],
+      });
+      expect(onDragstart).toHaveBeenCalledTimes(1);
+      expect(onDragstart).toHaveBeenCalledWith(expect.objectContaining({ e: expect.any(Object) }));
+    });
+
+    it('onDragEnd', () => {
+      const onDragend = vi.fn();
+      const { container } = render(<Slider defaultValue={30} onDragend={onDragend} />);
+      const dot = container.querySelector(`${name}__dot`);
+      fireEvent.touchEnd(dot, {
+        changedTouches: [{ pageX: 100 } as Touch],
+      });
+      expect(onDragend).toHaveBeenCalledTimes(1);
+      expect(onDragend).toHaveBeenCalledWith(30, expect.objectContaining({ e: expect.any(Object) }));
+    });
+
+    it('onDragEnd - range', () => {
+      const onDragend = vi.fn();
+      const { container } = render(<Slider range defaultValue={[20, 80]} onDragend={onDragend} />);
+      const rightDot = container.querySelector(`${name}__dot--right`);
+      fireEvent.touchEnd(rightDot, {
+        changedTouches: [{ pageX: 100 } as Touch],
+      });
+      expect(onDragend).toHaveBeenCalledTimes(1);
+      expect(onDragend).toHaveBeenCalledWith([20, 80], expect.objectContaining({ e: expect.any(Object) }));
+    });
+
+    it('onClick - handleRangeClick', () => {
+      const onChange = vi.fn();
+      const { container: container1 } = render(
+        <Slider range min={0} max={100} defaultValue={[20, 80]} onChange={onChange} theme="capsule" />,
+      );
+      const { container: container2 } = render(
+        <Slider range={false} min={0} max={100} defaultValue={[20, 80]} onChange={onChange} theme="capsule" />,
+      );
+      const sliderLine1 = container1.querySelector(`${name}__line`) as HTMLElement;
+      const sliderLine2 = container2.querySelector(`${name}__line`) as HTMLElement;
+
+      fireEvent.click(sliderLine1, { clientX: 190 });
+      fireEvent.click(sliderLine2, { clientX: 190 });
+      expect(onChange).toHaveBeenCalled();
+    });
+
+    it('onClick - disabled', () => {
+      const onChange = vi.fn();
+      const { container: container1 } = render(
+        <Slider disabled range min={0} max={100} defaultValue={[20, 80]} onChange={onChange} />,
+      );
+      const { container: container2 } = render(
+        <Slider disabled range={false} min={0} max={100} defaultValue={[20, 80]} onChange={onChange} />,
+      );
+      const sliderLine1 = container1.querySelector(`${name}__line`) as HTMLElement;
+      const sliderLine2 = container2.querySelector(`${name}__line`) as HTMLElement;
+      fireEvent.click(sliderLine1, { clientX: 190 });
+      fireEvent.click(sliderLine2, { clientX: 190 });
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('onTouchMoveLeft', () => {
+      const onChange = vi.fn();
+      const { container } = render(
+        <Slider range min={0} max={100} step={1} defaultValue={[20, 80]} onChange={onChange} theme="default" />,
+      );
+      const leftDot = container.querySelector(`${name}__dot--left`);
+      Object.defineProperty(container.querySelector(`${name}__bar`), 'getBoundingClientRect', {
+        value: () => ({ left: 100, right: 500, width: 400 }) as DOMRect,
+      });
+      fireEvent.touchMove(leftDot, {
+        changedTouches: undefined as unknown,
       });
 
-      it(': onChange (single slider)', () => {
-        const handleChange = vi.fn();
-        const { container } = render(<Slider defaultValue={30} onChange={handleChange} />);
-        const sliderLine = container.querySelector(`${name}__line`);
-        fireEvent.click(sliderLine, { clientX: 200 });
-        expect(handleChange).toHaveBeenCalled();
+      fireEvent.touchMove(leftDot, {
+        changedTouches: [{ pageX: 200 } as Touch],
       });
+      expect(onChange).toHaveBeenCalledWith(expect.arrayContaining([expect.any(Number), 80]));
+    });
 
-      it(': onChange (touch interaction)', () => {
-        const handleChange = vi.fn();
-        const { container: container1 } = render(<Slider defaultValue={30} onChange={handleChange} />);
-        const { container: container2 } = render(<Slider disabled defaultValue={30} onChange={handleChange} />);
-        const dot1 = container1.querySelector(`${name}__dot`);
-        const dot2 = container2.querySelector(`${name}__dot`);
-        fireEvent.touchMove(dot1, {
-          changedTouches: [{ pageX: 250 } as Touch],
-        });
-        fireEvent.touchMove(dot1, {
-          changedTouches: undefined,
-        });
-        fireEvent.touchMove(dot2, {
-          changedTouches: [{ pageX: 250 } as Touch],
-        });
-        fireEvent.touchMove(dot2, {
-          changedTouches: undefined,
-        });
-        expect(handleChange).toHaveBeenCalled();
+    it('onTouchMoveRight', () => {
+      const onChange = vi.fn();
+      const { container } = render(
+        <Slider range min={0} max={100} step={1} defaultValue={[20, 80]} onChange={onChange} theme="default" />,
+      );
+      const rightDot = container.querySelector(`${name}__dot--right`);
+      Object.defineProperty(container.querySelector(`${name}__bar`), 'getBoundingClientRect', {
+        value: () => ({ left: 100, right: 500, width: 400 }) as DOMRect,
       });
-
-      it(': onDragstart', () => {
-        const onDragstart = vi.fn();
-        const { container } = render(<Slider defaultValue={30} onDragstart={onDragstart} />);
-        const dot = container.querySelector(`${name}__dot`);
-        fireEvent.touchStart(dot, {
-          touches: [{ pageX: 100 } as Touch],
-        });
-        expect(onDragstart).toHaveBeenCalledTimes(1);
-        expect(onDragstart).toHaveBeenCalledWith(expect.objectContaining({ e: expect.any(Object) }));
+      fireEvent.touchMove(rightDot, {
+        changedTouches: undefined as unknown,
       });
-
-      it(': onDragend', () => {
-        const onDragend = vi.fn();
-        const { container } = render(<Slider defaultValue={30} onDragend={onDragend} />);
-        const dot = container.querySelector(`${name}__dot`);
-        fireEvent.touchEnd(dot, {
-          changedTouches: [{ pageX: 100 } as Touch],
-        });
-        expect(onDragend).toHaveBeenCalledTimes(1);
-        expect(onDragend).toHaveBeenCalledWith(30, expect.objectContaining({ e: expect.any(Object) }));
+      fireEvent.touchMove(rightDot, {
+        changedTouches: [{ pageX: 300 } as Touch],
       });
+      expect(onChange).toHaveBeenCalledWith(expect.arrayContaining([20, expect.any(Number)]));
+    });
 
-      it(': onDragend range', () => {
-        const onDragend = vi.fn();
-        const { container } = render(<Slider range defaultValue={[20, 80]} onDragend={onDragend} />);
-        const rightDot = container.querySelector(`${name}__dot--right`);
-        fireEvent.touchEnd(rightDot, {
-          changedTouches: [{ pageX: 100 } as Touch],
-        });
-        expect(onDragend).toHaveBeenCalledTimes(1);
-        expect(onDragend).toHaveBeenCalledWith([20, 80], expect.objectContaining({ e: expect.any(Object) }));
+    it('touchMove disabled', () => {
+      const onChange = vi.fn();
+      const { container } = render(
+        <Slider disabled range min={0} max={100} defaultValue={[20, 80]} onChange={onChange} />,
+      );
+      const leftDot = container.querySelector(`${name}__dot--left`);
+      const rightDot = container.querySelector(`${name}__dot--right`);
+      fireEvent.touchMove(rightDot, {
+        changedTouches: undefined as unknown,
       });
-
-      it(': click handleRangeClick', () => {
-        const onChange = vi.fn();
-        const { container: container1 } = render(
-          <Slider range min={0} max={100} defaultValue={[20, 80]} onChange={onChange} theme="capsule" />,
-        );
-        const { container: container2 } = render(
-          <Slider range={false} min={0} max={100} defaultValue={[20, 80]} onChange={onChange} theme="capsule" />,
-        );
-        const sliderLine1 = container1.querySelector(`${name}__line`) as HTMLElement;
-        const sliderLine2 = container2.querySelector(`${name}__line`) as HTMLElement;
-
-        fireEvent.click(sliderLine1, { clientX: 190 });
-        fireEvent.click(sliderLine2, { clientX: 190 });
-        expect(onChange).toHaveBeenCalled();
+      fireEvent.touchMove(leftDot, {
+        changedTouches: undefined as unknown,
       });
-
-      it(': click disabled', () => {
-        const onChange = vi.fn();
-        const { container: container1 } = render(
-          <Slider disabled range min={0} max={100} defaultValue={[20, 80]} onChange={onChange} />,
-        );
-        const { container: container2 } = render(
-          <Slider disabled range={false} min={0} max={100} defaultValue={[20, 80]} onChange={onChange} />,
-        );
-        const sliderLine1 = container1.querySelector(`${name}__line`) as HTMLElement;
-        const sliderLine2 = container2.querySelector(`${name}__line`) as HTMLElement;
-        fireEvent.click(sliderLine1, { clientX: 190 });
-        fireEvent.click(sliderLine2, { clientX: 190 });
-        expect(onChange).not.toHaveBeenCalled();
+      fireEvent.touchMove(rightDot, {
+        changedTouches: [{ pageX: 300 } as Touch],
       });
-
-      it(': onTouchMoveLeft', () => {
-        const onChange = vi.fn();
-        const { container } = render(
-          <Slider range min={0} max={100} step={1} defaultValue={[20, 80]} onChange={onChange} theme="default" />,
-        );
-        const leftDot = container.querySelector(`${name}__dot--left`);
-        Object.defineProperty(container.querySelector(`${name}__bar`), 'getBoundingClientRect', {
-          value: () => ({ left: 100, right: 500, width: 400 }) as DOMRect,
-        });
-        fireEvent.touchMove(leftDot, {
-          changedTouches: undefined as unknown,
-        });
-
-        fireEvent.touchMove(leftDot, {
-          changedTouches: [{ pageX: 200 } as Touch],
-        });
-        expect(onChange).toHaveBeenCalledWith(expect.arrayContaining([expect.any(Number), 80]));
+      fireEvent.touchMove(leftDot, {
+        changedTouches: [{ pageX: 200 } as Touch],
       });
-
-      it(': onTouchMoveRight', () => {
-        const onChange = vi.fn();
-        const { container } = render(
-          <Slider range min={0} max={100} step={1} defaultValue={[20, 80]} onChange={onChange} theme="default" />,
-        );
-        const rightDot = container.querySelector(`${name}__dot--right`);
-        Object.defineProperty(container.querySelector(`${name}__bar`), 'getBoundingClientRect', {
-          value: () => ({ left: 100, right: 500, width: 400 }) as DOMRect,
-        });
-        fireEvent.touchMove(rightDot, {
-          changedTouches: undefined as unknown,
-        });
-        fireEvent.touchMove(rightDot, {
-          changedTouches: [{ pageX: 300 } as Touch],
-        });
-        expect(onChange).toHaveBeenCalledWith(expect.arrayContaining([20, expect.any(Number)]));
-      });
-
-      it(': touchMove disabled', () => {
-        const onChange = vi.fn();
-        const { container } = render(
-          <Slider disabled range min={0} max={100} defaultValue={[20, 80]} onChange={onChange} />,
-        );
-        const leftDot = container.querySelector(`${name}__dot--left`);
-        const rightDot = container.querySelector(`${name}__dot--right`);
-        fireEvent.touchMove(rightDot, {
-          changedTouches: undefined as unknown,
-        });
-        fireEvent.touchMove(leftDot, {
-          changedTouches: undefined as unknown,
-        });
-        fireEvent.touchMove(rightDot, {
-          changedTouches: [{ pageX: 300 } as Touch],
-        });
-        fireEvent.touchMove(leftDot, {
-          changedTouches: [{ pageX: 200 } as Touch],
-        });
-        expect(onChange).not.toHaveBeenCalled();
-      });
+      expect(onChange).not.toHaveBeenCalled();
     });
   });
 

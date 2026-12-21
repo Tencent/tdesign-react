@@ -51,7 +51,7 @@ const columns: BaseTableCol<TableRowData>[] = [
 ];
 
 describe('table', () => {
-  describe(' props ', () => {
+  describe('props', () => {
     it('tableLayout[auto/fixed]', () => {
       const { container, rerender } = render(
         <Table rowKey="index" columns={columns} data={data} tableLayout="fixed" />,
@@ -229,28 +229,28 @@ describe('table', () => {
       { id: 1, name: '' },
       { id: 2, age: undefined },
     ];
-    it(': onCellClick', () => {
+    it('onCellClick', () => {
       const onCellClick = vi.fn();
       const { container } = render(<Table rowKey="index" columns={columns} data={data} onCellClick={onCellClick} />);
       fireEvent.click(container.querySelector('td'));
       expect(onCellClick).toHaveBeenCalled();
     });
 
-    it(': onRowClick', () => {
+    it('onRowClick', () => {
       const onRowClick = vi.fn();
       const { container } = render(<Table rowKey="index" columns={columns} data={data} onRowClick={onRowClick} />);
       fireEvent.click(container.querySelector('tbody tr'));
       expect(onRowClick).toHaveBeenCalled();
     });
 
-    it(': onScroll', () => {
+    it('onScroll', () => {
       const onScroll = vi.fn();
       const { container } = render(<Table rowKey="index" columns={columns} data={data} onScroll={onScroll} />);
       fireEvent.scroll(container.querySelector(`${name}__content`));
       expect(onScroll).toHaveBeenCalled();
     });
 
-    it(': refreshTable', async () => {
+    it('refreshTable', async () => {
       const ref = React.createRef<BaseTableRef>();
       render(<Table ref={ref} rowKey="index" columns={columns} data={data} />);
       expect(ref.current).toBeTruthy();
@@ -260,7 +260,7 @@ describe('table', () => {
       });
     });
 
-    it(': resize', async () => {
+    it('onResize', async () => {
       const { container } = render(<Table rowKey="index" columns={columns} data={data} />);
       const resizeEvent = new Event('resize');
       window.dispatchEvent(resizeEvent);

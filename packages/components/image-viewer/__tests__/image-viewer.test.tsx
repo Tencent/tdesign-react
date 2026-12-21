@@ -178,7 +178,7 @@ describe('ImageViewer', () => {
         });
       });
 
-      it('esc', async () => {
+      it('onKeydown', async () => {
         const user = userEvent.setup();
         const onClose = vi.fn();
         const BasicImageViewer = () => {
@@ -227,7 +227,7 @@ describe('ImageViewer', () => {
   });
 
   describe('instanceFunctions', () => {
-    it('open[number]', async () => {
+    it('open with index selects target image', async () => {
       const onIndexChange = vi.fn();
       const BasicImageViewer = () => {
         const trigger = ({ open }) => <span onClick={() => open(2)}>指定索引打开</span>;

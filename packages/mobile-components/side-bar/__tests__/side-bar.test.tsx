@@ -39,7 +39,7 @@ describe('SideBar', () => {
       expect(stringContainer.querySelector('.t-side-bar-item--active')).toHaveTextContent('选项B');
     });
 
-    it('value[string/number] (controlled)', () => {
+    it('value[string/number] - controlled', () => {
       const { container, rerender } = render(
         <SideBar value={1}>
           <SideBarItem value={1} label="选项1" />
@@ -74,7 +74,7 @@ describe('SideBar', () => {
   });
 
   describe('events', () => {
-    it(': onChange', () => {
+    it('onChange', () => {
       const handleChange = vi.fn();
       const { container } = render(
         <SideBar onChange={handleChange}>
@@ -89,7 +89,7 @@ describe('SideBar', () => {
       expect(handleChange).toHaveBeenCalledWith(2);
     });
 
-    it(': onClick', () => {
+    it('onClick', () => {
       const handleClick = vi.fn();
       const { container } = render(
         <SideBar onClick={handleClick}>
@@ -104,7 +104,7 @@ describe('SideBar', () => {
       expect(handleClick).toHaveBeenCalledWith(1, '选项1');
     });
 
-    it(': onChange with controlled mode', () => {
+    it('onChange - controlled mode', () => {
       const handleChange = vi.fn();
       const { container } = render(
         <SideBar value={1} onChange={handleChange}>
@@ -119,7 +119,7 @@ describe('SideBar', () => {
       expect(handleChange).toHaveBeenCalledWith(2);
     });
 
-    it(': onChange with uncontrolled mode', () => {
+    it('onChange - uncontrolled mode', () => {
       const handleChange = vi.fn();
       const { container } = render(
         <SideBar defaultValue={1} onChange={handleChange}>
@@ -137,13 +137,13 @@ describe('SideBar', () => {
 
   describe('scenarios', () => {
     describe('edge cases', () => {
-      it(': empty children', () => {
+      it('empty children', () => {
         const { container } = render(<SideBar />);
         expect(container.querySelector(name)).toBeTruthy();
         expect(container.querySelector(`${name}__padding`)).toBeTruthy();
       });
 
-      it(': single child', () => {
+      it('single child', () => {
         const { container } = render(
           <SideBar>
             <SideBarItem value={1} label="单个选项" />
@@ -152,7 +152,7 @@ describe('SideBar', () => {
         expect(container.querySelectorAll('.t-side-bar-item')).toHaveLength(1);
       });
 
-      it(': string and number values', () => {
+      it('string and number values', () => {
         const handleChange = vi.fn();
         const { container } = render(
           <SideBar onChange={handleChange}>
@@ -171,7 +171,7 @@ describe('SideBar', () => {
         expect(handleChange).toHaveBeenCalledWith(123);
       });
 
-      it(': without onChange callback', () => {
+      it('without onChange callback', () => {
         const { container } = render(
           <SideBar>
             <SideBarItem value={1} label="选项1" />
@@ -182,7 +182,7 @@ describe('SideBar', () => {
         expect(() => fireEvent.click(item)).not.toThrow();
       });
 
-      it(': without onClick callback', () => {
+      it('without onClick callback', () => {
         const { container } = render(
           <SideBar>
             <SideBarItem value={1} label="选项1" />

@@ -103,7 +103,7 @@ describe('BackTop', () => {
   });
 
   describe('events', () => {
-    it(':onToTop', async () => {
+    it('onToTop', async () => {
       const onToTop = vi.fn();
       document.documentElement.scrollTo = vi.fn();
       const { container } = render(<BackTop onToTop={onToTop} />);
@@ -113,7 +113,7 @@ describe('BackTop', () => {
   });
 
   describe('scenarios', () => {
-    it('should show when scrollY > visibilityHeight', async () => {
+    it('show when scrollY > visibilityHeight', async () => {
       (useScroll as Mock).mockReturnValue({ top: 100 });
       const { container, rerender } = render(<BackTop visibilityHeight={200} />);
       expect((container.querySelector('.t-back-top') as HTMLElement).style.opacity).toBe('0');
@@ -122,7 +122,7 @@ describe('BackTop', () => {
       expect((container.querySelector('.t-back-top') as HTMLElement).style.opacity).toBe('1');
     });
 
-    it('should scroll to top when clicked', async () => {
+    it('scroll to top when clicked', async () => {
       (useScroll as Mock).mockReturnValue({ top: 400 });
       document.documentElement.scrollTo = vi.fn();
       const { container } = render(<BackTop />);
@@ -133,7 +133,7 @@ describe('BackTop', () => {
       });
     });
 
-    it('should handle ssr', async () => {
+    it('handle ssr', async () => {
       (canUseDOM as Mock).mockReturnValue(false);
       render(<BackTop />);
       expect(document.querySelector('.t-back-top')).toBeTruthy();

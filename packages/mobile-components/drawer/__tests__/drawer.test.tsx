@@ -82,7 +82,7 @@ describe('Drawer', () => {
       expect(onItemClick).toHaveBeenCalledTimes(1);
     });
 
-    it('hide', async () => {
+    it('onHide', async () => {
       const drawerRef = createRef<DrawerInstance>();
       render(<Drawer ref={drawerRef} isPlugin visible />);
 

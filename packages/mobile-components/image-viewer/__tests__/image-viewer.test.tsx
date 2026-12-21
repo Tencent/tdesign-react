@@ -19,7 +19,7 @@ function query(container: HTMLElement, selector: string) {
 
 describe('ImageViewer', () => {
   describe('props', () => {
-    it('visible[boolean] controlled', () => {
+    it('visible[boolean] - controlled', () => {
       const { container, rerender } = render(<ImageViewer images={images} visible={false} />);
       expect(query(container, `.${name}`)).toBeNull();
 
@@ -27,72 +27,72 @@ describe('ImageViewer', () => {
       expect(query(container, `.${name}`)).not.toBeNull();
     });
 
-    it('defaultVisible[boolean] false', () => {
+    it('defaultVisible[boolean] - false', () => {
       const { container } = render(<ImageViewer images={images} defaultVisible={false} />);
       expect(query(container, `.${name}`)).toBeNull();
     });
 
-    it('defaultVisible[boolean] true', () => {
+    it('defaultVisible[boolean] - true', () => {
       const { container } = render(<ImageViewer images={images} defaultVisible />);
       expect(query(container, `.${name}`)).not.toBeNull();
     });
 
-    it('closeBtn[TNode] default true renders icon', () => {
+    it('closeBtn[TNode] - default true renders icon', () => {
       const { container } = render(<ImageViewer images={images} visible />);
       const closeBtn = query(container, `.${name}__nav-close`);
       expect(closeBtn).not.toBeNull();
       expect(closeBtn?.children.length).toBeGreaterThan(0);
     });
 
-    it('closeBtn[TNode] false renders empty', () => {
+    it('closeBtn[TNode] - false renders empty', () => {
       const { container } = render(<ImageViewer images={images} visible closeBtn={false} />);
       const closeBtn = query(container, `.${name}__nav-close`);
       expect(closeBtn).not.toBeNull();
       expect(closeBtn?.children.length).toBe(0);
     });
 
-    it('closeBtn[TNode] null renders empty', () => {
+    it('closeBtn[TNode] - null renders empty', () => {
       const { container } = render(<ImageViewer images={images} visible closeBtn={null} />);
       const closeBtn = query(container, `.${name}__nav-close`);
       expect(closeBtn).not.toBeNull();
       expect(closeBtn?.children.length).toBe(0);
     });
 
-    it('closeBtn[TNode] custom node', () => {
+    it('closeBtn[TNode] - custom node', () => {
       const { container } = render(
         <ImageViewer images={images} visible closeBtn={<span data-testid="custom-close">X</span>} />,
       );
       expect(query(container, '[data-testid="custom-close"]')).not.toBeNull();
     });
 
-    it('deleteBtn[TNode] default false renders empty', () => {
+    it('deleteBtn[TNode] - default false renders empty', () => {
       const { container } = render(<ImageViewer images={images} visible />);
       const deleteBtn = query(container, `.${name}__nav-delete`);
       expect(deleteBtn).not.toBeNull();
       expect(deleteBtn?.children.length).toBe(0);
     });
 
-    it('deleteBtn[TNode] true renders icon', () => {
+    it('deleteBtn[TNode] - true renders icon', () => {
       const { container } = render(<ImageViewer images={images} visible deleteBtn />);
       const deleteBtn = query(container, `.${name}__nav-delete`);
       expect(deleteBtn).not.toBeNull();
       expect(deleteBtn?.children.length).toBeGreaterThan(0);
     });
 
-    it('deleteBtn[TNode] custom node', () => {
+    it('deleteBtn[TNode] - custom node', () => {
       const { container } = render(
         <ImageViewer images={images} visible deleteBtn={<span data-testid="custom-delete">D</span>} />,
       );
       expect(query(container, '[data-testid="custom-delete"]')).not.toBeNull();
     });
 
-    it('images[array<string | ImageInfo>] as string array', () => {
+    it('images[array<string | ImageInfo>] - as string array', () => {
       const { container } = render(<ImageViewer images={images} visible />);
       const imgs = container.querySelectorAll(`.${name}__img`);
       expect(imgs.length).toBe(images.length);
     });
 
-    it('images[array<string | ImageInfo>] as ImageInfo array with align', () => {
+    it('images[array<string | ImageInfo>] - as ImageInfo array with align', () => {
       const infoImages = [
         { url: images[0], align: 'start' as const },
         { url: images[1], align: 'center' as const },
@@ -103,20 +103,20 @@ describe('ImageViewer', () => {
       expect(imgs.length).toBe(3);
     });
 
-    it('images[array<string | ImageInfo>] mixed string and ImageInfo', () => {
+    it('images[array<string | ImageInfo>] - mixed string and ImageInfo', () => {
       const mixedImages = [images[0], { url: images[1], align: 'end' as const }];
       const { container } = render(<ImageViewer images={mixedImages} visible showIndex />);
       const indexEl = query(container, `.${name}__nav-index`);
       expect(indexEl?.textContent).toBe('1/2');
     });
 
-    it('images[array<string | ImageInfo>] empty array renders component without images', () => {
+    it('images[array<string | ImageInfo>] - empty array renders component without images', () => {
       const { container } = render(<ImageViewer images={[]} visible />);
       expect(query(container, `.${name}`)).not.toBeNull();
       expect(container.querySelectorAll(`.${name}__img`).length).toBe(0);
     });
 
-    it('cover[TElement] renders custom overlay content', () => {
+    it('cover[TElement] - renders custom overlay content', () => {
       const { container } = render(
         <ImageViewer images={images} visible cover={<span data-testid="custom-cover">Cover</span>} />,
       );
@@ -125,12 +125,12 @@ describe('ImageViewer', () => {
       expect(query(container, '[data-testid="custom-cover"]')).not.toBeNull();
     });
 
-    it('cover[TElement] not rendered when not provided', () => {
+    it('cover[TElement] - not rendered when not provided', () => {
       const { container } = render(<ImageViewer images={images} visible />);
       expect(query(container, `.${name}__cover`)).toBeNull();
     });
 
-    it('image[TNode] custom render receives slot params (src/className/index)', () => {
+    it('image[TNode] - custom render receives slot params (src/className/index)', () => {
       const image = vi.fn((params: any) => (
         <img data-testid="custom-image" src={params.src} className={params.className} />
       ));
@@ -146,7 +146,7 @@ describe('ImageViewer', () => {
       expect(params.extra).toBeUndefined();
     });
 
-    it('image[TNode] custom render receives extra from ImageInfo', () => {
+    it('image[TNode] - custom render receives extra from ImageInfo', () => {
       const infoImages = [{ url: images[0], align: 'center' as const, extra: { key: 'value' } }];
       const image = vi.fn((params: any) => <img data-testid="custom-image" src={params.src} />);
       render(<ImageViewer images={infoImages} visible image={image as any} />);
@@ -155,24 +155,24 @@ describe('ImageViewer', () => {
       expect(params.extra).toEqual({ key: 'value' });
     });
 
-    it('image[TNode] fallback renders default img when image not provided', () => {
+    it('image[TNode] - fallback renders default img when image not provided', () => {
       const { container } = render(<ImageViewer images={images} visible />);
       expect(container.querySelectorAll(`.${name}__img`).length).toBe(images.length);
     });
 
-    it('loop[boolean] true renders images', () => {
+    it('loop[boolean] - true renders images', () => {
       const { container } = render(<ImageViewer images={images} visible loop />);
       expect(query(container, `.${name}`)).not.toBeNull();
       expect(container.querySelectorAll(`.${name}__img`).length).toBe(images.length);
     });
 
-    it('loop[boolean] false renders images without error', () => {
+    it('loop[boolean] - false renders images without error', () => {
       const { container } = render(<ImageViewer images={images} visible loop={false} />);
       expect(query(container, `.${name}`)).not.toBeNull();
       expect(container.querySelectorAll(`.${name}__img`).length).toBe(images.length);
     });
 
-    it('index[number] controlled', () => {
+    it('index[number] - controlled', () => {
       const { container } = render(<ImageViewer images={images} visible index={2} showIndex />);
       const indexEl = query(container, `.${name}__nav-index`);
       expect(indexEl?.textContent).toBe('3/3');
@@ -184,26 +184,26 @@ describe('ImageViewer', () => {
       expect(indexEl?.textContent).toBe('2/3');
     });
 
-    it('showIndex[boolean] false hides page index', () => {
+    it('showIndex[boolean] - false hides page index', () => {
       const { container } = render(<ImageViewer images={images} visible showIndex={false} />);
       expect(query(container, `.${name}__nav-index`)).toBeNull();
     });
 
-    it('showIndex[boolean] true shows page index', () => {
+    it('showIndex[boolean] - true shows page index', () => {
       const { container } = render(<ImageViewer images={images} visible showIndex />);
       const indexEl = query(container, `.${name}__nav-index`);
       expect(indexEl).not.toBeNull();
       expect(indexEl?.textContent).toBe('1/3');
     });
 
-    it('showIndex[boolean] displays correct text with currentIndex ?? 0 fallback', () => {
+    it('showIndex[boolean] - displays correct text with currentIndex ?? 0 fallback', () => {
       // When no index/defaultIndex provided, currentIndex is defaultIndex=0
       const { container } = render(<ImageViewer images={images} visible showIndex />);
       const indexEl = query(container, `.${name}__nav-index`);
       expect(indexEl?.textContent).toBe('1/3');
     });
 
-    it('maxZoom[number] limits double click scale', () => {
+    it('maxZoom[number] - limits double click scale', () => {
       vi.useFakeTimers();
       const { container } = render(<ImageViewer images={images} visible maxZoom={1.5} />);
       const img = query(container, `.${name}__img`) as HTMLImageElement;
@@ -217,7 +217,7 @@ describe('ImageViewer', () => {
       vi.useRealTimers();
     });
 
-    it('maxZoom[number]=1 prevents zoom on double click', () => {
+    it('maxZoom[number] - =1 prevents zoom on double click', () => {
       vi.useFakeTimers();
       const { container } = render(<ImageViewer images={images} visible maxZoom={1} />);
       const img = query(container, `.${name}__img`) as HTMLImageElement;
@@ -231,7 +231,7 @@ describe('ImageViewer', () => {
       vi.useRealTimers();
     });
 
-    it('className[string] and style[string] passed through', () => {
+    it('className[string] and style[string] - passed through', () => {
       const { container } = render(
         <ImageViewer images={images} visible className="custom-class" style={{ color: 'red' }} />,
       );
@@ -239,7 +239,7 @@ describe('ImageViewer', () => {
       expect(root).not.toBeNull();
     });
 
-    it('images[array<string | ImageInfo>] as ImageInfo without explicit align defaults to center', () => {
+    it('images[array<string | ImageInfo>] - as ImageInfo without explicit align defaults to center', () => {
       // This covers the `align || "center"` fallback branch in getMaxDraggedY (line 182)
       const imageWithoutAlign = [{ url: images[0] }] as any;
       vi.useFakeTimers();
@@ -289,7 +289,7 @@ describe('ImageViewer', () => {
   });
 
   describe('events', () => {
-    it(': onClose triggered by overlay click', () => {
+    it('onClose - triggered by overlay click', () => {
       const onClose = vi.fn();
       const { container } = render(<ImageViewer images={images} visible onClose={onClose} />);
       const mask = query(container, `.${name}__mask`) as HTMLElement;
@@ -304,7 +304,7 @@ describe('ImageViewer', () => {
       });
     });
 
-    it(': onClose triggered by close-btn click', () => {
+    it('onClose - triggered by close-btn click', () => {
       const onClose = vi.fn();
       const { container } = render(<ImageViewer images={images} visible onClose={onClose} />);
       const closeBtn = query(container, `.${name}__nav-close`) as HTMLElement;
@@ -319,7 +319,7 @@ describe('ImageViewer', () => {
       });
     });
 
-    it(': onClose triggered by image click', () => {
+    it('onClose - triggered by image click', () => {
       const onClose = vi.fn();
       const { container } = render(<ImageViewer images={images} visible onClose={onClose} />);
       const img = query(container, `.${name}__img`) as HTMLElement;
@@ -334,7 +334,7 @@ describe('ImageViewer', () => {
       });
     });
 
-    it(': onClose includes correct index', () => {
+    it('onClose - includes correct index', () => {
       const onClose = vi.fn();
       const { container } = render(<ImageViewer images={images} visible defaultIndex={2} onClose={onClose} />);
       const mask = query(container, `.${name}__mask`) as HTMLElement;
@@ -345,7 +345,7 @@ describe('ImageViewer', () => {
       expect(onClose.mock.calls[0][0].index).toBe(2);
     });
 
-    it(': onClose stops event propagation', () => {
+    it('onClose - stops event propagation', () => {
       const onClose = vi.fn();
       const outerClick = vi.fn();
       const { container } = render(
@@ -362,7 +362,7 @@ describe('ImageViewer', () => {
       expect(outerClick).not.toHaveBeenCalled();
     });
 
-    it(': onClose sets visible to false', () => {
+    it('onClose - sets visible to false', () => {
       const onClose = vi.fn();
       const { container } = render(<ImageViewer images={images} defaultVisible onClose={onClose} />);
       const mask = query(container, `.${name}__mask`) as HTMLElement;
@@ -373,7 +373,7 @@ describe('ImageViewer', () => {
       expect(onClose).toHaveBeenCalledWith(expect.objectContaining({ visible: false }));
     });
 
-    it(': onDelete triggered with current index', () => {
+    it('onDelete - triggered with current index', () => {
       const onDelete = vi.fn();
       const { container } = render(<ImageViewer images={images} visible deleteBtn onDelete={onDelete} />);
       const deleteBtn = query(container, `.${name}__nav-delete`) as HTMLElement;
@@ -384,7 +384,7 @@ describe('ImageViewer', () => {
       expect(onDelete).toHaveBeenCalledWith(0);
     });
 
-    it(': onDelete reflects defaultIndex', () => {
+    it('onDelete - reflects defaultIndex', () => {
       const onDelete = vi.fn();
       const { container } = render(
         <ImageViewer images={images} visible deleteBtn defaultIndex={2} onDelete={onDelete} />,
@@ -397,7 +397,7 @@ describe('ImageViewer', () => {
       expect(onDelete).toHaveBeenCalledWith(2);
     });
 
-    it(': onDelete with undefined currentIndex defaults to 0', () => {
+    it('onDelete - undefined currentIndex defaults to 0', () => {
       const onDelete = vi.fn();
       const { container } = render(<ImageViewer images={images} visible deleteBtn onDelete={onDelete} />);
       const deleteBtn = query(container, `.${name}__nav-delete`) as HTMLElement;
@@ -408,7 +408,7 @@ describe('ImageViewer', () => {
       expect(onDelete).toHaveBeenCalledWith(0);
     });
 
-    it(': onDelete not triggered when onDelete prop not provided', () => {
+    it('onDelete - not triggered when onDelete prop not provided', () => {
       const { container } = render(<ImageViewer images={images} visible deleteBtn />);
       const deleteBtn = query(container, `.${name}__nav-delete`) as HTMLElement;
 
@@ -419,7 +419,7 @@ describe('ImageViewer', () => {
       expect(deleteBtn).not.toBeNull();
     });
 
-    it(': onIndexChange not called when scale !== 1', () => {
+    it('onIndexChange - not called when scale !== 1', () => {
       vi.useFakeTimers();
       const onIndexChange = vi.fn();
       const { container } = render(<ImageViewer images={images} visible onIndexChange={onIndexChange} />);
@@ -436,7 +436,7 @@ describe('ImageViewer', () => {
       vi.useRealTimers();
     });
 
-    it(': onClose not triggered when onClose prop not provided', () => {
+    it('onClose - not triggered when onClose prop not provided', () => {
       const { container } = render(<ImageViewer images={images} visible />);
       const mask = query(container, `.${name}__mask`) as HTMLElement;
 
@@ -458,7 +458,7 @@ describe('ImageViewer', () => {
         vi.useRealTimers();
       });
 
-      it(': double click toggles zoom on then off', () => {
+      it('double click toggles zoom on then off', () => {
         const { container } = render(<ImageViewer images={images} visible />);
         const img = query(container, `.${name}__img`) as HTMLImageElement;
 
@@ -477,13 +477,13 @@ describe('ImageViewer', () => {
         expect(img.getAttribute('style')).toContain('matrix(1, 0, 0, 1');
       });
 
-      it(': double click does nothing when not visible (show=false)', () => {
+      it('double click does nothing when not visible (show=false)', () => {
         const { container } = render(<ImageViewer images={images} visible={false} />);
         const img = query(container, `.${name}__img`);
         expect(img).toBeNull();
       });
 
-      it(': reset transform on close (useEffect branch show->false)', () => {
+      it('reset transform on close (useEffect branch show->false)', () => {
         const { container, rerender } = render(<ImageViewer images={images} defaultVisible />);
         const img = query(container, `.${name}__img`) as HTMLImageElement;
 
@@ -510,7 +510,7 @@ describe('ImageViewer', () => {
         expect(img2.getAttribute('style')).toContain('matrix(1, 0, 0, 1');
       });
 
-      it(': pinch zoom enlarges scale', () => {
+      it('pinch zoom enlarges scale', () => {
         const { container } = render(<ImageViewer images={images} visible />);
         const img = query(container, `.${name}__img`) as HTMLElement;
 
@@ -537,7 +537,7 @@ describe('ImageViewer', () => {
         expect(img.getAttribute('style')).toContain('matrix(2');
       });
 
-      it(': pinch zoom capped at maxZoom', () => {
+      it('pinch zoom capped at maxZoom', () => {
         const { container } = render(<ImageViewer images={images} visible maxZoom={2} />);
         const img = query(container, `.${name}__img`) as HTMLElement;
 
@@ -564,7 +564,7 @@ describe('ImageViewer', () => {
         expect(img.getAttribute('style')).toContain('matrix(2,');
       });
 
-      it(': pinch zoom shrink resets to minScale on touchEnd', () => {
+      it('pinch zoom shrink resets to minScale on touchEnd', () => {
         const { container } = render(<ImageViewer images={images} visible />);
         const img = query(container, `.${name}__img`) as HTMLElement;
 
@@ -597,7 +597,7 @@ describe('ImageViewer', () => {
         expect(img.getAttribute('style')).toContain('matrix(1, 0, 0, 1, 0, 0');
       });
 
-      it(': single finger drag when zoomed in', () => {
+      it('single finger drag when zoomed in', () => {
         const { container } = render(<ImageViewer images={images} visible />);
         const img = query(container, `.${name}__img`) as HTMLElement;
 
@@ -632,7 +632,7 @@ describe('ImageViewer', () => {
         expect(img.getAttribute('style')).toContain('matrix(1.5, 0, 0, 1.5, 0, 0');
       });
 
-      it(': single finger move ignored at scale=1', () => {
+      it('single finger move ignored at scale=1', () => {
         const { container } = render(<ImageViewer images={images} visible />);
         const img = query(container, `.${name}__img`) as HTMLElement;
 
@@ -653,14 +653,14 @@ describe('ImageViewer', () => {
         expect(img.getAttribute('style')).toContain('matrix(1, 0, 0, 1, 0, 0');
       });
 
-      it(': touchEnd does nothing when not open', () => {
+      it('touchEnd does nothing when not open', () => {
         // This tests the early return in onTouchEnd when open=false
         const { container } = render(<ImageViewer images={images} visible={false} />);
         // Component not rendered due to unmountOnExit
         expect(query(container, `.${name}__img`)).toBeNull();
       });
 
-      it(': touchCancel triggers same behavior as touchEnd', () => {
+      it('touchCancel triggers same behavior as touchEnd', () => {
         const { container } = render(<ImageViewer images={images} visible />);
         const img = query(container, `.${name}__img`) as HTMLElement;
 
@@ -694,7 +694,7 @@ describe('ImageViewer', () => {
         expect(img.getAttribute('style')).toContain('matrix(1.5');
       });
 
-      it(': getRealTransformY returns 0 when scaledHeight <= containerHeight', () => {
+      it('getRealTransformY returns 0 when scaledHeight <= containerHeight', () => {
         const { container } = render(<ImageViewer images={[{ url: images[0], align: 'center' }]} visible />);
         const root = query(container, `.${name}`) as HTMLDivElement;
         const img = query(container, `.${name}__img`) as HTMLImageElement;
@@ -718,7 +718,7 @@ describe('ImageViewer', () => {
         expect(img.getAttribute('style')).toContain('matrix(1.5, 0, 0, 1.5, 0, 0)');
       });
 
-      it(': getMaxDraggedY returns {top:0,bottom:0} when no imgRef or rootRef', () => {
+      it('getMaxDraggedY returns {top:0,bottom:0} when no imgRef or rootRef', () => {
         const { container } = render(<ImageViewer images={[{ url: images[0], align: 'center' }]} visible />);
         const img = query(container, `.${name}__img`) as HTMLImageElement;
 
@@ -733,7 +733,7 @@ describe('ImageViewer', () => {
         expect(style).toContain('matrix(1.5, 0, 0, 1.5, 0, 0)');
       });
 
-      it(': alignment start branch in getMaxDraggedY', () => {
+      it('alignment start branch in getMaxDraggedY', () => {
         Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
           configurable: true,
           value: 300,
@@ -778,7 +778,7 @@ describe('ImageViewer', () => {
         });
       });
 
-      it(': alignment center branch in getMaxDraggedY', () => {
+      it('alignment center branch in getMaxDraggedY', () => {
         Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
           configurable: true,
           value: 300,
@@ -823,7 +823,7 @@ describe('ImageViewer', () => {
         });
       });
 
-      it(': alignment end branch in getMaxDraggedY', () => {
+      it('alignment end branch in getMaxDraggedY', () => {
         Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
           configurable: true,
           value: 300,
@@ -868,22 +868,22 @@ describe('ImageViewer', () => {
         });
       });
 
-      it(': getPreloadImageIndex for first index (currentIndex=0)', () => {
+      it('getPreloadImageIndex for first index (currentIndex=0)', () => {
         const { container } = render(<ImageViewer images={images} visible defaultIndex={0} showIndex />);
         expect(query(container, `.${name}__nav-index`)?.textContent).toBe('1/3');
       });
 
-      it(': getPreloadImageIndex for last index', () => {
+      it('getPreloadImageIndex for last index', () => {
         const { container } = render(<ImageViewer images={images} visible defaultIndex={2} showIndex />);
         expect(query(container, `.${name}__nav-index`)?.textContent).toBe('3/3');
       });
 
-      it(': getPreloadImageIndex for middle index', () => {
+      it('getPreloadImageIndex for middle index', () => {
         const { container } = render(<ImageViewer images={images} visible defaultIndex={1} showIndex />);
         expect(query(container, `.${name}__nav-index`)?.textContent).toBe('2/3');
       });
 
-      it(': getRealTransformX clamps x to +max when x exceeds positive bound', () => {
+      it('getRealTransformX clamps x to +max when x exceeds positive bound', () => {
         const { container } = render(<ImageViewer images={[{ url: images[0], align: 'center' }]} visible />);
         const root = query(container, `.${name}`) as HTMLDivElement;
         const img = query(container, `.${name}__img`) as HTMLImageElement;
@@ -922,7 +922,7 @@ describe('ImageViewer', () => {
         expect(style).toContain('matrix(1.5, 0, 0, 1.5, 75,');
       });
 
-      it(': getRealTransformX clamps x to -max when x exceeds negative bound', () => {
+      it('getRealTransformX clamps x to -max when x exceeds negative bound', () => {
         const { container } = render(<ImageViewer images={[{ url: images[0], align: 'center' }]} visible />);
         const root = query(container, `.${name}`) as HTMLDivElement;
         const img = query(container, `.${name}__img`) as HTMLImageElement;
@@ -960,7 +960,7 @@ describe('ImageViewer', () => {
         expect(style).toContain('matrix(1.5, 0, 0, 1.5, -75,');
       });
 
-      it(': getRealTransformX returns transform.x when within bounds', () => {
+      it('getRealTransformX returns transform.x when within bounds', () => {
         const { container } = render(<ImageViewer images={[{ url: images[0], align: 'center' }]} visible />);
         const root = query(container, `.${name}`) as HTMLDivElement;
         const img = query(container, `.${name}__img`) as HTMLImageElement;
@@ -997,7 +997,7 @@ describe('ImageViewer', () => {
         expect(style).toContain('matrix(1.5, 0, 0, 1.5');
       });
 
-      it(': getRealTransformY clamps y to top when y < top (start alignment)', () => {
+      it('getRealTransformY clamps y to top when y < top (start alignment)', () => {
         const { container } = render(<ImageViewer images={[{ url: images[0], align: 'start' }]} visible />);
         const root = query(container, `.${name}`) as HTMLDivElement;
         const img = query(container, `.${name}__img`) as HTMLImageElement;
@@ -1040,7 +1040,7 @@ describe('ImageViewer', () => {
         expect(style).toContain('matrix(1.5, 0, 0, 1.5');
       });
 
-      it(': getRealTransformY clamps y to bottom when y > bottom (end alignment)', () => {
+      it('getRealTransformY clamps y to bottom when y > bottom (end alignment)', () => {
         const { container } = render(<ImageViewer images={[{ url: images[0], align: 'end' }]} visible />);
         const root = query(container, `.${name}`) as HTMLDivElement;
         const img = query(container, `.${name}__img`) as HTMLImageElement;
@@ -1083,7 +1083,7 @@ describe('ImageViewer', () => {
         expect(style).toContain('matrix(1.5, 0, 0, 1.5');
       });
 
-      it(': getRealTransformY returns transform.y when within bounds (center)', () => {
+      it('getRealTransformY returns transform.y when within bounds (center)', () => {
         const { container } = render(<ImageViewer images={[{ url: images[0], align: 'center' }]} visible />);
         const root = query(container, `.${name}`) as HTMLDivElement;
         const img = query(container, `.${name}__img`) as HTMLImageElement;
@@ -1125,14 +1125,14 @@ describe('ImageViewer', () => {
         expect(style).toContain('matrix(1.5, 0, 0, 1.5');
       });
 
-      it(': onSwiperChange does not fire when show is false', () => {
+      it('onSwiperChange does not fire when show is false', () => {
         const onIndexChange = vi.fn();
         const { container } = render(<ImageViewer images={images} visible={false} onIndexChange={onIndexChange} />);
         expect(query(container, `.${name}`)).toBeNull();
         expect(onIndexChange).not.toHaveBeenCalled();
       });
 
-      it(': transitionDuration is 0s while touching', () => {
+      it('transitionDuration is 0s while touching', () => {
         const { container } = render(<ImageViewer images={images} visible />);
         const img = query(container, `.${name}__img`) as HTMLImageElement;
 
@@ -1161,7 +1161,7 @@ describe('ImageViewer', () => {
         expect(style).toContain('transition-duration');
       });
 
-      it(': swiper disabled when isTouching or scale !== 1', () => {
+      it('swiper disabled when isTouching or scale !== 1', () => {
         const { container } = render(<ImageViewer images={images} visible />);
         const img = query(container, `.${name}__img`) as HTMLImageElement;
 
@@ -1175,7 +1175,7 @@ describe('ImageViewer', () => {
         expect(img.getAttribute('style')).toContain('matrix(1.5');
       });
 
-      it(': touchStart stopsPropagation', () => {
+      it('touchStart stopsPropagation', () => {
         const outerTouch = vi.fn();
         const { container } = render(
           <div onTouchStart={outerTouch}>
@@ -1192,7 +1192,7 @@ describe('ImageViewer', () => {
         expect(outerTouch).not.toHaveBeenCalled();
       });
 
-      it(': pinch zoom during swiper transition is ignored', () => {
+      it('pinch zoom during swiper transition is ignored', () => {
         const { container } = render(<ImageViewer images={images} visible />);
         const img = query(container, `.${name}__img`) as HTMLElement;
 
@@ -1230,7 +1230,7 @@ describe('ImageViewer', () => {
         expect(img).not.toBeNull();
       });
 
-      it(': isTouching ref causes 0s transitionDuration during touch', () => {
+      it('isTouching ref causes 0s transitionDuration during touch', () => {
         const { container } = render(<ImageViewer images={images} visible />);
         const img = query(container, `.${name}__img`) as HTMLImageElement;
 
@@ -1266,7 +1266,7 @@ describe('ImageViewer', () => {
         expect(styleAfter).toContain('transition-duration');
       });
 
-      it(': showIndex Math.min clamp when currentIndex exceeds images length', () => {
+      it('showIndex Math.min clamp when currentIndex exceeds images length', () => {
         // currentIndex 2 + 1 = 3, Math.min(3, 3) = 3
         const { container } = render(<ImageViewer images={images} visible index={2} showIndex />);
         const indexEl = query(container, `.${name}__nav-index`);

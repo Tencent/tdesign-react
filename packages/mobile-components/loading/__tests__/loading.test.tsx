@@ -17,12 +17,12 @@ describe('Loading', () => {
 
   describe('props', () => {
     // loading为true显示加载组件
-    it('loading[boolean] true', async () => {
+    it('loading[boolean] - true', async () => {
       const { container } = render(<Loading loading={true}></Loading>);
       expect(container.querySelector('.t-loading')).toBeTruthy();
     });
     // loading为false不显示加载组件
-    it('loading[boolean] false', async () => {
+    it('loading[boolean] - false', async () => {
       const { container } = render(<Loading loading={false}></Loading>);
       expect(container.querySelector('.t-loading')).toBeNull();
     });
@@ -159,7 +159,7 @@ describe('Loading', () => {
 
   describe('instanceFunctions', () => {
     describe('plugin', () => {
-      it(':loading plugin works', async () => {
+      it('loading plugin works', async () => {
         const { container } = render(
           <div>
             <div className="trigger" onClick={() => LoadingPlugin({ attach: '#loading-attach-string' })}>
@@ -173,7 +173,7 @@ describe('Loading', () => {
         expect(container.querySelector('.t-loading')).toBeTruthy();
       });
 
-      it(':hide()', async () => {
+      it('hide()', async () => {
         let loadInstance = null;
         const handleAttach = () => {
           loadInstance = LoadingPlugin({
@@ -201,7 +201,7 @@ describe('Loading', () => {
         expect(container.querySelector('#loading-attach .t-loading')).toBeNull();
       });
 
-      it(':options is false', async () => {
+      it('options is false', async () => {
         const instance = LoadingPlugin(false);
 
         // options 为 false 时，hide() 返回 null

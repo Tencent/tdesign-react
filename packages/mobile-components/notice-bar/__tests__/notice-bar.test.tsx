@@ -190,7 +190,7 @@ describe('NoticeBar', () => {
   });
 
   describe('events', () => {
-    it('onClick triggers with correct trigger type', () => {
+    it('onClick - triggers with correct trigger type', () => {
       const handleClick = vi.fn();
       const { container } = render(
         <NoticeBar visible content="消息" operation="操作" suffixIcon={<span>X</span>} onClick={handleClick} />,
@@ -211,7 +211,7 @@ describe('NoticeBar', () => {
       expect(handleClick).toHaveBeenCalledTimes(4);
     });
 
-    it('does not throw when clicking without onClick handler', () => {
+    it('onClick - does not throw when clicking without handler', () => {
       const { container } = render(<NoticeBar visible content="消息" operation="操作" />);
       expect(() => {
         fireEvent.click(container.querySelector('.t-notice-bar__prefix-icon') as HTMLElement);

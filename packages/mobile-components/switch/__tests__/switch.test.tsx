@@ -5,7 +5,7 @@ import { Switch } from '..';
 
 describe('Switch', () => {
   describe('props', () => {
-    it('value[T] - should render', () => {
+    it('value[T] - render', () => {
       const { container } = render(<Switch />);
       expect(container).toMatchSnapshot();
     });
@@ -95,7 +95,7 @@ describe('Switch', () => {
   });
 
   describe('events', () => {
-    it(':onChange', () => {
+    it('onChange', () => {
       const handleChange = vi.fn();
       const { container } = render(<Switch onChange={handleChange} />);
       fireEvent.click(container.querySelector('.t-switch') as HTMLElement);

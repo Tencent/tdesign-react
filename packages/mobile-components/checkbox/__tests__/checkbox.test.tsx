@@ -27,7 +27,7 @@ describe('Checkbox', () => {
       });
     });
 
-    it('placement[left/right] icon', () => {
+    it('placement[left/right] - icon', () => {
       placements.forEach((placement) => {
         const { container } = render(<Checkbox placement={placement} />);
         expect(container.querySelector(`${name}__icon--${placement}`)).toBeTruthy();
@@ -73,7 +73,7 @@ describe('Checkbox', () => {
       expect(container.querySelector(`${name}__title--checked`)).toBeTruthy();
     });
 
-    it('checked[boolean] icon', () => {
+    it('checked[boolean] - icon', () => {
       const { container } = render(<Checkbox checked icon="circle" />);
       expect(container.querySelector(`${name}__icon--checked`)).toBeTruthy();
     });
@@ -115,12 +115,12 @@ describe('Checkbox', () => {
         });
       });
 
-      it('icon[CheckboxIconType] true', () => {
+      it('icon[CheckboxIconType] - true', () => {
         const { container } = render(<Checkbox icon={true} checked={false} />);
         expect(container.querySelector('.t-checkbox__icon-circle')).toBeTruthy();
       });
 
-      it('icon[CheckboxIconType] array', () => {
+      it('icon[CheckboxIconType] - array', () => {
         const activeIcon = 'https://tdesign.gtimg.com/mobile/demos/checkbox-checked.png';
         const inactiveIcon = 'https://tdesign.gtimg.com/mobile/demos/checkbox.png';
         const { container } = render(<Checkbox icon={[activeIcon, inactiveIcon]} checked={false} />);
@@ -128,7 +128,7 @@ describe('Checkbox', () => {
         expect(iconEle.src).toBe(inactiveIcon);
       });
 
-      it('icon[CheckboxIconType] array tNode', () => {
+      it('icon[CheckboxIconType] - array tNode', () => {
         const activeIcon = <img src="https://tdesign.gtimg.com/mobile/demos/checkbox-checked.png" />;
         const inactiveIcon = <img src="https://tdesign.gtimg.com/mobile/demos/checkbox.png" />;
         const { container } = render(<Checkbox icon={[activeIcon, inactiveIcon]} checked={false} />);
@@ -140,7 +140,7 @@ describe('Checkbox', () => {
         expect(iconEleChecked.src).toBe(activeIcon.props.src);
       });
 
-      it('icon[CheckboxIconType] array with single element', () => {
+      it('icon[CheckboxIconType] - array with single element', () => {
         const singleIcon = 'https://tdesign.gtimg.com/mobile/demos/checkbox.png';
         const { container } = render(<Checkbox icon={[singleIcon]} checked={false} />);
         expect(container.querySelector('.t-checkbox__icon-circle')).toBeTruthy();
@@ -176,7 +176,7 @@ describe('Checkbox', () => {
   });
 
   describe('events', () => {
-    it(': clickable', () => {
+    it('clickable', () => {
       let checked = false;
 
       const { container } = render(
@@ -191,7 +191,7 @@ describe('Checkbox', () => {
       expect(checked).toBe(false);
     });
 
-    it(': no clickable', () => {
+    it('no clickable', () => {
       let checked = false;
 
       const disabledState = ['contentDisabled', 'disabled', 'readonly'];
@@ -213,7 +213,7 @@ describe('Checkbox', () => {
       });
     });
 
-    it(': click content area', () => {
+    it('onClick - content area', () => {
       let checked = false;
       const onChange = vi.fn((value) => {
         checked = value;
@@ -371,7 +371,7 @@ describe('CheckboxGroup', () => {
   });
 
   describe('events', () => {
-    it(': onChange', () => {
+    it('onChange', () => {
       const onChange = vi.fn();
       const { container } = render(<CheckboxGroup options={options} onChange={onChange} />);
 
@@ -381,7 +381,7 @@ describe('CheckboxGroup', () => {
       expect(onChange).toHaveBeenCalledWith(['A'], expect.any(Object));
     });
 
-    it(': onChange on child', () => {
+    it('onChange - on child', () => {
       const onChange = vi.fn();
       const onChildChange = vi.fn();
 
@@ -398,7 +398,7 @@ describe('CheckboxGroup', () => {
       expect(onChildChange).toHaveBeenCalledTimes(1);
     });
 
-    it(': controlled checkbox with checked prop', () => {
+    it('controlled checkbox with checked prop', () => {
       const { container } = render(
         <CheckboxGroup>
           <Checkbox value="A" label="Apple" checked={true} />
@@ -411,7 +411,7 @@ describe('CheckboxGroup', () => {
       expect(checkboxes[0]).toHaveClass(`t-checkbox--checked`);
     });
 
-    it(': max limit prevents selection', () => {
+    it('max limit prevents selection', () => {
       const onChange = vi.fn();
       const { container } = render(
         <CheckboxGroup max={1} defaultValue={['A']} options={options} onChange={onChange} />,
@@ -424,7 +424,7 @@ describe('CheckboxGroup', () => {
       expect(onChange).not.toHaveBeenCalled();
     });
 
-    it(': uncheck selected checkbox', () => {
+    it('uncheck selected checkbox', () => {
       const onChange = vi.fn();
       const { container } = render(<CheckboxGroup defaultValue={['A']} options={options} onChange={onChange} />);
 
@@ -436,7 +436,7 @@ describe('CheckboxGroup', () => {
       expect(onChange).toHaveBeenCalledWith([], expect.any(Object));
     });
 
-    it(': check and uncheck multiple checkboxes', () => {
+    it('check and uncheck multiple checkboxes', () => {
       const onChange = vi.fn();
       const { container } = render(<CheckboxGroup options={options} onChange={onChange} />);
 
@@ -464,7 +464,7 @@ describe('CheckboxGroup', () => {
 
   describe('scenarios', () => {
     describe('checkAll functionality', () => {
-      it(': checkAll checked state', () => {
+      it('checkAll checked state', () => {
         const optionsWithCheckAll = [
           { label: '全选', checkAll: true },
           { label: 'Apple', value: 'A' },
@@ -476,7 +476,7 @@ describe('CheckboxGroup', () => {
         expect(checkboxes[0]).toHaveClass(`t-checkbox--checked`);
       });
 
-      it(': checkAll click behavior', () => {
+      it('checkAll click behavior', () => {
         const optionsWithCheckAll = [
           { label: '全选', checkAll: true },
           { label: 'Apple', value: 'A' },
@@ -491,7 +491,7 @@ describe('CheckboxGroup', () => {
         expect(onChange).toHaveBeenCalledWith(['A', 'B'], expect.any(Object));
       });
 
-      it(': checkAll uncheck behavior', () => {
+      it('checkAll uncheck behavior', () => {
         const optionsWithCheckAll = [
           { label: '全选', checkAll: true },
           { label: 'Apple', value: 'A' },
@@ -510,7 +510,7 @@ describe('CheckboxGroup', () => {
         expect(onChange).toHaveBeenCalledWith([], expect.any(Object));
       });
 
-      it(': checkAll indeterminate state', () => {
+      it('checkAll indeterminate state', () => {
         const optionsWithCheckAll = [
           { label: '全选', checkAll: true },
           { label: 'Apple', value: 'A' },
@@ -525,7 +525,7 @@ describe('CheckboxGroup', () => {
         expect(checkAllCheckbox.querySelector('.t-icon-remove-1')).toBeTruthy();
       });
 
-      it(': checkAll with some items checked', () => {
+      it('checkAll with some items checked', () => {
         const optionsWithCheckAll = [
           { label: '全选', checkAll: true },
           { label: 'Apple', value: 'A' },
@@ -548,7 +548,7 @@ describe('CheckboxGroup', () => {
     });
 
     describe('edge cases', () => {
-      it(': options with undefined values', () => {
+      it('options with undefined values', () => {
         const optionsWithUndefined = [
           { label: 'Apple', value: undefined },
           { label: 'Banana', value: null },
@@ -558,7 +558,7 @@ describe('CheckboxGroup', () => {
         expect(container.querySelectorAll(name).length).toBe(optionsWithUndefined.length);
       });
 
-      it(': complex nested options', () => {
+      it('complex nested options', () => {
         const complexOptions = [
           {
             label: 'Group 1',
@@ -572,7 +572,7 @@ describe('CheckboxGroup', () => {
         expect(container.querySelectorAll(name).length).toBe(complexOptions.length);
       });
 
-      it(': options with duplicate values', () => {
+      it('options with duplicate values', () => {
         const optionsWithDuplicates = [
           { label: 'Apple', value: 'A' },
           { label: 'Another Apple', value: 'A' },
@@ -590,13 +590,13 @@ describe('CheckboxGroup', () => {
         expect(onChange).toHaveBeenCalledWith(['A'], expect.any(Object));
       });
 
-      it(': mixed string and object options', () => {
+      it('mixed string and object options', () => {
         const mixedOptions = ['Apple', { label: 'Banana', value: 'B' }, 'Orange', { label: 'Grape', value: 'G' }];
         const { container } = render(<CheckboxGroup options={mixedOptions} />);
         expect(container.querySelectorAll(name).length).toBe(4);
       });
 
-      it(': options with empty string values', () => {
+      it('options with empty string values', () => {
         const optionsWithEmpty = [
           { label: 'Apple', value: '' },
           { label: 'Banana', value: 'B' },
@@ -614,7 +614,7 @@ describe('CheckboxGroup', () => {
         expect(onChange).toHaveBeenCalledWith([''], expect.any(Object));
       });
 
-      it(': max with zero', () => {
+      it('max with zero', () => {
         const onChange = vi.fn();
         const { container } = render(<CheckboxGroup max={0} options={options} onChange={onChange} />);
 
@@ -627,7 +627,7 @@ describe('CheckboxGroup', () => {
         expect(onChange).not.toHaveBeenCalled();
       });
 
-      it(': value and defaultValue both provided', () => {
+      it('value and defaultValue both provided', () => {
         const onChange = vi.fn();
         const { container } = render(
           <CheckboxGroup value={['A']} defaultValue={['B']} options={options} onChange={onChange} />,
@@ -639,13 +639,13 @@ describe('CheckboxGroup', () => {
         expect(checkboxes[1]).not.toHaveClass('t-checkbox--checked');
       });
 
-      it(': defaultValue is not an array', () => {
+      it('defaultValue is not an array', () => {
         const defaultValue = 1 as any;
         const { container } = render(<CheckboxGroup defaultValue={defaultValue} options={options} />);
         expect(container.querySelectorAll(name).length).toBe(options.length);
       });
 
-      it(': default checked is greater than max', () => {
+      it('default checked is greater than max', () => {
         const onChange = vi.fn();
         const { container } = render(
           <CheckboxGroup max={1} defaultValue={['A']} options={options} onChange={onChange} />,

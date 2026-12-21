@@ -92,7 +92,7 @@ describe('Space', () => {
       expect(container.querySelector('.t-space-item-separator').firstChild).toHaveClass('t-divider');
     });
 
-    it('children[React.ReactNode]', async () => {
+    it('children[ReactNode]', async () => {
       function renderSpace(children?: React.ReactNode) {
         return render(<Space>{children}</Space>).container;
       }
@@ -107,7 +107,7 @@ describe('Space', () => {
       ).toHaveLength(3);
     });
 
-    it('direction[vertical/horizontal] with size', async () => {
+    it('direction[vertical/horizontal] - size', async () => {
       const sizeMap = new Map<any, string>(
         Object.entries({
           ...SizeMap,

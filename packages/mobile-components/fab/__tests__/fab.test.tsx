@@ -255,7 +255,7 @@ describe('Fab', () => {
   });
 
   describe('events', () => {
-    it(': onClick', async () => {
+    it('onClick', async () => {
       const onClick = vi.fn();
       const { container } = render(<Fab onClick={onClick} icon={<AddIcon />} />);
       const fabElement = container.querySelector(name) as HTMLElement;
@@ -267,7 +267,7 @@ describe('Fab', () => {
       });
     });
 
-    it(': onDragStart', async () => {
+    it('onDragStart', async () => {
       const onDragStart = vi.fn();
       const { container } = render(<Fab draggable onDragStart={onDragStart} />);
 
@@ -285,7 +285,7 @@ describe('Fab', () => {
       });
     });
 
-    it(': onDragEnd', async () => {
+    it('onDragEnd', async () => {
       const onDragEnd = vi.fn();
       const { container } = render(<Fab draggable onDragEnd={onDragEnd} />);
       const fabElement = container.querySelector(name) as HTMLElement;
@@ -311,7 +311,7 @@ describe('Fab', () => {
       });
     });
 
-    it(': magnet - left', async () => {
+    it('magnet - left', async () => {
       const { container } = render(<Fab draggable="horizontal" magnet="left" />);
 
       act(() => {
@@ -336,7 +336,7 @@ describe('Fab', () => {
       });
     });
 
-    it(': magnet - right', async () => {
+    it('magnet - right', async () => {
       const { container } = render(<Fab draggable="horizontal" magnet="right" />);
 
       act(() => {
@@ -361,7 +361,7 @@ describe('Fab', () => {
       });
     });
 
-    it(': magnet - true (auto)', async () => {
+    it('magnet - true (auto)', async () => {
       const { container } = render(<Fab draggable="horizontal" magnet={true} />);
 
       act(() => {
@@ -386,7 +386,7 @@ describe('Fab', () => {
       });
     });
 
-    it(': magnet animation class', async () => {
+    it('magnet animation class', async () => {
       const { container } = render(<Fab draggable="horizontal" magnet={true} />);
       const fabElement = container.querySelector(name) as HTMLElement;
 

@@ -44,7 +44,7 @@ describe("Form 组件测试", () => {
 
   describe("props", () => {
     describe("FormItem props", () => {
-      it("name[NamePath] 支持数组（嵌套路径）", () => {
+      it("name[NamePath] - 支持数组（嵌套路径）", () => {
         const { getByPlaceholderText } = render(
           <Form
             initialData={{ user: { name: "TestName" }, birthday: "1996-01-24" }}
@@ -65,7 +65,7 @@ describe("Form 组件测试", () => {
         ).toBe("1996-01-24");
       });
 
-      it("arrow[boolean] 属性显示右侧箭头", () => {
+      it("arrow[boolean] - 属性显示右侧箭头", () => {
         const { container } = render(
           <Form>
             <FormItem label="名称" name="name" arrow>
@@ -76,7 +76,7 @@ describe("Form 组件测试", () => {
         expect(container.querySelector("svg")).toBeTruthy();
       });
 
-      it("help[TNode] 属性支持字符串和函数", () => {
+      it("help[TNode] - 属性支持字符串和函数", () => {
         const { container: c1 } = render(
           <Form>
             <FormItem label="名称" name="name" help="帮助信息">
@@ -101,7 +101,7 @@ describe("Form 组件测试", () => {
         expect(c2.querySelector(".custom-help")).toBeTruthy();
       });
 
-      it("labelWidth[string/number] 为 0 时不渲染 label 内容", () => {
+      it("labelWidth[string/number] - 为 0 时不渲染 label 内容", () => {
         const { container } = render(
           <Form>
             <FormItem label="名称" name="name" labelWidth={0}>
@@ -125,7 +125,7 @@ describe("Form 组件测试", () => {
         ).toBe("");
       });
 
-      it("label[TNode] 支持函数类型", () => {
+      it("label[TNode] - 支持函数类型", () => {
         const { container } = render(
           <Form>
             <FormItem
@@ -139,7 +139,7 @@ describe("Form 组件测试", () => {
         expect(container.querySelector(".custom-label")).toBeTruthy();
       });
 
-      it("requiredMark[boolean] 和 requiredMarkPosition", () => {
+      it("requiredMark[boolean] and requiredMarkPosition", () => {
         const { container } = render(
           <Form requiredMarkPosition="right">
             <FormItem label="名称" name="name" rules={[{ required: true }]}>
@@ -155,7 +155,7 @@ describe("Form 组件测试", () => {
         ).toBeTruthy();
       });
 
-      it("showErrorMessage[boolean] 为 false 时不显示错误信息", async () => {
+      it("showErrorMessage[boolean] - 为 false 时不显示错误信息", async () => {
         const { getByText, queryByText } = render(
           <Form showErrorMessage={false}>
             <FormItem
@@ -204,7 +204,7 @@ describe("Form 组件测试", () => {
         expect(container.querySelector(".custom-item")).toBeTruthy();
       });
 
-      it("for[string] 属性设置 label htmlFor", () => {
+      it("for[string] - 属性设置 label htmlFor", () => {
         const { container } = render(
           <Form>
             <FormItem label="名称" name="name" for="name-input">
@@ -252,7 +252,7 @@ describe("Form 组件测试", () => {
         expect(result).toBe(true);
       });
 
-      it("children[React.ReactNode] - FormItem children 各种类型：null / Fragment / 非 ReactElement / 多子组件", () => {
+      it("children[ReactNode] - FormItem children 各种类型：null / Fragment / 非 ReactElement / 多子组件", () => {
         const { container } = render(
           <Form>
             <FormItem label="null" name="t1">
@@ -280,7 +280,7 @@ describe("Form 组件测试", () => {
         ).toBeGreaterThanOrEqual(3);
       });
 
-      it("children[React.ReactNode] - FormItem children 为函数渲染", async () => {
+      it("children[ReactNode] - FormItem children 为函数渲染", async () => {
         const renderFn = vi
           .fn()
           .mockReturnValue(<span data-testid="fn-child">test</span>);
@@ -300,7 +300,7 @@ describe("Form 组件测试", () => {
       });
     });
 
-    it("setFieldsValue[function] 触发 onValuesChange", async () => {
+    it("setFieldsValue[function] - 触发 onValuesChange", async () => {
       const fn = vi.fn();
       const TestForm = () => {
         const [form] = Form.useForm();
@@ -323,7 +323,7 @@ describe("Form 组件测试", () => {
       expect(fn).toHaveBeenCalled();
     });
 
-    it("shouldUpdate[boolean/function] 条件渲染和函数判断", async () => {
+    it("shouldUpdate[boolean/function] - 条件渲染和函数判断", async () => {
       const renderFn = vi.fn();
       const TestForm = () => {
         const [form] = Form.useForm();
@@ -398,7 +398,7 @@ describe("Form 组件测试", () => {
       }
     });
 
-    it("form[FormInstanceFunctions].submit() 路径的 scrollToFirstError + getFirstError", async () => {
+    it("form[FormInstanceFunctions].submit - () 路径的 scrollToFirstError + getFirstError", async () => {
       const submitFn = vi.fn();
       const TestForm = () => {
         const [form] = Form.useForm();
@@ -426,7 +426,7 @@ describe("Form 组件测试", () => {
 
   describe("events", () => {
     describe("FormItem onChange / onBlur 事件", () => {
-      it("自定义组件 onChange 正常更新值", async () => {
+      it("onChange - 自定义组件 正常更新值", async () => {
         const CustomInput = ({
           value,
           onChange,
@@ -461,7 +461,7 @@ describe("Form 组件测试", () => {
         expect(getByTestId("display").textContent).toBe("new-value");
       });
 
-      it("readonly 模式下 onChange 被拦截", async () => {
+      it("onChange - readonly 模式下 被拦截", async () => {
         const CustomInput = ({
           value,
           onChange,
@@ -492,7 +492,7 @@ describe("Form 组件测试", () => {
         expect(getByTestId("display").textContent).toBe("readonly-value");
       });
 
-      it("自定义组件 onChange 触发 change 校验 + 保留原始 onChange", async () => {
+      it("onChange - 自定义组件 触发 change 校验 + 保留原始", async () => {
         const changeFn = vi.fn();
         const CustomInput = ({
           value,
@@ -529,7 +529,7 @@ describe("Form 组件测试", () => {
         expect(changeFn).toHaveBeenCalledWith("");
       });
 
-      it("子组件的原始 onBlur 被保留", async () => {
+      it("onBlur - 子组件的原始 被保留", async () => {
         const blurFn = vi.fn();
         const { container } = render(
           <Form>

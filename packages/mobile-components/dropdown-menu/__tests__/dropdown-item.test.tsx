@@ -135,7 +135,7 @@ describe('DropdownItem', () => {
         expect(getByText('one')).toBeTruthy();
       });
 
-      it('children[React.ReactNode] and footer[TElement] - renders children and footer when provided', () => {
+      it('children[ReactNode] and footer[TElement] - renders children and footer when provided', () => {
         const onChangeActivedId = vi.fn();
         const { getByText } = render(
           <DropdownMenuContext.Provider
@@ -301,7 +301,7 @@ describe('DropdownItem', () => {
         expect(onChangeActivedId).not.toHaveBeenCalled();
       });
 
-      it('calls onChangeActivedId when clicking outside while active and closeOnClickOverlay true', async () => {
+      it('onChangeActivedId - clicking outside while active and closeOnClickOverlay true', async () => {
         const onChangeActivedId = vi.fn();
         render(
           <DropdownMenuContext.Provider

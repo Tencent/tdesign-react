@@ -24,20 +24,20 @@ describe('useBoundingClientRect', () => {
   });
 
   describe('scenarios', () => {
-    it('should return correct top and height values', () => {
+    it('return correct top and height values', () => {
       const { result } = renderHook(() => useBoundingClientRect(mockElement));
 
       expect(result.current.top).toBe(100);
       expect(result.current.height).toBe(200);
     });
 
-    it('should call getBoundingClientRect on the element', () => {
+    it('call getBoundingClientRect on the element', () => {
       renderHook(() => useBoundingClientRect(mockElement));
 
       expect(mockElement.getBoundingClientRect).toHaveBeenCalled();
     });
 
-    it('should return updated values when element position changes', () => {
+    it('return updated values when element position changes', () => {
       const { result, rerender } = renderHook(() => useBoundingClientRect(mockElement));
 
       // 初始值
@@ -65,7 +65,7 @@ describe('useBoundingClientRect', () => {
       expect(result.current.height).toBe(250);
     });
 
-    it('should work with different element types', () => {
+    it('work with different element types', () => {
       const mockSpanElement = document.createElement('span');
 
       vi.spyOn(mockSpanElement, 'getBoundingClientRect').mockReturnValue({

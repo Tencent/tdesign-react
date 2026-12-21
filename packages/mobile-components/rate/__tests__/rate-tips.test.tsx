@@ -40,14 +40,14 @@ describe('RateTips', () => {
       expect(tips).toHaveStyle('left: 150px');
     });
 
-    it('data[array<object>] with empty array', () => {
+    it('data[array<object>] - empty array', () => {
       const { container } = render(<RateTips left={100} data={[]} placement="top" onClickOutside={() => {}} />);
 
       const items = container.querySelectorAll('.t-rate__tips-item');
       expect(items).toHaveLength(0);
     });
 
-    it('placement[top/bottom] with undefined', () => {
+    it('placement[top/bottom] - undefined', () => {
       const data = [{ icon: <span>★</span>, text: '测试', actived: false }];
 
       (['top', 'bottom'] as const).forEach((placement) => {
@@ -61,7 +61,7 @@ describe('RateTips', () => {
       expect(container.querySelector('.t-rate__tips')).toBeInTheDocument();
     });
 
-    it('data[array<object>] with null', () => {
+    it('data[array<object>] - null', () => {
       const { container } = render(
         <RateTips left={100} data={null as any} placement="top" onClickOutside={() => {}} />,
       );
@@ -70,7 +70,7 @@ describe('RateTips', () => {
       expect(items).toHaveLength(0);
     });
 
-    it('data[array<object>] with undefined', () => {
+    it('data[array<object>] - undefined', () => {
       const { container } = render(
         <RateTips left={100} data={undefined as any} placement="top" onClickOutside={() => {}} />,
       );
@@ -79,7 +79,7 @@ describe('RateTips', () => {
       expect(items).toHaveLength(0);
     });
 
-    it('data[array<object>] with missing properties', () => {
+    it('data[array<object>] - missing properties', () => {
       const data = [{ text: '测试' } as any];
 
       render(<RateTips left={100} data={data} placement="top" onClickOutside={() => {}} />);
@@ -87,7 +87,7 @@ describe('RateTips', () => {
       expect(screen.getByText('测试')).toBeInTheDocument();
     });
 
-    it('left[number] with zero', () => {
+    it('left[number] - zero', () => {
       const data = [{ icon: <span>★</span>, text: '测试', actived: false }];
 
       const { container } = render(<RateTips left={0} data={data} placement="top" onClickOutside={() => {}} />);
@@ -96,7 +96,7 @@ describe('RateTips', () => {
       expect(tips).toHaveStyle('left: 0px');
     });
 
-    it('left[number] with negative value', () => {
+    it('left[number] - negative value', () => {
       const data = [{ icon: <span>★</span>, text: '测试', actived: false }];
 
       const { container } = render(<RateTips left={-100} data={data} placement="top" onClickOutside={() => {}} />);
@@ -105,7 +105,7 @@ describe('RateTips', () => {
       expect(tips).toHaveStyle('left: -100px');
     });
 
-    it('left[number] with large value', () => {
+    it('left[number] - large value', () => {
       const data = [{ icon: <span>★</span>, text: '测试', actived: false }];
 
       const { container } = render(<RateTips left={10000} data={data} placement="top" onClickOutside={() => {}} />);
@@ -114,7 +114,7 @@ describe('RateTips', () => {
       expect(tips).toHaveStyle('left: 10000px');
     });
 
-    it('data[array<object>] with multiple items', () => {
+    it('data[array<object>] - multiple items', () => {
       const data = [
         { icon: <span>★</span>, text: '很差', actived: false },
         { icon: <span>★</span>, text: '一般', actived: true },
@@ -129,7 +129,7 @@ describe('RateTips', () => {
       expect(container.querySelectorAll('.t-rate__tips-item')).toHaveLength(3);
     });
 
-    it('data[array<object>] with empty string text', () => {
+    it('data[array<object>] - empty string text', () => {
       const data = [{ icon: <span>★</span>, text: '', actived: false }];
 
       const { container } = render(<RateTips left={100} data={data} placement="top" onClickOutside={() => {}} />);
@@ -137,7 +137,7 @@ describe('RateTips', () => {
       expect(container.querySelector('.t-rate__tips-text')).toBeInTheDocument();
     });
 
-    it('data[array<object>] with null text', () => {
+    it('data[array<object>] - null text', () => {
       const data = [{ icon: <span>★</span>, text: null as any, actived: false }];
 
       const { container } = render(<RateTips left={100} data={data} placement="top" onClickOutside={() => {}} />);
@@ -145,7 +145,7 @@ describe('RateTips', () => {
       expect(container.querySelector('.t-rate__tips-text')).toBeInTheDocument();
     });
 
-    it('data[array<object>] with undefined text', () => {
+    it('data[array<object>] - undefined text', () => {
       const data = [{ icon: <span>★</span>, text: undefined as any, actived: false }];
 
       const { container } = render(<RateTips left={100} data={data} placement="top" onClickOutside={() => {}} />);
@@ -153,7 +153,7 @@ describe('RateTips', () => {
       expect(container.querySelector('.t-rate__tips-text')).toBeInTheDocument();
     });
 
-    it('data[array<object>] with null icon', () => {
+    it('data[array<object>] - null icon', () => {
       const data = [{ icon: null, text: '测试', actived: false }];
 
       render(<RateTips left={100} data={data} placement="top" onClickOutside={() => {}} />);
@@ -161,7 +161,7 @@ describe('RateTips', () => {
       expect(screen.getByText('测试')).toBeInTheDocument();
     });
 
-    it('data[array<object>] with undefined icon', () => {
+    it('data[array<object>] - undefined icon', () => {
       const data = [{ icon: undefined, text: '测试', actived: false }];
 
       render(<RateTips left={100} data={data} placement="top" onClickOutside={() => {}} />);
@@ -169,7 +169,7 @@ describe('RateTips', () => {
       expect(screen.getByText('测试')).toBeInTheDocument();
     });
 
-    it('data[array<object>] with true actived', () => {
+    it('data[array<object>] - true actived', () => {
       const data = [{ icon: <span>★</span>, text: '测试', actived: true }];
 
       const { container } = render(<RateTips left={100} data={data} placement="top" onClickOutside={() => {}} />);
@@ -178,7 +178,7 @@ describe('RateTips', () => {
       expect(item).toHaveClass('t-rate__tips-item--active');
     });
 
-    it('data[array<object>] with false actived', () => {
+    it('data[array<object>] - false actived', () => {
       const data = [{ icon: <span>★</span>, text: '测试', actived: false }];
 
       const { container } = render(<RateTips left={100} data={data} placement="top" onClickOutside={() => {}} />);
@@ -187,7 +187,7 @@ describe('RateTips', () => {
       expect(item).not.toHaveClass('t-rate__tips-item--active');
     });
 
-    it('data[array<object>] with undefined actived', () => {
+    it('data[array<object>] - undefined actived', () => {
       const data = [{ icon: <span>★</span>, text: '测试', actived: undefined }];
 
       const { container } = render(<RateTips left={100} data={data} placement="top" onClickOutside={() => {}} />);
@@ -198,70 +198,68 @@ describe('RateTips', () => {
   });
 
   describe('events', () => {
-    describe('event', () => {
-      it(':click item', () => {
-        const handleClick = vi.fn();
-        const data = [
-          {
-            icon: <span>★</span>,
-            text: '测试',
-            actived: false,
-            onClick: handleClick,
-          },
-        ];
+    it('onClick - item', () => {
+      const handleClick = vi.fn();
+      const data = [
+        {
+          icon: <span>★</span>,
+          text: '测试',
+          actived: false,
+          onClick: handleClick,
+        },
+      ];
 
-        render(<RateTips left={100} data={data} placement="top" onClickOutside={() => {}} />);
+      render(<RateTips left={100} data={data} placement="top" onClickOutside={() => {}} />);
 
-        const item = screen.getByText('测试').parentElement as HTMLElement;
-        fireEvent.click(item);
+      const item = screen.getByText('测试').parentElement as HTMLElement;
+      fireEvent.click(item);
 
-        expect(handleClick).toHaveBeenCalledWith(0);
-      });
+      expect(handleClick).toHaveBeenCalledWith(0);
+    });
 
-      it(':click outside', () => {
-        const handleClickOutside = vi.fn();
-        const data = [{ icon: <span>★</span>, text: '测试', actived: false }];
+    it('onClick - outside', () => {
+      const handleClickOutside = vi.fn();
+      const data = [{ icon: <span>★</span>, text: '测试', actived: false }];
 
-        render(
-          <div>
-            <div data-testid="outside">Outside</div>
-            <RateTips left={100} data={data} placement="top" onClickOutside={handleClickOutside} />
-          </div>,
-        );
+      render(
+        <div>
+          <div data-testid="outside">Outside</div>
+          <RateTips left={100} data={data} placement="top" onClickOutside={handleClickOutside} />
+        </div>,
+      );
 
-        fireEvent.click(screen.getByTestId('outside'));
+      fireEvent.click(screen.getByTestId('outside'));
 
-        expect(handleClickOutside).toHaveBeenCalled();
-      });
+      expect(handleClickOutside).toHaveBeenCalled();
+    });
 
-      it('should handle data with undefined onClick', () => {
-        const data = [
-          {
-            icon: <span>★</span>,
-            text: '测试',
-            actived: false,
-            onClick: undefined,
-          },
-        ];
+    it('onClick - handle data with undefined', () => {
+      const data = [
+        {
+          icon: <span>★</span>,
+          text: '测试',
+          actived: false,
+          onClick: undefined,
+        },
+      ];
 
-        render(<RateTips left={100} data={data} placement="top" onClickOutside={() => {}} />);
+      render(<RateTips left={100} data={data} placement="top" onClickOutside={() => {}} />);
 
-        const item = screen.getByText('测试').parentElement as HTMLElement;
-        fireEvent.click(item);
+      const item = screen.getByText('测试').parentElement as HTMLElement;
+      fireEvent.click(item);
 
-        // Should not throw error
-        expect(screen.getByText('测试')).toBeInTheDocument();
-      });
+      // Should not throw error
+      expect(screen.getByText('测试')).toBeInTheDocument();
+    });
 
-      it('should handle onClickOutside correctly', () => {
-        const handleClickOutside = vi.fn();
-        const data = [{ icon: <span>★</span>, text: '测试', actived: false }];
+    it('onClickOutside - handle correctly', () => {
+      const handleClickOutside = vi.fn();
+      const data = [{ icon: <span>★</span>, text: '测试', actived: false }];
 
-        render(<RateTips left={100} data={data} placement="top" onClickOutside={handleClickOutside} />);
+      render(<RateTips left={100} data={data} placement="top" onClickOutside={handleClickOutside} />);
 
-        // The useClickAway hook should handle the click outside
-        expect(handleClickOutside).not.toHaveBeenCalled();
-      });
+      // The useClickAway hook should handle the click outside
+      expect(handleClickOutside).not.toHaveBeenCalled();
     });
   });
 });

@@ -280,7 +280,7 @@ describe('Input', () => {
   });
 
   describe('events', () => {
-    it('blur', async () => {
+    it('onBlur', async () => {
       const onFocusFn = vi.fn();
       const onBlurFn1 = vi.fn();
       const { container } = render(<Input value="initial-input-value" onFocus={onFocusFn} onBlur={onBlurFn1}></Input>);
@@ -295,7 +295,7 @@ describe('Input', () => {
       expect(onBlurFn1.mock.calls[0][1].e.type).toBe('blur');
     });
 
-    it('change', () => {
+    it('onChange', () => {
       const onChangeEmptyFn = vi.fn();
       const { container: emptyContainer } = render(<Input onChange={onChangeEmptyFn}></Input>);
       simulateInputChange(emptyContainer.querySelector('input'), 'initial value');
@@ -318,7 +318,7 @@ describe('Input', () => {
       expect(onChangeUncontrolledFn.mock.calls[0][0]).toBe('Hello TDesign');
     });
 
-    it('click', () => {
+    it('onClick', () => {
       const fn = vi.fn();
       const { container } = render(<Input onClick={fn}></Input>);
       fireEvent.click(container.querySelector('.t-input'));
@@ -326,7 +326,7 @@ describe('Input', () => {
       expect(fn.mock.calls[0][0].e.type).toBe('click');
     });
 
-    it('compositionend', () => {
+    it('onCompositionEnd', () => {
       const onCompositionendFn = vi.fn();
       const { container } = render(<Input value="输入结束" onCompositionend={onCompositionendFn}></Input>);
       fireEvent.compositionEnd(container.querySelector('input'));
@@ -335,7 +335,7 @@ describe('Input', () => {
       expect(onCompositionendFn.mock.calls[0][1].e.type).toBe('compositionend');
     });
 
-    it('compositionstart', () => {
+    it('onCompositionStart', () => {
       const onCompositionstartFn = vi.fn();
       const { container } = render(<Input value="输入开始" onCompositionstart={onCompositionstartFn}></Input>);
       fireEvent.compositionStart(container.querySelector('input'));
@@ -344,7 +344,7 @@ describe('Input', () => {
       expect(onCompositionstartFn.mock.calls[0][1].e.type).toBe('compositionstart');
     });
 
-    it('enter', () => {
+    it('onEnter', () => {
       const onEnterFn1 = vi.fn();
       const { container } = render(<Input value="text" onEnter={onEnterFn1}></Input>);
       fireEvent.focus(container.querySelector('input'));
@@ -358,7 +358,7 @@ describe('Input', () => {
       expect(onEnterFn1.mock.calls[0][1].e.type).toBe('keydown');
     });
 
-    it('focus', () => {
+    it('onFocus', () => {
       const onFocusFn = vi.fn();
       const { container } = render(<Input onFocus={onFocusFn}></Input>);
       fireEvent.focus(container.querySelector('input'));
@@ -367,7 +367,7 @@ describe('Input', () => {
       expect(onFocusFn.mock.calls[0][1].e.type).toBe('focus');
     });
 
-    it('keydown', () => {
+    it('onKeydown', () => {
       const onKeydownFn = vi.fn();
       const { container } = render(<Input value="text" onKeydown={onKeydownFn}></Input>);
       fireEvent.keyDown(container.querySelector('input'));
@@ -376,7 +376,7 @@ describe('Input', () => {
       expect(onKeydownFn.mock.calls[0][1].e.type).toBe('keydown');
     });
 
-    it('keypress', () => {
+    it('onKeypress', () => {
       const onKeydownFn = vi.fn();
       const { container } = render(<Input value="text" onKeydown={onKeydownFn}></Input>);
       fireEvent.keyDown(container.querySelector('input'));
@@ -385,7 +385,7 @@ describe('Input', () => {
       expect(onKeydownFn.mock.calls[0][1].e.type).toBe('keydown');
     });
 
-    it('keyup', () => {
+    it('onKeyup', () => {
       const onKeyupFn = vi.fn();
       const { container } = render(<Input value="text" onKeyup={onKeyupFn}></Input>);
       fireEvent.keyUp(container.querySelector('input'));
@@ -394,7 +394,7 @@ describe('Input', () => {
       expect(onKeyupFn.mock.calls[0][1].e.type).toBe('keyup');
     });
 
-    it('mouseenter', async () => {
+    it('onMouseEnter', async () => {
       const onMouseenterFn = vi.fn();
       const { container } = render(<Input onMouseenter={onMouseenterFn}></Input>);
       fireEvent.mouseEnter(container.querySelector('.t-input'));
@@ -403,7 +403,7 @@ describe('Input', () => {
       expect(onMouseenterFn.mock.calls[0][0].e.type).toBe('mouseenter');
     });
 
-    it('mouseleave', async () => {
+    it('onMouseLeave', async () => {
       const onMouseleaveFn = vi.fn();
       const { container } = render(<Input onMouseleave={onMouseleaveFn}></Input>);
       fireEvent.mouseLeave(container.querySelector('.t-input'));
@@ -412,7 +412,7 @@ describe('Input', () => {
       expect(onMouseleaveFn.mock.calls[0][0].e.type).toBe('mouseleave');
     });
 
-    it('paste', () => {
+    it('onPaste', () => {
       const onPasteFn = vi.fn();
       const { container } = render(<Input onPaste={onPasteFn}></Input>);
       fireEvent.paste(container.querySelector('input'));
@@ -420,14 +420,14 @@ describe('Input', () => {
       expect(onPasteFn.mock.calls[0][0].e.type).toBe('paste');
     });
 
-    it('validate', () => {
+    it('onValidate', () => {
       const onValidateFn = vi.fn();
       render(<Input value="Hello World" maxlength={5} onValidate={onValidateFn}></Input>);
       expect(onValidateFn).toHaveBeenCalled();
       expect(onValidateFn.mock.calls[0][0].error).toBe('exceed-maximum');
     });
 
-    it('wheel', () => {
+    it('onWheel', () => {
       const onWheelFn = vi.fn();
       const { container } = render(<Input onWheel={onWheelFn}></Input>);
       fireEvent.wheel(container.querySelector('input'));
@@ -435,7 +435,7 @@ describe('Input', () => {
       expect(onWheelFn.mock.calls[0][0].e.type).toBe('wheel');
     });
 
-    it('onComposition can be call', async () => {
+    it('onComposition - can be call', async () => {
       const user = userEvent.setup();
       const onCompositionStartFn = vi.fn();
       const onCompositionEndFn = vi.fn();

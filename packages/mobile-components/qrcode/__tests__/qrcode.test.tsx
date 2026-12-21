@@ -6,12 +6,12 @@ import { QRCodeSVG } from '../QRCodeSVG';
 
 describe('QRCode', () => {
   describe('props', () => {
-    it('value[string] - should render nothing when value is empty', () => {
+    it('value[string] - render nothing when value is empty', () => {
       const { container } = render(<QRCode />);
       expect(container.firstChild).toBeNull();
     });
 
-    it('size[number] and bgColor[string] - should render canvas by default with size and bgColor styles applied', async () => {
+    it('size[number] and bgColor[string] - render canvas by default with size and bgColor styles applied', async () => {
       const { container } = render(<QRCode value="hello" size={200} bgColor="#ff0000" />);
       const root = container.firstElementChild as HTMLElement;
       expect(root).toBeTruthy();
@@ -24,14 +24,14 @@ describe('QRCode', () => {
       expect(root).toHaveStyle('background-color: #ff0000');
     });
 
-    it('type[svg] - should render svg when type is svg', () => {
+    it('type[svg] - render svg when type is svg', () => {
       const { container } = render(<QRCode value="world" type="svg" />);
       const root = container.firstElementChild as HTMLElement;
       expect(root.className).toContain('t-qrcode-svg');
       expect(root.querySelector('svg')).toBeTruthy();
     });
 
-    it('borderless[boolean] - should apply borderless class', () => {
+    it('borderless[boolean] - apply borderless class', () => {
       const { container } = render(<QRCode value="hello" borderless />);
       const root = container.firstElementChild as HTMLElement;
       expect(root.className).toContain('t-borderless');

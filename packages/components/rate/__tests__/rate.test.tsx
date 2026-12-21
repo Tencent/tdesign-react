@@ -65,7 +65,7 @@ describe('Rate', () => {
       expect(clickFn).toHaveBeenCalledTimes(1);
     });
 
-    it('disabled prevents onChange', async () => {
+    it('onChange - disabled prevents trigger', async () => {
       const clickFn = vi.fn();
       render(<Rate disabled onChange={clickFn} />);
       fireEvent.click(document.querySelector('.t-rate__item'));

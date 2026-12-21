@@ -177,7 +177,7 @@ describe('Input', () => {
 
     // 功能相关属性
     describe('functional props', () => {
-      it('clearable[boolean] with clearTrigger=always', () => {
+      it('clearable[boolean] - clearTrigger=always', () => {
         const { container } = render(<Input clearable value="测试值" />);
 
         // 初始状态应该显示清除按钮
@@ -201,7 +201,7 @@ describe('Input', () => {
         expect(clearIcon).toBeInTheDocument();
       });
 
-      it('clearable[boolean] with clearTrigger=focus', () => {
+      it('clearable[boolean] - clearTrigger=focus', () => {
         const { container } = render(<Input clearable clearTrigger="focus" value="测试值" />);
 
         // 初始状态不应该显示清除按钮
@@ -225,7 +225,7 @@ describe('Input', () => {
         expect(clearIcon).not.toBeInTheDocument();
       });
 
-      it('allowInputOverMax[boolean] with maxlength', () => {
+      it('allowInputOverMax[boolean] - maxlength', () => {
         const { container } = render(<Input maxlength={5} />);
         const inputElement = container.querySelector('input');
 
@@ -250,7 +250,7 @@ describe('Input', () => {
         expect(inputElement2).toHaveValue('123456');
       });
 
-      it('allowInputOverMax[boolean] with maxcharacter', () => {
+      it('allowInputOverMax[boolean] - maxcharacter', () => {
         const { container } = render(<Input maxcharacter={5} />);
         const inputElement = container.querySelector('input');
 
@@ -461,7 +461,7 @@ describe('Input', () => {
   });
 
   describe('events', () => {
-    it('calls onChange when input value changes', () => {
+    it('onChange - input value changes', () => {
       const handleChange = vi.fn();
       const { container } = render(<Input onChange={handleChange} />);
       const inputElement = container.querySelector('input');
@@ -474,7 +474,7 @@ describe('Input', () => {
       expect(handleChange).toHaveBeenCalledWith('新值', expect.objectContaining({ trigger: 'input' }));
     });
 
-    it('does not trigger onChange during composing (isComposing)', () => {
+    it('onChange - does not trigger during composing (isComposing)', () => {
       const handleChange = vi.fn();
       const { container } = render(<Input onChange={handleChange} />);
       const inputElement = container.querySelector('input');
@@ -494,7 +494,7 @@ describe('Input', () => {
       expect(handleChange).not.toHaveBeenCalled();
     });
 
-    it('does not trigger onChange during composing (insertCompositionText)', () => {
+    it('onChange - does not trigger during composing (insertCompositionText)', () => {
       const handleChange = vi.fn();
       const { container } = render(<Input onChange={handleChange} />);
       const inputElement = container.querySelector('input');
@@ -511,7 +511,7 @@ describe('Input', () => {
       expect(handleChange).not.toHaveBeenCalled();
     });
 
-    it('triggers onChange with processed value on compositionend', () => {
+    it('onChange - processed value on compositionend', () => {
       const handleChange = vi.fn();
       // 设定 maxlength 以验证 handleInputValue 在 compositionend 时的截断逻辑被执行
       const { container } = render(<Input onChange={handleChange} maxlength={3} />);
@@ -528,7 +528,7 @@ describe('Input', () => {
       expect(handleChange).toHaveBeenCalledWith('一二三', expect.objectContaining({ trigger: 'input' }));
     });
 
-    it('calls onFocus when input is focused', () => {
+    it('onFocus - input is focused', () => {
       const handleFocus = vi.fn();
       const { container } = render(<Input onFocus={handleFocus} />);
       const inputElement = container.querySelector('input');
@@ -541,7 +541,7 @@ describe('Input', () => {
       expect(handleFocus).toHaveBeenCalledWith(undefined, expect.objectContaining({ e: expect.any(Object) }));
     });
 
-    it('calls onBlur when input loses focus', () => {
+    it('onBlur - input loses focus', () => {
       const handleBlur = vi.fn();
       const { container } = render(<Input onBlur={handleBlur} />);
       const inputElement = container.querySelector('input');
@@ -555,7 +555,7 @@ describe('Input', () => {
       expect(handleBlur).toHaveBeenCalledWith(undefined, expect.objectContaining({ e: expect.any(Object) }));
     });
 
-    it('calls onClear when clear button is clicked', () => {
+    it('onClear - clear button is clicked', () => {
       const handleClear = vi.fn();
       const { container } = render(<Input clearable value="测试值" onClear={handleClear} />);
 

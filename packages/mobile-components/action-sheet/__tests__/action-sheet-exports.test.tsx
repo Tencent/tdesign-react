@@ -7,12 +7,12 @@ import type { ActionSheetProps } from '../index';
 
 describe('ActionSheet', () => {
   describe('instanceFunctions', () => {
-    it('should export ActionSheet as default', () => {
+    it('export ActionSheet as default', () => {
       expect(ActionSheet).toBeDefined();
       expect(typeof ActionSheet).toBe('function');
     });
 
-    it('should export ActionSheetProps type', () => {
+    it('export ActionSheetProps type', () => {
       // TypeScript type check - if this compiles, the type is exported
       const props: ActionSheetProps = {
         visible: true,
@@ -21,14 +21,14 @@ describe('ActionSheet', () => {
       expect(props).toBeDefined();
     });
 
-    it('should export ActionSheet methods', () => {
+    it('export ActionSheet methods', () => {
       expect(ActionSheetMethod.show).toBeDefined();
       expect(ActionSheetMethod.close).toBeDefined();
       expect(typeof ActionSheetMethod.show).toBe('function');
       expect(typeof ActionSheetMethod.close).toBe('function');
     });
 
-    it('should have consistent exports', () => {
+    it('have consistent exports', () => {
       // Ensure the default export is the same as the named export
       expect(ActionSheet).toBeDefined();
     });

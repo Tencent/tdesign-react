@@ -727,7 +727,7 @@ describe('Cascader', () => {
   });
 
   describe('events', () => {
-    it(': onChange', async () => {
+    it('onChange', async () => {
       const onChange = vi.fn();
       const { rerender } = await render(
         <Cascader options={data.areaList} onChange={onChange} visible={true} value="110114" />,
@@ -744,14 +744,14 @@ describe('Cascader', () => {
       expect(onChange).toHaveBeenCalledTimes(2);
     });
 
-    it(': onPick', async () => {
+    it('onPick', async () => {
       const onPick = vi.fn();
       await render(<Cascader options={data.areaList} onPick={onPick} visible={true} value="110000" theme="tab" />);
       fireEvent.click(document.querySelectorAll(`.${prefix}-radio`)[1]);
       expect(onPick).toHaveBeenCalled();
     });
 
-    it(': onClose', async () => {
+    it('onClose', async () => {
       const onClose = vi.fn();
       await render(<Cascader options={data.areaList} onClose={onClose} visible={true} value="110000" theme="tab" />);
       fireEvent.click(document.querySelector(`.${prefix}-icon-close`));
@@ -760,7 +760,7 @@ describe('Cascader', () => {
   });
 
   describe('scenarios', () => {
-    it(': lazy demo unlocks after loading and allows selection', async () => {
+    it('lazy demo unlocks after loading and allows selection', async () => {
       const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => {});
       const { container } = render(<LoadDemo />);
 

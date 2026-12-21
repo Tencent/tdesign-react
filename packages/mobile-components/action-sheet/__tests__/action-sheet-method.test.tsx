@@ -12,12 +12,12 @@ describe('ActionSheetMethod', () => {
 
   describe('instanceFunctions', () => {
     describe('module exports', () => {
-      it('should export show and close functions', () => {
+      it('export show and close functions', () => {
         expect(typeof show).toBe('function');
         expect(typeof close).toBe('function');
       });
 
-      it('should be able to call show function', async () => {
+      it('be able to call show function', async () => {
         await act(async () => {
           expect(() => {
             show({
@@ -27,7 +27,7 @@ describe('ActionSheetMethod', () => {
         });
       });
 
-      it('should be able to call close function', async () => {
+      it('be able to call close function', async () => {
         await act(async () => {
           expect(() => {
             close();
@@ -35,7 +35,7 @@ describe('ActionSheetMethod', () => {
         });
       });
 
-      it('should handle show with empty config', async () => {
+      it('handle show with empty config', async () => {
         await act(async () => {
           expect(() => {
             show({});
@@ -43,7 +43,7 @@ describe('ActionSheetMethod', () => {
         });
       });
 
-      it('should handle show with various config options', async () => {
+      it('handle show with various config options', async () => {
         await act(async () => {
           expect(() => {
             show({
@@ -56,7 +56,7 @@ describe('ActionSheetMethod', () => {
         });
       });
 
-      it('should handle multiple show calls', async () => {
+      it('handle multiple show calls', async () => {
         await act(async () => {
           expect(() => {
             show({ items: ['Item 1'] });
@@ -65,7 +65,7 @@ describe('ActionSheetMethod', () => {
         });
       });
 
-      it('should handle show and close sequence', async () => {
+      it('handle show and close sequence', async () => {
         await act(async () => {
           expect(() => {
             show({ items: ['Item 1'] });

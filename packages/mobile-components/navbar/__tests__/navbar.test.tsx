@@ -75,7 +75,7 @@ describe('Navbar', () => {
       consoleSpy.mockRestore();
     });
 
-    it('children[React.ReactNode]', () => {
+    it('children[ReactNode]', () => {
       const children = '自定义标题';
       const { queryByText } = render(<Navbar>{children}</Navbar>);
       expect(queryByText(children)).toBeInTheDocument();
@@ -97,7 +97,7 @@ describe('Navbar', () => {
   });
 
   describe('events', () => {
-    it(': onLeftClick', () => {
+    it('onLeftClick', () => {
       const handleLeftClick = vi.fn();
       const { container } = render(<Navbar left="返回" onLeftClick={handleLeftClick} />);
       const leftElement = container.querySelector(`${name}__left`);
@@ -105,7 +105,7 @@ describe('Navbar', () => {
       expect(handleLeftClick).toHaveBeenCalledTimes(1);
     });
 
-    it(': onRightClick', () => {
+    it('onRightClick', () => {
       const handleRightClick = vi.fn();
       const { container } = render(<Navbar right="更多" onRightClick={handleRightClick} />);
       const rightElement = container.querySelector(`${name}__right`);

@@ -108,7 +108,7 @@ describe('Upload', () => {
       }
     });
 
-    it('max[number] controls add button visibility', () => {
+    it('max[number] - controls add button visibility', () => {
       const files: UploadFile[] = [
         {
           name: 'test.png',
@@ -121,19 +121,19 @@ describe('Upload', () => {
       expect(addBtn).toBeNull();
     });
 
-    it('max[number] allows add button when under limit', () => {
+    it('max[number] - allows add button when under limit', () => {
       const { container } = render(<Upload max={2} />);
       const addBtn = container.querySelector(`${name}__item--add`);
       expect(addBtn).toBeTruthy();
     });
 
-    it('max[number]=0 always shows add button', () => {
+    it('max[number] - =0 always shows add button', () => {
       const { container } = render(<Upload max={0} />);
       const addBtn = container.querySelector(`${name}__item--add`);
       expect(addBtn).toBeTruthy();
     });
 
-    it('addContent[TNode] as custom trigger content', () => {
+    it('addContent[TNode] - as custom trigger content', () => {
       const onClickUpload = vi.fn();
       const { container } = render(<Upload onClickUpload={onClickUpload} addContent={<span>自定义上传</span>} />);
       const addBtn = container.querySelector(`${name}__item--add`);
@@ -143,12 +143,12 @@ describe('Upload', () => {
       }
     });
 
-    it('addContent[TNode] custom add button', () => {
+    it('addContent[TNode] - custom add button', () => {
       const { container } = render(<Upload addContent={<span>添加文件</span>} />);
       expect(container.querySelector(`${name}__add-icon`)).toBeTruthy();
     });
 
-    it('files[array<T>] display uploaded files', () => {
+    it('files[array<T>] - display uploaded files', () => {
       const files: UploadFile[] = [
         {
           name: 'test1.png',
@@ -166,7 +166,7 @@ describe('Upload', () => {
       expect(items.length).toBeGreaterThanOrEqual(2);
     });
 
-    it('files[array<T>] without url do not render Image but keep delete button', () => {
+    it('files[array<T>] - without url do not render Image but keep delete button', () => {
       const files: UploadFile[] = [{ name: 'no-url.png', status: 'success' } as any];
       const { container } = render(<Upload files={files} />);
       const image = container.querySelector(`${name}__image`);
@@ -175,7 +175,7 @@ describe('Upload', () => {
       expect(delBtn).toBeTruthy();
     });
 
-    it('preview[boolean] controls image preview', () => {
+    it('preview[boolean] - controls image preview', () => {
       const files: UploadFile[] = [
         {
           name: 'test.png',
@@ -191,7 +191,7 @@ describe('Upload', () => {
       }
     });
 
-    it('imageProps[ImageProps] passed to Image component', () => {
+    it('imageProps[ImageProps] - passed to Image component', () => {
       const files: UploadFile[] = [
         {
           name: 'test.png',
@@ -204,13 +204,13 @@ describe('Upload', () => {
       expect(image).toBeTruthy();
     });
 
-    it('addBtn[boolean]=false hides add button', () => {
+    it('addBtn[false] - hides add button', () => {
       const { container } = render(<Upload addBtn={false} />);
       const addBtn = container.querySelector(`${name}__item--add`);
       expect(addBtn).toBeNull();
     });
 
-    it('removeBtn[boolean]=false hides delete button', () => {
+    it('removeBtn[false] - hides delete button', () => {
       const files: UploadFile[] = [
         {
           name: 'test.png',
@@ -223,7 +223,7 @@ describe('Upload', () => {
       expect(delBtn).toBeFalsy();
     });
 
-    it('className[string] and style[React.CSSProperties] passed through', () => {
+    it('className[string] and style[React.CSSProperties] - passed through', () => {
       const { container } = render(<Upload className="custom-class" style={{ color: 'red' }} />);
       const root = container.querySelector(`${name}`) as HTMLElement;
       expect(root).not.toBeNull();
@@ -231,7 +231,7 @@ describe('Upload', () => {
       expect(root.style.color).toBe('red');
     });
 
-    it('addContent[TNode] renders custom content in add button area', () => {
+    it('addContent[TNode] - renders custom content in add button area', () => {
       const { getByText } = render(<Upload addContent={<div>自定义上传区域</div>} />);
       expect(getByText('自定义上传区域')).toBeInTheDocument();
     });
@@ -242,7 +242,7 @@ describe('Upload', () => {
         { name: 'b.png', url: 'https://example.com/b.png', status: 'success' },
       ];
 
-      it('draggable[boolean] adds draggable class and data-drag-key on items', () => {
+      it('draggable[boolean] - adds draggable class and data-drag-key on items', () => {
         const { container } = render(<Upload draggable files={dragFiles} />);
         expect(container.querySelector(`${name}--draggable`)).toBeTruthy();
         const dragItems = container.querySelectorAll('[data-drag-key]');
@@ -258,7 +258,7 @@ describe('Upload', () => {
         expect(container.querySelectorAll('[data-drag-key]').length).toBe(0);
       });
 
-      it('onDrag[function] fires on long press with file and index', () => {
+      it('onDrag[function] - fires on long press with file and index', () => {
         vi.useFakeTimers();
         const onDrag = vi.fn();
         const { container } = render(<Upload draggable files={dragFiles} onDrag={onDrag} />);
@@ -278,7 +278,7 @@ describe('Upload', () => {
         vi.useRealTimers();
       });
 
-      it('onDrag[function] not fired when finger moves beyond threshold before long press', () => {
+      it('onDrag[function] - not fired when finger moves beyond threshold before long press', () => {
         vi.useFakeTimers();
         const onDrag = vi.fn();
         const { container } = render(<Upload draggable files={dragFiles} onDrag={onDrag} />);
@@ -299,7 +299,7 @@ describe('Upload', () => {
         vi.useRealTimers();
       });
 
-      it('onDrag[function] not fired on non-draggable long press', () => {
+      it('onDrag[function] - not fired on non-draggable long press', () => {
         vi.useFakeTimers();
         const onDrag = vi.fn();
         const { container } = render(<Upload files={dragFiles} onDrag={onDrag} />);
@@ -314,7 +314,7 @@ describe('Upload', () => {
         vi.useRealTimers();
       });
 
-      it('onDrop[function] fires with reordered files after drag and release', () => {
+      it('onDrop[function] - fires with reordered files after drag and release', () => {
         vi.useFakeTimers();
         const onDrag = vi.fn();
         const onDrop = vi.fn();
@@ -348,7 +348,7 @@ describe('Upload', () => {
         vi.useRealTimers();
       });
 
-      it('onDrop[function] not fired when released without moving', () => {
+      it('onDrop[function] - not fired when released without moving', () => {
         vi.useFakeTimers();
         const onDrop = vi.fn();
         const { container } = render(<Upload draggable files={dragFiles} onDrop={onDrop} />);
@@ -373,7 +373,7 @@ describe('Upload', () => {
   });
 
   describe('events', () => {
-    it(': onClickUpload', () => {
+    it('onClickUpload', () => {
       const onClickUpload = vi.fn();
       const { container } = render(<Upload onClickUpload={onClickUpload} />);
       const addBtn = container.querySelector(`${name}__item--add`);
@@ -383,7 +383,7 @@ describe('Upload', () => {
       }
     });
 
-    it(': onSelectChange when files selected', async () => {
+    it('onSelectChange - files selected', async () => {
       const onSelectChange = vi.fn();
       const { container } = render(<Upload onSelectChange={onSelectChange} />);
       const input = container.querySelector('input[type="file"]') as HTMLInputElement;
@@ -404,7 +404,7 @@ describe('Upload', () => {
       });
     });
 
-    it(': onSuccess when upload succeeds', async () => {
+    it('onSuccess - upload succeeds', async () => {
       const onSuccess = vi.fn();
       const { container } = render(<Upload onSuccess={onSuccess} autoUpload action="//mock-api" />);
       const input = container.querySelector('input[type="file"]') as HTMLInputElement;
@@ -425,7 +425,7 @@ describe('Upload', () => {
       );
     });
 
-    it(': onValidate when validation fails', async () => {
+    it('onValidate - validation fails', async () => {
       const { validateFile } = await import('@tdesign/common-js/upload/main');
       vi.mocked(validateFile).mockResolvedValueOnce({
         files: [],
@@ -450,7 +450,7 @@ describe('Upload', () => {
       });
     });
 
-    it(': allowUploadDuplicateFile=true does not trigger same-name validate', async () => {
+    it('allowUploadDuplicateFile=true does not trigger same-name validate', async () => {
       const onValidate = vi.fn();
       const { container } = render(<Upload onValidate={onValidate} allowUploadDuplicateFile action="//mock-api" />);
       const input = container.querySelector('input[type="file"]') as HTMLInputElement;
@@ -469,7 +469,7 @@ describe('Upload', () => {
       });
     });
 
-    it(': autoUpload=false does not call onSuccess', async () => {
+    it('onSuccess - autoUpload=false does not call', async () => {
       const onSelectChange = vi.fn();
       const onChange = vi.fn();
       const onSuccess = vi.fn();
@@ -492,7 +492,7 @@ describe('Upload', () => {
       });
     });
 
-    it(': onPreview when image clicked', () => {
+    it('onPreview - image clicked', () => {
       const onPreview = vi.fn();
       const files: UploadFile[] = [
         {
@@ -516,7 +516,7 @@ describe('Upload', () => {
       }
     });
 
-    it(': onRemove when delete button clicked', () => {
+    it('onRemove - delete button clicked', () => {
       const onRemove = vi.fn();
       const files: UploadFile[] = [
         {
@@ -540,7 +540,7 @@ describe('Upload', () => {
       }
     });
 
-    it(': onChange when files change', async () => {
+    it('onChange - files change', async () => {
       const onChange = vi.fn();
       const { container } = render(<Upload onChange={onChange} autoUpload action="//mock-api" />);
       const input = container.querySelector('input[type="file"]') as HTMLInputElement;
@@ -564,7 +564,7 @@ describe('Upload', () => {
 
   describe('scenarios', () => {
     describe('status rendering', () => {
-      it(': progress status shows loading and percent', () => {
+      it('progress status shows loading and percent', () => {
         const files: UploadFile[] = [
           {
             name: 'test.png',
@@ -579,7 +579,7 @@ describe('Upload', () => {
         expect(getByText('50%')).toBeInTheDocument();
       });
 
-      it(': progress status without percent shows uploading text', () => {
+      it('progress status without percent shows uploading text', () => {
         const files: UploadFile[] = [
           {
             name: 'no-percent.png',
@@ -592,7 +592,7 @@ describe('Upload', () => {
         expect(container.querySelector(`${name}__progress-text`)).toBeTruthy();
       });
 
-      it(': fail status shows error icon', () => {
+      it('fail status shows error icon', () => {
         const files: UploadFile[] = [
           {
             name: 'test.png',
@@ -606,7 +606,7 @@ describe('Upload', () => {
         expect(container.querySelector(`${name}__progress-text`)).toBeTruthy();
       });
 
-      it(': success status shows no progress mask', () => {
+      it('success status shows no progress mask', () => {
         const files: UploadFile[] = [
           {
             name: 'test.png',
@@ -620,7 +620,7 @@ describe('Upload', () => {
       });
     });
 
-    it(': input click triggered by add button', () => {
+    it('input click triggered by add button', () => {
       const { container } = render(<Upload />);
       const input = container.querySelector('input[type="file"]') as HTMLInputElement;
       const addBtn = container.querySelector(`${name}__item--add`);
@@ -633,7 +633,7 @@ describe('Upload', () => {
       }
     });
 
-    it(': ImageViewer opens and closes', async () => {
+    it('ImageViewer opens and closes', async () => {
       const files: UploadFile[] = [
         {
           name: 'test.png',
@@ -654,7 +654,7 @@ describe('Upload', () => {
     });
 
     describe('theme: list', () => {
-      it(': renders list layout', () => {
+      it('renders list layout', () => {
         const files: UploadFile[] = [
           {
             name: 'doc.pdf',
@@ -668,7 +668,7 @@ describe('Upload', () => {
         expect(container.querySelector(`${name}__list-item`)).toBeTruthy();
       });
 
-      it(': list item shows file name', () => {
+      it('list item shows file name', () => {
         const files: UploadFile[] = [
           {
             name: 'report.docx',
@@ -681,7 +681,7 @@ describe('Upload', () => {
         expect(nameEl?.textContent).toBe('report.docx');
       });
 
-      it(': list item shows progress status', () => {
+      it('list item shows progress status', () => {
         const files: UploadFile[] = [
           {
             name: 'uploading.pdf',
@@ -694,7 +694,7 @@ describe('Upload', () => {
         expect(container.querySelector(`${name}__list-item--progress`)).toBeTruthy();
       });
 
-      it(': list item shows fail status', () => {
+      it('list item shows fail status', () => {
         const files: UploadFile[] = [
           {
             name: 'failed.pdf',
@@ -706,7 +706,7 @@ describe('Upload', () => {
         expect(container.querySelector(`${name}__list-item--fail`)).toBeTruthy();
       });
 
-      it(': list item delete button triggers onRemove', () => {
+      it('list item delete button triggers onRemove', () => {
         const onRemove = vi.fn();
         const files: UploadFile[] = [
           {
@@ -723,7 +723,7 @@ describe('Upload', () => {
         }
       });
 
-      it(': list trigger button is hidden when max reached', () => {
+      it('list trigger button is hidden when max reached', () => {
         const files: UploadFile[] = [
           {
             name: 'doc.pdf',
@@ -736,13 +736,13 @@ describe('Upload', () => {
         expect(trigger).toBeNull();
       });
 
-      it(': list shows trigger button when addBtn=true and under max', () => {
+      it('list shows trigger button when addBtn=true and under max', () => {
         const { container } = render(<Upload theme="list" />);
         const trigger = container.querySelector(`${name}__list-trigger`);
         expect(trigger).toBeTruthy();
       });
 
-      it(': list onPreview triggered on item click', () => {
+      it('list onPreview triggered on item click', () => {
         const onPreview = vi.fn();
         const files: UploadFile[] = [
           {
@@ -759,7 +759,7 @@ describe('Upload', () => {
         }
       });
 
-      it(': list removeBtn=false hides delete icon', () => {
+      it('list removeBtn=false hides delete icon', () => {
         const files: UploadFile[] = [
           {
             name: 'doc.pdf',
@@ -772,7 +772,7 @@ describe('Upload', () => {
         expect(deleteBtn).toBeFalsy();
       });
 
-      it(': list item with image file and url shows thumbnail', () => {
+      it('list item with image file and url shows thumbnail', () => {
         const files: UploadFile[] = [
           {
             name: 'photo.png',
@@ -785,7 +785,7 @@ describe('Upload', () => {
         expect(thumbnail).toBeTruthy();
       });
 
-      it(': list item with non-image file shows file type icon', () => {
+      it('list item with non-image file shows file type icon', () => {
         const files: UploadFile[] = [
           {
             name: 'data.xlsx',
@@ -798,7 +798,7 @@ describe('Upload', () => {
         expect(icon).toBeTruthy();
       });
 
-      it(': list item progress without percent shows uploadingText only', () => {
+      it('list item progress without percent shows uploadingText only', () => {
         const files: UploadFile[] = [
           {
             name: 'uploading.pdf',
@@ -810,7 +810,7 @@ describe('Upload', () => {
         expect(container.querySelector(`${name}__list-item--progress`)).toBeTruthy();
       });
 
-      it(': list item fail shows error text', () => {
+      it('list item fail shows error text', () => {
         const files: UploadFile[] = [
           {
             name: 'bad.pdf',
@@ -823,7 +823,7 @@ describe('Upload', () => {
         expect(container.querySelector(`${name}__list-item--fail`)).toBeTruthy();
       });
 
-      it(': list item with size shows file size', () => {
+      it('list item with size shows file size', () => {
         const files: UploadFile[] = [
           {
             name: 'doc.pdf',
@@ -838,7 +838,7 @@ describe('Upload', () => {
     });
 
     describe('grid: non-image file rendering', () => {
-      it(': renders file type icon for non-image file without url', () => {
+      it('renders file type icon for non-image file without url', () => {
         const files: UploadFile[] = [
           {
             name: 'report.pdf',
@@ -853,7 +853,7 @@ describe('Upload', () => {
         expect(fileIcon).toBeTruthy();
       });
 
-      it(': does not render file content for non-image file in progress status', () => {
+      it('does not render file content for non-image file in progress status', () => {
         const files: UploadFile[] = [
           {
             name: 'report.pdf',
@@ -867,7 +867,7 @@ describe('Upload', () => {
         expect(fileContent).toBeFalsy();
       });
 
-      it(': does not render file content for non-image file in fail status', () => {
+      it('does not render file content for non-image file in fail status', () => {
         const files: UploadFile[] = [
           {
             name: 'report.pdf',
@@ -880,7 +880,7 @@ describe('Upload', () => {
         expect(fileContent).toBeFalsy();
       });
 
-      it(': renders file-name for non-image file', () => {
+      it('renders file-name for non-image file', () => {
         const files: UploadFile[] = [
           {
             name: 'my-doc.docx',
@@ -893,7 +893,7 @@ describe('Upload', () => {
         expect(fileName?.textContent).toBe('my-doc.docx');
       });
 
-      it(': file item has file class for non-image without url', () => {
+      it('file item has file class for non-image without url', () => {
         const files: UploadFile[] = [
           {
             name: 'archive.zip',
@@ -906,7 +906,7 @@ describe('Upload', () => {
         expect(fileItem).toBeTruthy();
       });
 
-      it(': onPreview for non-image file does not open ImageViewer', () => {
+      it('onPreview for non-image file does not open ImageViewer', () => {
         const onPreview = vi.fn();
         const files: UploadFile[] = [
           {
@@ -925,7 +925,7 @@ describe('Upload', () => {
         }
       });
 
-      it(': file removeBtn per-file override', () => {
+      it('file removeBtn per-file override', () => {
         const files: UploadFile[] = [
           {
             name: 'a.pdf',

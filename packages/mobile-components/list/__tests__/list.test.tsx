@@ -24,49 +24,49 @@ describe('List', () => {
       expect(container.firstChild).toHaveAttribute('style', expect.stringContaining('background-color: red'));
     });
 
-    it('children[React.ReactNode]', () => {
+    it('children[ReactNode]', () => {
       const { container } = render(<List>{listText}</List>);
       expect(container.innerHTML).toContain(listText);
     });
 
-    it('header[TNode] as string', () => {
+    it('header[TNode] - as string', () => {
       const { container } = render(<List header={headerText} />);
       expect(container.innerHTML).toContain(headerText);
     });
 
-    it('header[TNode] as ReactNode', () => {
+    it('header[TNode] - as ReactNode', () => {
       const { container } = render(<List header={<div className="custom-header">{headerText}</div>} />);
       expect(container.querySelector('.custom-header')).toHaveTextContent(headerText);
     });
 
-    it('footer[TNode] as string', () => {
+    it('footer[TNode] - as string', () => {
       const { container } = render(<List footer={footerText} />);
       expect(container.innerHTML).toContain(footerText);
     });
 
-    it('footer[TNode] as ReactNode', () => {
+    it('footer[TNode] - as ReactNode', () => {
       const { container } = render(<List footer={<div className="custom-footer">{footerText}</div>} />);
       expect(container.querySelector('.custom-footer')).toHaveTextContent(footerText);
     });
 
-    it('asyncLoading[TNode]="loading" renders TLoading with indicator and "加载中" text', () => {
+    it('asyncLoading[TNode] - ="loading" renders TLoading with indicator and "加载中" text', () => {
       const { container } = render(<List asyncLoading="loading" />);
       expect(container.querySelector('.t-loading')).toBeInTheDocument();
       expect(container.querySelector('.t-loading__text')).toHaveTextContent('加载中');
     });
 
-    it('asyncLoading[TNode]="load-more" renders TLoading with "加载更多" text and no indicator', () => {
+    it('asyncLoading[TNode] - ="load-more" renders TLoading with "加载更多" text and no indicator', () => {
       const { container } = render(<List asyncLoading="load-more" />);
       expect(container.querySelector('.t-loading')).toBeInTheDocument();
       expect(container.querySelector('.t-loading__text')).toHaveTextContent('加载更多');
     });
 
-    it('asyncLoading[TNode] invalid string does not render TLoading', () => {
+    it('asyncLoading[TNode] - invalid string does not render TLoading', () => {
       const { container } = render(<List asyncLoading={'invalid' as any} />);
       expect(container.querySelector('.t-loading')).not.toBeInTheDocument();
     });
 
-    it('asyncLoading[TNode] non-string value does not render TLoading', () => {
+    it('asyncLoading[TNode] - non-string value does not render TLoading', () => {
       const { container } = render(<List asyncLoading={false as any} />);
       expect(container.querySelector('.t-loading')).not.toBeInTheDocument();
     });
@@ -76,7 +76,7 @@ describe('List', () => {
       expect(container.querySelector(`${name}__loading--wrapper`)).toBeInTheDocument();
     });
 
-    it('header[TNode] and children[React.ReactNode] and footer[TNode] - render header / children / footer together', () => {
+    it('header[TNode] and children[ReactNode] and footer[TNode] - render header / children / footer together', () => {
       const { container } = render(
         <List header={headerText} footer={footerText}>
           <div className="list-item">{listText}</div>
@@ -88,7 +88,7 @@ describe('List', () => {
       expect(container.innerHTML).toContain(footerText);
     });
 
-    it('header[TNode] and children[React.ReactNode] and footer[TNode] and asyncLoading[TNode] - render with header / children / footer and asyncLoading together', () => {
+    it('header[TNode] and children[ReactNode] and footer[TNode] and asyncLoading[TNode] - render with header / children / footer and asyncLoading together', () => {
       const { container } = render(
         <List header={headerText} footer={footerText} asyncLoading="load-more">
           <div className="list-item">{listText}</div>
@@ -103,7 +103,7 @@ describe('List', () => {
   });
 
   describe('events', () => {
-    it(': onLoadMore triggered when asyncLoading is "load-more"', () => {
+    it('onLoadMore - triggered when asyncLoading is "load-more"', () => {
       const handleLoadMore = vi.fn();
       const { container } = render(<List asyncLoading="load-more" onLoadMore={handleLoadMore} />);
       const loadingWrapper = container.querySelector(`${name}__loading--wrapper`);
@@ -111,7 +111,7 @@ describe('List', () => {
       expect(handleLoadMore).toHaveBeenCalledTimes(1);
     });
 
-    it(': onLoadMore not triggered when asyncLoading is "loading"', () => {
+    it('onLoadMore - not triggered when asyncLoading is "loading"', () => {
       const handleLoadMore = vi.fn();
       const { container } = render(<List asyncLoading="loading" onLoadMore={handleLoadMore} />);
       const loadingWrapper = container.querySelector(`${name}__loading--wrapper`);
@@ -119,7 +119,7 @@ describe('List', () => {
       expect(handleLoadMore).not.toHaveBeenCalled();
     });
 
-    it(': onLoadMore not triggered when asyncLoading is empty', () => {
+    it('onLoadMore - not triggered when asyncLoading is empty', () => {
       const handleLoadMore = vi.fn();
       const { container } = render(<List onLoadMore={handleLoadMore} />);
       const loadingWrapper = container.querySelector(`${name}__loading--wrapper`);
@@ -127,13 +127,13 @@ describe('List', () => {
       expect(handleLoadMore).not.toHaveBeenCalled();
     });
 
-    it(': onLoadMore not provided does not throw when clicking', () => {
+    it('onLoadMore - not provided does not throw when clicking', () => {
       const { container } = render(<List asyncLoading="load-more" />);
       const loadingWrapper = container.querySelector(`${name}__loading--wrapper`);
       expect(() => fireEvent.click(loadingWrapper)).not.toThrow();
     });
 
-    it(': onScroll receives bottomDistance and scrollTop', () => {
+    it('onScroll - receives bottomDistance and scrollTop', () => {
       const handleScroll = vi.fn();
       render(<List onScroll={handleScroll} />);
 
@@ -153,7 +153,7 @@ describe('List', () => {
       expect(handleScroll).toHaveBeenCalledWith(200, 100);
     });
 
-    it(': scroll without onScroll prop should not throw', () => {
+    it('onScroll - without onScroll prop should not throw', () => {
       expect(() => {
         render(<List />);
         const scrollEvent = new Event('scroll', { bubbles: true });
@@ -165,7 +165,7 @@ describe('List', () => {
       }).not.toThrow();
     });
 
-    it(': addEventListener called on mount and removeEventListener called on unmount', () => {
+    it('addEventListener called on mount and removeEventListener called on unmount', () => {
       const addEventListenerSpy = vi.spyOn(window, 'addEventListener');
       const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
 
@@ -179,7 +179,7 @@ describe('List', () => {
       removeEventListenerSpy.mockRestore();
     });
 
-    it(': should not bind scroll listener when getScrollParent returns null', async () => {
+    it('onScroll - not bind scroll listener when getScrollParent returns null', async () => {
       vi.resetModules();
       vi.doMock('../../_util/getScrollParent', () => ({
         __esModule: true,
@@ -197,7 +197,7 @@ describe('List', () => {
       vi.resetModules();
     });
 
-    it(': should early return in useEffect when wrapperRef.current is null', async () => {
+    it('onScroll - early return when wrapperRef.current is null', async () => {
       vi.resetModules();
       const getScrollParentMock = vi.fn().mockReturnValue(window);
       vi.doMock('../../_util/getScrollParent', () => ({

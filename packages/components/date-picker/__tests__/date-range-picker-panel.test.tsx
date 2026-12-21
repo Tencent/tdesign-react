@@ -51,7 +51,7 @@ describe('DateRangePickerPanel', () => {
       expect(activeTexts(container3)).toEqual(expect.arrayContaining(['17', '21']));
     });
 
-    it('disableDate[DisableDate] props', async () => {
+    it('disableDate[DisableDate]', async () => {
       const { container: container1 } = render(
         <DateRangePickerPanel
           disableDate={[dayjs().subtract(1, 'day').format(), dayjs().subtract(2, 'day').format()]}
@@ -83,24 +83,24 @@ describe('DateRangePickerPanel', () => {
       expect(container3.querySelector('.t-date-picker__cell--disabled').firstChild).toHaveTextContent('28');
     });
 
-    it('enableTimePicker[boolean] props', async () => {
+    it('enableTimePicker[boolean]', async () => {
       const { container } = render(<DateRangePickerPanel enableTimePicker />);
       expect(container.querySelector('.t-time-picker__panel')).toBeInTheDocument();
     });
 
-    it('firstDayOfWeek[number] props', async () => {
+    it('firstDayOfWeek[number]', async () => {
       const { container } = render(<DateRangePickerPanel firstDayOfWeek={2} />);
       expect(container.querySelector('.t-date-picker__table table thead tr').firstChild).toHaveTextContent('二');
     });
 
-    it('format[string] props', async () => {
+    it('format[string]', async () => {
       const { container } = render(
         <DateRangePickerPanel defaultValue={['09/02/2023', '09/02/2023']} format="MM/DD/YYYY" />,
       );
       expect(container.querySelector('.t-date-picker__cell--active').firstChild).toHaveTextContent('2');
     });
 
-    it('mode[year/quarter/month/week/date] props', async () => {
+    it('mode[year/quarter/month/week/date]', async () => {
       const { container: container1 } = render(
         <DateRangePickerPanel mode="date" defaultValue={['2023-09-03', '2023-09-03']} />,
       );
@@ -126,7 +126,7 @@ describe('DateRangePickerPanel', () => {
       expect(container5.querySelector('.t-date-picker__cell--active')).toHaveTextContent('二季度');
     });
 
-    it('presets[TNode/PresetRange] and presetsPlacement[left/top/right/bottom] render the footer', async () => {
+    it('presets[TNode/PresetRange] and presetsPlacement[left/top/right/bottom] - render the footer', async () => {
       const presetRange: [Date, Date] = [new Date(2023, 8, 1), new Date(2023, 8, 7)];
       const { container, rerender } = render(
         <DateRangePickerPanel presets={{ 今天: presetRange }} presetsPlacement="left" />,

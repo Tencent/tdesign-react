@@ -75,7 +75,7 @@ describe('Button', () => {
       expect(buttonDom).toHaveAttribute('role', 'button');
       expect(buttonDom).not.toHaveAttribute('type');
     });
-    it('tag[a] disabled', () => {
+    it('tag[a] - disabled', () => {
       const { container } = render(<Button content={buttonText} tag="a" disabled />);
       const buttonDom = container.firstElementChild;
 
@@ -131,19 +131,19 @@ describe('Button', () => {
   });
 
   describe('events', () => {
-    it(': onClick', () => {
+    it('onClick', () => {
       const handleClick = vi.fn();
       const { container } = render(<Button onClick={handleClick} />);
       fireEvent.click(container.firstChild);
       expect(handleClick).toHaveBeenCalled();
     });
-    it(': onClick disabled', () => {
+    it('onClick - disabled', () => {
       const handleClick = vi.fn();
       const { container } = render(<Button disabled onClick={handleClick} />);
       fireEvent.click(container.firstChild);
       expect(handleClick).not.toHaveBeenCalled();
     });
-    it(': onClick loading', () => {
+    it('onClick - loading', () => {
       const handleClick = vi.fn();
       const { container } = render(<Button loading onClick={handleClick} />);
       fireEvent.click(container.firstChild);

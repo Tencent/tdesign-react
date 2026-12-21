@@ -199,162 +199,160 @@ describe('Search', () => {
   });
 
   describe('events', () => {
-    describe('event', () => {
-      it(': onActionClick', () => {
-        const handleActionClick = vi.fn();
-        render(<Search action="搜索" value="test" onActionClick={handleActionClick} />);
-        fireEvent.click(screen.getByText('搜索'));
-        expect(handleActionClick).toHaveBeenCalledTimes(1);
-        expect(handleActionClick).toHaveBeenCalledWith({
-          e: expect.anything(),
-        });
+    it('onActionClick', () => {
+      const handleActionClick = vi.fn();
+      render(<Search action="搜索" value="test" onActionClick={handleActionClick} />);
+      fireEvent.click(screen.getByText('搜索'));
+      expect(handleActionClick).toHaveBeenCalledTimes(1);
+      expect(handleActionClick).toHaveBeenCalledWith({
+        e: expect.anything(),
       });
+    });
 
-      it(': onBlur', () => {
-        const handleBlur = vi.fn();
-        render(<Search value="abc" onBlur={handleBlur} />);
-        const search = getSearch();
-        fireEvent.focus(search);
-        fireEvent.blur(search);
-        expect(handleBlur).toHaveBeenCalledTimes(1);
-        expect(handleBlur).toHaveBeenCalledWith({
-          value: 'abc',
-          e: expect.anything(),
-        });
+    it('onBlur', () => {
+      const handleBlur = vi.fn();
+      render(<Search value="abc" onBlur={handleBlur} />);
+      const search = getSearch();
+      fireEvent.focus(search);
+      fireEvent.blur(search);
+      expect(handleBlur).toHaveBeenCalledTimes(1);
+      expect(handleBlur).toHaveBeenCalledWith({
+        value: 'abc',
+        e: expect.anything(),
       });
+    });
 
-      it(': onClear', () => {
-        const handleClear = vi.fn();
-        const handleChange = vi.fn();
-        const { container } = render(<Search clearable value="test" onClear={handleClear} onChange={handleChange} />);
-        fireEvent.click(container.querySelector(`${name}__clear`) as HTMLElement);
-        expect(handleClear).toHaveBeenCalledTimes(1);
-        expect(handleClear).toHaveBeenCalledWith({ e: expect.anything() });
-        // clear 也应触发 onChange，且 trigger 为 'clear'
-        expect(handleChange).toHaveBeenCalledWith('', expect.objectContaining({ trigger: 'clear' }));
+    it('onClear', () => {
+      const handleClear = vi.fn();
+      const handleChange = vi.fn();
+      const { container } = render(<Search clearable value="test" onClear={handleClear} onChange={handleChange} />);
+      fireEvent.click(container.querySelector(`${name}__clear`) as HTMLElement);
+      expect(handleClear).toHaveBeenCalledTimes(1);
+      expect(handleClear).toHaveBeenCalledWith({ e: expect.anything() });
+      // clear 也应触发 onChange，且 trigger 为 'clear'
+      expect(handleChange).toHaveBeenCalledWith('', expect.objectContaining({ trigger: 'clear' }));
+    });
+
+    it('onFocus', () => {
+      const handleFocus = vi.fn();
+      render(<Search value="hi" onFocus={handleFocus} />);
+      fireEvent.focus(getSearch());
+      expect(handleFocus).toHaveBeenCalledTimes(1);
+      expect(handleFocus).toHaveBeenCalledWith({
+        value: 'hi',
+        e: expect.anything(),
       });
+    });
 
-      it(': onFocus', () => {
-        const handleFocus = vi.fn();
-        render(<Search value="hi" onFocus={handleFocus} />);
-        fireEvent.focus(getSearch());
-        expect(handleFocus).toHaveBeenCalledTimes(1);
-        expect(handleFocus).toHaveBeenCalledWith({
-          value: 'hi',
-          e: expect.anything(),
-        });
+    it('onChange', () => {
+      const handleChange = vi.fn();
+      render(<Search value="10" onChange={handleChange} />);
+      const search = getSearch();
+      fireEvent.input(search, { target: { value: '20' } });
+      expect(handleChange).toHaveBeenCalledTimes(1);
+      expect(handleChange).toHaveBeenCalledWith('20', expect.objectContaining({ trigger: 'input-change' }));
+    });
+
+    it('onChange - 在合成输入(compositionEnd)结束后触发', () => {
+      const handleChange = vi.fn();
+      render(<Search onChange={handleChange} />);
+      const search = getSearch();
+      fireEvent.compositionStart(search, { target: { value: '' } });
+      // 合成输入结束后应触发 onChange
+      fireEvent.compositionEnd(search, { target: { value: '你好' } });
+      expect(handleChange).toHaveBeenCalledTimes(1);
+      expect(handleChange).toHaveBeenCalledWith('你好', expect.objectContaining({ trigger: 'input-change' }));
+    });
+
+    it('onChange - 中文合成输入过程中(insertCompositionText)不应触发', () => {
+      const handleChange = vi.fn();
+      const { container } = render(<Search resultList={['a', 'b']} onChange={handleChange} />);
+      const search = getSearch();
+
+      fireEvent.compositionStart(search, { target: { value: '' } });
+      // 构造一个 inputType=insertCompositionText 的 InputEvent，模拟中文输入过程
+      const inputEvent = createEvent.input(search, {
+        inputType: 'insertCompositionText',
+        target: { value: '中' },
       });
+      fireEvent(search, inputEvent);
 
-      it(': onChange', () => {
-        const handleChange = vi.fn();
-        render(<Search value="10" onChange={handleChange} />);
-        const search = getSearch();
-        fireEvent.input(search, { target: { value: '20' } });
-        expect(handleChange).toHaveBeenCalledTimes(1);
-        expect(handleChange).toHaveBeenCalledWith('20', expect.objectContaining({ trigger: 'input-change' }));
+      // 中文合成过程中不应该触发 onChange
+      expect(handleChange).not.toHaveBeenCalled();
+      // 但 resultList 仍应展示
+      expect(container.querySelector(`${name}__result-list`)).toBeTruthy();
+      // 输入框在合成态下应显示正在输入的内容
+      expect(search).toHaveValue('中');
+
+      fireEvent.compositionEnd(search, { target: { value: '中' } });
+      expect(handleChange).toHaveBeenCalledWith('中', expect.objectContaining({ trigger: 'input-change' }));
+    });
+
+    it('onChange - 普通 input 事件(非合成态)正常触发', () => {
+      const handleChange = vi.fn();
+      render(<Search onChange={handleChange} />);
+      const search = getSearch();
+      // 默认 inputType 为空字符串，不属于 insertCompositionText
+      const inputEvent = createEvent.input(search, {
+        inputType: 'insertText',
       });
-
-      it(': onChange 在合成输入(compositionEnd)结束后触发', () => {
-        const handleChange = vi.fn();
-        render(<Search onChange={handleChange} />);
-        const search = getSearch();
-        fireEvent.compositionStart(search, { target: { value: '' } });
-        // 合成输入结束后应触发 onChange
-        fireEvent.compositionEnd(search, { target: { value: '你好' } });
-        expect(handleChange).toHaveBeenCalledTimes(1);
-        expect(handleChange).toHaveBeenCalledWith('你好', expect.objectContaining({ trigger: 'input-change' }));
+      Object.defineProperty(search, 'value', {
+        writable: true,
+        value: 'hello',
       });
+      fireEvent(search, inputEvent);
+      expect(handleChange).toHaveBeenCalledTimes(1);
+      expect(handleChange).toHaveBeenCalledWith('hello', expect.objectContaining({ trigger: 'input-change' }));
+    });
 
-      it(': 中文合成输入过程中(insertCompositionText)不应触发 onChange', () => {
-        const handleChange = vi.fn();
-        const { container } = render(<Search resultList={['a', 'b']} onChange={handleChange} />);
-        const search = getSearch();
+    it('onSubmit - 仅在按下 Enter 键时触发', () => {
+      const handleSubmit = vi.fn();
+      render(<Search onSubmit={handleSubmit} />);
+      const input = getSearch();
+      const testValue = '提交内容';
+      fireEvent.input(input, { target: { value: testValue } });
 
-        fireEvent.compositionStart(search, { target: { value: '' } });
-        // 构造一个 inputType=insertCompositionText 的 InputEvent，模拟中文输入过程
-        const inputEvent = createEvent.input(search, {
-          inputType: 'insertCompositionText',
-          target: { value: '中' },
-        });
-        fireEvent(search, inputEvent);
+      // 非 Enter 键不会触发 submit
+      fireEvent.keyDown(input, { key: 'a', code: 'KeyA' });
+      expect(handleSubmit).not.toHaveBeenCalled();
 
-        // 中文合成过程中不应该触发 onChange
-        expect(handleChange).not.toHaveBeenCalled();
-        // 但 resultList 仍应展示
-        expect(container.querySelector(`${name}__result-list`)).toBeTruthy();
-        // 输入框在合成态下应显示正在输入的内容
-        expect(search).toHaveValue('中');
-
-        fireEvent.compositionEnd(search, { target: { value: '中' } });
-        expect(handleChange).toHaveBeenCalledWith('中', expect.objectContaining({ trigger: 'input-change' }));
+      // Enter 键触发 submit
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+      expect(handleSubmit).toHaveBeenCalledTimes(1);
+      expect(handleSubmit).toHaveBeenCalledWith({
+        value: testValue,
+        e: expect.anything(),
       });
+    });
 
-      it(': 普通 input 事件(非合成态)正常触发 onChange', () => {
-        const handleChange = vi.fn();
-        render(<Search onChange={handleChange} />);
-        const search = getSearch();
-        // 默认 inputType 为空字符串，不属于 insertCompositionText
-        const inputEvent = createEvent.input(search, {
-          inputType: 'insertText',
-        });
-        Object.defineProperty(search, 'value', {
-          writable: true,
-          value: 'hello',
-        });
-        fireEvent(search, inputEvent);
-        expect(handleChange).toHaveBeenCalledTimes(1);
-        expect(handleChange).toHaveBeenCalledWith('hello', expect.objectContaining({ trigger: 'input-change' }));
-      });
+    it('onChange - resultList 选择联想词后触发', () => {
+      const handleChange = vi.fn();
+      const { container } = render(<Search resultList={['apple', 'banana']} value="ap" onChange={handleChange} />);
+      // 触发 input 让联想词列表展示
+      fireEvent.input(getSearch(), { target: { value: 'ap' } });
+      const items = container.querySelectorAll(`${name}__result-item`);
+      expect(items.length).toBe(2);
+      // 点击第一个联想词
+      fireEvent.click(items[0]);
+      expect(handleChange).toHaveBeenCalledWith('apple', expect.objectContaining({ trigger: 'option-click' }));
+      // 选择后联想词列表应隐藏
+      expect(container.querySelector(`${name}__result-list`)).toBeFalsy();
+    });
 
-      it(': onSubmit 仅在按下 Enter 键时触发', () => {
-        const handleSubmit = vi.fn();
-        render(<Search onSubmit={handleSubmit} />);
-        const input = getSearch();
-        const testValue = '提交内容';
-        fireEvent.input(input, { target: { value: testValue } });
+    it('onChange - defaultValue 非受控模式下输入触发', () => {
+      const handleChange = vi.fn();
+      render(<Search defaultValue="abc" onChange={handleChange} />);
+      const search = getSearch();
+      fireEvent.input(search, { target: { value: 'abcd' } });
+      expect(handleChange).toHaveBeenCalledWith('abcd', expect.objectContaining({ trigger: 'input-change' }));
+      expect(search).toHaveValue('abcd');
+    });
 
-        // 非 Enter 键不会触发 submit
-        fireEvent.keyDown(input, { key: 'a', code: 'KeyA' });
-        expect(handleSubmit).not.toHaveBeenCalled();
-
-        // Enter 键触发 submit
-        fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
-        expect(handleSubmit).toHaveBeenCalledTimes(1);
-        expect(handleSubmit).toHaveBeenCalledWith({
-          value: testValue,
-          e: expect.anything(),
-        });
-      });
-
-      it(': resultList 选择联想词后触发 onChange', () => {
-        const handleChange = vi.fn();
-        const { container } = render(<Search resultList={['apple', 'banana']} value="ap" onChange={handleChange} />);
-        // 触发 input 让联想词列表展示
-        fireEvent.input(getSearch(), { target: { value: 'ap' } });
-        const items = container.querySelectorAll(`${name}__result-item`);
-        expect(items.length).toBe(2);
-        // 点击第一个联想词
-        fireEvent.click(items[0]);
-        expect(handleChange).toHaveBeenCalledWith('apple', expect.objectContaining({ trigger: 'option-click' }));
-        // 选择后联想词列表应隐藏
-        expect(container.querySelector(`${name}__result-list`)).toBeFalsy();
-      });
-
-      it(': defaultValue 非受控模式下输入触发 onChange', () => {
-        const handleChange = vi.fn();
-        render(<Search defaultValue="abc" onChange={handleChange} />);
-        const search = getSearch();
-        fireEvent.input(search, { target: { value: 'abcd' } });
-        expect(handleChange).toHaveBeenCalledWith('abcd', expect.objectContaining({ trigger: 'input-change' }));
-        expect(search).toHaveValue('abcd');
-      });
-
-      it(': clear 后输入框重新聚焦', () => {
-        const { container } = render(<Search clearable value="test" />);
-        fireEvent.click(container.querySelector(`${name}__clear`) as HTMLElement);
-        // 清空后 focusState 被设置为 true，input-box 应有 is-focused 样式
-        expect(container.querySelector(`.${prefix}-is-focused`)).toBeTruthy();
-      });
+    it('onClear - 后输入框重新聚焦', () => {
+      const { container } = render(<Search clearable value="test" />);
+      fireEvent.click(container.querySelector(`${name}__clear`) as HTMLElement);
+      // 清空后 focusState 被设置为 true，input-box 应有 is-focused 样式
+      expect(container.querySelector(`.${prefix}-is-focused`)).toBeTruthy();
     });
   });
 });

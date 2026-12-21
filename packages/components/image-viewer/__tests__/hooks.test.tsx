@@ -166,7 +166,7 @@ describe('ImageViewer hooks', () => {
 
     // ─── useImageScale ───────────────────────────────────────────────────────
     describe('useImageScale', () => {
-      it('options[undefined]', () => {
+      it('options undefined uses default scale settings', () => {
         const { result } = renderHook(() => useImageScale());
         expect(result.current.max).toBe(DEFAULT_IMAGE_SCALE.max);
         expect(result.current.min).toBe(DEFAULT_IMAGE_SCALE.min);
@@ -197,7 +197,7 @@ describe('ImageViewer hooks', () => {
         expect(result.current.defaultScale).toBe(2);
       });
 
-      it('defaultScale[undefined]', () => {
+      it('defaultScale undefined uses default value', () => {
         const { result } = renderHook(() => useImageScale({ max: 3, min: 0.5, step: 0.1 }));
         expect(result.current.defaultScale).toBe(DEFAULT_IMAGE_SCALE.defaultScale);
       });
@@ -517,7 +517,7 @@ describe('ImageViewer hooks', () => {
         expect(result.current.scale).toBeCloseTo(0.4);
       });
 
-      it('visible[false]', () => {
+      it('visible false ignores wheel events', () => {
         const { result } = renderHook(() => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 1 }, false));
 
         const wheelEvent = new WheelEvent('wheel', {
@@ -532,7 +532,7 @@ describe('ImageViewer hooks', () => {
         expect(result.current.scale).toBe(1);
       });
 
-      it('visible[boolean]', () => {
+      it('visible boolean controls wheel handling', () => {
         const onWheel = vi.fn();
         const { rerender } = renderHook(
           ({ visible }) => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 1 }, visible, onWheel),
@@ -745,7 +745,7 @@ describe('ImageViewer hooks', () => {
 
     // ─── useViewerScale ───────────────────────────────────────────────────────
     describe('useViewerScale', () => {
-      it('options[undefined]', () => {
+      it('options undefined uses default viewer settings', () => {
         const { result } = renderHook(() => useViewerScale(undefined));
         expect(result.current).toEqual({ minWidth: 1000, minHeight: 1000 });
       });
@@ -1104,7 +1104,7 @@ describe('ImageViewer hooks', () => {
         expect(onWheel).toHaveBeenCalledTimes(1);
       });
 
-      it('visible[false]', () => {
+      it('visible false ignores wheel callback', () => {
         const onWheel = vi.fn();
         renderHook(() => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 1 }, false, onWheel));
 

@@ -32,7 +32,7 @@ describe('BackTop', () => {
       });
     });
 
-    it('content[TNode], children[TNode] and default[TNode]', () => {
+    it('content[TNode] and children[TNode] and default[TNode]', () => {
       const node = <span className="custom-node">TNode</span>;
       const contentWrapper = render(<BackTop content={node} />);
       const childrenWrapper = render(<BackTop>{node}</BackTop>);

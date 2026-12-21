@@ -27,7 +27,7 @@ describe('CountDown', () => {
       expect(container.querySelector('.t-count-down')).toBeTruthy();
     });
 
-    it('autoStart[boolean] true', async () => {
+    it('autoStart[boolean] - true', async () => {
       const onChange = vi.fn();
       const { container } = render(<CountDown time={time} autoStart={true} onChange={onChange} />);
 
@@ -39,7 +39,7 @@ describe('CountDown', () => {
       expect(container.querySelector('.t-count-down')).toBeTruthy();
     });
 
-    it('autoStart[boolean] false', async () => {
+    it('autoStart[boolean] - false', async () => {
       const onChange = vi.fn();
       const { container } = render(<CountDown time={time} autoStart={false} onChange={onChange} />);
 
@@ -273,7 +273,7 @@ describe('CountDown', () => {
       expect(container.querySelector('.t-count-down')).toBeTruthy();
     });
 
-    it('onChange callback', async () => {
+    it('onChange - callback', async () => {
       const onChange = vi.fn();
       render(<CountDown time={time} onChange={onChange} />);
 
@@ -285,7 +285,7 @@ describe('CountDown', () => {
       expect(onChange.mock.calls[0][0]).toHaveProperty('days');
     });
 
-    it('onFinish callback', async () => {
+    it('onFinish - callback', async () => {
       const onFinish = vi.fn();
       render(<CountDown time={1000} onFinish={onFinish} />);
 

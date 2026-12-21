@@ -81,7 +81,7 @@ describe('Picker', () => {
       expect(container3.querySelectorAll(`.${prefix}-picker-item`).length).toBe(2);
     });
 
-    it('columns[function] as function', () => {
+    it('columns[function] - as function', () => {
       const fn = vi.fn(() => multiColumns);
       const { container } = render(<Picker columns={fn} />);
       expect(fn).toHaveBeenCalled();
@@ -161,17 +161,17 @@ describe('Picker', () => {
       expect(getByTestId('custom-footer')).toBeInTheDocument();
     });
 
-    it('value[array<PickerValue>] (controlled)', () => {
+    it('value[array<PickerValue>] - controlled', () => {
       const { container } = render(<Picker columns={cityOptions} value={['gz']} />);
       expect(container.querySelectorAll(`.${prefix}-picker-item__item`).length).toBe(cityOptions.length);
     });
 
-    it('defaultValue[array<PickerValue>] (uncontrolled)', () => {
+    it('defaultValue[array<PickerValue>] - uncontrolled', () => {
       const { container } = render(<Picker columns={cityOptions} defaultValue={['sz']} />);
       expect(container.querySelectorAll(`.${prefix}-picker-item__item`).length).toBe(cityOptions.length);
     });
 
-    it('renderLabel[function] custom label', () => {
+    it('renderLabel[function] - custom label', () => {
       const renderLabel = vi.fn((item: PickerColumnItem) => `*${item.label}*`);
       const { container } = render(<Picker columns={cityOptions} renderLabel={renderLabel} />);
       expect(renderLabel).toHaveBeenCalled();
@@ -180,7 +180,7 @@ describe('Picker', () => {
       expect(items[0].textContent).toBe('*北京市*');
     });
 
-    it('keys[KeysType] for custom value/label/disabled fields (Picker level)', () => {
+    it('keys[KeysType] - for custom value/label/disabled fields (Picker level)', () => {
       const keys = { label: 'name', value: 'code', disabled: 'isDisabled' };
       const onConfirm = vi.fn();
       const { container } = render(
@@ -195,7 +195,7 @@ describe('Picker', () => {
       expect(ctx.label.length).toBeGreaterThan(0);
     });
 
-    it('swipeDuration[string/number] accept string and number', () => {
+    it('swipeDuration[string/number] - accept string and number', () => {
       const { container, rerender } = render(<Picker columns={cityOptions} swipeDuration={500} />);
       expect(container.querySelector(name)).toBeInTheDocument();
       rerender(<Picker columns={cityOptions} swipeDuration={'200'} />);
@@ -204,7 +204,7 @@ describe('Picker', () => {
   });
 
   describe('events', () => {
-    it(': onCancel triggered on cancel button click', () => {
+    it('onCancel - triggered on cancel button click', () => {
       const onCancel = vi.fn();
       const { container } = render(<Picker columns={cityOptions} onCancel={onCancel} />);
       fireEvent.click(container.querySelector(`${name}__cancel`) as HTMLElement);
@@ -212,7 +212,7 @@ describe('Picker', () => {
       expect(onCancel.mock.calls[0][0]).toHaveProperty('e');
     });
 
-    it(': onConfirm triggered on confirm button click', () => {
+    it('onConfirm - triggered on confirm button click', () => {
       const onConfirm = vi.fn();
       const { container } = render(<Picker columns={cityOptions} defaultValue={['gz']} onConfirm={onConfirm} />);
       fireEvent.click(container.querySelector(`${name}__confirm`) as HTMLElement);
@@ -224,7 +224,7 @@ describe('Picker', () => {
       expect(ctx).toHaveProperty('label');
     });
 
-    it(': onChange triggered with confirm', () => {
+    it('onChange - triggered with confirm', () => {
       const onChange = vi.fn();
       const { container } = render(<Picker columns={cityOptions} defaultValue={['gz']} onChange={onChange} />);
       fireEvent.click(container.querySelector(`${name}__confirm`) as HTMLElement);
@@ -1015,7 +1015,7 @@ describe('Picker', () => {
       expect(items[0].textContent).toBe('杭州');
     });
 
-    it(': onCancel resets index without throwing', () => {
+    it('onCancel resets index without throwing', () => {
       const onCancel = vi.fn();
       const { container } = render(<Picker columns={multiColumns} defaultValue={['2024', '夏']} onCancel={onCancel} />);
       // wait for picker-item async init

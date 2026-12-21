@@ -57,7 +57,7 @@ describe('RadioGroup', () => {
       expect(container.querySelectorAll('.t-radio.t-is-disabled').length).toBe(4);
     });
 
-    it('disabled[boolean] with children', () => {
+    it('disabled[boolean] - children', () => {
       const { container } = getRadioGroupKidsMount({ disabled: true });
       expect(container.querySelectorAll('.t-radio.t-is-disabled').length).toBe(4);
     });
@@ -87,7 +87,7 @@ describe('RadioGroup', () => {
       expect(domWrapper.value).toBe('2');
     });
 
-    it('value[string] with children', () => {
+    it('value[string] - children', () => {
       const { container } = getRadioGroupKidsMount({ value: '2' });
       const domWrapper = container.querySelector('.t-radio.t-is-checked input') as HTMLInputElement;
       expect(domWrapper.value).toBe('2');
@@ -101,7 +101,7 @@ describe('RadioGroup', () => {
       });
     });
 
-    it('value[string] with Radio children', () => {
+    it('value[string] - Radio children', () => {
       const { container } = render(
         <Radio.Group value="gz">
           <Radio value="gz">广州</Radio>
@@ -113,7 +113,7 @@ describe('RadioGroup', () => {
       expect(container.firstChild.firstChild).toHaveClass('t-is-checked');
     });
 
-    it('variant[primary-filled] with options[array<RadioOption>]', () => {
+    it('variant[primary-filled] - options[array<RadioOption>]', () => {
       const { container } = render(
         <Radio.Group
           variant="primary-filled"
@@ -124,7 +124,7 @@ describe('RadioGroup', () => {
       expect(container.firstChild.firstChild).toHaveClass('t-radio');
     });
 
-    it('value[string] with options', () => {
+    it('value[string] - options', () => {
       const { container } = render(<Radio.Group options={['北京', '广州']} value="北京"></Radio.Group>);
       expect(container.firstChild.firstChild).toHaveClass('t-is-checked');
     });
@@ -134,7 +134,7 @@ describe('RadioGroup', () => {
       expect(container.firstChild.firstChild).toHaveClass('t-is-checked');
     });
 
-    it('defaultValue[string] with children', () => {
+    it('defaultValue[string] - children', () => {
       const { container } = render(
         <Radio.Group defaultValue="gz">
           <Radio value="gz">广州</Radio>
@@ -146,7 +146,7 @@ describe('RadioGroup', () => {
       expect(container.firstChild.firstChild).toHaveClass('t-is-checked');
     });
 
-    it('variant[primary-filled] with theme[default]', () => {
+    it('variant[primary-filled] - theme[default]', () => {
       const { container } = render(
         <Radio.Group
           variant="primary-filled"
@@ -185,7 +185,9 @@ describe('RadioGroup', () => {
     it.each(["O'Reilly", false, '42', 42])('preserves the option value %s on keyboard selection', (value) => {
       const onChange = vi.fn();
       const { getByText } = render(<Radio.Group options={[{ label: 'Choice', value }]} onChange={onChange} />);
-      fireEvent.keyDown(getByText('Choice').closest('label'), { key: 'Enter' });
+      fireEvent.keyDown(getByText('Choice').closest('label'), {
+        key: 'Enter',
+      });
       expect(onChange).toHaveBeenLastCalledWith(value, expect.any(Object));
     });
 

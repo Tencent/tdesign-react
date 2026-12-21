@@ -18,12 +18,12 @@ const DEFAULT_FOLDS_CONTENT: CommentFold['content'] = {
 
 describe('Comment', () => {
   describe('props', () => {
-    it('avatar[AvatarProps] with object', () => {
+    it('avatar[AvatarProps] - object', () => {
       const { container } = render(<Comment avatar={{ image: 'https://example.com/avatar.png', shape: 'circle' }} />);
       expect(container.querySelector(`${name}__avatar`)).toBeInTheDocument();
     });
 
-    it('avatar[TNode] with custom node', () => {
+    it('avatar[TNode] - custom node', () => {
       const { container } = render(<Comment avatar={<span className="custom-avatar">custom</span>} />);
       expect(container.querySelector('.custom-avatar')).toBeInTheDocument();
     });
@@ -43,7 +43,7 @@ describe('Comment', () => {
       expect(container.querySelector(`${name}__date`).textContent).toBe('今天16:38');
     });
 
-    it('actions[array<CommentActionItem>] with array', () => {
+    it('actions[array<CommentActionItem>] - array', () => {
       const actions = [
         { key: 'reply', placement: 'start' as const, content: '回复' },
         { key: 'like', placement: 'end' as const, content: '点赞' },
@@ -55,13 +55,13 @@ describe('Comment', () => {
       expect(blocks[1].textContent).toBe('点赞');
     });
 
-    it('actions[TNode] with node', () => {
+    it('actions[TNode] - node', () => {
       const { container } = render(<Comment actions={<span className="custom-action">操作</span>} />);
       expect(container.querySelector('.custom-action')).toBeInTheDocument();
     });
 
     describe('folds', () => {
-      it('total[number] does not render folds when <= 1', () => {
+      it('total[number] - does not render folds when <= 1', () => {
         const { container, rerender } = render(
           <Comment
             folds={{
@@ -85,7 +85,7 @@ describe('Comment', () => {
         expect(container.querySelector(`${name}__folds`)).not.toBeInTheDocument();
       });
 
-      it('state[CommentFoldState] renders correctly', () => {
+      it('state[CommentFoldState] - renders correctly', () => {
         // collapsed
         const { container, rerender } = render(
           <Comment
@@ -193,7 +193,7 @@ describe('Comment', () => {
   });
 
   describe('events', () => {
-    it(':onActions', () => {
+    it('onActions', () => {
       const onActions = vi.fn();
       const action = {
         key: 'reply',
@@ -206,7 +206,7 @@ describe('Comment', () => {
       expect(onActions).toHaveBeenCalledWith({ action, e: expect.anything() });
     });
 
-    it(':onLongPress', () => {
+    it('onLongPress', () => {
       vi.useFakeTimers();
       const onLongPress = vi.fn();
       const { container } = render(<Comment content="内容" onLongPress={onLongPress} />);
@@ -228,7 +228,7 @@ describe('Comment', () => {
       vi.useRealTimers();
     });
 
-    it(':onLongPress not triggered on short press', () => {
+    it('onLongPress - not triggered on short press', () => {
       vi.useFakeTimers();
       const onLongPress = vi.fn();
       const { container } = render(<Comment content="内容" onLongPress={onLongPress} />);
@@ -252,7 +252,7 @@ describe('Comment', () => {
   describe('scenarios', () => {
     describe('i18n', () => {
       // 不传 folds.content 时，默认使用全局配置（zh_CN 语言包）中的 comment 文案
-      it(': falls back to global config default locale text when folds.content is not provided', () => {
+      it('falls back to global config default locale text when folds.content is not provided', () => {
         const { container, rerender } = render(
           <Comment folds={{ state: 'collapsed', total: 5, step: 3 }} reply={<div className="reply-item">回复</div>} />,
         );
@@ -273,7 +273,7 @@ describe('Comment', () => {
       });
 
       // ConfigProvider 的 globalConfig.comment 可以覆盖默认文案
-      it(': ConfigProvider globalConfig.comment overrides default locale text', () => {
+      it('ConfigProvider globalConfig.comment overrides default locale text', () => {
         const { container } = render(
           <ConfigProvider
             globalConfig={{
@@ -294,7 +294,7 @@ describe('Comment', () => {
       });
 
       // folds.content 的优先级高于 ConfigProvider 的全局配置
-      it(': folds.content takes priority over ConfigProvider global config', () => {
+      it('folds.content takes priority over ConfigProvider global config', () => {
         const { container } = render(
           <ConfigProvider
             globalConfig={{
@@ -322,7 +322,7 @@ describe('Comment', () => {
       });
 
       // folds.content.partial 作为数组整体覆盖，不与全局配置做字段级合并
-      it(': folds.content.partial fully overrides global config partial pair', () => {
+      it('folds.content.partial fully overrides global config partial pair', () => {
         const { container } = render(
           <ConfigProvider
             globalConfig={{
@@ -349,7 +349,7 @@ describe('Comment', () => {
       });
 
       // ConfigProvider 全局配置支持字段级深合并，未覆盖的字段回退到默认语言包
-      it(': ConfigProvider global config deep-merges with default locale, unset fields fall back to defaults', () => {
+      it('ConfigProvider global config deep-merges with default locale, unset fields fall back to defaults', () => {
         const { container } = render(
           <ConfigProvider
             globalConfig={{
@@ -368,7 +368,7 @@ describe('Comment', () => {
       });
     });
 
-    it(':renders correct root structure', () => {
+    it('renders correct root structure', () => {
       const { container } = render(<Comment content="内容" />);
       expect(container.querySelector(`${name}`)).toBeInTheDocument();
       expect(container.querySelector(`${name}__inner`)).toBeInTheDocument();
@@ -377,7 +377,7 @@ describe('Comment', () => {
       expect(container.querySelector(`${name}__reply`)).toBeInTheDocument();
     });
 
-    it(':className and style', () => {
+    it('className and style', () => {
       const { container } = render(<Comment className="custom-comment" style={{ color: 'red' }} content="内容" />);
       const root = container.querySelector(`${name}`);
       expect(root).toHaveClass('custom-comment');

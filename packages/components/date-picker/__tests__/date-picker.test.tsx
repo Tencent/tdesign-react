@@ -219,7 +219,7 @@ describe('DatePicker', () => {
       expect(blurFn).toHaveBeenCalledTimes(1);
     });
 
-    it('onChange onPick', async () => {
+    it('onChange and onPick', async () => {
       const changeFn = vi.fn();
       const pickFn = vi.fn();
       const { container } = render(<DatePicker format={'YYYY-MM-DD'} onChange={changeFn} onPick={pickFn} />);

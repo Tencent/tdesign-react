@@ -34,7 +34,7 @@ describe('TimeRangePicker', () => {
   });
 
   describe('events', () => {
-    it('onInput, onBlur and onFocus', async () => {
+    it('onInput and onBlur and onFocus', async () => {
       const handleBlur = vi.fn();
       const handleInput = vi.fn();
       const handleFocus = vi.fn();

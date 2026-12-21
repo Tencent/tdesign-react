@@ -206,7 +206,7 @@ describe('SelectInput', () => {
       expect(getByText(text)).toBeTruthy();
     });
 
-    it('readonly[boolean] by default', () => {
+    it('readonly[boolean] - by default', () => {
       const { container } = render(<SelectInput />);
       expect(container.querySelector('input')).toHaveAttribute('readonly');
     });

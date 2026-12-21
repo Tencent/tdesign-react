@@ -253,7 +253,7 @@ describe('Calendar', () => {
   });
 
   describe('events', () => {
-    it(':close', () => {
+    it('onClose', () => {
       const onClose = vi.fn();
       render(<Calendar visible autoClose confirmBtn={{ content: 'ConfirmBtn' }} onClose={onClose} />);
       const overlay = document.querySelector('.t-overlay');
@@ -274,7 +274,7 @@ describe('Calendar', () => {
       expect(onClose).toHaveBeenCalledTimes(3);
     });
 
-    it(':select', () => {
+    it('onSelect', () => {
       const onSelect = vi.fn();
       const value = [new Date(2022, 0, 1)];
       const minDate = new Date(2022, 0, 1);
@@ -298,7 +298,7 @@ describe('Calendar', () => {
       expect(selected).toBeFalsy();
     });
 
-    it(':confirm', () => {
+    it('onConfirm', () => {
       const value = [new Date(2022, 0, 5)];
       const minDate = new Date(2022, 0, 1);
       const maxDate = new Date(2022, 1, 1);
@@ -326,7 +326,7 @@ describe('Calendar', () => {
       expect(onConfirm).toHaveBeenCalledWith([new Date(2022, 0, 1), new Date(2022, 0, 3)]);
     });
 
-    it(':change', () => {
+    it('onChange', () => {
       const value = [new Date(2022, 0, 15), new Date(2022, 0, 16)];
       const minDate = new Date(2022, 0, 1);
       const maxDate = new Date(2022, 1, 1);
@@ -355,7 +355,7 @@ describe('Calendar', () => {
       expect(onChange).toHaveBeenCalledTimes(1);
     });
 
-    it(':panelChange', () => {
+    it('panelChange', () => {
       const value = new Date(2022, 5, 5);
       const minDate = new Date(2021, 0, 1);
       const maxDate = new Date(2023, 1, 1);
@@ -392,7 +392,7 @@ describe('Calendar', () => {
       expect(onConfirm).toHaveBeenCalledWith(new Date(2022, 5, 5));
     });
 
-    it(':scroll', () => {
+    it('onScroll', () => {
       const onScroll = vi.fn();
       const minDate = new Date(2022, 0, 1);
       const maxDate = new Date(2022, 1, 1);

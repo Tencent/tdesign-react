@@ -215,7 +215,7 @@ describe('calcZoomOutScale', () => {
 // ─── calculateTranslateOffset ────────────────────────────────────────────
 describe('calculateTranslateOffset', () => {
   describe('scenarios', () => {
-    it('mouseOffsetX[undefined]', () => {
+    it('returns undefined when mouseOffsetX is missing', () => {
       const result = calculateTranslateOffset(1, 1.2, {
         mouseOffsetY: 50,
         currentTranslate: { translateX: 0, translateY: 0 },
@@ -223,7 +223,7 @@ describe('calculateTranslateOffset', () => {
       expect(result).toBeUndefined();
     });
 
-    it('mouseOffsetY[undefined]', () => {
+    it('returns undefined when mouseOffsetY is missing', () => {
       const result = calculateTranslateOffset(1, 1.2, {
         mouseOffsetX: 50,
         currentTranslate: { translateX: 0, translateY: 0 },
@@ -231,14 +231,14 @@ describe('calculateTranslateOffset', () => {
       expect(result).toBeUndefined();
     });
 
-    it('mouseOffset[undefined]', () => {
+    it('returns undefined when mouse offsets are missing', () => {
       const result = calculateTranslateOffset(1, 1.2, {
         currentTranslate: { translateX: 0, translateY: 0 },
       });
       expect(result).toBeUndefined();
     });
 
-    it('options[undefined]', () => {
+    it('returns undefined when options are missing', () => {
       expect(calculateTranslateOffset(1, 1.2)).toBeUndefined();
     });
 
@@ -279,7 +279,7 @@ describe('calculateTranslateOffset', () => {
       expect(result).toEqual({ translateX: 50, translateY: 50 });
     });
 
-    it('currentTranslate[undefined]', () => {
+    it('uses default currentTranslate when missing', () => {
       const result = calculateTranslateOffset(1, 1.2, {
         mouseOffsetX: 100,
         mouseOffsetY: 100,
@@ -293,13 +293,13 @@ describe('calculateTranslateOffset', () => {
 // ─── zoomIn / zoomOut (组合函数) ─────────────────────────────────────────
 describe('zoomIn', () => {
   describe('scenarios', () => {
-    it('options[undefined]', () => {
+    it('zooms in without options', () => {
       const { newScale, zoomResult } = zoomIn(1, 0.2, 0.5, 2);
       expect(newScale).toBeCloseTo(1.2);
       expect(zoomResult.newTranslate).toBeUndefined();
     });
 
-    it('options[object]', () => {
+    it('zooms in with options', () => {
       const { newScale, zoomResult } = zoomIn(1, 0.2, 0.5, 2, {
         mouseOffsetX: 0,
         mouseOffsetY: 0,
@@ -322,13 +322,13 @@ describe('zoomIn', () => {
 
 describe('zoomOut', () => {
   describe('scenarios', () => {
-    it('options[undefined]', () => {
+    it('zooms out without options', () => {
       const { newScale, zoomResult } = zoomOut(1, 0.2, 0.5, 2);
       expect(newScale).toBeCloseTo(0.8);
       expect(zoomResult.newTranslate).toBeUndefined();
     });
 
-    it('options[object]', () => {
+    it('zooms out with options', () => {
       const { newScale, zoomResult } = zoomOut(1, 0.2, 0.5, 2, {
         mouseOffsetX: 100,
         mouseOffsetY: 100,

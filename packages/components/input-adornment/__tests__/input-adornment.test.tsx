@@ -72,7 +72,7 @@ describe('InputAdornment', () => {
       expect(container.querySelectorAll('.t-input-adornment__text')).toHaveLength(2);
     });
 
-    it('children[React.ReactNode]', () => {
+    it('children[ReactNode]', () => {
       const { container } = render(
         <InputAdornment prepend="http://">
           <Input />
@@ -84,7 +84,7 @@ describe('InputAdornment', () => {
   });
 
   describe('events', () => {
-    it('onChange merges with child onChange', () => {
+    it('onChange - merges with child onChange', () => {
       const adornmentOnChange = vi.fn();
       const inputOnChange = vi.fn();
       const { container } = render(

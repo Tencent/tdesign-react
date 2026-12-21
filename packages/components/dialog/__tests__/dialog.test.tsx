@@ -193,7 +193,7 @@ describe('Dialog', () => {
       expect(onEscKeydown).toHaveBeenCalled();
     });
 
-    it('triggers on Enter', async () => {
+    it('onEnter', async () => {
       const onConfirm = vi.fn();
       const { getByText } = render(<DialogDemo mode="modal" draggable={false} onConfirm={onConfirm} />);
 

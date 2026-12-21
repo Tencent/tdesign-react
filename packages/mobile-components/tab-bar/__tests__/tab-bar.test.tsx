@@ -160,7 +160,7 @@ describe('TabBar', () => {
   });
 
   describe('events', () => {
-    it(': onChange', async () => {
+    it('onChange', async () => {
       const onChange = vi.fn();
       const { container } = render(<TabBar onChange={onChange}> {renderTabBar()} </TabBar>);
       const tabBarItems = container.querySelectorAll(`.${prefixClass}-item__content`);

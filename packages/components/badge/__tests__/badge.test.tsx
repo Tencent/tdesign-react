@@ -28,7 +28,7 @@ describe('Badge', () => {
       });
     });
 
-    it('children[TNode] with count', async () => {
+    it('children[TNode] - count', async () => {
       const badge = renderBadge(<Badge count={1}>test</Badge>);
       expect(badge.firstChild.textContent).toBe('test');
       expect(badge.lastChild.textContent).toBe('1');
@@ -66,7 +66,7 @@ describe('Badge', () => {
       ).toHaveClass('t-badge--circle', 't-size-s');
     });
 
-    it('count[TNode] without wrapper', async () => {
+    it('count[TNode] - without wrapper', async () => {
       expect(renderBadge(<Badge count={1} />)).toHaveClass('t-badge--static', 't-badge--circle');
     });
 

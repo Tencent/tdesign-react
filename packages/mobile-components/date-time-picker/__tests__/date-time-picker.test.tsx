@@ -25,7 +25,7 @@ vi.mock('dayjs', async () => {
 
 describe('DateTimePicker', () => {
   describe('props', () => {
-    it('className[string] and style[CSSProperties] - should render with className and style (hit trim merge branch)', () => {
+    it('className[string] and style[CSSProperties] - render with className and style (hit trim merge branch)', () => {
       const { container } = render(
         <DateTimePicker
           mode={['date', 'second']}
@@ -41,7 +41,7 @@ describe('DateTimePicker', () => {
       // 仅断言渲染存在即可，命中 className/style 传参与模板字面量 trim 分支
     });
 
-    it('className[string] and style[CSSProperties] - should render without className and style (hit empty branch)', () => {
+    it('className[string] and style[CSSProperties] - render without className and style (hit empty branch)', () => {
       const { container } = render(
         <DateTimePicker
           mode={['date', 'second']}
@@ -54,7 +54,7 @@ describe('DateTimePicker', () => {
       expect(root).toBeInTheDocument();
     });
 
-    it('mode[DateTimePickerMode] - should render basic picker', () => {
+    it('mode[DateTimePickerMode] - render basic picker', () => {
       const { container } = render(<DateTimePicker />);
       expect(container.querySelector('.t-picker')).toBeInTheDocument();
     });
@@ -140,7 +140,7 @@ describe('DateTimePicker', () => {
       expect(container.querySelector('.t-picker')).toBeInTheDocument();
     });
 
-    it('confirmBtn[string]/:cancelBtn', () => {
+    it('confirmBtn[string] and cancelBtn[string]', () => {
       const { container } = render(<DateTimePicker confirmBtn="OK" cancelBtn="Cancel" />);
       expect(container.querySelector('.t-picker')).toBeInTheDocument();
     });
@@ -180,7 +180,7 @@ describe('DateTimePicker', () => {
   });
 
   describe('events', () => {
-    it(':onConfirm', async () => {
+    it('onConfirm', async () => {
       const onConfirm = vi.fn();
       const { getByText } = render(<DateTimePicker onConfirm={onConfirm} />);
 
@@ -190,7 +190,7 @@ describe('DateTimePicker', () => {
       expect(onConfirm).toHaveBeenCalled();
     });
 
-    it(':onCancel', async () => {
+    it('onCancel', async () => {
       const onCancel = vi.fn();
       const { getByText } = render(<DateTimePicker onCancel={onCancel} />);
 
@@ -200,13 +200,13 @@ describe('DateTimePicker', () => {
       expect(onCancel).toHaveBeenCalled();
     });
 
-    it(':onChange', () => {
+    it('onChange', () => {
       const onChange = vi.fn();
       const { container } = render(<DateTimePicker onChange={onChange} />);
       expect(container.querySelector('.t-picker')).toBeInTheDocument();
     });
 
-    it(':onPick', () => {
+    it('onPick', () => {
       const onPick = vi.fn();
       const { container } = render(<DateTimePicker onPick={onPick} />);
       expect(container.querySelector('.t-picker')).toBeInTheDocument();
@@ -214,7 +214,7 @@ describe('DateTimePicker', () => {
   });
 
   describe('scenarios', () => {
-    it('should execute component handlers with undefined user callbacks and no header/footer', async () => {
+    it('execute component handlers with undefined user callbacks and no header/footer', async () => {
       vi.resetModules();
       vi.mock('../picker', () => {
         const MockPicker = (props: any) => {
@@ -249,7 +249,7 @@ describe('DateTimePicker', () => {
       fireEvent.click(getByText('取消'));
     });
 
-    it('should execute onPick/onConfirm/onCancel and render header/footer', async () => {
+    it('execute onPick/onConfirm/onCancel and render header/footer', async () => {
       vi.resetModules();
       vi.mock('../picker', () => {
         const MockPicker = (props: any) => {
@@ -321,25 +321,25 @@ describe('DateTimePicker', () => {
       fireEvent.click(getByText('取消'));
     });
 
-    it('should handle time mode with start date calculation', () => {
+    it('handle time mode with start date calculation', () => {
       const start = '2023-01-01';
       const { container } = render(<DateTimePicker mode={['hour', 'second']} start={start} defaultValue="10:30:45" />);
       expect(container.querySelector('.t-picker')).toBeInTheDocument();
     });
 
-    it('should handle invalid time values in time mode', () => {
+    it('handle invalid time values in time mode', () => {
       const { container } = render(
         <DateTimePicker mode={['hour', 'second']} defaultValue="invalid-time" start="2023-01-01" />,
       );
       expect(container.querySelector('.t-picker')).toBeInTheDocument();
     });
 
-    it('should generate year column correctly', () => {
+    it('generate year column correctly', () => {
       const { container } = render(<DateTimePicker mode="year" start="2020-01-01" end="2025-12-31" />);
       expect(container.querySelector('.t-picker')).toBeInTheDocument();
     });
 
-    it('should handle year mode with custom steps', () => {
+    it('handle year mode with custom steps', () => {
       const { container } = render(
         <DateTimePicker mode="year" steps={{ year: 2 }} start="2020-01-01" end="2030-12-31" />,
       );
@@ -347,7 +347,7 @@ describe('DateTimePicker', () => {
     });
 
     describe('time boundary conditions (lines 170-184)', () => {
-      it('should handle hour boundaries in same day', () => {
+      it('handle hour boundaries in same day', () => {
         const start = '2023-01-01 10:30:45';
         const end = '2023-01-01 15:45:30';
 
@@ -357,7 +357,7 @@ describe('DateTimePicker', () => {
         expect(container.querySelector('.t-picker')).toBeInTheDocument();
       });
 
-      it('should handle minute boundaries in same hour', () => {
+      it('handle minute boundaries in same hour', () => {
         const start = '2023-01-01 10:30:45';
         const end = '2023-01-01 10:45:30';
 
@@ -367,7 +367,7 @@ describe('DateTimePicker', () => {
         expect(container.querySelector('.t-picker')).toBeInTheDocument();
       });
 
-      it('should handle second boundaries in same minute', () => {
+      it('handle second boundaries in same minute', () => {
         const start = '2023-01-01 10:30:45';
         const end = '2023-01-01 10:30:50';
 
@@ -377,7 +377,7 @@ describe('DateTimePicker', () => {
         expect(container.querySelector('.t-picker')).toBeInTheDocument();
       });
 
-      it('should handle time mode boundaries', () => {
+      it('handle time mode boundaries', () => {
         const start = '10:30:45';
         const end = '15:45:30';
 
@@ -389,38 +389,38 @@ describe('DateTimePicker', () => {
     });
 
     describe('shared.ts array mode coverage', () => {
-      it('should handle array mode with date and time parts', () => {
+      it('handle array mode with date and time parts', () => {
         const { container } = render(
           <DateTimePicker mode={['date', 'hour'] as any} defaultValue="2023-01-01 10:00:00" />,
         );
         expect(container.querySelector('.t-picker')).toBeInTheDocument();
       });
 
-      it('should handle array mode with only date part', () => {
+      it('handle array mode with only date part', () => {
         const { container } = render(<DateTimePicker mode={['month', null] as any} defaultValue="2023-01-01" />);
         expect(container.querySelector('.t-picker')).toBeInTheDocument();
       });
 
-      it('should handle array mode with only time part', () => {
+      it('handle array mode with only time part', () => {
         const { container } = render(<DateTimePicker mode={[null, 'minute'] as any} defaultValue="10:30:00" />);
         expect(container.querySelector('.t-picker')).toBeInTheDocument();
       });
 
-      it('should handle array mode with invalid date index', () => {
+      it('handle array mode with invalid date index', () => {
         const { container } = render(
           <DateTimePicker mode={['invalid-date', 'hour'] as any} defaultValue="2023-01-01 10:00:00" />,
         );
         expect(container.querySelector('.t-picker')).toBeInTheDocument();
       });
 
-      it('should handle array mode with invalid time index', () => {
+      it('handle array mode with invalid time index', () => {
         const { container } = render(
           <DateTimePicker mode={['date', 'invalid-time'] as any} defaultValue="2023-01-01 10:00:00" />,
         );
         expect(container.querySelector('.t-picker')).toBeInTheDocument();
       });
 
-      it('should handle array mode boundary conditions', () => {
+      it('handle array mode boundary conditions', () => {
         const { container } = render(
           <DateTimePicker mode={['year', 'second'] as any} defaultValue="2023-01-01 10:30:45" />,
         );
@@ -429,7 +429,7 @@ describe('DateTimePicker', () => {
     });
 
     describe('edge cases and boundary conditions', () => {
-      it('should handle curDate changes with different values', async () => {
+      it('handle curDate changes with different values', async () => {
         const onChange = vi.fn();
         const { rerender } = render(<DateTimePicker value="2023-01-01" onChange={onChange} />);
 
@@ -440,12 +440,12 @@ describe('DateTimePicker', () => {
         });
       });
 
-      it('should handle invalid date values gracefully', () => {
+      it('handle invalid date values gracefully', () => {
         const { container } = render(<DateTimePicker defaultValue="invalid-date" start="2023-01-01" />);
         expect(container.querySelector('.t-picker')).toBeInTheDocument();
       });
 
-      it('should handle all column types with custom steps', () => {
+      it('handle all column types with custom steps', () => {
         const { container } = render(
           <DateTimePicker
             mode={['date', 'second']}
@@ -462,19 +462,19 @@ describe('DateTimePicker', () => {
         expect(container.querySelector('.t-picker')).toBeInTheDocument();
       });
 
-      it('should handle week display with date mode', () => {
+      it('handle week display with date mode', () => {
         const { container } = render(<DateTimePicker mode="date" showWeek={true} defaultValue="2023-01-01" />);
         expect(container.querySelector('.t-picker')).toBeInTheDocument();
       });
     });
 
-    it('should work as controlled component', () => {
+    it('work as controlled component', () => {
       const onChange = vi.fn();
       const { container } = render(<DateTimePicker value="2023-01-01" onChange={onChange} />);
       expect(container.querySelector('.t-picker')).toBeInTheDocument();
     });
 
-    it('should work as uncontrolled component', () => {
+    it('work as uncontrolled component', () => {
       const { container } = render(<DateTimePicker defaultValue="2023-01-01" />);
       expect(container.querySelector('.t-picker')).toBeInTheDocument();
     });
@@ -623,7 +623,7 @@ describe('DateTimePicker', () => {
 
     describe('coverage for uncovered lines', () => {
       // 覆盖第126行：filter函数在生成周列时的调用
-      it('should call filter function when generating week columns (line 126)', () => {
+      it('call filter function when generating week columns (line 126)', () => {
         const filter = vi.fn((type: string, options: any[]) => {
           // 只对周列进行过滤
           if (type === 'date') {
@@ -639,7 +639,7 @@ describe('DateTimePicker', () => {
       });
 
       // 覆盖第143行：filter函数在生成普通列时的调用
-      it('should call filter function when generating regular columns (line 143)', () => {
+      it('call filter function when generating regular columns (line 143)', () => {
         const filter = vi.fn((type: string, options: any[]) => {
           // 对年份列进行过滤
           if (type === 'year') {
@@ -655,7 +655,7 @@ describe('DateTimePicker', () => {
       });
 
       // 额外的边界条件测试来提高分支覆盖率
-      it('should handle edge cases for better branch coverage', () => {
+      it('handle edge cases for better branch coverage', () => {
         // 测试没有filter函数的情况
         const { container: container1 } = render(<DateTimePicker mode={['date', 'second']} showWeek={true} />);
         expect(container1.querySelector('.t-picker')).toBeInTheDocument();
@@ -667,7 +667,7 @@ describe('DateTimePicker', () => {
       });
 
       // 测试不同模式下的filter调用
-      it('should call filter for different modes to improve coverage', () => {
+      it('call filter for different modes to improve coverage', () => {
         const filter = vi.fn((type: string, options: any[]) => options);
 
         // 测试month模式
@@ -684,7 +684,7 @@ describe('DateTimePicker', () => {
       });
 
       // 测试renderLabel函数的调用来提高覆盖率
-      it('should call renderLabel function for better coverage', () => {
+      it('call renderLabel function for better coverage', () => {
         const renderLabel = vi.fn((type: string, value: number) => `${value}${type}`);
 
         const { container } = render(

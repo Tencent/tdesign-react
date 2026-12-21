@@ -127,7 +127,7 @@ describe('Textarea', () => {
   });
 
   describe('events', () => {
-    it('onChange, onKeydown, onKeypress and onKeyup', async () => {
+    it('onChange and onKeydown and onKeypress and onKeyup', async () => {
       let changeValue: TextareaValue = '';
       let event: TextareaOnChangeContext | null = null;
       render(

@@ -294,7 +294,7 @@ describe('Tabs', () => {
   });
 
   describe('events', () => {
-    it(': onChange', () => {
+    it('onChange', () => {
       const handleChange = vi.fn();
       const { container } = render(
         <Tabs defaultValue="1" onChange={handleChange}>
@@ -312,7 +312,7 @@ describe('Tabs', () => {
       expect(handleChange).toHaveBeenCalledWith('2', 'Tab 2');
     });
 
-    it(': onClick', () => {
+    it('onClick', () => {
       const handleClick = vi.fn();
       const { container } = render(
         <Tabs defaultValue="1" onClick={handleClick}>
@@ -333,7 +333,7 @@ describe('Tabs', () => {
 
   describe('scenarios', () => {
     describe('swipe gestures', () => {
-      it(': swipe left to next tab', () => {
+      it('swipe left to next tab', () => {
         const onChange = vi.fn();
         const { container } = render(
           <Tabs defaultValue="1" swipeable onChange={onChange}>
@@ -362,7 +362,7 @@ describe('Tabs', () => {
         expect(onChange).toHaveBeenCalledWith('2', 'Tab 2');
       });
 
-      it(': swipe right from middle tab triggers onChange', () => {
+      it('swipe right from middle tab triggers onChange', () => {
         const onChange = vi.fn();
         const { container } = render(
           <Tabs defaultValue="2" swipeable onChange={onChange}>
@@ -394,7 +394,7 @@ describe('Tabs', () => {
         expect(onChange).toHaveBeenCalledWith('1', 'Tab 1');
       });
 
-      it(': swipe right from middle tab', () => {
+      it('swipe right from middle tab', () => {
         const { container } = render(
           <Tabs defaultValue="2" swipeable>
             <TabPanel label="Tab 1" value="1">
@@ -421,7 +421,7 @@ describe('Tabs', () => {
         expect(container.querySelector(name)).toBeTruthy();
       });
 
-      it(': swipe left from last tab (boundary)', () => {
+      it('swipe left from last tab (boundary)', () => {
         const onChange = vi.fn();
         const { container } = render(
           <Tabs defaultValue="2" swipeable onChange={onChange}>
@@ -450,7 +450,7 @@ describe('Tabs', () => {
         expect(onChange).not.toHaveBeenCalled();
       });
 
-      it(': boundary swipe (first tab right)', () => {
+      it('boundary swipe (first tab right)', () => {
         const onChange = vi.fn();
         const { container } = render(
           <Tabs defaultValue="1" swipeable onChange={onChange}>
@@ -479,7 +479,7 @@ describe('Tabs', () => {
         expect(onChange).not.toHaveBeenCalled();
       });
 
-      it(': vertical swipe ignored', () => {
+      it('vertical swipe ignored', () => {
         const { container } = render(
           <Tabs defaultValue="1" swipeable>
             <TabPanel label="Tab 1" value="1">
@@ -508,7 +508,7 @@ describe('Tabs', () => {
         expect(container.querySelector(name)).toBeTruthy();
       });
 
-      it(': canMove prevents multiple swipes', () => {
+      it('canMove prevents multiple swipes', () => {
         const { container } = render(
           <Tabs defaultValue="1" swipeable>
             <TabPanel label="Tab 1" value="1">
@@ -535,7 +535,7 @@ describe('Tabs', () => {
         expect(container.querySelector(name)).toBeTruthy();
       });
 
-      it(': small swipe distance ignored', () => {
+      it('small swipe distance ignored', () => {
         const { container } = render(
           <Tabs defaultValue="2" swipeable>
             <TabPanel label="Tab 1" value="1">
@@ -564,7 +564,7 @@ describe('Tabs', () => {
     });
 
     describe('edge cases', () => {
-      it(': should handle non-TabPanel children filtering', () => {
+      it('handle non-TabPanel children filtering', () => {
         const { container, queryByText } = render(
           <Tabs defaultValue="1">
             <TabPanel label="Tab 1" value="1">
@@ -582,7 +582,7 @@ describe('Tabs', () => {
         expect(container.querySelector(`${name}__item--active`)).toHaveTextContent('Tab 1');
       });
 
-      it(': should handle moveToActiveTab with no active tab', async () => {
+      it('handle moveToActiveTab with no active tab', async () => {
         const { container } = render(
           <Tabs defaultValue="nonexistent" showBottomLine>
             <TabPanel label="Tab 1" value="1">
@@ -612,7 +612,7 @@ describe('Tabs', () => {
         expect(container.querySelector(`${name}__item--active`)).toHaveTextContent('Tab 1');
       });
 
-      it(': should handle empty items array', () => {
+      it('handle empty items array', () => {
         const onChange = vi.fn();
         const { container } = render(<Tabs defaultValue="nonexistent" swipeable list={[]} onChange={onChange} />);
 
@@ -631,7 +631,7 @@ describe('Tabs', () => {
         expect(onChange).not.toHaveBeenCalled();
       });
 
-      it(': should handle navScroll with no active tab early return', async () => {
+      it('handle navScroll with no active tab early return', async () => {
         const { rerender } = render(
           <Tabs defaultValue="nonexistent">
             <TabPanel label="Tab 1" value="1">
@@ -668,7 +668,7 @@ describe('Tabs', () => {
         });
       });
 
-      it(': should handle swipe right branch execution', async () => {
+      it('handle swipe right branch execution', async () => {
         const onChange = vi.fn();
         const { container } = render(
           <Tabs defaultValue="2" swipeable onChange={onChange}>
@@ -707,7 +707,7 @@ describe('Tabs', () => {
         expect(onChange).toHaveBeenCalledWith('1', 'Tab 1');
       });
 
-      it(': should handle swipe right branch with list data', async () => {
+      it('handle swipe right branch with list data', async () => {
         const onChange = vi.fn();
         const list = [
           { label: 'Tab 1', value: '1' },

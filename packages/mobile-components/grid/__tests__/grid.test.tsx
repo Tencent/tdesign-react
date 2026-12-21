@@ -88,7 +88,7 @@ describe('Grid', () => {
       });
     });
 
-    it('column[number] = 0', () => {
+    it('column[number] - = 0', () => {
       const { container } = render(
         <Grid column={0}>
           {items.map((item, index) => (
@@ -131,7 +131,7 @@ describe('GridItem', () => {
       });
     });
 
-    it('image[String/ImageProps]', () => {
+    it('image[string/ImageProps]', () => {
       const imgProps: ImageProps = {
         src: imgUrl,
         shape: 'circle',

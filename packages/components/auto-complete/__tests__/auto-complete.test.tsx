@@ -158,7 +158,7 @@ describe('AutoComplete', () => {
       expect(document.querySelector('.t-auto-complete__panel--empty')).toBeTruthy();
     });
 
-    it('options[array<T>] use label when text is omitted', () => {
+    it('options[array<T>] - use label when text is omitted', () => {
       const { container } = render(
         <AutoComplete
           value=""
@@ -174,7 +174,7 @@ describe('AutoComplete', () => {
       );
     });
 
-    it('options[array<T>] use text when label is omitted', () => {
+    it('options[array<T>] - use text when label is omitted', () => {
       const { container } = render(
         <AutoComplete value="" options={[{ text: 'TextOnlyKeyword' }]} filterable={false} />,
       );
@@ -376,7 +376,7 @@ describe('AutoComplete', () => {
       expect(onBlurFn1.mock.calls[0][0].e.type).toBe('blur');
     });
 
-    it('onCompositionend', () => {
+    it('onCompositionEnd', () => {
       const onCompositionendFn = vi.fn();
       const { container } = render(<AutoComplete onCompositionend={onCompositionendFn}></AutoComplete>);
       fireEvent.compositionEnd(container.querySelector('input'));
@@ -384,7 +384,7 @@ describe('AutoComplete', () => {
       expect(onCompositionendFn.mock.calls[0][0].e.type).toBe('compositionend');
     });
 
-    it('onCompositionstart', () => {
+    it('onCompositionStart', () => {
       const onCompositionstartFn = vi.fn();
       const { container } = render(<AutoComplete onCompositionstart={onCompositionstartFn}></AutoComplete>);
       fireEvent.compositionStart(container.querySelector('input'));
@@ -415,7 +415,7 @@ describe('AutoComplete', () => {
       expect(onFocusFn.mock.calls[0][0].e.type).toBe('focus');
     });
 
-    it('click', () => {
+    it('onClick', () => {
       const onSelectFn1 = vi.fn();
       const { container } = getNormalAutoCompleteMount(
         { popupProps: { overlayClassName: 'select-event-class-name' } },

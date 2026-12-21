@@ -40,7 +40,7 @@ describe('Swiper', () => {
   });
 
   describe('events', () => {
-    it('triggers onClick with correct index', () => {
+    it('onClick - correct index', () => {
       mockElementMetrics();
       const handleClick = vi.fn();
 

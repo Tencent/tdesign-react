@@ -232,7 +232,7 @@ describe('Collapse', () => {
       });
     });
 
-    it('defaultExpandAll[boolean] with expandMutex', async () => {
+    it('defaultExpandAll[boolean] - expandMutex', async () => {
       // 测试 expandMutex=true 时，只有第一个面板展开
       const { container } = render(
         <Collapse defaultExpandAll expandMutex={true}>
@@ -256,7 +256,7 @@ describe('Collapse', () => {
   });
 
   describe('events', () => {
-    it(':onChange in expandMutex mode', () => {
+    it('onChange - expandMutex mode', () => {
       const onChange = vi.fn();
       const { container } = render(
         <Collapse expandMutex onChange={onChange}>
@@ -283,7 +283,7 @@ describe('Collapse', () => {
       expect(onChange).toHaveBeenCalledWith(['1'], expect.any(Object));
     });
 
-    it(':onChange in multiple mode', () => {
+    it('onChange - multiple mode', () => {
       const onChange = vi.fn();
       const { container } = render(
         <Collapse onChange={onChange}>
@@ -310,7 +310,7 @@ describe('Collapse', () => {
       expect(onChange).toHaveBeenCalledWith(['0', '1'], expect.any(Object));
     });
 
-    it(':should pass event object in onChange', () => {
+    it('onChange - pass event object in', () => {
       const onChange = vi.fn();
       const { container } = render(
         <Collapse onChange={onChange}>
@@ -334,12 +334,12 @@ describe('Collapse', () => {
 
   describe('scenarios', () => {
     describe('edge cases', () => {
-      it(':should handle empty children', () => {
+      it('handle empty children', () => {
         const { container } = render(<Collapse />);
         expect(container.querySelector('.t-collapse')).toBeInTheDocument();
       });
 
-      it(':should handle single child', () => {
+      it('handle single child', () => {
         const { container } = render(
           <Collapse>
             <CollapsePanel value="0" header="面板1">
@@ -351,7 +351,7 @@ describe('Collapse', () => {
         expect(container.querySelectorAll('.t-collapse-panel')).toHaveLength(1);
       });
 
-      it(':should handle number value types', () => {
+      it('handle number value types', () => {
         const onChange = vi.fn();
         const { container } = render(
           <Collapse onChange={onChange}>
@@ -366,7 +366,7 @@ describe('Collapse', () => {
         expect(onChange).toHaveBeenCalledWith([0], expect.any(Object));
       });
 
-      it(':should handle string value types', () => {
+      it('handle string value types', () => {
         const onChange = vi.fn();
         const { container } = render(
           <Collapse onChange={onChange}>
@@ -381,7 +381,7 @@ describe('Collapse', () => {
         expect(onChange).toHaveBeenCalledWith(['test-string'], expect.any(Object));
       });
 
-      it(':should handle non-array expandedValue gracefully', () => {
+      it('handle non-array expandedValue gracefully', () => {
         const onChange = vi.fn();
         // 通过传入非数组的 value 来测试 Array.isArray(expandedValue) 为 false 的情况
         const { container } = render(
@@ -407,7 +407,7 @@ describe('Collapse', () => {
         vi.useRealTimers();
       });
 
-      it(':should debounce multiple panel expansions in defaultExpandAll mode', async () => {
+      it('debounce multiple panel expansions in defaultExpandAll mode', async () => {
         const onChange = vi.fn();
         const { getAllByText } = render(
           <Collapse defaultExpandAll={true} expandMutex={false} onChange={onChange}>
@@ -446,7 +446,7 @@ describe('Collapse', () => {
         expect(onChange).toHaveBeenCalled();
       });
 
-      it(':should handle duplicate values correctly', async () => {
+      it('handle duplicate values correctly', async () => {
         const onChange = vi.fn();
         const { getAllByText } = render(
           <Collapse defaultExpandAll={true} expandMutex={false} onChange={onChange}>
@@ -543,7 +543,7 @@ describe('CollapsePanel', () => {
       placements.forEach(checkPlacement);
     });
 
-    it('placement[top] - should render correct icon when placement is top and expanded', () => {
+    it('placement[top] - render correct icon when placement is top and expanded', () => {
       const { container } = render(
         <Collapse defaultValue={['0']}>
           <CollapsePanel value="0" header="面板1" placement="top">
@@ -563,7 +563,7 @@ describe('CollapsePanel', () => {
       expect(panel).toHaveClass('t-collapse-panel--top');
     });
 
-    it('placement[bottom] - should render correct icon when placement is bottom and expanded', () => {
+    it('placement[bottom] - render correct icon when placement is bottom and expanded', () => {
       const { container } = render(
         <Collapse defaultValue={['0']}>
           <CollapsePanel value="0" header="面板1" placement="bottom">
@@ -679,7 +679,7 @@ describe('CollapsePanel', () => {
       expect(container.querySelector('.t-collapse-panel__content').innerHTML.trim()).toBe(content);
     });
 
-    it('content[TNode] prop', () => {
+    it('content[TNode]', () => {
       const content = 'Tdesign React for Mobile';
       const { container } = render(
         <Collapse>
@@ -695,7 +695,7 @@ describe('CollapsePanel', () => {
   });
 
   describe('scenarios', () => {
-    it(':should toggle expand/collapse state', () => {
+    it('toggle expand/collapse state', () => {
       const { container } = render(
         <Collapse>
           <CollapsePanel value="0" header="面板1">

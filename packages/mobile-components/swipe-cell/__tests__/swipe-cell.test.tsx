@@ -238,7 +238,7 @@ describe('SwipeCell', () => {
   });
 
   describe('events', () => {
-    it('calls onChange when opened changes', async () => {
+    it('onChange - opened changes', async () => {
       const onChange = vi.fn();
       const { rerender } = render(
         <SwipeCell
@@ -268,7 +268,7 @@ describe('SwipeCell', () => {
       expect(onChange).toHaveBeenCalledWith('right');
     });
 
-    it('calls onClick for action', () => {
+    it('onClick - for action', () => {
       const onClick = vi.fn();
       const action = { text: '操作', onClick: vi.fn() };
       const { getByText } = render(<SwipeCell right={[action]} content={<div>内容</div>} onClick={onClick} opened />);
@@ -277,7 +277,7 @@ describe('SwipeCell', () => {
       expect(onClick).toHaveBeenCalledWith(action, 'right');
     });
 
-    it('clicking sure content from action closes and fires action.onClick', () => {
+    it('onClick - clicking sure content from action closes and fires action.', () => {
       vi.useFakeTimers();
       const actionOnClick = vi.fn();
       const action = {
@@ -294,7 +294,7 @@ describe('SwipeCell', () => {
       vi.useRealTimers();
     });
 
-    it('sure confirm falls back to props.onClick when action.onClick missing', () => {
+    it('onClick - sure confirm falls back to props. when action. missing', () => {
       vi.useFakeTimers();
       const propOnClick = vi.fn();
       const action = { text: '删除', sure: '确认删除？' };
@@ -308,7 +308,7 @@ describe('SwipeCell', () => {
       vi.useRealTimers();
     });
 
-    it('onClickCapture stops propagation while dragging', () => {
+    it('onClickCapture - stops propagation while dragging', () => {
       const parentClick = vi.fn();
       const { container } = render(
         <div onClick={parentClick}>
@@ -331,7 +331,7 @@ describe('SwipeCell', () => {
       expect(parentClick).not.toHaveBeenCalled();
     });
 
-    it('onChange only fires when side changes', () => {
+    it('onChange - only fires when side changes', () => {
       const onChange = vi.fn();
       function TestRef() {
         const ref = useRef<any>(null);
@@ -353,7 +353,7 @@ describe('SwipeCell', () => {
       expect(onChange).toHaveBeenCalledTimes(1);
     });
 
-    it('handles action click without onClick', () => {
+    it('onClick - action click without', () => {
       const action = { text: '操作' };
       const { getByText } = render(<SwipeCell right={[action]} content={<div>内容</div>} opened />);
       fireEvent.click(getByText('操作'));
@@ -361,21 +361,21 @@ describe('SwipeCell', () => {
       expect(getByText('操作')).toBeInTheDocument();
     });
 
-    it('handles onChange not provided', () => {
+    it('onChange - not provided', () => {
       const { rerender } = render(<SwipeCell left={leftActions} content={<div>内容</div>} opened={false} />);
       rerender(<SwipeCell left={leftActions} content={<div>内容</div>} opened={true} />);
       // 无异常
       expect(true).toBe(true);
     });
 
-    it('handles onClick not provided', () => {
+    it('onClick - not provided', () => {
       const action = { text: '操作', onClick: vi.fn() };
       const { getByText } = render(<SwipeCell right={[action]} content={<div>内容</div>} opened />);
       fireEvent.click(getByText('操作'));
       expect(action.onClick).toHaveBeenCalled();
     });
 
-    it('calls onDragstart when drag first', () => {
+    it('onDragStart - drag first', () => {
       const onDragstart = vi.fn();
       render(<SwipeCell right={rightActions} content={<div>内容</div>} onDragstart={onDragstart} />);
       const latest = dragStore[dragStore.length - 1];
@@ -392,7 +392,7 @@ describe('SwipeCell', () => {
       expect(onDragstart).toHaveBeenCalledTimes(1);
     });
 
-    it('calls onDragend when drag last', () => {
+    it('onDragEnd - drag last', () => {
       const onDragend = vi.fn();
       const { container } = render(<SwipeCell right={rightActions} content={<div>内容</div>} onDragend={onDragend} />);
       const rightEl = container.querySelector('.t-swipe-cell__right') as HTMLElement;
@@ -414,7 +414,7 @@ describe('SwipeCell', () => {
       expect(onDragend).toHaveBeenCalledTimes(1);
     });
 
-    it('calls both onDragstart and onDragend in sequence', () => {
+    it('onDragStart and onDragEnd - both and in sequence', () => {
       const onDragstart = vi.fn();
       const onDragend = vi.fn();
       render(

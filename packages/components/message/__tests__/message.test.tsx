@@ -66,7 +66,7 @@ describe('Message', () => {
       });
     });
 
-    it('content[TNode] and children[React.ReactNode]', () => {
+    it('content[TNode] and children[ReactNode]', () => {
       const { container, unmount } = render(<Message>{defaultMessage}</Message>);
       const contentWrapper = render(<Message content={defaultMessage} />);
 
@@ -247,7 +247,7 @@ describe('Message', () => {
       await mockTimeout(() => expect(spy).toHaveBeenCalled(), duration + 100);
     });
 
-    it('attach[string]', async () => {
+    it('attach accepts string selector', async () => {
       const openText = 'open';
       const option: MessageInfoOptions = {
         content: defaultMessage,
@@ -269,7 +269,7 @@ describe('Message', () => {
       await mockTimeout(() => expect(document.querySelector('#testId').querySelector('.t-message')).not.toBeNull());
     });
 
-    it('attach[function]', async () => {
+    it('attach accepts function', async () => {
       const openText = 'open';
       const option: MessageInfoOptions = {
         content: defaultMessage,

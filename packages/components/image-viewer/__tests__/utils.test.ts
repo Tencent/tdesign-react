@@ -14,18 +14,18 @@ import type { ImageInfo } from '../type';
 // ─── formatImages ────────────────────────────────────────────────────────
 describe('formatImages', () => {
   describe('scenarios', () => {
-    it('images[invalid]', () => {
+    it('returns empty array for invalid images input', () => {
       expect(formatImages(null as unknown as ImageInfo[])).toEqual([]);
       expect(formatImages(undefined as unknown as ImageInfo[])).toEqual([]);
       expect(formatImages('string' as unknown as ImageInfo[])).toEqual([]);
       expect(formatImages(123 as unknown as ImageInfo[])).toEqual([]);
     });
 
-    it('images[empty]', () => {
+    it('returns empty array for empty images input', () => {
       expect(formatImages([])).toEqual([]);
     });
 
-    it('images[array<string>]', () => {
+    it('formats string image list', () => {
       const images = ['image1.jpg', 'image2.png'];
       const result = formatImages(images);
 
@@ -35,7 +35,7 @@ describe('formatImages', () => {
       ]);
     });
 
-    it('images[array<ImageInfo>]', () => {
+    it('formats ImageInfo image list', () => {
       const images = [{ mainImage: 'main1.jpg' }, { mainImage: 'main2.jpg', thumbnail: 'thumb2.jpg' }];
       const result = formatImages(images);
 
@@ -57,7 +57,7 @@ describe('formatImages', () => {
       expect(result[0].download).toBeFalsy();
     });
 
-    it('images[array<string | ImageInfo>]', () => {
+    it('formats mixed string and ImageInfo image list', () => {
       const images = ['string-image.jpg', { mainImage: 'object-main.jpg', thumbnail: 'object-thumb.jpg' }];
       const result = formatImages(images);
 
@@ -75,7 +75,7 @@ describe('formatImages', () => {
       ]);
     });
 
-    it('images[array<File>]', () => {
+    it('formats File image list', () => {
       const file = new File(['test'], 'test.png', { type: 'image/png' });
       const result = formatImages([file]);
 
@@ -141,7 +141,7 @@ describe('downloadImage', () => {
   });
 
   describe('scenarios', () => {
-    it('source[File]', () => {
+    it('downloads File source', () => {
       const mockClick = vi.fn();
       const mockRemove = vi.fn();
       const mockAnchor = {
@@ -433,12 +433,12 @@ describe('downloadImage', () => {
 // ─── 快照测试 ────────────────────────────────────────────────────────────
 describe('formatImages snapshots', () => {
   describe('scenarios', () => {
-    it('images[array<string>]', () => {
+    it('snapshots string image list', () => {
       const result = formatImages(['img1.jpg', 'img2.png', 'img3.gif']);
       expect(result).toMatchSnapshot('formatImages-string-array');
     });
 
-    it('images[array<ImageInfo>]', () => {
+    it('snapshots ImageInfo image list', () => {
       const result = formatImages([
         { mainImage: 'main1.jpg', thumbnail: 'thumb1.jpg', download: true },
         { mainImage: 'main2.jpg', download: false, isSvg: true },
@@ -446,7 +446,7 @@ describe('formatImages snapshots', () => {
       expect(result).toMatchSnapshot('formatImages-image-info-array');
     });
 
-    it('images[array<string | ImageInfo>]', () => {
+    it('snapshots mixed string and ImageInfo image list', () => {
       const result = formatImages(['simple.jpg', { mainImage: 'complex.jpg', thumbnail: 'complex-thumb.jpg' }]);
       expect(result).toMatchSnapshot('formatImages-mixed-array');
     });

@@ -411,7 +411,7 @@ describe('TreeSelect', () => {
   });
 
   describe('events', () => {
-    it('onChange returns object values', async () => {
+    it('onChange - returns object values', async () => {
       const checkValue = async (value: number | bigint) => {
         const onChange = vi.fn();
         const { container, unmount } = render(
@@ -428,7 +428,7 @@ describe('TreeSelect', () => {
       await checkValue(42n);
     });
 
-    it('blur', async () => {
+    it('onBlur', async () => {
       const onFocusFn = vi.fn();
       const onBlurFn1 = vi.fn();
       const { container: singleContainer } = getTreeSelectDefaultMount(
@@ -460,7 +460,7 @@ describe('TreeSelect', () => {
       expect(onBlurMultipleFn.mock.calls[0][0].value).toEqual([1]);
     });
 
-    it('change', async () => {
+    it('onChange', async () => {
       const onChangeSingle = vi.fn();
       const { container: singleContainer } = getTreeSelectDefaultMount(
         { treeProps: { expandAll: true } },
@@ -511,7 +511,7 @@ describe('TreeSelect', () => {
       expect(onChangeMultiple.mock.calls[0][1].node.label).toBe('tdesign-vue');
     });
 
-    it('clear', async () => {
+    it('onClear', async () => {
       const onClearFn1 = vi.fn();
       const onChangeFn1 = vi.fn();
       const onPopupVisibleChangeFn1 = vi.fn();
@@ -559,7 +559,7 @@ describe('TreeSelect', () => {
       expect(onPopupVisibleChangeFn1.mock.calls[0][1].trigger).toBe('clear');
     });
 
-    it('focus', () => {
+    it('onFocus', () => {
       const onFocusFn = vi.fn();
       const { container: primitiveContainer } = getTreeSelectMultipleMount(
         { filterable: true, value: [1] },
@@ -581,7 +581,7 @@ describe('TreeSelect', () => {
       expect(onFocusFn.mock.calls[0][0].e.type).toBe('focus');
     });
 
-    it('popupVisibleChange', async () => {
+    it('onPopupVisibleChange', async () => {
       const onPopupVisibleChangeFn = vi.fn();
       const { container } = getTreeSelectMultipleMount(
         { inputValue: 'tdesign' },
@@ -593,7 +593,7 @@ describe('TreeSelect', () => {
       expect(onPopupVisibleChangeFn.mock.calls[0][0]).toBe(true);
     });
 
-    it('remove', () => {
+    it('onRemove', () => {
       const onRemoveFn = vi.fn();
       const { container: tagRemoveContainer } = getTreeSelectMultipleMount({}, { onRemove: onRemoveFn });
       fireEvent.click(tagRemoveContainer.querySelector('.t-tag__icon-close'));
@@ -629,7 +629,7 @@ describe('TreeSelect', () => {
       expect(onRemoveFn1.mock.calls[0][0].e.type).toBe('keydown');
     });
 
-    it('search', () => {
+    it('onSearch', () => {
       const onSearchSingleInput = vi.fn();
       const { container: singleInputContainer } = getTreeSelectDefaultMount(
         { filterable: true },

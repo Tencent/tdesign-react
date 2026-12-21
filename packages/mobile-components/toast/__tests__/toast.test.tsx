@@ -137,7 +137,7 @@ describe('Toast', () => {
       await testPreventScrollThrough(false, false);
     });
     // vi.useFakeTimers() 只能模拟 setTimeout ，无法模拟 CSS 动画，如果不想用 sleep()，可以使用 Mock CSSTransition 跳过动画
-    it('duration[number](vi.useFakeTimers())', async () => {
+    it('duration[number] - vi.useFakeTimers()', async () => {
       vi.mock('react-transition-group', () => ({
         CSSTransition: ({ children, in: visible }) => (visible ? children : null),
       }));
@@ -189,7 +189,7 @@ describe('Toast', () => {
   });
 
   describe('events', () => {
-    it(': close and destroy after duration', async () => {
+    it('onClose - and destroy after duration', async () => {
       const onClose = vi.fn();
       const onDestroy = vi.fn();
       await act(async () => {
@@ -205,7 +205,7 @@ describe('Toast', () => {
       expect(onDestroy).toHaveBeenCalledTimes(1);
     });
 
-    it(': clear triggers close only', async () => {
+    it('onClear - triggers close only', async () => {
       const onClose = vi.fn();
       const onDestroy = vi.fn();
       await act(async () => {
@@ -255,7 +255,7 @@ describe('Toast', () => {
         expect(onDestroy).not.toHaveBeenCalled();
       });
 
-      it(': method', async () => {
+      it('method', async () => {
         const testMethod = async (method, target, props) => {
           let handler;
           await act(async () => {
@@ -276,7 +276,7 @@ describe('Toast', () => {
         await testMethod('warning', ICON_CLASS_MAP.warning, { message });
       });
 
-      it(': attach', async () => {
+      it('attach', async () => {
         const spyConsole = vi.spyOn(console, 'error');
         await act(async () => {
           await Toast({

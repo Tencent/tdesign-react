@@ -190,7 +190,7 @@ describe('Descriptions', () => {
       expect(thirdTrTd.getAttribute('colspan')).toBe('3');
     });
 
-    it('layout[vertical] itemLayout[vertical]', () => {
+    it('layout[vertical] and itemLayout[vertical]', () => {
       const { container } = render(
         <Descriptions
           items={items}
@@ -220,7 +220,7 @@ describe('Descriptions', () => {
       expect(thirdTrTd.getAttribute('colspan')).toBe('1');
     });
 
-    it('items[array<TdDescriptionsItemProps>] with nested Descriptions content[TNode]', () => {
+    it('items[array<TdDescriptionsItemProps>] - nested Descriptions content[TNode]', () => {
       const itemsContent = [
         {
           label: 'City',

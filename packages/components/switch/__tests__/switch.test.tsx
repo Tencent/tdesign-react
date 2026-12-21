@@ -55,14 +55,14 @@ describe('Switch', () => {
       expect(clickFn).toHaveBeenCalledTimes(1);
     });
 
-    it('disabled prevents onChange', async () => {
+    it('onChange - disabled prevents trigger', async () => {
       const clickFn = vi.fn();
       const { container } = render(<Switch disabled onChange={clickFn} />);
       fireEvent.click(container.firstChild);
       expect(clickFn).toHaveBeenCalledTimes(0);
     });
 
-    it('beforeChange[function]: resolve', async () => {
+    it('beforeChange - resolve', async () => {
       const onChange = vi.fn();
       const beforeChangeResolve = (): Promise<boolean> =>
         new Promise((resolve) => {
@@ -77,7 +77,7 @@ describe('Switch', () => {
       expect(container.children[0].classList.contains('t-is-checked')).toBeTruthy();
     });
 
-    it('beforeChange[function]: reject', async () => {
+    it('beforeChange - reject', async () => {
       const onChange = vi.fn();
       const beforeChangeReject = (): Promise<boolean> =>
         new Promise((_resolve, reject) => {

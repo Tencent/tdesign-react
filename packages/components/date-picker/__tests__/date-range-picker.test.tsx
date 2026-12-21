@@ -181,7 +181,7 @@ describe('DateRangePicker', () => {
   });
 
   describe('events', () => {
-    it('onBlur onFocus', async () => {
+    it('onBlur and onFocus', async () => {
       const blurFn = vi.fn();
       const focusFn = vi.fn();
 
@@ -193,7 +193,7 @@ describe('DateRangePicker', () => {
       expect(blurFn).toHaveBeenCalledTimes(1);
     });
 
-    it('onChange onPick onInput', async () => {
+    it('onChange and onPick and onInput', async () => {
       const changeFn = vi.fn();
       const pickFn = vi.fn();
       const { container } = render(

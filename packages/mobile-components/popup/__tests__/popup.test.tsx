@@ -14,7 +14,7 @@ describe('Popup', () => {
   });
 
   describe('props', () => {
-    it('visible[boolean] true', async () => {
+    it('visible[boolean] - true', async () => {
       render(<Popup visible={true} />);
       const el = document.querySelector('.t-popup');
       expect(el).toBeTruthy();
@@ -22,7 +22,7 @@ describe('Popup', () => {
     });
 
     // 受控：不可见
-    it('visible[boolean] false', async () => {
+    it('visible[boolean] - false', async () => {
       render(<Popup visible={false} />);
       const el = document.querySelector('.t-popup');
       expect(el).toBeTruthy();
@@ -108,13 +108,13 @@ describe('Popup', () => {
     });
 
     // showOverlay: true
-    it('showOverlay[boolean] true', async () => {
+    it('showOverlay[boolean] - true', async () => {
       render(<Popup visible={true} showOverlay={true} />);
       expect(document.querySelector('.t-overlay')).toBeTruthy();
     });
 
     // showOverlay: false
-    it('showOverlay[boolean] false', async () => {
+    it('showOverlay[boolean] - false', async () => {
       render(<Popup visible={true} showOverlay={false} />);
       expect(document.querySelector('.t-overlay')).toBeFalsy();
     });
@@ -157,7 +157,7 @@ describe('Popup', () => {
       expect(classNames).toBe('t-overlay--lock t-popup--lock');
     });
 
-    it('overlayProps[OverlayProps] backgroundColor', () => {
+    it('overlayProps[OverlayProps] - backgroundColor', () => {
       const backgroundColor = 'rgba(0, 0, 0, 0.5)';
 
       render(

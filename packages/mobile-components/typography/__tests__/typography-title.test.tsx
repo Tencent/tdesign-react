@@ -12,19 +12,19 @@ const shortText = 'TDesign 是腾讯各业务团队在服务业务过程中沉�
 
 describe('TypographyTitle', () => {
   describe('props', () => {
-    it('children[TNode] renders default h1 tag with class', () => {
+    it('children[TNode] - renders default h1 tag with class', () => {
       const { container } = render(<TypographyTitle>{shortText}</TypographyTitle>);
       const h1 = container.querySelector(`h1.${COMPONENT_NAME}`);
       expect(h1).toBeTruthy();
       expect(h1?.textContent).toContain(shortText);
     });
 
-    it('content[string] renders string content', () => {
+    it('content[string] - renders string content', () => {
       const { container } = render(<TypographyTitle content={shortText} />);
       expect(container.querySelector('h1')?.textContent).toBe(shortText);
     });
 
-    it('children[TNode] takes precedence over content prop', () => {
+    it('children[TNode] - takes precedence over content prop', () => {
       const { container } = render(<TypographyTitle content="content-text">children-text</TypographyTitle>);
       expect(container.querySelector('h1')?.textContent).toBe('children-text');
     });
@@ -34,14 +34,14 @@ describe('TypographyTitle', () => {
       expect(container.querySelector(level)).toBeTruthy();
     });
 
-    it('ellipsis[boolean] wraps title in Ellipsis container', () => {
+    it('ellipsis[boolean] - wraps title in Ellipsis container', () => {
       const { container } = render(<TypographyTitle ellipsis>{longText}</TypographyTitle>);
       expect(container.querySelector(`.${COMPONENT_NAME}`)).toBeTruthy();
       expect(container.querySelector('h1')).toBeTruthy();
       expect(container.querySelector('p')).toBeTruthy();
     });
 
-    it('ellipsis[boolean/TypographyEllipsis] with content prop', () => {
+    it('ellipsis[boolean/TypographyEllipsis] - content prop', () => {
       const { container } = render(<TypographyTitle ellipsis content={longText} />);
       expect(container.querySelector('h1')?.textContent).toBe(longText);
 
@@ -49,7 +49,7 @@ describe('TypographyTitle', () => {
       expect(objectContainer.querySelector('h1')?.textContent).toBe(longText);
     });
 
-    it('ellipsis[object] with expandable and collapsible', () => {
+    it('ellipsis[object] - expandable and collapsible', () => {
       const onExpand = vi.fn();
       const { container } = render(
         <TypographyTitle ellipsis={{ row: 1, expandable: true, collapsible: true, onExpand }}>

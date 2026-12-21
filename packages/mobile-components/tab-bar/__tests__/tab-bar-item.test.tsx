@@ -168,7 +168,7 @@ describe('TabBarItem', () => {
   });
 
   describe('events', () => {
-    it(': tabBar click', async () => {
+    it('onClick - tabBar', async () => {
       const { container, getByText } = render(
         <TabBar>
           {list.map((item) => (

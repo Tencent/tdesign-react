@@ -28,7 +28,7 @@ describe('Empty', () => {
       expect(screen.getByRole('img')).toHaveAttribute('src', image);
     });
 
-    it('image[TNode] ReactNode', () => {
+    it('image[TNode] - ReactNode', () => {
       const image = <div>Image</div>;
       render(<Empty image={image} />);
       expect(screen.getByText('Image')).toBeInTheDocument();

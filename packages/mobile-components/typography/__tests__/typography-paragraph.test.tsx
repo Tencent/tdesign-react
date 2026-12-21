@@ -12,7 +12,7 @@ const shortText = 'TDesign 是腾讯各业务团队在服务业务过程中沉�
 
 describe('TypographyParagraph', () => {
   describe('props', () => {
-    it('children[TNode] renders div tag with class', () => {
+    it('children[TNode] - renders div tag with class', () => {
       const { container } = render(<TypographyParagraph>{shortText}</TypographyParagraph>);
       const node = container.querySelector(`div.${COMPONENT_NAME}`);
       expect(node).toBeTruthy();
@@ -24,18 +24,18 @@ describe('TypographyParagraph', () => {
       expect(container.querySelector(`.${COMPONENT_NAME}`)?.textContent).toBe(shortText);
     });
 
-    it('children[TNode] takes precedence over content prop', () => {
+    it('children[TNode] - takes precedence over content prop', () => {
       const { container } = render(<TypographyParagraph content="content-text">children-text</TypographyParagraph>);
       expect(container.querySelector(`.${COMPONENT_NAME}`)?.textContent).toBe('children-text');
     });
 
-    it('ellipsis[boolean] renders Ellipsis wrapper with p tag', () => {
+    it('ellipsis[boolean] - renders Ellipsis wrapper with p tag', () => {
       const { container } = render(<TypographyParagraph ellipsis>{longText}</TypographyParagraph>);
       expect(container.querySelector(`.${COMPONENT_NAME}`)).toBeTruthy();
       expect(container.querySelector('p')).toBeTruthy();
     });
 
-    it('ellipsis[object] with expandable triggers expand', () => {
+    it('ellipsis[object] - expandable triggers expand', () => {
       const onExpand = vi.fn();
       const { container } = render(
         <TypographyParagraph ellipsis={{ row: 2, expandable: true, onExpand }}>{longText}</TypographyParagraph>,
@@ -46,7 +46,7 @@ describe('TypographyParagraph', () => {
       expect(onExpand).toHaveBeenCalledWith(true);
     });
 
-    it('ellipsis[object] with collapsible can collapse after expand', () => {
+    it('ellipsis[object] - collapsible can collapse after expand', () => {
       const onExpand = vi.fn();
       const { container } = render(
         <TypographyParagraph ellipsis={{ expandable: true, collapsible: true, onExpand }}>
@@ -62,7 +62,7 @@ describe('TypographyParagraph', () => {
       expect(onExpand).toHaveBeenLastCalledWith(false);
     });
 
-    it('ellipsis[object] with expandable=false does not show expand symbol', () => {
+    it('ellipsis[object] - expandable=false does not show expand symbol', () => {
       const { container } = render(
         <TypographyParagraph ellipsis={{ row: 2, expandable: false }}>{longText}</TypographyParagraph>,
       );

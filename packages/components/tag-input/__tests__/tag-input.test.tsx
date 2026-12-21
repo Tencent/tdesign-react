@@ -320,7 +320,7 @@ describe('TagInput', () => {
   });
 
   describe('events', () => {
-    it('blur', () => {
+    it('onBlur', () => {
       const onBlurFn2 = vi.fn();
       const onInputChangeFn2 = vi.fn();
       const { container } = render(<TagInput onBlur={onBlurFn2} onInputChange={onInputChangeFn2}></TagInput>);
@@ -342,7 +342,7 @@ describe('TagInput', () => {
       expect(onInputChangeFn2.mock.calls[1][1].trigger).toBe('blur');
     });
 
-    it('clear', async () => {
+    it('onClear', async () => {
       const onClearFn1 = vi.fn();
       const onChangeFn1 = vi.fn();
       const { container } = getTagInputValueMount({ clearable: true }, { onClear: onClearFn1, onChange: onChangeFn1 });
@@ -356,7 +356,7 @@ describe('TagInput', () => {
       expect(onChangeFn1.mock.calls[0][1].trigger).toBe('clear');
     });
 
-    it('click', () => {
+    it('onClick', () => {
       const fn = vi.fn();
       const { container } = render(<TagInput onClick={fn}></TagInput>);
       fireEvent.click(container.querySelector('.t-input'));
@@ -364,7 +364,7 @@ describe('TagInput', () => {
       expect(fn.mock.calls[0][0].e.type).toBe('click');
     });
 
-    it('enter', () => {
+    it('onEnter', () => {
       const onEnterFn = vi.fn();
       const { container: callbackContainer } = getTagInputDefaultMount({ value: ['tag'] }, { onEnter: onEnterFn });
       simulateInputEnter(callbackContainer.querySelector('input'));
@@ -378,7 +378,7 @@ describe('TagInput', () => {
       expect(addTagContainer.querySelectorAll('.t-tag').length).toBe(1);
     });
 
-    it('focus', () => {
+    it('onFocus', () => {
       const onFocusFn = vi.fn();
       const { container: emptyInputContainer } = getTagInputDefaultMount({}, { onFocus: onFocusFn });
       fireEvent.focus(emptyInputContainer.querySelector('input'));
@@ -399,7 +399,7 @@ describe('TagInput', () => {
       expect(disabledFocusFn).not.toHaveBeenCalled();
     });
 
-    it('mouseenter', async () => {
+    it('onMouseEnter', async () => {
       const onMouseenterFn = vi.fn();
       const { container } = render(<TagInput onMouseenter={onMouseenterFn}></TagInput>);
       fireEvent.mouseEnter(container.querySelector('.t-input'));
@@ -408,7 +408,7 @@ describe('TagInput', () => {
       expect(onMouseenterFn.mock.calls[0][0].e.type).toBe('mouseenter');
     });
 
-    it('mouseleave', async () => {
+    it('onMouseLeave', async () => {
       const onMouseleaveFn = vi.fn();
       const { container } = render(<TagInput onMouseleave={onMouseleaveFn}></TagInput>);
       fireEvent.mouseLeave(container.querySelector('.t-input'));
@@ -417,7 +417,7 @@ describe('TagInput', () => {
       expect(onMouseleaveFn.mock.calls[0][0].e.type).toBe('mouseleave');
     });
 
-    it('paste', () => {
+    it('onPaste', () => {
       const onPasteFn = vi.fn();
       const { container } = render(<TagInput onPaste={onPasteFn}></TagInput>);
       fireEvent.paste(container.querySelector('input'));
@@ -425,7 +425,7 @@ describe('TagInput', () => {
       expect(onPasteFn.mock.calls[0][0].e.type).toBe('paste');
     });
 
-    it('remove', () => {
+    it('onRemove', () => {
       const onRemoveBackspace = vi.fn();
       const { container: backspaceContainer } = getTagInputValueMount({}, { onRemove: onRemoveBackspace });
       fireEvent.keyDown(backspaceContainer.querySelector('input'), {

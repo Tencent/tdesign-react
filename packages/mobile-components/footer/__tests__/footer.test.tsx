@@ -14,7 +14,7 @@ describe('Footer', () => {
       expect(textElement.innerHTML).toBe(text);
     });
 
-    it('logo[FooterLogo] with title', () => {
+    it('logo[FooterLogo] - title', () => {
       const logo = {
         icon: 'https://tdesign.gtimg.com/mobile/demos/logo2.png',
         title: '品牌名称',
@@ -28,7 +28,7 @@ describe('Footer', () => {
       expect(logoTitleElement.innerHTML).toBe(logo.title);
     });
 
-    it('logo[FooterLogo] without title', () => {
+    it('logo[FooterLogo] - without title', () => {
       const logo = {
         icon: 'https://tdesign.gtimg.com/mobile/demos/logo2.png',
       };

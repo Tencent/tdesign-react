@@ -75,7 +75,7 @@ describe('Link', () => {
       expect(container3.querySelector(`.${'t-is-underline'}`)).toBeFalsy();
     });
 
-    it('underline[boolean] class', () => {
+    it('underline[boolean] - class', () => {
       const { container } = render(<Link underline={true} />);
       expect(container.firstChild).toHaveClass('t-is-underline');
     });
@@ -132,7 +132,7 @@ describe('Link', () => {
   });
 
   describe('events', () => {
-    it('click', () => {
+    it('onClick', () => {
       const fn = vi.fn();
       const { container } = render(<Link onClick={fn}></Link>);
       fireEvent.click(container.firstChild);
@@ -141,7 +141,7 @@ describe('Link', () => {
       expect(fn.mock.calls[0][0].type).toBe('click');
     });
 
-    it('disabled prevents click', () => {
+    it('onClick - disabled prevents trigger', () => {
       const fn = vi.fn();
       const { container } = render(<Link data-testid="disabled" disabled={true} onClick={fn} />);
       expect(container.firstChild).toHaveClass('t-is-disabled', '');

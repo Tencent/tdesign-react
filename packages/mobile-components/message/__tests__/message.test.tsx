@@ -572,7 +572,7 @@ describe('Message', () => {
       }
     });
 
-    it('children[React.ReactNode]', () => {
+    it('children[ReactNode]', () => {
       // string
       {
         const content = 'content';

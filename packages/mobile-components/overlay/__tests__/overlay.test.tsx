@@ -26,13 +26,13 @@ describe('Overlay', () => {
 
   describe('props', () => {
     // visible 属性
-    it('visible[boolean] true', () => {
+    it('visible[boolean] - true', () => {
       const { container } = render(<Overlay visible>测试内容</Overlay>);
       expect(container.querySelector('.t-overlay')).toBeInTheDocument();
       expect(screen.getByText('测试内容')).toBeInTheDocument();
     });
 
-    it('visible[boolean] false', () => {
+    it('visible[boolean] - false', () => {
       const { container } = render(<Overlay visible={false}>测试内容</Overlay>);
       expect(container.querySelector('.t-overlay')).not.toBeInTheDocument();
     });
@@ -95,7 +95,7 @@ describe('Overlay', () => {
         expect(overlay.classList.contains('t-overlay-fade-enter-active')).toBeFalsy();
       });
 
-      it('duration[number] 0', () => {
+      it('duration[number] - 0', () => {
         const { container } = render(
           <Overlay visible duration={0}>
             测试内容
@@ -124,7 +124,7 @@ describe('Overlay', () => {
     });
 
     // preventScrollThrough 属性
-    it('preventScrollThrough[boolean] true', () => {
+    it('preventScrollThrough[boolean] - true', () => {
       // 保存原始的 document.addEventListener 方法
       const originalAddEventListener = document.addEventListener;
       const eventListenerSpy = vi.fn();
@@ -169,7 +169,7 @@ describe('Overlay', () => {
       });
     });
 
-    it('preventScrollThrough[boolean] false', () => {
+    it('preventScrollThrough[boolean] - false', () => {
       // 保存原始的 document.addEventListener 方法
       const originalAddEventListener = document.addEventListener;
       const eventListenerSpy = vi.fn();
@@ -346,7 +346,7 @@ describe('Overlay', () => {
   });
 
   describe('events', () => {
-    it('calls onClick when clicked', () => {
+    it('onClick - clicked', () => {
       const handleClick = vi.fn();
       const { container } = render(
         <Overlay visible onClick={handleClick}>
@@ -361,7 +361,7 @@ describe('Overlay', () => {
       expect(handleClick).toHaveBeenCalledWith(expect.objectContaining({ e: expect.any(Object) }));
     });
 
-    it('does not throw when onClick is undefined', () => {
+    it('onClick - does not throw when is undefined', () => {
       const { container } = render(<Overlay visible>测试内容</Overlay>);
       const overlay = container.querySelector('.t-overlay');
 
@@ -462,7 +462,7 @@ describe('Overlay', () => {
       expect(handleOverlayClick).toHaveBeenCalledTimes(1);
     });
 
-    it('handles event object correctly in onClick', () => {
+    it('onClick - event object correctly in', () => {
       const handleClick = vi.fn();
       const { container } = render(
         <Overlay visible onClick={handleClick}>

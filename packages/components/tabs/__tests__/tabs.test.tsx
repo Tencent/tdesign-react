@@ -182,7 +182,7 @@ describe('Tabs', () => {
   });
 
   describe('props', () => {
-    it('children[React.ReactNode]', async () => {
+    it('children[ReactNode]', async () => {
       const testId = 'tab bar test id';
       const { getByTestId } = render(
         <div data-testid={testId}>
@@ -310,7 +310,7 @@ describe('Tabs', () => {
       expect(tabInstance.querySelector('.remove-btn')).toBeNull();
     });
 
-    it('children[React.ReactNode]', async () => {
+    it('children[ReactNode]', async () => {
       const testId = 'no tab item test id';
 
       const { getByTestId } = render(

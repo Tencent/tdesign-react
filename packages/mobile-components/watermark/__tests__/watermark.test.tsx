@@ -67,7 +67,7 @@ describe('Watermark', () => {
       expect(watermark.lastChild).toHaveStyle({ animation: 'none' });
     });
 
-    it('content[TNode] prop renders when children is empty', () => {
+    it('content[TNode] - prop renders when children is empty', () => {
       const watermark = renderWatermark(
         <Watermark watermarkContent={{ text: '内容' }} content={<div data-testid={childTestID}>content slot</div>} />,
       );
@@ -91,7 +91,7 @@ describe('Watermark', () => {
       expect((watermark.lastChild as HTMLElement).getAttribute('style')).toContain('color: red');
     });
 
-    it('isRepeat[boolean] = false', () => {
+    it('isRepeat[false]', () => {
       const watermark = renderWatermark(
         <Watermark isRepeat={false} watermarkContent={{ text: '水印文字' }}>
           <div></div>
@@ -102,7 +102,7 @@ describe('Watermark', () => {
       });
     });
 
-    it('offset[array<number>] prop overrides default offsetLeft / offsetTop', () => {
+    it('offset[array<number>] - prop overrides default offsetLeft / offsetTop', () => {
       const watermark = renderWatermark(
         <Watermark offset={[20, 30]} watermarkContent={{ text: 'offset' }} x={100} y={100}>
           <div></div>
@@ -112,7 +112,7 @@ describe('Watermark', () => {
       expect(watermark).toHaveClass('t-watermark');
     });
 
-    it('layout[hexagonal] = hexagonal', () => {
+    it('layout[hexagonal] - = hexagonal', () => {
       const watermark = renderWatermark(
         <Watermark layout="hexagonal" watermarkContent={{ text: '六边形' }}>
           <div></div>
@@ -177,7 +177,7 @@ describe('Watermark', () => {
       });
     });
 
-    it('movable[boolean] with width = 0 (covers backgroundSize fallback branches)', () => {
+    it('movable[boolean] - width = 0 (covers backgroundSize fallback branches)', () => {
       const watermark = renderWatermark(
         <Watermark movable width={0} height={0} watermarkContent={{ text: '水印文字' }}>
           <div></div>

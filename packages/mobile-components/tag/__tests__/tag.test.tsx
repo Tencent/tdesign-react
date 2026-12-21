@@ -112,38 +112,36 @@ describe('tag', () => {
   });
 
   describe('events', () => {
-    describe('event', () => {
-      it(': click', async () => {
-        const handleClick = vi.fn();
-        const { container } = render(<Tag onClick={handleClick} />);
-        const tag = container.querySelector(`${baseClass}`);
-        fireEvent.click(tag);
-        expect(handleClick).toHaveBeenCalled();
-      });
+    it('onClick', async () => {
+      const handleClick = vi.fn();
+      const { container } = render(<Tag onClick={handleClick} />);
+      const tag = container.querySelector(`${baseClass}`);
+      fireEvent.click(tag);
+      expect(handleClick).toHaveBeenCalled();
+    });
 
-      it(': click disabled', async () => {
-        const handleClick = vi.fn();
-        const { container } = render(<Tag onClick={handleClick} disabled />);
-        const tag = container.querySelector(`${baseClass}`);
-        fireEvent.click(tag);
-        expect(handleClick).not.toHaveBeenCalled();
-      });
+    it('onClick - disabled', async () => {
+      const handleClick = vi.fn();
+      const { container } = render(<Tag onClick={handleClick} disabled />);
+      const tag = container.querySelector(`${baseClass}`);
+      fireEvent.click(tag);
+      expect(handleClick).not.toHaveBeenCalled();
+    });
 
-      it(': close', async () => {
-        const handleClose = vi.fn();
-        const { container } = render(<Tag onClose={handleClose} closable />);
-        const closeBtn = container.querySelector(`${baseClass}__icon-close`);
-        fireEvent.click(closeBtn);
-        expect(handleClose).toHaveBeenCalled();
-      });
+    it('onClose', async () => {
+      const handleClose = vi.fn();
+      const { container } = render(<Tag onClose={handleClose} closable />);
+      const closeBtn = container.querySelector(`${baseClass}__icon-close`);
+      fireEvent.click(closeBtn);
+      expect(handleClose).toHaveBeenCalled();
+    });
 
-      it(': close disabled', async () => {
-        const handleClose = vi.fn();
-        const { container } = render(<Tag onClose={handleClose} disabled closable />);
-        const closeBtn = container.querySelector(`${baseClass}__icon-close`);
-        fireEvent.click(closeBtn);
-        expect(handleClose).not.toHaveBeenCalled();
-      });
+    it('onClose - disabled', async () => {
+      const handleClose = vi.fn();
+      const { container } = render(<Tag onClose={handleClose} disabled closable />);
+      const closeBtn = container.querySelector(`${baseClass}__icon-close`);
+      fireEvent.click(closeBtn);
+      expect(handleClose).not.toHaveBeenCalled();
     });
   });
 });
@@ -244,38 +242,36 @@ describe('TagCheck', () => {
   });
 
   describe('events', () => {
-    describe('event', () => {
-      it(': click', () => {
-        const handleClick = vi.fn();
-        const { container } = render(<TagCheck onClick={handleClick} />);
-        const $tagItem = container.querySelector(baseClass) as HTMLElement;
-        fireEvent.click($tagItem);
-        expect(handleClick).toHaveBeenCalled();
-      });
+    it('onClick', () => {
+      const handleClick = vi.fn();
+      const { container } = render(<TagCheck onClick={handleClick} />);
+      const $tagItem = container.querySelector(baseClass) as HTMLElement;
+      fireEvent.click($tagItem);
+      expect(handleClick).toHaveBeenCalled();
+    });
 
-      it(': click disabled', () => {
-        const handleClick = vi.fn();
-        const { container } = render(<TagCheck onClick={handleClick} disabled />);
-        const $tagItem = container.querySelector(baseClass) as HTMLElement;
-        fireEvent.click($tagItem);
-        expect(handleClick).not.toHaveBeenCalled();
-      });
+    it('onClick - disabled', () => {
+      const handleClick = vi.fn();
+      const { container } = render(<TagCheck onClick={handleClick} disabled />);
+      const $tagItem = container.querySelector(baseClass) as HTMLElement;
+      fireEvent.click($tagItem);
+      expect(handleClick).not.toHaveBeenCalled();
+    });
 
-      it(': close', () => {
-        const handleClose = vi.fn();
-        const { container } = render(<TagCheck onClose={handleClose} closable />);
-        const closeBtn = container.querySelector(`${baseClass}__icon-close`);
-        fireEvent.click(closeBtn);
-        expect(handleClose).toHaveBeenCalled();
-      });
+    it('onClose', () => {
+      const handleClose = vi.fn();
+      const { container } = render(<TagCheck onClose={handleClose} closable />);
+      const closeBtn = container.querySelector(`${baseClass}__icon-close`);
+      fireEvent.click(closeBtn);
+      expect(handleClose).toHaveBeenCalled();
+    });
 
-      it(': close disabled', () => {
-        const handleClose = vi.fn();
-        const { container } = render(<TagCheck onClose={handleClose} closable disabled />);
-        const closeBtn = container.querySelector(`${baseClass}__icon-close`);
-        fireEvent.click(closeBtn);
-        expect(handleClose).not.toHaveBeenCalled();
-      });
+    it('onClose - disabled', () => {
+      const handleClose = vi.fn();
+      const { container } = render(<TagCheck onClose={handleClose} closable disabled />);
+      const closeBtn = container.querySelector(`${baseClass}__icon-close`);
+      fireEvent.click(closeBtn);
+      expect(handleClose).not.toHaveBeenCalled();
     });
   });
 });

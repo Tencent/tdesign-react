@@ -98,19 +98,20 @@ describe("ComponentName", () => {
 
     // 2. 按需拆分用例。断言无法共用时再拆分，每条用例只覆盖一种类型或一个枚举值。
 
-    // 3. 规范用例标题。方括号内只写具体类型或合法枚举值；同一条用例覆盖多种类型或枚举值时，用斜杠写在同一个方括号内，如 `propName[boolean/TNode]`、`propName[TNode/function]`、`propName[top/bottom/left]`。禁止把同一属性写成 `propName[boolean] and propName[TNode]`。不同属性各自编写；一条用例必须同时覆盖多个属性时用 `and` 连接，各属性自己的多种类型仍用斜杠，如 `cancelBtn[object/TNode] and confirmBtn[object/TNode]`。
+    // 3. 规范用例标题。方括号内只写具体类型或合法枚举值；同一条用例覆盖多种类型或枚举值时，用斜杠写在同一个方括号内，如 `propName[boolean/TNode]`、`propName[TNode/function]`、`propName[top/bottom/left]`。禁止把同一属性写成 `propName[boolean] and propName[TNode]`。不同属性各自编写；一条用例必须同时覆盖多个属性时用 `and` 连接，各属性自己的多种类型仍用斜杠，如 `cancelBtn[object/TNode] and confirmBtn[object/TNode]`。需要区分同一属性、同一类型的多条用例时，统一在标题后加 ` - 场景说明`（如 `items[array<T>] - render items`）；禁止用 `with`、冒号、空格等其它分隔方式，也不要在说明中重复属性前缀。
   });
   describe("events", () => {
     // 事件回调；mobile 的触摸/滑动等交互事件同样归入此处。
-    // 标题保留描述性写法（如 `:onChange` / `onClick`），不使用 props 的 `apiName[type]` 格式。
+    // 标题直接以回调/事件名开头（如 `onChange`、`onClick`），不加 `:` 前缀；多个事件用 `and` 连接（如 `onFocus and onBlur`）；需要补充场景时用 ` - 场景说明`（如 `onClick - disabled`）。不使用 props 的 `apiName[type]` 格式。
   });
   describe("instanceFunctions", () => {
     // ref 命令式 API、ChatEngine 引擎方法、Plugin 静态方法等（无则省略）。
+    // 标题使用自然语言描述方法或行为，不加 `:`、`should` 前缀。
   });
   describe("scenarios", () => {
     // 1. 覆盖多 API 联动的完整业务流（chat 中多节点对话流也归此处）。
 
-    // 2. 标题应明确涉及的 API 与测试目的，优先使用自然语言，仅在枚举值是关键条件时保留 `[enumValue]`
+    // 2. 标题应明确涉及的 API 与测试目的，优先使用自然语言，不加 `:`、`should` 前缀；仅在枚举值是关键条件时保留 `[enumValue]`
 
     // 3. 单 prop、多 prop 组合的简单渲染测试归入 `props`，不应放在此模块
 

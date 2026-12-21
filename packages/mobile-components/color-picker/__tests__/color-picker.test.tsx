@@ -107,7 +107,7 @@ describe('ColorPicker', () => {
   });
 
   describe('events', () => {
-    it(': preset change', async () => {
+    it('preset change', async () => {
       const onChange = vi.fn();
       const { container } = renderColorPicker({ onChange });
       const swatch = container.querySelector(`${name}__swatches-item`);
@@ -122,7 +122,7 @@ describe('ColorPicker', () => {
       });
     });
 
-    it(': saturation change', async () => {
+    it('saturation change', async () => {
       const testSaturation = async (fixed = false) => {
         const onPaletteBarChange = vi.fn();
         const { container } = renderColorPicker({
@@ -162,7 +162,7 @@ describe('ColorPicker', () => {
       await testSaturation(true);
     });
 
-    it(': hue slider change', async () => {
+    it('hue slider change', async () => {
       const onChange = vi.fn();
       const { container } = renderColorPicker({ onChange, type: 'multiple' });
       const el = container.querySelector('.t-color-picker__slider');
@@ -188,7 +188,7 @@ describe('ColorPicker', () => {
       });
     });
 
-    it(': alpha slider change', async () => {
+    it('alpha slider change', async () => {
       const onChange = vi.fn();
       const { container } = renderColorPicker({
         onChange,

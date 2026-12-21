@@ -440,7 +440,7 @@ describe('Table', () => {
     });
 
     describe('pagination', () => {
-      it('pagination[PaginationProps].current changed', () => {
+      it('pagination[PaginationProps].current - changed', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -470,7 +470,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination[PaginationProps].pageSize changed', () => {
+      it('pagination[PaginationProps].pageSize - changed', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -529,7 +529,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(10);
       });
 
-      it('data[array<T>] changed, data length changed, pagination not changed', () => {
+      it('data[array<T>] - changed, data length changed, pagination not changed', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -557,7 +557,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('data[array<T>] changed, while data length not changed, pagination not changed', () => {
+      it('data[array<T>] - changed, while data length not changed, pagination not changed', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -599,7 +599,7 @@ describe('Table', () => {
         expect(container.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination[PaginationProps].defaultCurrent stays when data length changes', () => {
+      it('pagination[PaginationProps].defaultCurrent - stays when data length changes', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -627,7 +627,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination[PaginationProps].defaultCurrent stays when data content changes', () => {
+      it('pagination[PaginationProps].defaultCurrent - stays when data content changes', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -655,7 +655,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination[PaginationProps].defaultCurrent ignores later default changes', () => {
+      it('pagination[PaginationProps].defaultCurrent - ignores later default changes', () => {
         const tableData = getTableData(102);
         const { container, rerender } = render(
           paginationTable({
@@ -686,7 +686,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination[PaginationProps].total is less than pagination.pageSize', () => {
+      it('pagination[PaginationProps].total - is less than pagination.pageSize', () => {
         const { container: container1 } = render(
           paginationTable({
             pagination: {
@@ -699,7 +699,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(2);
       });
 
-      it('pagination[PaginationProps].defaultCurrent with remote data', () => {
+      it('pagination[PaginationProps].defaultCurrent - remote data', () => {
         const { container } = render(
           paginationTable(
             {
@@ -716,7 +716,7 @@ describe('Table', () => {
         expect(container.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination[PaginationProps].defaultCurrent stays when remote data content changes', () => {
+      it('pagination[PaginationProps].defaultCurrent - stays when remote data content changes', () => {
         const { container, rerender } = render(
           paginationTable(
             {
@@ -750,7 +750,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(10);
       });
 
-      it('pagination[PaginationProps].current and pagination.pageSize change with remote data', () => {
+      it('pagination[PaginationProps].current and pagination.pageSize - change with remote data', () => {
         const { container, rerender } = render(
           paginationTable(
             {
@@ -828,7 +828,7 @@ describe('Table', () => {
       );
     });
 
-    it('onPageChange resets scroll position', async () => {
+    it('onPageChange - resets scroll position', async () => {
       const onPageChange = vi.fn();
       const pagination = {
         current: 1,
@@ -1625,7 +1625,7 @@ describe('Table', () => {
         },
       );
 
-      it('should preserve custom cursor on group header', () => {
+      it('preserve custom cursor on group header', () => {
         const { container } = render(
           <Table
             rowKey="id"
@@ -1698,7 +1698,7 @@ describe('Table', () => {
         });
       });
 
-      it('should resize from left edge when right fixed column shadow is active', () => {
+      it('resize from left edge when right fixed column shadow is active', () => {
         vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
         vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(400);
         const onColumnResizeChange = vi.fn();

@@ -84,7 +84,7 @@ describe('Radio', () => {
   });
 
   describe('events', () => {
-    it('click', () => {
+    it('onClick', () => {
       const onClickFn = vi.fn();
       const { container } = render(<Radio onClick={onClickFn}></Radio>);
       fireEvent.click(container.firstChild);

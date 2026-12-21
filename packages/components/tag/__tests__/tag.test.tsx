@@ -24,28 +24,28 @@ describe('Tag', () => {
       expect(domWrapper.style.backgroundColor).toBe('rgb(255, 0, 0)');
     });
 
-    it('color[string] variant[dark]', () => {
+    it('color[string] and variant[dark]', () => {
       const { container } = render(<Tag color={'#ff0000'} variant={'dark'} theme={'primary'}></Tag>);
       const domWrapper = container.firstChild as HTMLElement;
       expect(domWrapper.style.backgroundColor).toBe('rgb(255, 0, 0)');
       expect(domWrapper.style.color).toBe('white');
     });
 
-    it('color[string] variant[light]', () => {
+    it('color[string] and variant[light]', () => {
       const { container } = render(<Tag color={'#ff0000'} variant={'light'}></Tag>);
       const domWrapper = container.firstChild as HTMLElement;
       expect(domWrapper.style.color).toBe('rgb(255, 0, 0)');
       expect(domWrapper.style.backgroundColor).toBe('rgba(255, 0, 0, 0.1)');
     });
 
-    it('color[string] variant[outline]', () => {
+    it('color[string] and variant[outline]', () => {
       const { container } = render(<Tag color={'#ff0000'} variant={'outline'}></Tag>);
       const domWrapper = container.firstChild as HTMLElement;
       expect(domWrapper.style.borderColor).toBe('rgb(255, 0, 0)');
       expect(domWrapper.style.color).toBe('rgb(255, 0, 0)');
     });
 
-    it('color[string] variant[light-outline]', () => {
+    it('color[string] and variant[light-outline]', () => {
       const { container } = render(<Tag color={'#ff0000'} variant={'light-outline'}></Tag>);
       const domWrapper = container.firstChild as HTMLElement;
       expect(domWrapper.style.borderColor).toBe('rgb(255, 0, 0)');

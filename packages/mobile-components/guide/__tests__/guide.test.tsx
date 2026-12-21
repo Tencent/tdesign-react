@@ -75,7 +75,7 @@ describe('Guide Component', () => {
 
   describe('events', () => {
     describe('Event Handlers', () => {
-      it('should call onSkip when skip button is clicked', () => {
+      it('onSkip - call when skip button is clicked', () => {
         const onSkip = vi.fn();
         render(<Guide steps={mockSteps} current={0} onSkip={onSkip} />);
 
@@ -91,7 +91,7 @@ describe('Guide Component', () => {
         });
       });
 
-      it('should call onNextStepClick when next button is clicked', () => {
+      it('onNextStepClick - call when next button is clicked', () => {
         const onNextStepClick = vi.fn();
         render(<Guide steps={mockSteps} current={0} onNextStepClick={onNextStepClick} />);
 
@@ -108,7 +108,7 @@ describe('Guide Component', () => {
         });
       });
 
-      it('should call onFinish when finish button is clicked', () => {
+      it('onFinish - call when finish button is clicked', () => {
         const onFinish = vi.fn();
         render(<Guide steps={mockSteps} current={1} onFinish={onFinish} />);
 
@@ -124,7 +124,7 @@ describe('Guide Component', () => {
         });
       });
 
-      it('should call onBack when back button is clicked', () => {
+      it('onBack - call when back button is clicked', () => {
         const onBack = vi.fn();
         render(<Guide steps={mockSteps} current={1} onBack={onBack} />);
 
@@ -144,17 +144,17 @@ describe('Guide Component', () => {
 
   describe('scenarios', () => {
     describe('Basic Rendering', () => {
-      it('should not render when current is -1', () => {
+      it('not render when current is -1', () => {
         render(<Guide steps={mockSteps} current={-1} />);
         expect(screen.queryByTestId('portal')).not.toBeInTheDocument();
       });
 
-      it('should not render when no steps provided', () => {
+      it('not render when no steps provided', () => {
         render(<Guide steps={[]} current={0} />);
         expect(screen.queryByTestId('portal')).not.toBeInTheDocument();
       });
 
-      it('should render in popover mode by default', () => {
+      it('render in popover mode by default', () => {
         render(<Guide steps={mockSteps} current={0} />);
         const portal = document.querySelector('.t-portal-wrapper');
         expect(portal).toBeInTheDocument();
@@ -162,7 +162,7 @@ describe('Guide Component', () => {
         expect(popover).toBeInTheDocument();
       });
 
-      it('should render in dialog mode', () => {
+      it('render in dialog mode', () => {
         render(<Guide steps={mockSteps} current={0} mode="dialog" />);
         const portal = document.querySelector('.t-portal-wrapper');
         expect(portal).toBeInTheDocument();
@@ -170,43 +170,43 @@ describe('Guide Component', () => {
         expect(popup).toBeInTheDocument();
       });
 
-      it('should render step content correctly', () => {
+      it('render step content correctly', () => {
         render(<Guide steps={mockSteps} current={0} />);
         expect(screen.getByText('Step 1')).toBeInTheDocument();
         expect(screen.getByText('This is step 1')).toBeInTheDocument();
       });
 
-      it('should render counter when not hidden', () => {
+      it('render counter when not hidden', () => {
         render(<Guide steps={mockSteps} current={0} />);
         expect(screen.getByText('下一步 (1/2)')).toBeInTheDocument();
       });
 
-      it('should not render counter when hidden', () => {
+      it('not render counter when hidden', () => {
         render(<Guide steps={mockSteps} current={0} hideCounter />);
         expect(screen.queryByText('下一步 (1/2)')).not.toBeInTheDocument();
       });
     });
 
     describe('Button Rendering', () => {
-      it('should render skip button when not last step and not hidden', () => {
+      it('render skip button when not last step and not hidden', () => {
         render(<Guide steps={mockSteps} current={0} />);
         const buttons = screen.getAllByRole('button');
         expect(buttons.some((button) => button.textContent?.includes('跳过'))).toBe(true);
       });
 
-      it('should not render skip button when hidden', () => {
+      it('not render skip button when hidden', () => {
         render(<Guide steps={mockSteps} current={0} hideSkip />);
         const buttons = screen.getAllByRole('button');
         expect(buttons.some((button) => button.textContent?.includes('跳过'))).toBe(false);
       });
 
-      it('should render next button for non-last steps', () => {
+      it('render next button for non-last steps', () => {
         render(<Guide steps={mockSteps} current={0} />);
         const buttons = screen.getAllByRole('button');
         expect(buttons.some((button) => button.textContent?.includes('下一步'))).toBe(true);
       });
 
-      it('should render back and finish buttons for last step', () => {
+      it('render back and finish buttons for last step', () => {
         render(<Guide steps={mockSteps} current={1} />);
         const buttons = screen.getAllByRole('button');
         expect(buttons.some((button) => button.textContent?.includes('返回'))).toBe(true);
@@ -215,7 +215,7 @@ describe('Guide Component', () => {
     });
 
     describe('State Management', () => {
-      it('should update current step when next is clicked', () => {
+      it('update current step when next is clicked', () => {
         const onChange = vi.fn();
         render(<Guide steps={mockSteps} current={0} onChange={onChange} />);
 
@@ -230,7 +230,7 @@ describe('Guide Component', () => {
         });
       });
 
-      it('should reset to -1 when skip is clicked', () => {
+      it('reset to -1 when skip is clicked', () => {
         const onChange = vi.fn();
         render(<Guide steps={mockSteps} current={0} onChange={onChange} />);
 
@@ -245,7 +245,7 @@ describe('Guide Component', () => {
         });
       });
 
-      it('should reset to -1 when finish is clicked', () => {
+      it('reset to -1 when finish is clicked', () => {
         const onChange = vi.fn();
         render(<Guide steps={mockSteps} current={1} onChange={onChange} />);
 
@@ -261,7 +261,7 @@ describe('Guide Component', () => {
       });
     });
 
-    it('should render custom content when provided', () => {
+    it('render custom content when provided', () => {
       const customSteps: GuideStep[] = [
         {
           element: '#step1',
@@ -273,7 +273,7 @@ describe('Guide Component', () => {
       expect(screen.getByTestId('custom-content')).toBeInTheDocument();
     });
 
-    it('should render custom button content', () => {
+    it('render custom button content', () => {
       const customSteps: GuideStep[] = [
         {
           element: '#step1',
@@ -293,14 +293,14 @@ describe('Guide Component', () => {
       expect(buttons.some((button) => button.textContent?.includes('Custom Next'))).toBe(true);
     });
 
-    it('should render overlay by default', () => {
+    it('render overlay by default', () => {
       render(<Guide steps={mockSteps} current={0} />);
       const portal = document.querySelector('.t-portal-wrapper');
       expect(portal).toBeInTheDocument();
       expect(portal?.querySelector('.t-guide__overlay')).toBeInTheDocument();
     });
 
-    it('should not render overlay when showOverlay is false', () => {
+    it('not render overlay when showOverlay is false', () => {
       const stepsWithNoOverlay: GuideStep[] = [
         {
           element: '#step1',
@@ -316,7 +316,7 @@ describe('Guide Component', () => {
       expect(highlight).toHaveClass('t-guide__highlight--nomask');
     });
 
-    it('should handle center placement in popover mode', () => {
+    it('handle center placement in popover mode', () => {
       const stepsWithCenter: GuideStep[] = [
         {
           element: '#step1',
@@ -331,7 +331,7 @@ describe('Guide Component', () => {
       expect(popover).toBeInTheDocument();
     });
 
-    it('should apply highlight padding', () => {
+    it('apply highlight padding', () => {
       const stepsWithPadding: GuideStep[] = [
         {
           element: '#step1',
@@ -348,7 +348,7 @@ describe('Guide Component', () => {
     });
 
     describe('Positioning and Highlight Logic', () => {
-      it('should apply correct CSS classes for positioning', () => {
+      it('apply correct CSS classes for positioning', () => {
         // 固定定位
         const fixedElement = document.createElement('div');
         fixedElement.id = 'fixed-element';
@@ -372,14 +372,14 @@ describe('Guide Component', () => {
         document.body.removeChild(fixedElement);
       });
 
-      it('should apply correct CSS classes for absolute positioning', () => {
+      it('apply correct CSS classes for absolute positioning', () => {
         render(<Guide steps={mockSteps} current={0} />);
         const portal = document.querySelector('.t-portal-wrapper');
         const wrapper = portal?.querySelector('.t-guide__wrapper');
         expect(wrapper).toHaveClass('t-guide--absolute');
       });
 
-      it('should handle dialog mode positioning', () => {
+      it('handle dialog mode positioning', () => {
         render(<Guide steps={mockSteps} current={0} mode="dialog" />);
         const portal = document.querySelector('.t-portal-wrapper');
         const highlight = portal?.querySelector('.t-guide__highlight');
@@ -391,21 +391,21 @@ describe('Guide Component', () => {
         }
       });
 
-      it('should handle popover mode positioning', () => {
+      it('handle popover mode positioning', () => {
         render(<Guide steps={mockSteps} current={0} mode="popover" />);
         const portal = document.querySelector('.t-portal-wrapper');
         const highlight = portal?.querySelector('.t-guide__highlight');
         expect(highlight).toHaveClass('t-guide__highlight--popover');
       });
 
-      it('should apply mask class when overlay is shown', () => {
+      it('apply mask class when overlay is shown', () => {
         render(<Guide steps={mockSteps} current={0} />);
         const portal = document.querySelector('.t-portal-wrapper');
         const highlight = portal?.querySelector('.t-guide__highlight');
         expect(highlight).toHaveClass('t-guide__highlight--mask');
       });
 
-      it('should apply nomask class when overlay is hidden', () => {
+      it('apply nomask class when overlay is hidden', () => {
         const stepsNoOverlay: GuideStep[] = [
           {
             element: '#step1',
@@ -421,7 +421,7 @@ describe('Guide Component', () => {
         expect(highlight).toHaveClass('t-guide__highlight--nomask');
       });
 
-      it('should handle content wrapper class', () => {
+      it('handle content wrapper class', () => {
         const stepsWithContent: GuideStep[] = [
           {
             element: '#step1',
@@ -435,7 +435,7 @@ describe('Guide Component', () => {
         expect(wrapper).toHaveClass('t-guide__wrapper--content');
       });
 
-      it('should apply z-index to overlay', () => {
+      it('apply z-index to overlay', () => {
         render(<Guide steps={mockSteps} current={0} zIndex={999} />);
         const portal = document.querySelector('.t-portal-wrapper');
         const overlay = portal?.querySelector('.t-guide__overlay') as HTMLElement;
@@ -443,7 +443,7 @@ describe('Guide Component', () => {
         expect(overlay?.style.zIndex).toBe('997'); // 等于 zIndex - 2
       });
 
-      it('should apply z-index to highlight', () => {
+      it('apply z-index to highlight', () => {
         render(<Guide steps={mockSteps} current={0} zIndex={999} />);
         const portal = document.querySelector('.t-portal-wrapper');
         const highlight = portal?.querySelector('.t-guide__highlight') as HTMLElement;
@@ -451,7 +451,7 @@ describe('Guide Component', () => {
         expect(highlight?.style.zIndex).toBe('998'); // 等于 zIndex - 1
       });
 
-      it('should apply z-index to wrapper', () => {
+      it('apply z-index to wrapper', () => {
         render(<Guide steps={mockSteps} current={0} zIndex={999} />);
         const portal = document.querySelector('.t-portal-wrapper');
         const wrapper = portal?.querySelector('.t-guide__wrapper') as HTMLElement;
@@ -461,25 +461,25 @@ describe('Guide Component', () => {
     });
 
     describe('Edge Cases and Branch Coverage', () => {
-      it('should handle empty steps array', () => {
+      it('handle empty steps array', () => {
         render(<Guide steps={[]} current={0} />);
         // steps 为空不应渲染 portal
         expect(document.querySelector('.t-portal-wrapper')).not.toBeInTheDocument();
       });
 
-      it('should handle invalid current index', () => {
+      it('handle invalid current index', () => {
         render(<Guide steps={mockSteps} current={10} />);
         // 索引无效不应渲染 portal
         expect(document.querySelector('.t-portal-wrapper')).not.toBeInTheDocument();
       });
 
-      it('should handle negative current index', () => {
+      it('handle negative current index', () => {
         render(<Guide steps={mockSteps} current={-2} />);
         // 索引为负不应渲染 portal
         expect(document.querySelector('.t-portal-wrapper')).not.toBeInTheDocument();
       });
 
-      it('should handle missing element in step', () => {
+      it('handle missing element in step', () => {
         const stepsWithoutElement: GuideStep[] = [
           {
             element: '#nonexistent',
@@ -492,7 +492,7 @@ describe('Guide Component', () => {
         expect(() => render(<Guide steps={stepsWithoutElement} current={0} />)).not.toThrow();
       });
 
-      it('should handle function element selector', () => {
+      it('handle function element selector', () => {
         const stepsWithFunction: GuideStep[] = [
           {
             element: () => document.getElementById('step1'),
@@ -506,7 +506,7 @@ describe('Guide Component', () => {
         expect(portal).toBeInTheDocument();
       });
 
-      it('should handle custom counter function', () => {
+      it('handle custom counter function', () => {
         const customCounter = ({ current, total }: { current: number; total: number }) =>
           `Step ${current + 1} of ${total}`;
 
@@ -518,7 +518,7 @@ describe('Guide Component', () => {
         expect(nextButton?.textContent).toContain('Step 1 of 2');
       });
 
-      it('should handle custom title and body with TNode', () => {
+      it('handle custom title and body with TNode', () => {
         const stepsWithTNode: GuideStep[] = [
           {
             element: '#step1',
@@ -532,7 +532,7 @@ describe('Guide Component', () => {
         expect(screen.getByTestId('custom-body')).toBeInTheDocument();
       });
 
-      it('should handle finish button props', () => {
+      it('handle finish button props', () => {
         const finishButtonProps = {
           content: 'Custom Finish',
           theme: 'primary' as const,
@@ -543,7 +543,7 @@ describe('Guide Component', () => {
         expect(buttons.some((button) => button.textContent?.includes('Custom Finish'))).toBe(true);
       });
 
-      it('should handle back button navigation to first step', () => {
+      it('handle back button navigation to first step', () => {
         const onChange = vi.fn();
         render(<Guide steps={mockSteps} current={1} onChange={onChange} />);
 
@@ -558,7 +558,7 @@ describe('Guide Component', () => {
         });
       });
 
-      it('should handle popover props in step', () => {
+      it('handle popover props in step', () => {
         const stepsWithPopoverProps: GuideStep[] = [
           {
             element: '#step1',
@@ -576,7 +576,7 @@ describe('Guide Component', () => {
         expect(document.querySelector('.t-popover')).toBeInTheDocument();
       });
 
-      it('should handle mode override in step', () => {
+      it('handle mode override in step', () => {
         const stepsWithMode: GuideStep[] = [
           {
             element: '#step1',
@@ -591,7 +591,7 @@ describe('Guide Component', () => {
         expect(document.querySelector('.t-popup')).toBeInTheDocument();
       });
 
-      it('should handle highlight content in popover mode', () => {
+      it('handle highlight content in popover mode', () => {
         const stepsWithHighlight: GuideStep[] = [
           {
             element: '#step1',
@@ -605,7 +605,7 @@ describe('Guide Component', () => {
         expect(screen.getByTestId('highlight-content')).toBeInTheDocument();
       });
 
-      it('should not render highlight content in dialog mode', () => {
+      it('not render highlight content in dialog mode', () => {
         const stepsWithHighlight: GuideStep[] = [
           {
             element: '#step1',
@@ -620,13 +620,13 @@ describe('Guide Component', () => {
         expect(screen.queryByTestId('highlight-content')).not.toBeInTheDocument();
       });
 
-      it('should handle zIndex prop', () => {
+      it('handle zIndex prop', () => {
         render(<Guide steps={mockSteps} current={0} zIndex={12345} />);
         // 应应用 zIndex（仅检查渲染）
         expect(document.querySelector('.t-portal-wrapper')).toBeInTheDocument();
       });
 
-      it('should handle className and style props', () => {
+      it('handle className and style props', () => {
         render(<Guide steps={mockSteps} current={0} className="custom-class" style={{ color: 'red' }} />);
         const overlay = document.querySelector('.t-guide__overlay.custom-class');
         expect(overlay).toBeInTheDocument();
@@ -634,7 +634,7 @@ describe('Guide Component', () => {
     });
 
     describe('Integration Tests - Complete User Flows', () => {
-      it('should complete full guide flow with multiple steps', () => {
+      it('complete full guide flow with multiple steps', () => {
         const onChange = vi.fn();
         const onFinish = vi.fn();
         const { rerender } = render(<Guide steps={mockSteps} current={0} onChange={onChange} onFinish={onFinish} />);
@@ -672,7 +672,7 @@ describe('Guide Component', () => {
         });
       });
 
-      it('should handle skip functionality', () => {
+      it('handle skip functionality', () => {
         const onSkip = vi.fn();
         const onChange = vi.fn();
 
@@ -694,7 +694,7 @@ describe('Guide Component', () => {
         });
       });
 
-      it('should handle back navigation in multi-step flow', () => {
+      it('handle back navigation in multi-step flow', () => {
         const onChange = vi.fn();
         const onBack = vi.fn();
 
@@ -717,7 +717,7 @@ describe('Guide Component', () => {
         });
       });
 
-      it('should handle controlled current prop changes', () => {
+      it('handle controlled current prop changes', () => {
         const { rerender } = render(<Guide steps={mockSteps} current={0} />);
 
         // 应显示第 1 步内容
@@ -730,14 +730,14 @@ describe('Guide Component', () => {
         expect(screen.getByText('Step 2')).toBeInTheDocument();
       });
 
-      it('should handle defaultCurrent prop', () => {
+      it('handle defaultCurrent prop', () => {
         render(<Guide steps={mockSteps} defaultCurrent={1} />);
 
         // 初始应显示第 2 步内容
         expect(screen.getByText('Step 2')).toBeInTheDocument();
       });
 
-      it('should handle mode switching between steps', () => {
+      it('handle mode switching between steps', () => {
         const mixedModeSteps: GuideStep[] = [
           {
             element: '#step1',
@@ -768,7 +768,7 @@ describe('Guide Component', () => {
         expect(document.querySelector('.t-popover')).not.toBeInTheDocument();
       });
 
-      it('should handle custom button props per step', () => {
+      it('handle custom button props per step', () => {
         const stepsWithCustomButtons: GuideStep[] = [
           {
             element: '#step1',
@@ -803,7 +803,7 @@ describe('Guide Component', () => {
         expect(buttons.some((button) => button.textContent?.includes('完成'))).toBe(true);
       });
 
-      it('should handle overlay visibility per step', () => {
+      it('handle overlay visibility per step', () => {
         const stepsWithOverlayControl: GuideStep[] = [
           {
             element: '#step1',
@@ -833,7 +833,7 @@ describe('Guide Component', () => {
         expect(highlight2).toBeInTheDocument();
       });
 
-      it('should handle custom highlight content positioning', () => {
+      it('handle custom highlight content positioning', () => {
         const stepsWithCustomHighlight: GuideStep[] = [
           {
             element: '#step1',
@@ -851,7 +851,7 @@ describe('Guide Component', () => {
       });
     });
 
-    it('should handle scrolling to element in popover mode', () => {
+    it('handle scrolling to element in popover mode', () => {
       // 创建视口外元素
       const offscreenElement = document.createElement('div');
       offscreenElement.id = 'offscreen-element';
@@ -877,7 +877,7 @@ describe('Guide Component', () => {
       document.body.removeChild(offscreenElement);
     });
 
-    it('should handle scrolling to element in dialog mode', () => {
+    it('handle scrolling to element in dialog mode', () => {
       // 创建视口外元素
       const offscreenElement = document.createElement('div');
       offscreenElement.id = 'offscreen-element-dialog';
@@ -905,7 +905,7 @@ describe('Guide Component', () => {
     });
 
     describe('Guide Display Timing', () => {
-      it('should handle guide display timing with setTimeout', () => {
+      it('handle guide display timing with setTimeout', () => {
         vi.useFakeTimers();
         render(<Guide steps={mockSteps} current={0} />);
 
@@ -920,7 +920,7 @@ describe('Guide Component', () => {
         vi.useRealTimers();
       });
 
-      it('should handle popover visibility state changes', () => {
+      it('handle popover visibility state changes', () => {
         const { rerender } = render(<Guide steps={mockSteps} current={0} />);
 
         // 超时后应可见
@@ -941,7 +941,7 @@ describe('Guide Component', () => {
         vi.useRealTimers();
       });
 
-      it('should handle showDialogGuide scrollToParentVisibleArea call', () => {
+      it('handle showDialogGuide scrollToParentVisibleArea call', () => {
         const stepsDialog: GuideStep[] = [
           {
             element: '#step1',
@@ -966,7 +966,7 @@ describe('Guide Component', () => {
         vi.useRealTimers();
       });
 
-      it('should handle showGuide setTimeout for popover visibility timing', () => {
+      it('handle showGuide setTimeout for popover visibility timing', () => {
         vi.useFakeTimers();
         render(<Guide steps={mockSteps} current={0} />);
 
@@ -986,7 +986,7 @@ describe('Guide Component', () => {
         vi.useRealTimers();
       });
 
-      it('should handle setReferenceFullW with null elements', () => {
+      it('handle setReferenceFullW with null elements', () => {
         const stepsWithCenter: GuideStep[] = [
           {
             element: '#step1',
@@ -1013,7 +1013,7 @@ describe('Guide Component', () => {
     });
 
     describe('Cleanup and Error Handling', () => {
-      it('should handle destroy guide cleanup', () => {
+      it('handle destroy guide cleanup', () => {
         const { unmount } = render(<Guide steps={mockSteps} current={0} />);
 
         // 卸载应触发清理
@@ -1023,7 +1023,7 @@ describe('Guide Component', () => {
         expect(() => unmount()).not.toThrow();
       });
 
-      it('should trigger destroyGuide when current changes from valid to invalid', () => {
+      it('trigger destroyGuide when current changes from valid to invalid', () => {
         // 当 innerCurrent 超出有效范围
 
         const { rerender, unmount } = render(<Guide steps={mockSteps} current={0} />);
@@ -1043,7 +1043,7 @@ describe('Guide Component', () => {
         unmount();
       });
 
-      it('should handle element removal during guide display', () => {
+      it('handle element removal during guide display', () => {
         render(<Guide steps={mockSteps} current={0} />);
 
         // 渲染后移除目标元素
@@ -1056,7 +1056,7 @@ describe('Guide Component', () => {
         expect(document.querySelector('.t-portal-wrapper')).toBeInTheDocument();
       });
 
-      it('should handle window scroll calculations', () => {
+      it('handle window scroll calculations', () => {
         // 模拟窗口滚动
         Object.defineProperty(window, 'pageYOffset', {
           value: 100,
@@ -1083,7 +1083,7 @@ describe('Guide Component', () => {
         });
       });
 
-      it('should handle window scroll calculations in dialog mode', () => {
+      it('handle window scroll calculations in dialog mode', () => {
         // 模拟对话框模式下窗口滚动
         Object.defineProperty(window, 'pageYOffset', {
           value: 200,
@@ -1110,7 +1110,7 @@ describe('Guide Component', () => {
         });
       });
 
-      it('should handle reference positioning in custom highlight content', () => {
+      it('handle reference positioning in custom highlight content', () => {
         const stepsWithCustomHighlight: GuideStep[] = [
           {
             element: '#step1',
@@ -1128,7 +1128,7 @@ describe('Guide Component', () => {
         expect(screen.getByTestId('custom-highlight')).toBeInTheDocument();
       });
 
-      it('should handle center placement with full width reference', () => {
+      it('handle center placement with full width reference', () => {
         const stepsWithCenter: GuideStep[] = [
           {
             element: '#step1',
@@ -1145,7 +1145,7 @@ describe('Guide Component', () => {
         expect(portal).toBeInTheDocument();
       });
 
-      it('should handle popover guide display with center positioning', () => {
+      it('handle popover guide display with center positioning', () => {
         const stepsWithCenter: GuideStep[] = [
           {
             element: '#step1',
@@ -1162,7 +1162,7 @@ describe('Guide Component', () => {
         expect(portal).toBeInTheDocument();
       });
 
-      it('should handle dialog guide display logic', () => {
+      it('handle dialog guide display logic', () => {
         render(<Guide steps={mockSteps} current={0} mode="dialog" />);
 
         // 应触发对话框引导逻辑
@@ -1170,7 +1170,7 @@ describe('Guide Component', () => {
         expect(portal).toBeInTheDocument();
       });
 
-      it('should handle guide show logic with tryCallBack', () => {
+      it('handle guide show logic with tryCallBack', () => {
         render(<Guide steps={mockSteps} current={0} />);
 
         // 应触发 tryCallBack 展示逻辑
@@ -1178,7 +1178,7 @@ describe('Guide Component', () => {
         expect(portal).toBeInTheDocument();
       });
 
-      it('should handle setReferenceFullW function with multiple elements', () => {
+      it('handle setReferenceFullW function with multiple elements', () => {
         const stepsWithCenter: GuideStep[] = [
           {
             element: '#step1',
@@ -1195,7 +1195,7 @@ describe('Guide Component', () => {
         expect(portal).toBeInTheDocument();
       });
 
-      it('should handle custom highlight content with reference positioning', () => {
+      it('handle custom highlight content with reference positioning', () => {
         const stepsWithCustomHighlight: GuideStep[] = [
           {
             element: '#step1',
@@ -1213,7 +1213,7 @@ describe('Guide Component', () => {
         expect(screen.getByTestId('custom-highlight')).toBeInTheDocument();
       });
 
-      it('should handle custom highlight content with getBoundingClientRect for reference', () => {
+      it('handle custom highlight content with getBoundingClientRect for reference', () => {
         // 覆盖 showCustomHighlightContent=true 且 isReference=true 的分支
         // 模拟 getBoundingClientRect 返回指定尺寸
         const originalGetBoundingClientRect = Element.prototype.getBoundingClientRect;
@@ -1263,7 +1263,7 @@ describe('Guide Component', () => {
         Element.prototype.getBoundingClientRect = originalGetBoundingClientRect;
       });
 
-      it('should handle window scroll offset calculations in setHighlightLayerPosition', () => {
+      it('handle window scroll offset calculations in setHighlightLayerPosition', () => {
         // 模拟窗口滚动值
         Object.defineProperty(window, 'pageYOffset', {
           value: 150,
@@ -1300,7 +1300,7 @@ describe('Guide Component', () => {
         });
       });
 
-      it('should handle showPopoverGuide with center placement triggering setReferenceFullW', () => {
+      it('handle showPopoverGuide with center placement triggering setReferenceFullW', () => {
         const stepsWithCenter: GuideStep[] = [
           {
             element: '#step1',
@@ -1325,7 +1325,7 @@ describe('Guide Component', () => {
         vi.useRealTimers();
       });
 
-      it('should handle showDialogGuide function execution', () => {
+      it('handle showDialogGuide function execution', () => {
         const stepsDialog: GuideStep[] = [
           {
             element: '#step1',
@@ -1350,7 +1350,7 @@ describe('Guide Component', () => {
         vi.useRealTimers();
       });
 
-      it('should handle showGuide setTimeout for popover visibility', () => {
+      it('handle showGuide setTimeout for popover visibility', () => {
         vi.useFakeTimers();
         render(<Guide steps={mockSteps} current={0} />);
 

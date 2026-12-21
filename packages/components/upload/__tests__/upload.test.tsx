@@ -1315,7 +1315,7 @@ describe('Upload', () => {
       expect(onRemoveFn.mock.calls[0][0].index).toBe(0);
     });
 
-    it('change', async () => {
+    it('onChange', async () => {
       const imageOnChangeFn = vi.fn();
       const { container: imageContainer, unmount: unmountImage } = render(
         <Upload theme="image" draggable={true} autoUpload={false} files={[]} onChange={imageOnChangeFn}></Upload>,
@@ -1355,7 +1355,7 @@ describe('Upload', () => {
       expect(imageFlowOnChangeFn.mock.calls[0][1].files.map((t) => t.raw)).toEqual(imageFlowFileList);
     });
 
-    it('dragenter', () => {
+    it('onDragEnter', () => {
       const imageOnDragenterFn = vi.fn();
       const imageOnDragleaveFn = vi.fn();
       const { container: imageContainer, unmount: unmountImage } = render(
@@ -1397,7 +1397,7 @@ describe('Upload', () => {
       expect(fileOnDragleaveFn.mock.calls[0][0].e.dataTransfer.files).toEqual(fileList);
     });
 
-    it('dragleave', () => {
+    it('onDragLeave', () => {
       const onDragleaveFn1 = vi.fn();
       const { container } = render(
         <Upload
@@ -1414,7 +1414,7 @@ describe('Upload', () => {
       expect(onDragleaveFn1).not.toHaveBeenCalled();
     });
 
-    it('drop', () => {
+    it('onDrop', () => {
       const imageOnDropFn = vi.fn();
       const { container: imageContainer, unmount: unmountImage } = render(
         <Upload
@@ -1447,7 +1447,7 @@ describe('Upload', () => {
       expect(fileOnDropFn.mock.calls[0][0].e.dataTransfer.files).toEqual(fileList);
     });
 
-    it('fail', async () => {
+    it('onFail', async () => {
       const onFailFn = vi.fn();
       const { container } = render(
         <Upload action="https://tdesign.test.com/upload/fail/status_error" onFail={onFailFn}></Upload>,
@@ -1459,7 +1459,7 @@ describe('Upload', () => {
       expect(onFailFn.mock.calls[0][0].XMLHttpRequest.upload.requestParams).toEqual({ file: fileList[0], length: 1 });
     });
 
-    it('preview', async () => {
+    it('onPreview', async () => {
       const singleOnPreviewFn = vi.fn();
       const { container: singleContainer, unmount: unmountSingle } = render(
         <Upload
@@ -1554,7 +1554,7 @@ describe('Upload', () => {
       expect(flowOnPreviewFn.mock.calls[0][0].e.type).toBe('click');
     });
 
-    it('remove', async () => {
+    it('onRemove', async () => {
       {
         const onChangeFn = vi.fn();
         const onRemoveFn = vi.fn();

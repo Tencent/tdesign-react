@@ -86,12 +86,12 @@ describe('Image', () => {
     });
 
     // 加载状态测试
-    it('loading[TNode](custom)', () => {
+    it('loading[TNode] - custom', () => {
       const { container } = render(<Image loading={<span>加载中...</span>} />);
       expect(container.textContent).toContain('加载中');
     });
 
-    it('loading[TNode](default)', () => {
+    it('loading[TNode] - default', () => {
       const { container } = render(<Image />);
       expect(container.querySelector('.t-loading')).toBeInTheDocument();
     });

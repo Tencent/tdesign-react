@@ -86,7 +86,7 @@ describe('PickerItem', () => {
   });
 
   describe('events', () => {
-    it('onPick is fired when underlying picker class triggers onChange', () => {
+    it('onPick - is fired when underlying picker class triggers onChange', () => {
       const onPick = vi.fn();
       const { container } = render(<PickerItem options={cityOptions} value="bj" onPick={onPick} />);
       act(() => {

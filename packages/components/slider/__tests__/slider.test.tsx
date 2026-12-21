@@ -60,7 +60,7 @@ describe('Slider', () => {
       expect(View(['']).querySelectorAll('.t-slider__mark')).toHaveLength(1);
     });
 
-    it('marks[object] ignores non-finite keys', () => {
+    it('marks[object] - ignores non-finite keys', () => {
       const marks = {
         50: 'Middle',
         invalid: 'Invalid mark',
@@ -96,7 +96,7 @@ describe('Slider', () => {
   });
 
   describe('events', () => {
-    it('onChange with inputNumberProps', async () => {
+    it('onChange - inputNumberProps', async () => {
       const SliderView = () => {
         const [value, setValue] = useState(10);
         const onChange = (nextValue) => {
@@ -146,7 +146,7 @@ describe('Slider', () => {
       expect(document.querySelector('#slider_value').textContent).not.toBe(value);
     });
 
-    it('onChange with marks interaction', async () => {
+    it('onChange - marks interaction', async () => {
       const marks = { 10: '10°C', 20: '20°C' };
       const SliderView = () => {
         const [value, setValue] = useState(1);
@@ -175,7 +175,7 @@ describe('Slider', () => {
     describe('mark clicks', () => {
       const marks = { 50: 'Middle' };
 
-      it('emits onChange for a different mark only when enabled', () => {
+      it('onChange - for a different mark only when enabled', () => {
         const onChange = vi.fn();
         const { getByText, rerender } = render(<Slider disabled marks={marks} value={10} onChange={onChange} />);
 
@@ -188,7 +188,7 @@ describe('Slider', () => {
         expect(onChange).toHaveBeenCalledWith(50);
       });
 
-      it('emits onChangeEnd for the current mark only when enabled', () => {
+      it('onChangeEnd - for the current mark only when enabled', () => {
         const onChangeEnd = vi.fn();
         const { getByText, rerender } = render(<Slider disabled marks={marks} value={50} onChangeEnd={onChangeEnd} />);
 

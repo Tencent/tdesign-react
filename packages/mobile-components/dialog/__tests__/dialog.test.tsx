@@ -162,66 +162,64 @@ describe('Dialog', () => {
   });
 
   describe('events', () => {
-    describe('event', () => {
-      it(': onCancel', () => {
-        const onCancel = vi.fn();
-        const onClose = vi.fn();
-        const { rerender } = render(<Dialog cancelBtn="退出" visible onCancel={onCancel} onClose={onClose} />);
-        fireEvent.click(screen.getByText('退出'));
-        expect(onCancel).toHaveBeenCalled();
+    it('onCancel', () => {
+      const onCancel = vi.fn();
+      const onClose = vi.fn();
+      const { rerender } = render(<Dialog cancelBtn="退出" visible onCancel={onCancel} onClose={onClose} />);
+      fireEvent.click(screen.getByText('退出'));
+      expect(onCancel).toHaveBeenCalled();
+      expect(onClose).toHaveBeenCalled();
+
+      rerender(<Dialog visible cancelBtn="退出" />);
+      fireEvent.click(screen.getByText('退出'));
+    });
+
+    it('onClose', async () => {
+      const onClose = vi.fn();
+      render(<Dialog visible closeBtn onClose={onClose} />);
+      const closeBtn = document.querySelector('.t-icon');
+      fireEvent.click(closeBtn);
+      setTimeout(() => {
         expect(onClose).toHaveBeenCalled();
+        expect(document.querySelector(name)).toBeFalsy();
+      }, 1000);
+    });
 
-        rerender(<Dialog visible cancelBtn="退出" />);
-        fireEvent.click(screen.getByText('退出'));
+    it('onClosed', async () => {
+      const onClosed = vi.fn();
+      const { rerender } = render(<Dialog visible onClosed={onClosed} />);
+      rerender(<Dialog visible={false} onClosed={onClosed} />);
+      await act(async () => {
+        vi.advanceTimersByTime(1000);
       });
+      expect(onClosed).toHaveBeenCalled();
+    });
 
-      it(': onClose', async () => {
-        const onClose = vi.fn();
-        render(<Dialog visible closeBtn onClose={onClose} />);
-        const closeBtn = document.querySelector('.t-icon');
-        fireEvent.click(closeBtn);
-        setTimeout(() => {
-          expect(onClose).toHaveBeenCalled();
-          expect(document.querySelector(name)).toBeFalsy();
-        }, 1000);
+    it('onConfirm', () => {
+      const onConfirm = vi.fn();
+      const { rerender } = render(<Dialog confirmBtn="下一步" visible onConfirm={onConfirm} />);
+      fireEvent.click(screen.getByText('下一步'));
+      expect(onConfirm).toHaveBeenCalled();
+
+      rerender(<Dialog visible confirmBtn="下一步" />);
+      fireEvent.click(screen.getByText('下一步'));
+    });
+
+    it('onOverlayClick', async () => {
+      const onOverlayClick = vi.fn();
+      render(<Dialog visible onOverlayClick={onOverlayClick} />);
+      const overlay = document.querySelector('.t-overlay');
+      fireEvent.click(overlay);
+      await act(async () => {
+        vi.advanceTimersByTime(1000);
       });
-
-      it(': onClosed', async () => {
-        const onClosed = vi.fn();
-        const { rerender } = render(<Dialog visible onClosed={onClosed} />);
-        rerender(<Dialog visible={false} onClosed={onClosed} />);
-        await act(async () => {
-          vi.advanceTimersByTime(1000);
-        });
-        expect(onClosed).toHaveBeenCalled();
-      });
-
-      it(': onConfirm', () => {
-        const onConfirm = vi.fn();
-        const { rerender } = render(<Dialog confirmBtn="下一步" visible onConfirm={onConfirm} />);
-        fireEvent.click(screen.getByText('下一步'));
-        expect(onConfirm).toHaveBeenCalled();
-
-        rerender(<Dialog visible confirmBtn="下一步" />);
-        fireEvent.click(screen.getByText('下一步'));
-      });
-
-      it(': onOverlayClick', async () => {
-        const onOverlayClick = vi.fn();
-        render(<Dialog visible onOverlayClick={onOverlayClick} />);
-        const overlay = document.querySelector('.t-overlay');
-        fireEvent.click(overlay);
-        await act(async () => {
-          vi.advanceTimersByTime(1000);
-        });
-        expect(onOverlayClick).toHaveBeenCalled();
-      });
+      expect(onOverlayClick).toHaveBeenCalled();
     });
   });
 
   describe('instanceFunctions', () => {
     describe('plugin', () => {
-      it(': show', async () => {
+      it('show', async () => {
         let instance = null;
         const onClose = vi.fn();
         const onConfirm = vi.fn();
@@ -265,7 +263,7 @@ describe('Dialog', () => {
         expect(onClosed).toHaveBeenCalled();
       });
 
-      it(': hide', async () => {
+      it('hide', async () => {
         let instance = null;
         const onClosed = vi.fn();
         await act(async () => {
@@ -284,7 +282,7 @@ describe('Dialog', () => {
         expect(onClosed).toHaveBeenCalled();
       });
 
-      it(': update', async () => {
+      it('update', async () => {
         let instance = null;
         await act(async () => {
           instance = DialogPlugin({
@@ -299,7 +297,7 @@ describe('Dialog', () => {
         expect(document.querySelector(`${name}__header`).textContent).toBe('新标题');
       });
 
-      it(': destroy', async () => {
+      it('destroy', async () => {
         let instance = null;
         await act(async () => {
           instance = DialogPlugin({
@@ -313,7 +311,7 @@ describe('Dialog', () => {
         expect(document.querySelector(name)).toBeFalsy();
       });
 
-      it(': alert', async () => {
+      it('alert', async () => {
         await act(async () => {
           Dialog.alert({
             title: '标题',
@@ -327,7 +325,7 @@ describe('Dialog', () => {
         expect(document.querySelector(`${name}__header`)).toBeTruthy();
       });
 
-      it(': confirm', async () => {
+      it('confirm', async () => {
         await act(async () => {
           Dialog.confirm({
             title: '标题',

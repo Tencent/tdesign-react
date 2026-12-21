@@ -81,56 +81,56 @@ describe('ActionSheet', () => {
   });
 
   describe('props', () => {
-    it('visible[boolean] - should render when visible is true', () => {
+    it('visible[boolean] - render when visible is true', () => {
       const { getByTestId } = render(<ActionSheet {...defaultProps} />);
       expect(getByTestId('popup')).toBeInTheDocument();
     });
 
-    it('visible[boolean] - should not render when visible is false', () => {
+    it('visible[boolean] - not render when visible is false', () => {
       const { queryByTestId } = render(<ActionSheet {...defaultProps} visible={false} />);
       expect(queryByTestId('popup')).not.toBeInTheDocument();
     });
 
-    it('items[array<string | ActionSheetItem>] - should handle string items', () => {
+    it('items[array<string | ActionSheetItem>] - handle string items', () => {
       const stringItems = ['Option 1', 'Option 2'];
       const { getByTestId } = render(<ActionSheet visible={true} items={stringItems} theme="list" />);
       expect(getByTestId('popup')).toBeInTheDocument();
       expect(getByTestId('action-sheet-list')).toBeInTheDocument();
     });
 
-    it('items[array<string | ActionSheetItem>] - should handle object items', () => {
+    it('items[array<string | ActionSheetItem>] - handle object items', () => {
       const { getByTestId } = render(<ActionSheet {...defaultProps} theme="list" />);
       expect(getByTestId('popup')).toBeInTheDocument();
       expect(getByTestId('action-sheet-list')).toBeInTheDocument();
     });
 
-    it('theme[list] - should render list theme', () => {
+    it('theme[list] - render list theme', () => {
       const { getByTestId } = render(<ActionSheet {...defaultProps} theme="list" />);
       expect(getByTestId('action-sheet-list')).toBeInTheDocument();
     });
 
-    it('theme[grid] - should render grid theme', () => {
+    it('theme[grid] - render grid theme', () => {
       const { getByTestId } = render(<ActionSheet {...defaultProps} theme="grid" />);
       expect(getByTestId('action-sheet-grid')).toBeInTheDocument();
     });
 
-    it('showCancel[boolean] - should show cancel button when true', () => {
+    it('showCancel[boolean] - show cancel button when true', () => {
       const { getByTestId } = render(<ActionSheet {...defaultProps} showCancel={true} />);
       expect(getByTestId('cancel-button')).toBeInTheDocument();
     });
 
-    it('cancelText[string] - should display custom cancel text', () => {
+    it('cancelText[string] - display custom cancel text', () => {
       const { getByTestId } = render(<ActionSheet {...defaultProps} showCancel={true} cancelText="Custom Cancel" />);
       const cancelButton = getByTestId('cancel-button');
       expect(cancelButton).toHaveTextContent('Custom Cancel');
     });
 
-    it('description[string] - should render description', () => {
+    it('description[string] - render description', () => {
       const { container } = render(<ActionSheet {...defaultProps} description="Test description" />);
       expect(container.textContent).toContain('Test description');
     });
 
-    it('description[string] - should apply grid theme class', () => {
+    it('description[string] - apply grid theme class', () => {
       const { container } = render(<ActionSheet {...defaultProps} description="Test" theme="grid" />);
       const description = container.querySelector('.t-action-sheet__description');
       const grid = container.querySelector('.t-action-sheet--grid');
@@ -138,7 +138,7 @@ describe('ActionSheet', () => {
       expect(grid).toBeInTheDocument();
     });
 
-    it('align[center/left] - should handle align prop', () => {
+    it('align[center/left] - handle align prop', () => {
       (['center', 'left'] as const).forEach((align) => {
         const { getByTestId, unmount } = render(<ActionSheet {...defaultProps} align={align} theme="list" />);
         expect(getByTestId('action-sheet-list')).toBeInTheDocument();
@@ -146,29 +146,29 @@ describe('ActionSheet', () => {
       });
     });
 
-    it('count[number] - should handle count prop for grid theme', () => {
+    it('count[number] - handle count prop for grid theme', () => {
       const { getByTestId } = render(<ActionSheet {...defaultProps} theme="grid" count={3} />);
       expect(getByTestId('action-sheet-grid')).toBeInTheDocument();
     });
 
-    it('popupProps[PopupProps] - should handle popup props', () => {
+    it('popupProps[PopupProps] - handle popup props', () => {
       const { getByTestId } = render(<ActionSheet {...defaultProps} popupProps={{ placement: 'top' }} />);
       expect(getByTestId('popup')).toBeInTheDocument();
     });
 
     describe('default props', () => {
-      it('visible[boolean] - should use default props when not provided', () => {
+      it('visible[boolean] - use default props when not provided', () => {
         const { queryByTestId } = render(<ActionSheet visible={true} />);
         expect(queryByTestId('popup')).toBeInTheDocument();
       });
 
-      it('visible[boolean] and items[array<string | ActionSheetItem>] and theme[list/grid] - should handle minimal props', () => {
+      it('visible[boolean] and items[array<string | ActionSheetItem>] and theme[list/grid] - handle minimal props', () => {
         const { getByTestId } = render(<ActionSheet visible={true} items={['Option 1']} theme="list" />);
         expect(getByTestId('popup')).toBeInTheDocument();
         expect(getByTestId('action-sheet-list')).toBeInTheDocument();
       });
 
-      it('visible[boolean] and items[array<string | ActionSheetItem>] and showCancel[boolean] - should use default cancel text when not provided', () => {
+      it('visible[boolean] and items[array<string | ActionSheetItem>] and showCancel[boolean] - use default cancel text when not provided', () => {
         const { getByTestId } = render(<ActionSheet visible={true} items={defaultProps.items} showCancel={true} />);
         const cancelButton = getByTestId('cancel-button');
         expect(cancelButton).toHaveTextContent('取消');
@@ -176,26 +176,26 @@ describe('ActionSheet', () => {
     });
 
     describe('prop validation', () => {
-      it('visible[boolean] and items[array<string | ActionSheetItem>] and showCancel[boolean] and theme[list/grid] - should handle boolean props', () => {
+      it('visible[boolean] and items[array<string | ActionSheetItem>] and showCancel[boolean] and theme[list/grid] - handle boolean props', () => {
         const { getByTestId } = render(
           <ActionSheet visible={true} items={defaultProps.items} showCancel={false} theme="list" />,
         );
         expect(getByTestId('popup')).toBeInTheDocument();
       });
 
-      it('count[number] and theme[list/grid] - should handle number props', () => {
+      it('count[number] and theme[list/grid] - handle number props', () => {
         const { getByTestId } = render(<ActionSheet {...defaultProps} count={6} theme="grid" />);
         expect(getByTestId('action-sheet-grid')).toBeInTheDocument();
       });
 
-      it('cancelText[string] and description[string] and showCancel[boolean] and theme[list/grid] - should handle string props', () => {
+      it('cancelText[string] and description[string] and showCancel[boolean] and theme[list/grid] - handle string props', () => {
         const { getByTestId } = render(
           <ActionSheet {...defaultProps} cancelText="取消" description="选择一个选项" showCancel={true} theme="list" />,
         );
         expect(getByTestId('popup')).toBeInTheDocument();
       });
 
-      it('popupProps[PopupProps] and theme[list/grid] - should handle object props', () => {
+      it('popupProps[PopupProps] and theme[list/grid] - handle object props', () => {
         const { getByTestId } = render(
           <ActionSheet
             {...defaultProps}
@@ -212,7 +212,7 @@ describe('ActionSheet', () => {
   });
 
   describe('events', () => {
-    it(':onSelected - should call onSelected when list item is selected', () => {
+    it('onSelected - call onSelected when list item is selected', () => {
       const onSelected = vi.fn();
       const { getByTestId } = render(<ActionSheet {...defaultProps} theme="list" onSelected={onSelected} />);
 
@@ -222,7 +222,7 @@ describe('ActionSheet', () => {
       expect(onSelected).toHaveBeenCalledWith(defaultProps.items[0], 0);
     });
 
-    it(':onSelected - should call onSelected when grid item is selected', () => {
+    it('onSelected - call onSelected when grid item is selected', () => {
       const onSelected = vi.fn();
       const { getByTestId } = render(<ActionSheet {...defaultProps} theme="grid" onSelected={onSelected} />);
 
@@ -232,7 +232,7 @@ describe('ActionSheet', () => {
       expect(onSelected).toHaveBeenCalledWith(defaultProps.items[1], 1);
     });
 
-    it(':onCancel - should call onCancel when cancel button is clicked', () => {
+    it('onCancel - call onCancel when cancel button is clicked', () => {
       const onCancel = vi.fn();
       const { getByTestId } = render(<ActionSheet {...defaultProps} showCancel={true} onCancel={onCancel} />);
 
@@ -242,7 +242,7 @@ describe('ActionSheet', () => {
       expect(onCancel).toHaveBeenCalled();
     });
 
-    it(':onClose - should call onClose when visible changes to false', () => {
+    it('onClose - call onClose when visible changes to false', () => {
       const onClose = vi.fn();
 
       const { getByTestId } = render(<ActionSheet {...defaultProps} onClose={onClose} />);
@@ -256,7 +256,7 @@ describe('ActionSheet', () => {
       expect(onClose).toBeDefined();
     });
 
-    it('should handle popup onVisibleChange', () => {
+    it('onVisibleChange - handle popup', () => {
       const onClose = vi.fn();
       const { getByTestId } = render(<ActionSheet {...defaultProps} onClose={onClose} />);
 
@@ -269,7 +269,7 @@ describe('ActionSheet', () => {
   });
 
   describe('scenarios', () => {
-    it('should handle controlled visible prop', () => {
+    it('handle controlled visible prop', () => {
       const onClose = vi.fn();
       const { rerender, getByTestId, queryByTestId } = render(
         <ActionSheet visible={true} items={defaultProps.items} onClose={onClose} />,
@@ -281,7 +281,7 @@ describe('ActionSheet', () => {
       expect(queryByTestId('popup')).not.toBeInTheDocument();
     });
 
-    it('should close when item is selected', () => {
+    it('close when item is selected', () => {
       const onSelected = vi.fn();
       const onClose = vi.fn();
       const { getByTestId } = render(
@@ -301,36 +301,36 @@ describe('ActionSheet', () => {
     });
 
     describe('edge cases', () => {
-      it('should handle empty items array', () => {
+      it('handle empty items array', () => {
         const { getByTestId } = render(<ActionSheet visible={true} items={[]} theme="list" />);
         expect(getByTestId('action-sheet-list')).toBeInTheDocument();
       });
 
-      it('should handle undefined items', () => {
+      it('handle undefined items', () => {
         const { queryByTestId } = render(<ActionSheet visible={true} items={undefined} theme="list" />);
         expect(queryByTestId('action-sheet-list')).toBeInTheDocument();
       });
 
-      it('should handle null items', () => {
+      it('handle null items', () => {
         const { queryByTestId } = render(<ActionSheet visible={true} items={null} theme="list" />);
         expect(queryByTestId('action-sheet-list')).toBeInTheDocument();
       });
 
-      it('should handle missing onSelected callback', () => {
+      it('handle missing onSelected callback', () => {
         const { getByTestId } = render(<ActionSheet visible={true} items={defaultProps.items} theme="list" />);
 
         const listItem = getByTestId('list-item-0');
         expect(() => fireEvent.click(listItem)).not.toThrow();
       });
 
-      it('should handle missing onCancel callback', () => {
+      it('handle missing onCancel callback', () => {
         const { getByTestId } = render(<ActionSheet visible={true} items={defaultProps.items} showCancel={true} />);
 
         const cancelButton = getByTestId('cancel-button');
         expect(() => fireEvent.click(cancelButton)).not.toThrow();
       });
 
-      it('should handle missing onClose callback', () => {
+      it('handle missing onClose callback', () => {
         const { rerender } = render(<ActionSheet visible={true} items={defaultProps.items} />);
 
         expect(() => {
@@ -340,7 +340,7 @@ describe('ActionSheet', () => {
     });
 
     describe('component behavior', () => {
-      it('should handle visibility changes', () => {
+      it('handle visibility changes', () => {
         const { rerender, getByTestId, queryByTestId } = render(<ActionSheet {...defaultProps} visible={true} />);
         expect(getByTestId('popup')).toBeInTheDocument();
 
@@ -348,7 +348,7 @@ describe('ActionSheet', () => {
         expect(queryByTestId('popup')).not.toBeInTheDocument();
       });
 
-      it('should handle items changes', () => {
+      it('handle items changes', () => {
         const { rerender, getByTestId } = render(<ActionSheet {...defaultProps} theme="list" />);
         expect(getByTestId('action-sheet-list')).toBeInTheDocument();
 
@@ -357,13 +357,13 @@ describe('ActionSheet', () => {
         expect(getByTestId('action-sheet-list')).toBeInTheDocument();
       });
 
-      it('should render footer with gap class for list theme', () => {
+      it('render footer with gap class for list theme', () => {
         const { container } = render(<ActionSheet {...defaultProps} theme="list" showCancel={true} />);
         const gap = container.querySelector('.t-action-sheet__gap-list');
         expect(gap).toBeInTheDocument();
       });
 
-      it('should render footer with gap class for grid theme', () => {
+      it('render footer with gap class for grid theme', () => {
         const { container } = render(<ActionSheet {...defaultProps} theme="grid" showCancel={true} />);
         const gap = container.querySelector('.t-action-sheet__gap-grid');
         expect(gap).toBeInTheDocument();
@@ -371,12 +371,12 @@ describe('ActionSheet', () => {
     });
 
     describe('component instantiation', () => {
-      it('should create ActionSheet instance', () => {
+      it('create ActionSheet instance', () => {
         expect(ActionSheet).toBeDefined();
         expect(typeof ActionSheet).toBe('function');
       });
 
-      it('should handle component props correctly', () => {
+      it('handle component props correctly', () => {
         const props = {
           visible: true,
           items: ['test'],
@@ -391,7 +391,7 @@ describe('ActionSheet', () => {
         expect(getByTestId('popup')).toBeInTheDocument();
       });
 
-      it('should handle all theme options', () => {
+      it('handle all theme options', () => {
         // Test list theme
         const { getByTestId: getByTestIdList, unmount: unmountList } = render(
           <ActionSheet {...defaultProps} theme="list" />,
@@ -407,7 +407,7 @@ describe('ActionSheet', () => {
         unmountGrid();
       });
 
-      it('should handle all align options', () => {
+      it('handle all align options', () => {
         // Test center align
         const { getByTestId: getByTestIdCenter, unmount: unmountCenter } = render(
           <ActionSheet {...defaultProps} align="center" theme="list" />,

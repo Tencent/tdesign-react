@@ -13,7 +13,7 @@ const shortText = 'TDesign 是腾讯各业务团队在服务业务过程中沉�
 
 describe('TypographyText', () => {
   describe('props', () => {
-    it('children[TNode] renders text content', () => {
+    it('children[TNode] - renders text content', () => {
       const { container } = render(<TypographyText>{shortText}</TypographyText>);
       const span = container.querySelector('span');
       expect(span).toBeTruthy();
@@ -43,7 +43,7 @@ describe('TypographyText', () => {
       expect(container.querySelector('kbd')).toBeTruthy();
     });
 
-    it('mark[boolean] renders mark tag with default style', () => {
+    it('mark[boolean] - renders mark tag with default style', () => {
       const { container } = render(<TypographyText mark>{shortText}</TypographyText>);
       const mark = container.querySelector('mark');
       expect(mark).toBeTruthy();
@@ -51,7 +51,7 @@ describe('TypographyText', () => {
       expect(mark?.style.backgroundColor).toBe('');
     });
 
-    it('mark[string] renders mark with custom color', () => {
+    it('mark[string] - renders mark with custom color', () => {
       const color = '#07c160';
       const { container } = render(<TypographyText mark={color}>{shortText}</TypographyText>);
       const mark = container.querySelector('mark') as HTMLElement;
@@ -70,7 +70,7 @@ describe('TypographyText', () => {
       expect(container.querySelector('u')).toBeTruthy();
     });
 
-    it('disabled[boolean] adds disabled class', () => {
+    it('disabled[boolean] - adds disabled class', () => {
       const { container } = render(<TypographyText disabled>{shortText}</TypographyText>);
       const node = container.querySelector(`.${COMPONENT_NAME}`);
       expect(node).toBeTruthy();
@@ -85,7 +85,7 @@ describe('TypographyText', () => {
       },
     );
 
-    it('theme[primary/secondary/success/warning/error] should not add class when disabled', () => {
+    it('theme[primary/secondary/success/warning/error] - not add class when disabled', () => {
       (['primary', 'secondary', 'success', 'warning', 'error'] as const).forEach((theme) => {
         const { container } = render(
           <TypographyText theme={theme} disabled>
@@ -122,12 +122,12 @@ describe('TypographyText', () => {
     });
 
     describe('copyable', () => {
-      it('copyable[boolean] renders copy button', () => {
+      it('copyable[boolean] - renders copy button', () => {
         const { container } = render(<TypographyText copyable>{shortText}</TypographyText>);
         expect(container.querySelector(`.${COMPONENT_NAME}__copy`)).toBeTruthy();
       });
 
-      it('copyable[object] triggers onCopy callback on click', () => {
+      it('copyable[object] - triggers onCopy callback on click', () => {
         const handleCopy = vi.fn();
         const { container } = render(<TypographyText copyable={{ onCopy: handleCopy }}>{shortText}</TypographyText>);
         const copyBtn = container.querySelector(`.${COMPONENT_NAME}__copy`) as HTMLElement;
@@ -136,7 +136,7 @@ describe('TypographyText', () => {
         expect(handleCopy).toHaveBeenCalled();
       });
 
-      it('copyable[object] uses custom text option', () => {
+      it('copyable[object] - uses custom text option', () => {
         const handleCopy = vi.fn();
         const customText = '自定义复制文本';
         const { container } = render(
@@ -147,7 +147,7 @@ describe('TypographyText', () => {
         expect(handleCopy).toHaveBeenCalled();
       });
 
-      it('copyable[object] with custom suffix function', () => {
+      it('copyable[object] - custom suffix function', () => {
         const suffix = ({ copied }: { copied: boolean }) => (
           <span className="custom-icon">{copied ? '已复制' : '复制'}</span>
         );
@@ -156,7 +156,7 @@ describe('TypographyText', () => {
         expect(container.querySelector('.custom-icon')?.textContent).toBe('复制');
       });
 
-      it('copyable[object] with ReactNode suffix', () => {
+      it('copyable[object] - ReactNode suffix', () => {
         const { container } = render(
           <TypographyText copyable={{ suffix: <span className="vnode-suffix">复制</span> }}>
             {shortText}
@@ -165,7 +165,7 @@ describe('TypographyText', () => {
         expect(container.querySelector('.vnode-suffix')).toBeTruthy();
       });
 
-      it('copyable[TypographyCopyable] icon switches to check after click and reverts after timeout', () => {
+      it('copyable[TypographyCopyable] - icon switches to check after click and reverts after timeout', () => {
         vi.useFakeTimers();
         const suffix = ({ copied }: { copied: boolean }) => (
           <span className="status">{copied ? 'copied' : 'idle'}</span>
@@ -187,7 +187,7 @@ describe('TypographyText', () => {
         vi.useRealTimers();
       });
 
-      it('copyable[TypographyCopyable] copies array string children', () => {
+      it('copyable[TypographyCopyable] - copies array string children', () => {
         const handleCopy = vi.fn();
         const { container } = render(
           <TypographyText copyable={{ onCopy: handleCopy }}>
@@ -199,7 +199,7 @@ describe('TypographyText', () => {
         expect(handleCopy).toHaveBeenCalled();
       });
 
-      it('copyable[TypographyCopyable] handles array children with mixed string and node', () => {
+      it('copyable[TypographyCopyable] - handles array children with mixed string and node', () => {
         const handleCopy = vi.fn();
         const { container } = render(
           <TypographyText copyable={{ onCopy: handleCopy }}>
@@ -213,7 +213,7 @@ describe('TypographyText', () => {
         expect(handleCopy).toHaveBeenCalled();
       });
 
-      it('copyable[TypographyCopyable] with non-string children still triggers onCopy', () => {
+      it('copyable[TypographyCopyable] - non-string children still triggers onCopy', () => {
         const handleCopy = vi.fn();
         const { container } = render(
           <TypographyText copyable={{ onCopy: handleCopy }}>
@@ -224,7 +224,7 @@ describe('TypographyText', () => {
         expect(handleCopy).toHaveBeenCalled();
       });
 
-      it('copyable[boolean] with ellipsis renders copy button inside ellipsis container', () => {
+      it('copyable[boolean] - ellipsis renders copy button inside ellipsis container', () => {
         const { container } = render(
           <TypographyText ellipsis copyable>
             {longText}
@@ -235,7 +235,7 @@ describe('TypographyText', () => {
     });
 
     describe('ellipsis', () => {
-      it('ellipsis[boolean] applies ellipsis styles', () => {
+      it('ellipsis[boolean] - applies ellipsis styles', () => {
         const { container } = render(<TypographyText ellipsis>{longText}</TypographyText>);
         const p = container.querySelector('p') as HTMLElement;
         expect(p).toBeTruthy();
@@ -243,13 +243,13 @@ describe('TypographyText', () => {
         expect(p.style.textOverflow).toBe('ellipsis');
       });
 
-      it('ellipsis[object] with row', () => {
+      it('ellipsis[object] - row', () => {
         const { container } = render(<TypographyText ellipsis={{ row: 2 }}>{longText}</TypographyText>);
         const p = container.querySelector('p') as HTMLElement;
         expect(p.style.overflow).toBe('hidden');
       });
 
-      it('ellipsis[object] with expandable shows expand symbol', () => {
+      it('ellipsis[object] - expandable shows expand symbol', () => {
         const onExpand = vi.fn();
         const { container } = render(
           <TypographyText ellipsis={{ row: 1, expandable: true, onExpand }}>{longText}</TypographyText>,
@@ -262,7 +262,7 @@ describe('TypographyText', () => {
         expect(onExpand).toHaveBeenCalledWith(true);
       });
 
-      it('ellipsis[object] with collapsible can expand and collapse', () => {
+      it('ellipsis[object] - collapsible can expand and collapse', () => {
         const onExpand = vi.fn();
         const { container } = render(
           <TypographyText ellipsis={{ row: 1, expandable: true, collapsible: true, onExpand }}>
@@ -280,7 +280,7 @@ describe('TypographyText', () => {
         expect(onExpand).toHaveBeenCalledWith(false);
       });
 
-      it('ellipsis[object] with collapsible=false hides symbol after expand', () => {
+      it('ellipsis[object] - collapsible=false hides symbol after expand', () => {
         const { container } = render(
           <TypographyText ellipsis={{ row: 1, expandable: true, collapsible: false }}>{longText}</TypographyText>,
         );
@@ -290,7 +290,7 @@ describe('TypographyText', () => {
         expect(container.querySelector(`.${COMPONENT_NAME}-ellipsis-symbol`)).toBeNull();
       });
 
-      it('ellipsis[object] with custom suffix function', () => {
+      it('ellipsis[object] - custom suffix function', () => {
         const suffix = ({ expanded }: { expanded: boolean }) => (
           <span className="custom-suffix">{expanded ? '收起' : '更多'}</span>
         );
@@ -302,7 +302,7 @@ describe('TypographyText', () => {
         expect(customSuffix?.textContent).toBe('更多');
       });
 
-      it('ellipsis[object] without expandable does not render expand symbol', () => {
+      it('ellipsis[object] - without expandable does not render expand symbol', () => {
         const { container } = render(
           <TypographyText ellipsis={{ row: 2, expandable: false }}>{longText}</TypographyText>,
         );
@@ -326,7 +326,7 @@ describe('Ellipsis component', () => {
       expect(p.getAttribute('style')).toContain('1');
     });
 
-    it(':ellipsis[Object] with row=2', () => {
+    it('ellipsis object with row=2', () => {
       const { container } = render(<Ellipsis ellipsis={{ row: 2 }}>{longText}</Ellipsis>);
       const p = container.querySelector('p') as HTMLElement;
       expect(p.style.overflow).toBe('hidden');

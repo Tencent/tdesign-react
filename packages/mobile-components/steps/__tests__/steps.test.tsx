@@ -227,7 +227,7 @@ describe('Steps', () => {
   });
 
   describe('events', () => {
-    it(':onChange', () => {
+    it('onChange', () => {
       const onClick = vi.fn();
       const { container } = render(
         <Steps current={0} onChange={onClick}>
@@ -251,12 +251,12 @@ describe('Steps', () => {
 
   describe('scenarios', () => {
     describe('edge cases', () => {
-      it('should handle empty children', () => {
+      it('handle empty children', () => {
         const { container } = render(<Steps />);
         expect(container.querySelectorAll(`.${stepItem}`).length).toBe(0);
       });
 
-      it('should handle single step', () => {
+      it('handle single step', () => {
         const { container } = render(
           <Steps current={0}>
             <StepItem title="单一步骤" />
@@ -267,7 +267,7 @@ describe('Steps', () => {
         expect($stepItems[0].querySelector(`.${stepItem}__line`)).toBeNull();
       });
 
-      it('should handle current out of bounds', () => {
+      it('handle current out of bounds', () => {
         const { container } = render(
           <Steps current={5}>
             <StepItem title="步骤1" />
@@ -281,7 +281,7 @@ describe('Steps', () => {
     });
 
     describe('Steps relation function coverage', () => {
-      it('should not add null element to childrenNodes', () => {
+      it('not add null element to childrenNodes', () => {
         const { container } = render(
           <Steps current={0}>
             <StepItem title="步骤1" />
@@ -291,13 +291,13 @@ describe('Steps', () => {
         expect($stepItems.length).toBe(1);
       });
 
-      it('should handle edge cases in relation function', () => {
+      it('handle edge cases in relation function', () => {
         const { container } = render(<Steps current={0} />);
         const $steps = container.querySelector(`.${steps}`);
         expect($steps).toBeTruthy();
       });
 
-      it('should handle null ref in relation function', () => {
+      it('handle null ref in relation function', () => {
         const NullRefStepItem = () => null;
         const { container } = render(
           <Steps current={0}>
@@ -310,7 +310,7 @@ describe('Steps', () => {
         expect($stepItems.length).toBe(1);
       });
 
-      it('should cover relation function when ele is null', () => {
+      it('cover relation function when ele is null', () => {
         const TestRelationComponent = () => {
           const { relation } = React.useContext(StepsContext);
 
@@ -330,7 +330,7 @@ describe('Steps', () => {
         expect(container.querySelector('.t-steps')).toBeTruthy();
       });
 
-      it('should cover relation function when ele is undefined', () => {
+      it('cover relation function when ele is undefined', () => {
         const TestRelationComponent = () => {
           const { relation } = React.useContext(StepsContext);
 
@@ -350,7 +350,7 @@ describe('Steps', () => {
         expect(container.querySelector('.t-steps')).toBeTruthy();
       });
 
-      it('should not add null or undefined to childrenNodes', () => {
+      it('not add null or undefined to childrenNodes', () => {
         let relationFn;
 
         const TestCaptureComponent = () => {
@@ -376,7 +376,7 @@ describe('Steps', () => {
 
 describe('StepItem', () => {
   describe('props', () => {
-    it('title[TNode] & content', () => {
+    it('title[TNode] and content', () => {
       const { container } = render(
         <Steps current={0} theme="dot" layout="vertical">
           {itemsWithTNode.map((item, index) => (
@@ -478,7 +478,7 @@ describe('StepItem', () => {
       });
     });
 
-    it('children[TNode] and content[TNode] - should render children as content', () => {
+    it('children[TNode] and content[TNode] - render children as content', () => {
       const { container } = render(
         <Steps current={0}>
           <StepItem title="步骤1">
@@ -495,7 +495,7 @@ describe('StepItem', () => {
 
   describe('scenarios', () => {
     describe('edge cases', () => {
-      it('should handle custom icon as false', () => {
+      it('handle custom icon as false', () => {
         const { container } = render(
           <Steps current={0}>
             <StepItem title="步骤1" icon={false} />
@@ -505,7 +505,7 @@ describe('StepItem', () => {
         expect($stepItem.querySelector(`.${stepItem}__icon`)).toBeFalsy();
         expect($stepItem.querySelector(`.${stepItem}__circle`)).toBeTruthy();
       });
-      it('should handle custom status priority', () => {
+      it('handle custom status priority', () => {
         const { container } = render(
           <Steps current={0}>
             <StepItem title="步骤1" status="error" />
@@ -516,7 +516,7 @@ describe('StepItem', () => {
         expect($stepItems[0].classList.contains(`${stepItem}--error`)).toBeTruthy();
         expect($stepItems[1].classList.contains(`${stepItem}--finish`)).toBeTruthy();
       });
-      it('should render correct icons for different statuses', () => {
+      it('render correct icons for different statuses', () => {
         const { container } = render(
           <Steps current={1}>
             <StepItem title="完成步骤" />

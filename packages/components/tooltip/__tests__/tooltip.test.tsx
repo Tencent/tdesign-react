@@ -90,7 +90,7 @@ describe('Tooltip', () => {
   });
 
   describe('events', () => {
-    it('trigger[hover]', async () => {
+    it('trigger - hover', async () => {
       const { getByText, queryByTestId } = render(
         <Tooltip placement="top" destroyOnClose={false} content={<div data-testid={tooltipTestId}>{tooltipText}</div>}>
           {triggerElement}

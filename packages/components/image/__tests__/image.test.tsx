@@ -49,7 +49,7 @@ describe('Image', () => {
       expect(container3.querySelector('.t-image__wrapper--gallery')).toBeFalsy();
     });
 
-    it('gallery[boolean] shadow', () => {
+    it('gallery[boolean] - shadow', () => {
       const { container } = render(<Image gallery={true} />);
       expect(container.querySelector('.t-image__gallery-shadow')).toBeTruthy();
     });
@@ -92,7 +92,7 @@ describe('Image', () => {
       expect(domWrapper1.getAttribute('srcset')).toBe('https://tdesign.gtimg.com/img/tdesign-image.webp');
     });
 
-    it('error[TNode] content', () => {
+    it('error[TNode] - content', () => {
       const { container } = render(
         <Image error={<span className="custom-node">TNode</span>} src="https://this.is.an.error.img.com" />,
       );
@@ -179,7 +179,7 @@ describe('Image', () => {
   });
 
   describe('events', () => {
-    it('error event', () => {
+    it('onError - event', () => {
       const onErrorFn = vi.fn();
       const { container } = render(<Image src="https://load-failed-img.png" onError={onErrorFn} />);
       const imgDom = container.querySelector('img');
@@ -190,7 +190,7 @@ describe('Image', () => {
       expect(onErrorFn.mock.calls[0][0].e.type).toBe('error');
     });
 
-    it('load', () => {
+    it('onLoad', () => {
       const onLoadFn1 = vi.fn();
       const { container } = render(<Image src="https://tdesign.gtimg.com/demo/demo-image-1.png" onLoad={onLoadFn1} />);
 

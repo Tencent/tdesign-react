@@ -62,7 +62,7 @@ describe('Segmented', () => {
       expect(container.querySelector(`${name}__thumb`)).toBeTruthy();
     });
 
-    it('options[array<string>] with string array', () => {
+    it('options[array<string>] - string array', () => {
       const options = ['Tab1', 'Tab2', 'Tab3'];
       const { container } = render(<Segmented options={options} />);
       const items = container.querySelectorAll(`${name}__item`);
@@ -72,7 +72,7 @@ describe('Segmented', () => {
       expect(items[2].querySelector(`${name}__item-label`)).toHaveTextContent('Tab3');
     });
 
-    it('options[array<number>] with number array', () => {
+    it('options[array<number>] - number array', () => {
       const options = [1, 2, 3];
       const { container } = render(<Segmented options={options} />);
       const items = container.querySelectorAll(`${name}__item`);
@@ -82,7 +82,7 @@ describe('Segmented', () => {
       expect(items[2].querySelector(`${name}__item-label`)).toHaveTextContent('3');
     });
 
-    it('options[array<SegmentedItem>] with object array', () => {
+    it('options[array<SegmentedItem>] - object array', () => {
       const options = [
         { value: 'a', label: 'Option A' },
         { value: 'b', label: 'Option B' },
@@ -96,7 +96,7 @@ describe('Segmented', () => {
       expect(items[2].querySelector(`${name}__item-label`)).toHaveTextContent('Option C');
     });
 
-    it('options[array<SegmentedItem>] with object array without label (fallback to value)', () => {
+    it('options[array<SegmentedItem>] - object array without label (fallback to value)', () => {
       const options = [{ value: 'a' }, { value: 'b' }];
       const { container } = render(<Segmented options={options} />);
       const items = container.querySelectorAll(`${name}__item`);
@@ -105,7 +105,7 @@ describe('Segmented', () => {
       expect(items[1].querySelector(`${name}__item-label`)).toHaveTextContent('b');
     });
 
-    it('options[array<SegmentedItem>] with icon', () => {
+    it('options[array<SegmentedItem>] - icon', () => {
       const options = [
         {
           value: 'a',
@@ -119,7 +119,7 @@ describe('Segmented', () => {
       expect(container.querySelector('.custom-icon')).toBeTruthy();
     });
 
-    it('options[array<SegmentedItem>] with label as TNode function', () => {
+    it('options[array<SegmentedItem>] - label as TNode function', () => {
       const options = [
         {
           value: 'a',
@@ -131,7 +131,7 @@ describe('Segmented', () => {
       expect(container.querySelector('.custom-label')).toHaveTextContent('Custom');
     });
 
-    it('options[array<SegmentedItem>] with icon as TNode function', () => {
+    it('options[array<SegmentedItem>] - icon as TNode function', () => {
       const options = [
         {
           value: 'a',
@@ -152,7 +152,7 @@ describe('Segmented', () => {
       expect(container.querySelector(`${name}--block`)).toBeTruthy();
     });
 
-    it('disabled[boolean] (all items disabled)', () => {
+    it('disabled[boolean] - all items disabled', () => {
       const options = [
         { value: 'a', label: 'A' },
         { value: 'b', label: 'B' },
@@ -177,7 +177,7 @@ describe('Segmented', () => {
       expect(items[2]).not.toHaveClass(`${prefix}-segmented__item--disabled`);
     });
 
-    it('value[string] (controlled)', () => {
+    it('value[string] - controlled', () => {
       const options = [
         { value: 'a', label: 'A' },
         { value: 'b', label: 'B' },
@@ -190,7 +190,7 @@ describe('Segmented', () => {
       expect(items[2]).not.toHaveClass(`${prefix}-segmented__item--active`);
     });
 
-    it('defaultValue[string/number] (uncontrolled)', () => {
+    it('defaultValue[string/number] - uncontrolled', () => {
       const options = [
         { value: 'a', label: 'A' },
         { value: 'b', label: 'B' },
@@ -210,7 +210,7 @@ describe('Segmented', () => {
       expect(numberItems[2]).not.toHaveClass(`${prefix}-segmented__item--active`);
     });
 
-    it('value[number] with number type', () => {
+    it('value[number] - number type', () => {
       const options = [1, 2, 3];
       const { container } = render(<Segmented options={options} value={2} />);
       const items = container.querySelectorAll(`${name}__item`);
@@ -236,7 +236,7 @@ describe('Segmented', () => {
   });
 
   describe('events', () => {
-    it(': onChange fires on item click', () => {
+    it('onChange - fires on item click', () => {
       const onChange = vi.fn();
       const options = [
         { value: 'a', label: 'A' },
@@ -254,7 +254,7 @@ describe('Segmented', () => {
       });
     });
 
-    it(': onChange with number options', () => {
+    it('onChange - number options', () => {
       const onChange = vi.fn();
       const options = [1, 2, 3];
       const { container } = render(<Segmented options={options} defaultValue={1} onChange={onChange} />);
@@ -267,7 +267,7 @@ describe('Segmented', () => {
       });
     });
 
-    it(': onChange not fired when clicking current active item', () => {
+    it('onChange - not fired when clicking current active item', () => {
       const onChange = vi.fn();
       const options = [
         { value: 'a', label: 'A' },
@@ -280,7 +280,7 @@ describe('Segmented', () => {
       expect(onChange).not.toHaveBeenCalled();
     });
 
-    it(': onChange not fired when component is disabled', () => {
+    it('onChange - not fired when component is disabled', () => {
       const onChange = vi.fn();
       const options = [
         { value: 'a', label: 'A' },
@@ -293,7 +293,7 @@ describe('Segmented', () => {
       expect(onChange).not.toHaveBeenCalled();
     });
 
-    it(': onChange not fired when clicking disabled item', () => {
+    it('onChange - not fired when clicking disabled item', () => {
       const onChange = vi.fn();
       const options = [
         { value: 'a', label: 'A' },
@@ -314,7 +314,7 @@ describe('Segmented', () => {
       });
     });
 
-    it(': uncontrolled mode value updates on click', () => {
+    it('onClick - uncontrolled mode value updates on', () => {
       const options = [
         { value: 'a', label: 'A' },
         { value: 'b', label: 'B' },
@@ -329,7 +329,7 @@ describe('Segmented', () => {
       expect(items[0]).not.toHaveClass(`${prefix}-segmented__item--active`);
     });
 
-    it(': controlled mode value does not update on click without external change', () => {
+    it('onClick - controlled mode value does not update on without external change', () => {
       const onChange = vi.fn();
       const options = [
         { value: 'a', label: 'A' },
@@ -347,7 +347,7 @@ describe('Segmented', () => {
 
   describe('scenarios', () => {
     describe('thumb indicator', () => {
-      it(': thumb has correct initial position', () => {
+      it('thumb has correct initial position', () => {
         const mockGetBoundingClientRect = vi.fn();
         // First call for groupEl, second for itemEl
         mockGetBoundingClientRect
@@ -386,7 +386,7 @@ describe('Segmented', () => {
         expect(thumb).toBeTruthy();
       });
 
-      it(': thumb style is empty when no value is set', () => {
+      it('thumb style is empty when no value is set', () => {
         const options = [
           { value: 'a', label: 'A' },
           { value: 'b', label: 'B' },
@@ -396,7 +396,7 @@ describe('Segmented', () => {
         expect(thumb).toBeTruthy();
       });
 
-      it(': thumb updates when value changes', () => {
+      it('thumb updates when value changes', () => {
         const options = [
           { value: 'a', label: 'A' },
           { value: 'b', label: 'B' },
@@ -412,7 +412,7 @@ describe('Segmented', () => {
     });
 
     describe('ResizeObserver', () => {
-      it(': creates ResizeObserver on mount', () => {
+      it('creates ResizeObserver on mount', () => {
         const observeFn = vi.fn();
         const disconnectFn = vi.fn();
 
@@ -431,7 +431,7 @@ describe('Segmented', () => {
         expect(observeFn).toHaveBeenCalled();
       });
 
-      it(': disconnects ResizeObserver on unmount', () => {
+      it('disconnects ResizeObserver on unmount', () => {
         const disconnectFn = vi.fn();
 
         global.ResizeObserver = vi.fn().mockImplementation(() => ({
@@ -449,7 +449,7 @@ describe('Segmented', () => {
         expect(disconnectFn).toHaveBeenCalled();
       });
 
-      it(': handles ResizeObserver callback', async () => {
+      it('handles ResizeObserver callback', async () => {
         let resizeCallback!: () => void;
 
         global.ResizeObserver = vi.fn().mockImplementation((callback) => {
@@ -475,7 +475,7 @@ describe('Segmented', () => {
         expect(thumb).toBeTruthy();
       });
 
-      it(': handles undefined ResizeObserver', () => {
+      it('handles undefined ResizeObserver', () => {
         const originalRO = global.ResizeObserver;
         // @ts-ignore
         delete global.ResizeObserver;
@@ -495,19 +495,19 @@ describe('Segmented', () => {
     });
 
     describe('edge cases', () => {
-      it(': empty options array', () => {
+      it('empty options array', () => {
         const { container } = render(<Segmented options={[]} />);
         const items = container.querySelectorAll(`${name}__item`);
         expect(items.length).toBe(0);
       });
 
-      it(': undefined options', () => {
+      it('undefined options', () => {
         const { container } = render(<Segmented />);
         const items = container.querySelectorAll(`${name}__item`);
         expect(items.length).toBe(0);
       });
 
-      it(': value not in options', () => {
+      it('value not in options', () => {
         const options = [
           { value: 'a', label: 'A' },
           { value: 'b', label: 'B' },
@@ -520,11 +520,11 @@ describe('Segmented', () => {
         });
       });
 
-      it(': displayName is set', () => {
+      it('displayName is set', () => {
         expect(Segmented.displayName).toBe('Segmented');
       });
 
-      it(': item has correct index class', () => {
+      it('item has correct index class', () => {
         const options = [
           { value: 'a', label: 'A' },
           { value: 'b', label: 'B' },
@@ -536,7 +536,7 @@ describe('Segmented', () => {
         expect(container.querySelector(`${name}-item-2`)).toBeTruthy();
       });
 
-      it(': options without label but with value should use String(value) as label', () => {
+      it('options without label but with value should use String(value) as label', () => {
         const options = [{ value: 123 }, { value: 456 }];
         const { container } = render(<Segmented options={options} />);
         const items = container.querySelectorAll(`${name}__item`);
@@ -544,21 +544,21 @@ describe('Segmented', () => {
         expect(items[1].querySelector(`${name}__item-label`)).toHaveTextContent('456');
       });
 
-      it(': option with empty string label should not render label span', () => {
+      it('option with empty string label should not render label span', () => {
         const options = [{ value: 'a', label: '' }];
         const { container } = render(<Segmented options={options} />);
         const item = container.querySelector(`${name}__item`);
         expect(item.querySelector(`${name}__item-label`)).toBeFalsy();
       });
 
-      it(': option without icon should not render icon span', () => {
+      it('option without icon should not render icon span', () => {
         const options = [{ value: 'a', label: 'A' }];
         const { container } = render(<Segmented options={options} />);
         const item = container.querySelector(`${name}__item`);
         expect(item.querySelector(`${name}__item-icon`)).toBeFalsy();
       });
 
-      it(': handles rapid clicking', () => {
+      it('handles rapid clicking', () => {
         const onChange = vi.fn();
         const options = [
           { value: 'a', label: 'A' },
@@ -573,7 +573,7 @@ describe('Segmented', () => {
         expect(onChange).toHaveBeenCalledTimes(2);
       });
 
-      it(': handles rerender with different options', () => {
+      it('handles rerender with different options', () => {
         const options1 = [
           { value: 'a', label: 'A' },
           { value: 'b', label: 'B' },
@@ -590,7 +590,7 @@ describe('Segmented', () => {
         expect(container.querySelectorAll(`${name}__item`).length).toBe(3);
       });
 
-      it(': handles groupRef or itemRef being null', () => {
+      it('handles groupRef or itemRef being null', () => {
         // When activeIndex >= 0 but refs are not available, updateThumb should handle gracefully
         const options = [
           { value: 'a', label: 'A' },
@@ -602,7 +602,7 @@ describe('Segmented', () => {
         }).not.toThrow();
       });
 
-      it(': option with label as React element', () => {
+      it('option with label as React element', () => {
         const options = [
           {
             value: 'a',
@@ -614,7 +614,7 @@ describe('Segmented', () => {
         expect(container.querySelector('.react-label')).toHaveTextContent('React Label');
       });
 
-      it(': mixed option types (some string, complex handled as SegmentedItem)', () => {
+      it('mixed option types (some string, complex handled as SegmentedItem)', () => {
         const options = ['simple1', 'simple2'];
         const { container } = render(<Segmented options={options} defaultValue="simple1" />);
         const items = container.querySelectorAll(`${name}__item`);
