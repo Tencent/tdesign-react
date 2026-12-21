@@ -101,17 +101,15 @@ const Statistic = forwardRef<StatisticRef, StatisticProps>((props, ref) => {
   );
 
   useEffect(() => {
-    //  第一次渲染不执行，否则导致初始formValue失效
-    if (isFirstRender) return;
-
-    setInnerValue(value);
-
-    animationStart && animation && start();
+    // 首次渲染保留动画起始值，但仍需在数值更新或组件卸载时停止动画。
+    if (!isFirstRender) {
+      setInnerValue(value);
+      animationStart && animation && start();
+    }
 
     return () => {
-      if (tween.current) {
-        tween.current.stop();
-      }
+      tween.current?.stop();
+      tween.current = null;
     };
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
