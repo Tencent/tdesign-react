@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import {
   act,
   createEvent,
@@ -1878,7 +1878,10 @@ describe('Table', () => {
         const table = (round: number) => (
           <Table
             rowKey="id"
-            data={Array.from({ length: 200 }, (_, id) => ({ id, name: `row ${id} @${round}` }))}
+            data={Array.from({ length: 200 }, (_, id) => ({
+              id,
+              name: `row ${id} @${round}`,
+            }))}
             columns={[{ colKey: 'name', title: 'Name' }]}
             scroll={{ type: 'virtual', rowHeight: 36, isFixedRowHeight: true }}
             maxHeight={300}
@@ -1963,6 +1966,741 @@ describe('Table', () => {
           rerender(table(1));
           expect(renderedIds()).toEqual(rows.slice(0, 10).map((row) => row.id));
         });
+      });
+    });
+
+    describe('virtual scroll synchronous data and columns updates', () => {
+      interface ModeARow {
+        id: string;
+        detailA: { label: string };
+      }
+
+      interface ModeBRow {
+        id: string;
+        detailB: { title: string };
+      }
+
+      const createModeAData = (count: number): ModeARow[] =>
+        Array.from({ length: count }, (_, i) => ({
+          id: `a-${i}`,
+          detailA: { label: `A-${i}` },
+        }));
+
+      const createModeBData = (count: number): ModeBRow[] =>
+        Array.from({ length: count }, (_, i) => ({
+          id: `b-${i}`,
+          detailB: { title: `B-${i}` },
+        }));
+
+      it('does not render stale visibleData with new columns when data and columns switch simultaneously', () => {
+        const seenRowsInModeB: Array<{ row: any; rowIndex: number }> = [];
+        const columnsA = [
+          {
+            colKey: 'label',
+            title: 'Label A',
+            cell: ({ row }: { row: ModeARow }) => <span>{row.detailA.label}</span>,
+          },
+        ];
+        const columnsB = [
+          {
+            colKey: 'title',
+            title: 'Title B',
+            cell: ({ row, rowIndex }: { row: ModeBRow; rowIndex: number }) => {
+              seenRowsInModeB.push({ row, rowIndex });
+              return <span>{`${rowIndex}:${row.detailB.title}`}</span>;
+            },
+          },
+        ];
+
+        const { container, rerender } = render(
+          <Table
+            rowKey="id"
+            height={300}
+            data={createModeAData(150)}
+            columns={columnsA}
+            scroll={{ type: 'virtual', rowHeight: 40, bufferSize: 10 }}
+          />,
+        );
+        expect(container.textContent).toContain('A-0');
+
+        expect(() => {
+          rerender(
+            <Table
+              rowKey="id"
+              height={300}
+              data={createModeBData(150)}
+              columns={columnsB}
+              scroll={{ type: 'virtual', rowHeight: 40, bufferSize: 10 }}
+            />,
+          );
+        }).not.toThrow();
+
+        expect(seenRowsInModeB.length).toBeGreaterThan(0);
+        expect(seenRowsInModeB.every(({ row }) => Boolean(row.detailB))).toBe(true);
+        expect(container.textContent).toContain('0:B-0');
+        expect(container.textContent).not.toContain('A-0');
+      });
+
+      it('stays synchronized when crossing the virtual scroll threshold with new columns and data', () => {
+        const columnsA = [
+          {
+            colKey: 'label',
+            title: 'Label A',
+            cell: ({ row }: { row: ModeARow }) => <span>{row.detailA.label}</span>,
+          },
+        ];
+        const columnsB = [
+          {
+            colKey: 'title',
+            title: 'Title B',
+            cell: ({ row }: { row: ModeBRow }) => <span>{row.detailB.title}</span>,
+          },
+        ];
+
+        const { container, rerender } = render(
+          <Table
+            rowKey="id"
+            height={300}
+            data={createModeAData(50)}
+            columns={columnsA}
+            scroll={{
+              type: 'virtual',
+              rowHeight: 40,
+              bufferSize: 10,
+              threshold: 100,
+            }}
+          />,
+        );
+        expect(container.textContent).toContain('A-0');
+
+        expect(() => {
+          rerender(
+            <Table
+              rowKey="id"
+              height={300}
+              data={createModeBData(150)}
+              columns={columnsB}
+              scroll={{
+                type: 'virtual',
+                rowHeight: 40,
+                bufferSize: 10,
+                threshold: 100,
+              }}
+            />,
+          );
+        }).not.toThrow();
+
+        expect(container.textContent).toContain('B-0');
+        expect(container.textContent).not.toContain('A-0');
+      });
+
+      it('keeps rowspanAndColspan synchronized with new data and columns in virtual scroll', () => {
+        const columnsA = [
+          {
+            colKey: 'label',
+            title: 'Label A',
+            cell: ({ row }: { row: ModeARow }) => <span>{row.detailA.label}</span>,
+          },
+        ];
+        const columnsB = [
+          {
+            colKey: 'title',
+            title: 'Title B',
+            cell: ({ row }: { row: ModeBRow }) => <span>{row.detailB.title}</span>,
+          },
+        ];
+
+        const { container, rerender } = render(
+          <Table
+            rowKey="id"
+            height={300}
+            data={createModeAData(150)}
+            columns={columnsA}
+            scroll={{ type: 'virtual', rowHeight: 40, bufferSize: 10 }}
+            rowspanAndColspan={({ row }) => (row.detailA.label === 'A-0' ? { rowspan: 1 } : {})}
+          />,
+        );
+        expect(container.textContent).toContain('A-0');
+
+        expect(() => {
+          rerender(
+            <Table
+              rowKey="id"
+              height={300}
+              data={createModeBData(150)}
+              columns={columnsB}
+              scroll={{ type: 'virtual', rowHeight: 40, bufferSize: 10 }}
+              rowspanAndColspan={({ row }) => (row.detailB.title === 'B-0' ? { rowspan: 1 } : {})}
+            />,
+          );
+        }).not.toThrow();
+
+        expect(container.textContent).toContain('B-0');
+      });
+
+      it('clamps the virtual window safely without resetting scrollTop when data shrinks while scrolled down and columns switch', async () => {
+        const columnsA = [
+          {
+            colKey: 'label',
+            title: 'Label A',
+            cell: ({ row }: { row: ModeARow }) => <span>{row.detailA.label}</span>,
+          },
+        ];
+        const columnsB = [
+          {
+            colKey: 'title',
+            title: 'Title B',
+            cell: ({ row, rowIndex }: { row: ModeBRow; rowIndex: number }) => (
+              <span>{`${rowIndex}:${row.detailB.title}`}</span>
+            ),
+          },
+        ];
+
+        const firstFrameSnapshots: string[][] = [];
+        let captureNextFrame = false;
+
+        function TrackedTable(props: React.ComponentProps<typeof Table>) {
+          const wrapperRef = React.useRef<HTMLDivElement>(null);
+          useLayoutEffect(() => {
+            if (!captureNextFrame || !wrapperRef.current) return;
+            captureNextFrame = false;
+            const ids = Array.from(wrapperRef.current.querySelectorAll('tbody tr[data-id]'), (tr) =>
+              tr.getAttribute('data-id'),
+            );
+            firstFrameSnapshots.push(ids);
+          });
+          return (
+            <div ref={wrapperRef}>
+              <Table {...props} />
+            </div>
+          );
+        }
+
+        const restoreSizes = mockElementSizes([
+          { selector: '.t-table__content', height: 300, width: 600 },
+          { selector: 'tr', height: 80, width: 600 },
+        ]);
+
+        try {
+          const { container, rerender } = render(
+            <TrackedTable
+              rowKey="id"
+              height={300}
+              data={createModeAData(500)}
+              columns={columnsA}
+              rowAttributes={({ row }) => ({ 'data-id': String(row.id) })}
+              scroll={{ type: 'virtual', rowHeight: 40, bufferSize: 10 }}
+            />,
+          );
+          await mockDelay(20);
+
+          const scrollContent = container.querySelector('.t-table__content') as HTMLElement;
+          await act(async () => {
+            scrollContent.scrollTop = 400 * 40;
+            fireEvent.scroll(scrollContent);
+            await mockDelay(20);
+          });
+
+          captureNextFrame = true;
+          expect(() => {
+            rerender(
+              <TrackedTable
+                rowKey="id"
+                height={300}
+                data={createModeBData(150)}
+                columns={columnsB}
+                rowAttributes={({ row }) => ({ 'data-id': String(row.id) })}
+                scroll={{ type: 'virtual', rowHeight: 40, bufferSize: 10 }}
+              />,
+            );
+          }).not.toThrow();
+
+          // 首帧 render（useEffect 尚未执行）即已输出尾部有效 ModeB 行，无空表闪烁
+          expect(firstFrameSnapshots).toHaveLength(1);
+          expect(firstFrameSnapshots[0].length).toBeGreaterThan(0);
+          expect(firstFrameSnapshots[0]).toContain('b-149');
+          expect(firstFrameSnapshots[0].every((id) => id?.startsWith('b-'))).toBe(true);
+
+          await mockDelay(20);
+          expect(container.textContent).toContain('149:B-149');
+          expect(container.textContent).not.toContain('A-');
+
+          // 确认 useEffect 不会混用旧 80px 行高表导致 translateY >= scrollHeight
+          const tbody = container.querySelector('tbody') as HTMLElement;
+          const cursor = container.querySelector('.t-table__virtual-scroll-cursor') as HTMLElement;
+          const translateYMatch = tbody.style.transform.match(/translateY\(([-\d.]+)px\)/);
+          const cursorMatch = cursor.style.transform.match(/translate\(0,\s*([-\d.]+)px\)/);
+          expect(Number(translateYMatch?.[1])).toBeLessThan(Number(cursorMatch?.[1]));
+        } finally {
+          restoreSizes();
+        }
+      });
+
+      it('keeps fixedRows, full rows, and rowIndex synchronized without duplicates or missing bottom rows', async () => {
+        const columnsA = [
+          {
+            colKey: 'label',
+            title: 'Label A',
+            cell: ({ row }: { row: ModeARow }) => <span>{row.detailA.label}</span>,
+          },
+        ];
+        const columnsB = [
+          {
+            colKey: 'title',
+            title: 'Title B',
+            cell: ({ row, rowIndex }: { row: ModeBRow; rowIndex: number }) => (
+              <span>{`${rowIndex}:${row.detailB.title}`}</span>
+            ),
+          },
+        ];
+
+        const restoreSizes = mockElementSizes([{ selector: '.t-table__content', height: 300, width: 600 }]);
+
+        try {
+          // 场景 1：fixedRows=[1, 1] + firstFullRow + lastFullRow，滚动到 startIndex = 1（currentIndex = 11, bufferSize = 10）
+          const { container, rerender } = render(
+            <Table
+              rowKey="id"
+              height={300}
+              data={createModeAData(150)}
+              columns={columnsA}
+              fixedRows={[1, 1]}
+              firstFullRow="First"
+              lastFullRow="Last"
+              rowAttributes={({ row }) => ({ 'data-id': String(row.id) })}
+              scroll={{
+                type: 'virtual',
+                rowHeight: 40,
+                bufferSize: 10,
+                isFixedRowHeight: true,
+              }}
+            />,
+          );
+          await mockDelay(20);
+
+          const scrollContent = container.querySelector('.t-table__content') as HTMLElement;
+          await act(async () => {
+            scrollContent.scrollTop = 11 * 40;
+            fireEvent.scroll(scrollContent);
+            await mockDelay(20);
+          });
+
+          expect(() => {
+            rerender(
+              <Table
+                rowKey="id"
+                height={300}
+                data={createModeBData(150)}
+                columns={columnsB}
+                fixedRows={[1, 1]}
+                firstFullRow="First"
+                lastFullRow="Last"
+                rowAttributes={({ row }) => ({ 'data-id': String(row.id) })}
+                scroll={{
+                  type: 'virtual',
+                  rowHeight: 40,
+                  bufferSize: 10,
+                  isFixedRowHeight: true,
+                }}
+              />,
+            );
+          }).not.toThrow();
+
+          const renderedIds = Array.from(container.querySelectorAll('tbody tr[data-id]'), (tr) =>
+            tr.getAttribute('data-id'),
+          );
+          expect(new Set(renderedIds).size).toBe(renderedIds.length);
+          expect(renderedIds[0]).toBe('b-0');
+          expect(renderedIds[renderedIds.length - 1]).toBe('b-149');
+          expect(container.textContent).toContain('0:B-0');
+          expect(container.textContent).toContain('149:B-149');
+          expect(container.textContent).not.toContain('A-');
+
+          // 场景 2：仅 fixedRows=[0, 1] 无 lastFullRow，滚动到 endIndex = dataLength - 1（149）时底部冻结行不丢失
+          const noFullRow = render(
+            <Table
+              rowKey="id"
+              height={300}
+              data={createModeAData(150)}
+              columns={columnsA}
+              fixedRows={[0, 1]}
+              rowAttributes={({ row }) => ({ 'data-id': String(row.id) })}
+              scroll={{
+                type: 'virtual',
+                rowHeight: 40,
+                bufferSize: 10,
+                isFixedRowHeight: true,
+              }}
+            />,
+          );
+          await mockDelay(20);
+
+          const noFullRowContent = noFullRow.container.querySelector('.t-table__content') as HTMLElement;
+          await act(async () => {
+            // scrollBottom = 5260 + 300 = 5560 -> lastIndex = 139 -> endIndex = 149 (= dataLength - 1)
+            noFullRowContent.scrollTop = 5260;
+            fireEvent.scroll(noFullRowContent);
+            await mockDelay(20);
+          });
+
+          noFullRow.rerender(
+            <Table
+              rowKey="id"
+              height={300}
+              data={createModeBData(150)}
+              columns={columnsB}
+              fixedRows={[0, 1]}
+              rowAttributes={({ row }) => ({ 'data-id': String(row.id) })}
+              scroll={{
+                type: 'virtual',
+                rowHeight: 40,
+                bufferSize: 10,
+                isFixedRowHeight: true,
+              }}
+            />,
+          );
+
+          const noFullRowIds = Array.from(noFullRow.container.querySelectorAll('tbody tr[data-id]'), (tr) =>
+            tr.getAttribute('data-id'),
+          );
+          expect(new Set(noFullRowIds).size).toBe(noFullRowIds.length);
+          expect(noFullRowIds).toContain('b-149');
+        } finally {
+          restoreSizes();
+        }
+      });
+
+      it('renders complete first-frame virtual window on empty-to-large, small-to-large, and dynamic scroll activation', () => {
+        const columnsA = [
+          {
+            colKey: 'label',
+            title: 'Label A',
+            cell: ({ row }: { row: ModeARow }) => <span>{row.detailA.label}</span>,
+          },
+        ];
+        const columnsB = [
+          {
+            colKey: 'title',
+            title: 'Title B',
+            cell: ({ row }: { row: ModeBRow }) => <span>{row.detailB.title}</span>,
+          },
+        ];
+
+        const captureFirstFrame = (
+          initialProps: React.ComponentProps<typeof Table>,
+          nextProps: React.ComponentProps<typeof Table>,
+        ) => {
+          let firstFrameIds: string[] = [];
+          let capture = false;
+
+          function Wrapper(props: React.ComponentProps<typeof Table>) {
+            const ref = React.useRef<HTMLDivElement>(null);
+            useLayoutEffect(() => {
+              if (!capture || !ref.current) return;
+              capture = false;
+              firstFrameIds = Array.from(ref.current.querySelectorAll('tbody tr[data-id]'), (tr) =>
+                tr.getAttribute('data-id'),
+              );
+            });
+            return (
+              <div ref={ref}>
+                <Table {...props} />
+              </div>
+            );
+          }
+
+          const view = render(<Wrapper {...initialProps} />);
+          capture = true;
+          view.rerender(<Wrapper {...nextProps} />);
+          view.unmount();
+          return firstFrameIds;
+        };
+
+        // 1. [] -> 150 行：首帧即产出 30 行窗口
+        const emptyToLargeIds = captureFirstFrame(
+          {
+            rowKey: 'id',
+            height: 300,
+            data: [],
+            columns: columnsB,
+            rowAttributes: ({ row }) => ({ 'data-id': String(row.id) }),
+            scroll: { type: 'virtual', rowHeight: 40, bufferSize: 10 },
+          },
+          {
+            rowKey: 'id',
+            height: 300,
+            data: createModeBData(150),
+            columns: columnsB,
+            rowAttributes: ({ row }) => ({ 'data-id': String(row.id) }),
+            scroll: { type: 'virtual', rowHeight: 40, bufferSize: 10 },
+          },
+        );
+        expect(emptyToLargeIds).toHaveLength(30);
+        expect(emptyToLargeIds[0]).toBe('b-0');
+
+        // 2. 5 行小数据（含 fixedRows=[1, 1] + lastFullRow）-> 150 行：首帧即渲染完整首屏窗口 + 底部冻结行 b-149
+        const smallToLargeIds = captureFirstFrame(
+          {
+            rowKey: 'id',
+            height: 300,
+            data: createModeAData(5),
+            columns: columnsA,
+            fixedRows: [1, 1],
+            lastFullRow: 'Last',
+            rowAttributes: ({ row }) => ({ 'data-id': String(row.id) }),
+            scroll: {
+              type: 'virtual',
+              rowHeight: 40,
+              bufferSize: 10,
+              threshold: 100,
+            },
+          },
+          {
+            rowKey: 'id',
+            height: 300,
+            data: createModeBData(150),
+            columns: columnsB,
+            fixedRows: [1, 1],
+            lastFullRow: 'Last',
+            rowAttributes: ({ row }) => ({ 'data-id': String(row.id) }),
+            scroll: {
+              type: 'virtual',
+              rowHeight: 40,
+              bufferSize: 10,
+              threshold: 100,
+            },
+          },
+        );
+        expect(smallToLargeIds.length).toBeGreaterThanOrEqual(30);
+        expect(smallToLargeIds[0]).toBe('b-0');
+        expect(smallToLargeIds[smallToLargeIds.length - 1]).toBe('b-149');
+
+        // 3. scroll={undefined} -> scroll={{ type: 'virtual' }} 同步切换列与数据：不产生 NaN 空表
+        const dynamicScrollIds = captureFirstFrame(
+          {
+            rowKey: 'id',
+            height: 300,
+            data: createModeAData(150),
+            columns: columnsA,
+            rowAttributes: ({ row }) => ({ 'data-id': String(row.id) }),
+          },
+          {
+            rowKey: 'id',
+            height: 300,
+            data: createModeBData(150),
+            columns: columnsB,
+            rowAttributes: ({ row }) => ({ 'data-id': String(row.id) }),
+            scroll: { type: 'virtual', rowHeight: 40, bufferSize: 10 },
+          },
+        );
+        expect(dynamicScrollIds).toHaveLength(30);
+        expect(dynamicScrollIds[0]).toBe('b-0');
+      });
+
+      it('resets virtual window and rowIndex cleanly across virtual -> non-virtual -> virtual round trips', async () => {
+        const columnsA = [
+          {
+            colKey: 'label',
+            title: 'Label A',
+            cell: ({ row, rowIndex }: { row: ModeARow; rowIndex: number }) => (
+              <span>{`${rowIndex}:${row.detailA.label}`}</span>
+            ),
+          },
+        ];
+        const columnsB = [
+          {
+            colKey: 'title',
+            title: 'Title B',
+            cell: ({ row, rowIndex }: { row: ModeBRow; rowIndex: number }) => (
+              <span>{`${rowIndex}:${row.detailB.title}`}</span>
+            ),
+          },
+        ];
+
+        let firstFrameIds: string[] = [];
+        let capture = false;
+
+        function Wrapper(props: React.ComponentProps<typeof Table>) {
+          const ref = React.useRef<HTMLDivElement>(null);
+          useLayoutEffect(() => {
+            if (!capture || !ref.current) return;
+            capture = false;
+            firstFrameIds = Array.from(ref.current.querySelectorAll('tbody tr[data-id]'), (tr) =>
+              tr.getAttribute('data-id'),
+            );
+          });
+          return (
+            <div ref={ref}>
+              <Table {...props} />
+            </div>
+          );
+        }
+
+        const restoreSizes = mockElementSizes([{ selector: '.t-table__content', height: 300, width: 600 }]);
+
+        try {
+          const allModeA = createModeAData(500);
+          const { container, rerender } = render(
+            <Wrapper
+              rowKey="id"
+              height={300}
+              data={allModeA}
+              columns={columnsA}
+              rowAttributes={({ row }) => ({ 'data-id': String(row.id) })}
+              scroll={{
+                type: 'virtual',
+                rowHeight: 40,
+                bufferSize: 10,
+                isFixedRowHeight: true,
+              }}
+            />,
+          );
+          await mockDelay(20);
+
+          const scrollContent = container.querySelector('.t-table__content') as HTMLElement;
+          await act(async () => {
+            scrollContent.scrollTop = 400 * 40;
+            fireEvent.scroll(scrollContent);
+            await mockDelay(20);
+          });
+          expect(container.textContent).toContain('400:A-400');
+
+          // 退回非虚拟滚动（复用后 50 条原行对象引用），rowIndex 应归零为 0..49 而非残留 450..499
+          const reusedTail50 = allModeA.slice(450);
+          rerender(
+            <Wrapper
+              rowKey="id"
+              height={300}
+              data={reusedTail50}
+              columns={columnsA}
+              rowAttributes={({ row }) => ({ 'data-id': String(row.id) })}
+              scroll={{
+                type: 'virtual',
+                rowHeight: 40,
+                bufferSize: 10,
+                isFixedRowHeight: true,
+              }}
+            />,
+          );
+          expect(container.textContent).toContain('0:A-450');
+          expect(container.textContent).not.toContain('450:A-450');
+
+          // 清空数据后再切回 150 行虚拟滚动，首帧即从顶部 0..29 渲染且 translateY 为 0
+          rerender(
+            <Wrapper
+              rowKey="id"
+              height={300}
+              data={[]}
+              columns={columnsA}
+              rowAttributes={({ row }) => ({ 'data-id': String(row.id) })}
+              scroll={{
+                type: 'virtual',
+                rowHeight: 40,
+                bufferSize: 10,
+                isFixedRowHeight: true,
+              }}
+            />,
+          );
+
+          scrollContent.scrollTop = 0;
+          capture = true;
+          rerender(
+            <Wrapper
+              rowKey="id"
+              height={300}
+              data={createModeBData(150)}
+              columns={columnsB}
+              rowAttributes={({ row }) => ({ 'data-id': String(row.id) })}
+              scroll={{
+                type: 'virtual',
+                rowHeight: 40,
+                bufferSize: 10,
+                isFixedRowHeight: true,
+              }}
+            />,
+          );
+
+          expect(firstFrameIds).toHaveLength(30);
+          expect(firstFrameIds[0]).toBe('b-0');
+          expect(container.textContent).toContain('0:B-0');
+          expect((container.querySelector('tbody') as HTMLElement).style.transform).toBe('translateY(0px)');
+        } finally {
+          restoreSizes();
+        }
+      });
+
+      it('tracks global rowIndex and variable row heights accurately for Object.freeze rows', async () => {
+        const frozenModeA = createModeAData(200).map((item) => Object.freeze(item));
+        const frozenModeB = createModeBData(200).map((item) => Object.freeze(item));
+        const columnsA = [
+          {
+            colKey: 'label',
+            title: 'Label A',
+            cell: ({ row, rowIndex }: { row: ModeARow; rowIndex: number }) => (
+              <span>{`${rowIndex}:${row.detailA.label}`}</span>
+            ),
+          },
+        ];
+        const columnsB = [
+          {
+            colKey: 'title',
+            title: 'Title B',
+            cell: ({ row, rowIndex }: { row: ModeBRow; rowIndex: number }) => (
+              <span>{`${rowIndex}:${row.detailB.title}`}</span>
+            ),
+          },
+        ];
+
+        const restoreSizes = mockElementSizes([
+          { selector: '.t-table__content', height: 300, width: 600 },
+          { selector: 'tr', height: 60, width: 600 },
+        ]);
+
+        try {
+          const { container, rerender } = render(
+            <Table
+              rowKey="id"
+              height={300}
+              data={frozenModeA}
+              columns={columnsA}
+              scroll={{ type: 'virtual', rowHeight: 40, bufferSize: 10 }}
+            />,
+          );
+          await mockDelay(20);
+
+          const cursor = container.querySelector('.t-table__virtual-scroll-cursor') as HTMLElement;
+          const initialCursorMatch = cursor.style.transform.match(/translate\(0,\s*([-\d.]+)px\)/);
+          // 冻结行被 handleRowMounted 实测为 60px（高于默认 40px），scrollHeight 应高于纯默认估算值
+          expect(Number(initialCursorMatch?.[1])).toBeGreaterThan(200 * 40);
+
+          const scrollContent = container.querySelector('.t-table__content') as HTMLElement;
+          await act(async () => {
+            scrollContent.scrollTop = 3600;
+            fireEvent.scroll(scrollContent);
+            await mockDelay(20);
+          });
+
+          // 即使行对象已被 Object.freeze，滚动后仍输出全局 rowIndex（如 80:A-80）而非退化为 0..29
+          expect(container.textContent).toContain('80:A-80');
+
+          expect(() => {
+            rerender(
+              <Table
+                rowKey="id"
+                height={300}
+                data={frozenModeB}
+                columns={columnsB}
+                scroll={{ type: 'virtual', rowHeight: 40, bufferSize: 10 }}
+              />,
+            );
+          }).not.toThrow();
+
+          await mockDelay(20);
+          expect(container.textContent).toContain('B-');
+          expect(container.textContent).not.toContain('A-');
+        } finally {
+          restoreSizes();
+        }
       });
     });
   });
