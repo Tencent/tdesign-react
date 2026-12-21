@@ -47,7 +47,7 @@ const renderColorPicker = (props: ColorPickerProps) => render(<ColorPicker {...p
 
 describe('ColorPicker', () => {
   describe('props', () => {
-    it(': multiple', () => {
+    it('type[base/multiple]', () => {
       const testCurrentProp = (type: TypeEnum, target: number) => {
         const { container } = renderColorPicker({ type });
         const dom = container.querySelectorAll(`${name}__saturation`);
@@ -58,7 +58,7 @@ describe('ColorPicker', () => {
       testCurrentProp('multiple', 1);
     });
 
-    it(': enableAlpha', () => {
+    it('enableAlpha[boolean]', () => {
       const testEnableAlpha = (enableAlpha: boolean) => {
         const { container } = renderColorPicker({
           enableAlpha,
@@ -71,7 +71,7 @@ describe('ColorPicker', () => {
       testEnableAlpha(true);
     });
 
-    it(': swatchColors', () => {
+    it('swatchColors[array<string>/null/undefined]', () => {
       const testSwatchColors = (swatchColors: Array<string> | null, target: number) => {
         const { container } = renderColorPicker({ swatchColors });
         const dom = container.querySelectorAll(`${name}__swatches-item`);
@@ -83,7 +83,7 @@ describe('ColorPicker', () => {
       testSwatchColors(['red', 'blur'], 2);
     });
 
-    it(': format', () => {
+    it('format[HEX/HEX8/RGB/RGBA/HSL/HSLA/HSV/HSVA/CMYK/CSS]', () => {
       const testFormat = (format: string, target: string) => {
         const { container } = renderColorPicker({
           format: format as ColorPickerProps['format'],
@@ -96,11 +96,18 @@ describe('ColorPicker', () => {
       testFormat('123', 'RGB');
       testFormat('HEX', 'HEX');
       testFormat('HEX8', 'HEX8');
+      testFormat('RGBA', 'RGBA');
+      testFormat('HSL', 'HSL');
+      testFormat('HSLA', 'HSLA');
+      testFormat('HSV', 'HSV');
+      testFormat('HSVA', 'HSVA');
+      testFormat('CMYK', 'CMYK');
+      testFormat('CSS', 'CSS');
     });
   });
 
   describe('events', () => {
-    it(': preset change', async () => {
+    it('preset change', async () => {
       const onChange = vi.fn();
       const { container } = renderColorPicker({ onChange });
       const swatch = container.querySelector(`${name}__swatches-item`);
@@ -115,7 +122,7 @@ describe('ColorPicker', () => {
       });
     });
 
-    it(': saturation change', async () => {
+    it('saturation change', async () => {
       const testSaturation = async (fixed = false) => {
         const onPaletteBarChange = vi.fn();
         const { container } = renderColorPicker({
@@ -155,7 +162,7 @@ describe('ColorPicker', () => {
       await testSaturation(true);
     });
 
-    it(': hue slider change', async () => {
+    it('hue slider change', async () => {
       const onChange = vi.fn();
       const { container } = renderColorPicker({ onChange, type: 'multiple' });
       const el = container.querySelector('.t-color-picker__slider');
@@ -181,7 +188,7 @@ describe('ColorPicker', () => {
       });
     });
 
-    it(': alpha slider change', async () => {
+    it('alpha slider change', async () => {
       const onChange = vi.fn();
       const { container } = renderColorPicker({
         onChange,

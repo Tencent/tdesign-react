@@ -82,7 +82,7 @@ const popupSelector = '.t-popup';
 // TODO
 describe('Cascader', () => {
   describe('props', () => {
-    test('value', async () => {
+    it('value[CascaderValue<CascaderOption>]', async () => {
       const views = [0, 0n, 42n].map((value) =>
         render(<Cascader value={value} options={[{ value, label: 'target' }]} />),
       );
@@ -93,7 +93,7 @@ describe('Cascader', () => {
       });
     });
 
-    test('valueType[full]', async () => {
+    it('valueType[full]', async () => {
       const nestedOptions = [
         {
           value: 1n,
@@ -126,7 +126,7 @@ describe('Cascader', () => {
       });
     });
 
-    test('filterable', async () => {
+    it('filterable[boolean]', async () => {
       const placeholder = 'filter';
       const filterContent = '子选项一';
       const { getByPlaceholderText, getByText } = render(
@@ -152,13 +152,13 @@ describe('Cascader', () => {
       await mockTimeout(() => expect(getByText('暂无数据')).toBeInTheDocument());
     });
 
-    test('label[string]', async () => {
+    it('label[string]', async () => {
       const label = '单选:';
       const { getByText } = render(<Cascader label={label} value={'1.1'} options={optionsData} clearable />);
       expect(getByText(label)).toBeInTheDocument();
     });
 
-    test('valueDisplay[TNode]', async () => {
+    it('valueDisplay[TNode]', async () => {
       const SingleValueDisplay = ({ value, selectedOptions }: any) =>
         value && (
           <div className="valueDisplay">
@@ -188,7 +188,7 @@ describe('Cascader', () => {
       expect(container.querySelector('.valueDisplay')).toBeInTheDocument();
     });
 
-    test('panelTopContent[string]', async () => {
+    it('panelTopContent[string]', async () => {
       const panelTopContent = 'panelTopContent';
       const { getByText } = render(
         <Cascader value={'1.1'} options={optionsData} panelTopContent={panelTopContent} clearable />,
@@ -198,7 +198,7 @@ describe('Cascader', () => {
       expect(getByText(panelTopContent)).toBeInTheDocument();
     });
 
-    test('panelBottomContent[string]', async () => {
+    it('panelBottomContent[string]', async () => {
       const panelBottomContent = 'panelBottomContent';
       const { getByText } = render(
         <Cascader value={'1.1'} options={optionsData} panelBottomContent={panelBottomContent} clearable />,
@@ -210,7 +210,7 @@ describe('Cascader', () => {
   });
 
   describe('events', () => {
-    test('onChange returns a zero bigint', async () => {
+    it('onChange - returns a zero bigint', async () => {
       const onChange = vi.fn();
       const { container, getByText } = render(
         <Cascader options={[{ value: 0n, label: 'target' }]} onChange={onChange} />,
@@ -221,7 +221,7 @@ describe('Cascader', () => {
       expect(onChange.mock.calls[0][0]).toBe(0n);
     });
 
-    test('onBlur', async () => {
+    it('onBlur', async () => {
       const onBlur = vi.fn();
       const { container } = render(<Cascader options={options} onBlur={onBlur} filterable />);
       // 模拟 blur 时触发 onBlur
@@ -231,7 +231,7 @@ describe('Cascader', () => {
       expect(onBlur).toHaveBeenCalled();
     });
 
-    test('selectInputProps.onInputChange', async () => {
+    it('selectInputProps.onInputChange', async () => {
       const selectInputProps = {
         onInputChange: () => 1,
       };
@@ -243,7 +243,7 @@ describe('Cascader', () => {
       await mockTimeout(() => expect(spy).toHaveBeenCalledTimes(enterText.length));
     });
 
-    test('selectInputProps.onTagChange', async () => {
+    it('selectInputProps.onTagChange', async () => {
       const selectInputProps = {
         onTagChange: () => 1,
         allowInput: true,
@@ -283,7 +283,7 @@ describe('Cascader', () => {
       expect(spy).toHaveBeenCalledTimes(2);
     });
 
-    test('selectInputProps.onClear', () => {
+    it('selectInputProps.onClear', () => {
       const selectInputProps = {
         onClear: () => 1,
       };
@@ -313,7 +313,7 @@ describe('Cascader', () => {
       expect(spy).toHaveBeenCalled();
     });
 
-    test('selectInputProps.onPopupVisibleChange', async () => {
+    it('selectInputProps.onPopupVisibleChange', async () => {
       const selectInputProps = {
         onPopupVisibleChange: () => 1,
       };
@@ -358,7 +358,7 @@ describe('Cascader', () => {
       expect(spy).toHaveBeenCalledTimes(2);
     });
 
-    test('onChange and onRemove', async () => {
+    it('onChange and onRemove', async () => {
       const onChange = vi.fn();
       const onRemove = vi.fn();
       const { container } = render(
@@ -379,7 +379,7 @@ describe('Cascader', () => {
   });
 
   describe('scenarios', () => {
-    test('checkStrictly switches selection behavior dynamically', async () => {
+    it('checkStrictly switches selection behavior dynamically', async () => {
       const btnText = 'change';
       const TestComponent = () => {
         const [strict, setStrict] = useState(false);
@@ -404,7 +404,7 @@ describe('Cascader', () => {
       expect(document.querySelector('.t-input__inner')).toHaveValue('选项一');
     });
 
-    test('options and value support controlled numeric selection', async () => {
+    it('options and value support controlled numeric selection', async () => {
       const popupSelector = '.t-popup';
       const labelText = 'my value is 0 that typeof number';
       const TestComponent = () => {
@@ -428,7 +428,7 @@ describe('Cascader', () => {
       expect(document.querySelector('.t-input__inner')).toHaveValue(labelText);
     });
 
-    test('valueDisplay and multiple preserve linked selection state', async () => {
+    it('valueDisplay and multiple preserve linked selection state', async () => {
       const MultipleValueDisplay = ({ value, selectedOptions, onClose }: any) =>
         value && value.length
           ? selectedOptions.map((option, index) => (
@@ -468,7 +468,7 @@ describe('Cascader', () => {
       expect(document.querySelectorAll('.t-is-checked')[1].children[0]).toHaveAttribute('checked');
     });
 
-    test('multiple preserves user selection order', async () => {
+    it('multiple preserves user selection order', async () => {
       const onChange = vi.fn();
       const TestComponent = () => {
         const [value, setValue] = useState<any[]>([]);
@@ -509,7 +509,7 @@ describe('Cascader', () => {
       expect(onChange).toHaveBeenLastCalledWith(['1.1', '2.2'], expect.any(Object));
     });
 
-    test('multiple with valueType[full] preserves user selection order', async () => {
+    it('multiple with valueType[full] preserves user selection order', async () => {
       const onChange = vi.fn();
       const TestComponent = () => {
         const [value, setValue] = useState<any[]>([]);

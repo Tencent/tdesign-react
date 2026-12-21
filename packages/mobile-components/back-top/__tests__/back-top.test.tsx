@@ -2,7 +2,7 @@ import React from 'react';
 import { useScroll } from 'ahooks';
 import { AppIcon } from 'tdesign-icons-react';
 import { vi } from 'vitest';
-import { afterEach, beforeEach, describe, expect, fireEvent, render, test } from '@tdesign/internal-tests';
+import { afterEach, beforeEach, describe, expect, fireEvent, it, render } from '@tdesign/internal-tests';
 
 import { canUseDOM } from '../../_util/dom';
 import BackTop from '../Backtop';
@@ -35,7 +35,7 @@ describe('BackTop', () => {
   });
 
   describe('props', () => {
-    test(':target', async () => {
+    it('target[function]', async () => {
       (canUseDOM as Mock).mockReturnValue(true);
       document.documentElement.scrollTo = vi.fn();
       const { container } = render(
@@ -51,13 +51,13 @@ describe('BackTop', () => {
       });
     });
 
-    test(':fixed', async () => {
+    it('fixed[boolean]', async () => {
       (window.document.documentElement as any).window = window;
       const { container } = render(<BackTop fixed />);
       expect(container.querySelector('.t-back-top--fixed')).toBeTruthy();
     });
 
-    test(':icon', async () => {
+    it('icon[boolean/TNode]', async () => {
       const { container, rerender } = render(<BackTop icon={true} />);
       expect(container.querySelector('.t-back-top__icon')).toBeTruthy();
 
@@ -65,13 +65,16 @@ describe('BackTop', () => {
       expect(container.querySelector('.t-icon-app')).toBeTruthy();
     });
 
-    test(':text', async () => {
+    it('text[string]', async () => {
       const text = '回到顶部';
       const { queryByText } = render(<BackTop text={text} />);
       expect(queryByText(text)).toBeTruthy();
+
+      const { container } = render(<BackTop text="" />);
+      expect(container.querySelector('.t-back-top__text')).toBeFalsy();
     });
 
-    test(':theme', async () => {
+    it('theme[round/half-round/round-dark/half-round-dark]', async () => {
       const themes = ['round', 'half-round', 'round-dark', 'half-round-dark'] as const;
       themes.forEach((theme) => {
         const { container } = render(<BackTop theme={theme} />);
@@ -79,14 +82,14 @@ describe('BackTop', () => {
       });
     });
 
-    test(':visibilityHeight', async () => {
+    it('visibilityHeight[number]', async () => {
       (useScroll as Mock).mockReturnValue({ top: 400 });
       const { container } = render(<BackTop visibilityHeight={200} />);
 
       expect((container.querySelector('.t-back-top') as HTMLElement).style.opacity).toBe('1');
     });
 
-    test(':container', async () => {
+    it('container[function]', async () => {
       render(
         <div>
           <BackTop container={() => document.querySelector('#custom-container')} />
@@ -100,7 +103,7 @@ describe('BackTop', () => {
   });
 
   describe('events', () => {
-    test(':onToTop', async () => {
+    it('onToTop', async () => {
       const onToTop = vi.fn();
       document.documentElement.scrollTo = vi.fn();
       const { container } = render(<BackTop onToTop={onToTop} />);
@@ -109,8 +112,8 @@ describe('BackTop', () => {
     });
   });
 
-  describe('interaction', () => {
-    test('should show when scrollY > visibilityHeight', async () => {
+  describe('scenarios', () => {
+    it('show when scrollY > visibilityHeight', async () => {
       (useScroll as Mock).mockReturnValue({ top: 100 });
       const { container, rerender } = render(<BackTop visibilityHeight={200} />);
       expect((container.querySelector('.t-back-top') as HTMLElement).style.opacity).toBe('0');
@@ -119,7 +122,7 @@ describe('BackTop', () => {
       expect((container.querySelector('.t-back-top') as HTMLElement).style.opacity).toBe('1');
     });
 
-    test('should scroll to top when clicked', async () => {
+    it('scroll to top when clicked', async () => {
       (useScroll as Mock).mockReturnValue({ top: 400 });
       document.documentElement.scrollTo = vi.fn();
       const { container } = render(<BackTop />);
@@ -129,15 +132,8 @@ describe('BackTop', () => {
         behavior: 'smooth',
       });
     });
-  });
 
-  describe('edge cases', () => {
-    test('should handle empty text', async () => {
-      const { container } = render(<BackTop text="" />);
-      expect(container.querySelector('.t-back-top__text')).toBeFalsy();
-    });
-
-    test('should handle ssr', async () => {
+    it('handle ssr', async () => {
       (canUseDOM as Mock).mockReturnValue(false);
       render(<BackTop />);
       expect(document.querySelector('.t-back-top')).toBeTruthy();

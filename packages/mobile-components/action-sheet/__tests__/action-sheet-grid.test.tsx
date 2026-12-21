@@ -11,7 +11,7 @@ describe('ActionSheetGrid', () => {
   });
 
   describe('props', () => {
-    it(':items - should render string items', () => {
+    it('items[array<string | ActionSheetItem>] - render string items', () => {
       const items = ['选项一', '选项二', '选项三'];
       const { queryByText } = render(<ActionSheetGrid items={items} onSelected={mockOnSelected} />);
 
@@ -20,7 +20,7 @@ describe('ActionSheetGrid', () => {
       expect(queryByText('选项三')).toBeInTheDocument();
     });
 
-    it(':items - should render object items', () => {
+    it('items[array<string | ActionSheetItem>] - render object items', () => {
       const MockIcon = () => <span>Icon</span>;
       const items = [
         { label: '选项一', icon: <MockIcon /> },
@@ -32,7 +32,7 @@ describe('ActionSheetGrid', () => {
       expect(queryByText('选项二')).toBeInTheDocument();
     });
 
-    it(':count - should control items per page', () => {
+    it('count[number] - control items per page', () => {
       const items = Array.from({ length: 20 }, (_, i) => `选项${i + 1}`);
       const { container } = render(<ActionSheetGrid items={items} count={4} onSelected={mockOnSelected} />);
 
@@ -40,7 +40,7 @@ describe('ActionSheetGrid', () => {
       expect(container.querySelector('.t-action-sheet__grid')).toBeInTheDocument();
     });
 
-    it(':count - should use default count of 8', () => {
+    it('count[number] - use default count of 8', () => {
       const items = Array.from({ length: 10 }, (_, i) => `选项${i + 1}`);
       const { queryByText } = render(<ActionSheetGrid items={items} onSelected={mockOnSelected} />);
 
@@ -48,41 +48,21 @@ describe('ActionSheetGrid', () => {
       expect(queryByText('选项10')).toBeInTheDocument();
     });
 
-    it('should handle empty items array', () => {
+    it('items[array<string | ActionSheetItem>] - handle empty items array', () => {
       const { container } = render(<ActionSheetGrid items={[]} onSelected={mockOnSelected} />);
 
       expect(container.querySelector('.t-action-sheet__grid')).toBeInTheDocument();
     });
 
-    it('should handle undefined items', () => {
+    it('items[array<string | ActionSheetItem>] - handle undefined items', () => {
       const { container } = render(<ActionSheetGrid onSelected={mockOnSelected} />);
 
       expect(container.querySelector('.t-action-sheet__grid')).toBeInTheDocument();
     });
   });
 
-  describe('pagination', () => {
-    it('should create multiple pages when items exceed count', () => {
-      const items = Array.from({ length: 20 }, (_, i) => `选项${i + 1}`);
-      const { container } = render(<ActionSheetGrid items={items} count={8} onSelected={mockOnSelected} />);
-
-      const grid = container.querySelector('.t-action-sheet__grid');
-      expect(grid).toHaveClass('t-action-sheet__grid--swiper');
-      expect(grid).toHaveClass('t-action-sheet__dots');
-    });
-
-    it('should not show pagination for single page', () => {
-      const items = Array.from({ length: 4 }, (_, i) => `选项${i + 1}`);
-      const { container } = render(<ActionSheetGrid items={items} count={8} onSelected={mockOnSelected} />);
-
-      const grid = container.querySelector('.t-action-sheet__grid');
-      expect(grid).not.toHaveClass('t-action-sheet__grid--swiper');
-      expect(grid).not.toHaveClass('t-action-sheet__dots');
-    });
-  });
-
   describe('events', () => {
-    it(':onSelected - should call onSelected with correct index', () => {
+    it('onSelected - call onSelected with correct index', () => {
       const items = ['选项一', '选项二', '选项三'];
       const { container } = render(<ActionSheetGrid items={items} onSelected={mockOnSelected} />);
 
@@ -94,7 +74,7 @@ describe('ActionSheetGrid', () => {
       }
     });
 
-    it('should handle onSelected not provided', () => {
+    it('onSelected - handle not provided', () => {
       const items = ['选项一'];
       const { container } = render(<ActionSheetGrid items={items} />);
 
@@ -107,8 +87,26 @@ describe('ActionSheetGrid', () => {
     });
   });
 
-  describe('swiper configuration', () => {
-    it('should configure swiper for multiple pages', () => {
+  describe('scenarios', () => {
+    it('create multiple pages when items exceed count', () => {
+      const items = Array.from({ length: 20 }, (_, i) => `选项${i + 1}`);
+      const { container } = render(<ActionSheetGrid items={items} count={8} onSelected={mockOnSelected} />);
+
+      const grid = container.querySelector('.t-action-sheet__grid');
+      expect(grid).toHaveClass('t-action-sheet__grid--swiper');
+      expect(grid).toHaveClass('t-action-sheet__dots');
+    });
+
+    it('not show pagination for single page', () => {
+      const items = Array.from({ length: 4 }, (_, i) => `选项${i + 1}`);
+      const { container } = render(<ActionSheetGrid items={items} count={8} onSelected={mockOnSelected} />);
+
+      const grid = container.querySelector('.t-action-sheet__grid');
+      expect(grid).not.toHaveClass('t-action-sheet__grid--swiper');
+      expect(grid).not.toHaveClass('t-action-sheet__dots');
+    });
+
+    it('configure swiper for multiple pages', () => {
       const items = Array.from({ length: 20 }, (_, i) => `选项${i + 1}`);
       const { container } = render(<ActionSheetGrid items={items} count={8} onSelected={mockOnSelected} />);
 
@@ -116,17 +114,15 @@ describe('ActionSheetGrid', () => {
       expect(swiper).toBeInTheDocument();
     });
 
-    it('should configure swiper for single page', () => {
+    it('configure swiper for single page', () => {
       const items = Array.from({ length: 4 }, (_, i) => `选项${i + 1}`);
       const { container } = render(<ActionSheetGrid items={items} count={8} onSelected={mockOnSelected} />);
 
       const swiper = container.querySelector('.t-swiper');
       expect(swiper).toBeInTheDocument();
     });
-  });
 
-  describe('grid layout', () => {
-    it('should render items in grid layout', () => {
+    it('render items in grid layout', () => {
       const items = Array.from({ length: 6 }, (_, i) => `选项${i + 1}`);
       const { container } = render(<ActionSheetGrid items={items} count={8} onSelected={mockOnSelected} />);
 
@@ -134,7 +130,7 @@ describe('ActionSheetGrid', () => {
       expect(grid).toBeInTheDocument();
     });
 
-    it('should handle different count values', () => {
+    it('handle different count values', () => {
       const items = Array.from({ length: 10 }, (_, i) => `选项${i + 1}`);
       const { container } = render(<ActionSheetGrid items={items} count={6} onSelected={mockOnSelected} />);
 

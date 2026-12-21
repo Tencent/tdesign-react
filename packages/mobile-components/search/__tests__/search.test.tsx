@@ -11,7 +11,7 @@ const name = `.${prefix}-search`;
 
 describe('Search', () => {
   describe('props', () => {
-    it(': leftIcon', () => {
+    it('leftIcon[TNode]', () => {
       const CustomSuffix = () => <span data-testid="custom-suffix">✓</span>;
       render(<Search leftIcon={<CustomSuffix />} />);
       expect(screen.getByTestId('custom-suffix')).toBeInTheDocument();
@@ -26,7 +26,7 @@ describe('Search', () => {
       expect(container2.querySelector('.t-search__input-box .t-icon')).toBeFalsy();
     });
 
-    it(': clearable', () => {
+    it('clearable[boolean]', () => {
       const { container } = render(<Search clearable value="test" />);
       expect(container.querySelector(`${name}__clear`)).toBeTruthy();
       cleanup();
@@ -41,7 +41,7 @@ describe('Search', () => {
       expect(container3.querySelector(`${name}__clear`)).toBeFalsy();
     });
 
-    it(': clearTrigger', () => {
+    it('clearTrigger[always/focus]', () => {
       // clearTrigger=always 时，未聚焦也展示清除按钮
       const { container } = render(<Search clearable clearTrigger="always" value="test" />);
       expect(container.querySelector(`${name}__clear`)).toBeTruthy();
@@ -56,7 +56,7 @@ describe('Search', () => {
       expect(container2.querySelector(`${name}__clear`)).toBeTruthy();
     });
 
-    it(': action', () => {
+    it('action[TNode]', () => {
       const { rerender } = render(<Search action="搜索" />);
       // action 仅在有值时展示
       rerender(<Search action="搜索" value="test" />);
@@ -73,7 +73,7 @@ describe('Search', () => {
       expect(screen.getByTestId('custom-action')).toBeInTheDocument();
     });
 
-    it(': center', () => {
+    it('center[boolean]', () => {
       const { container } = render(<Search center />);
       expect(container.querySelector(`${name}--center`)).toBeTruthy();
       cleanup();
@@ -82,7 +82,7 @@ describe('Search', () => {
       expect(container2.querySelector(`${name}--center`)).toBeFalsy();
     });
 
-    it(': cursorColor', () => {
+    it('cursorColor[string]', () => {
       const { container } = render(<Search cursorColor="#ff0000" />);
       const input = container.querySelector('input');
       expect(input?.getAttribute('style')).toContain('--td-search-cursor-color');
@@ -95,7 +95,7 @@ describe('Search', () => {
       expect(input2?.getAttribute('style')).toBeFalsy();
     });
 
-    it(': disabled', () => {
+    it('disabled[boolean]', () => {
       render(<Search disabled />);
       expect(getSearch()).toBeDisabled();
       expect(getActionBtn()).not.toBeInTheDocument();
@@ -105,7 +105,7 @@ describe('Search', () => {
       expect(getSearch()).toBeDisabled();
     });
 
-    it(': focus', () => {
+    it('focus[boolean]', () => {
       render(<Search focus />);
       expect(getSearch()).toHaveFocus();
 
@@ -114,22 +114,28 @@ describe('Search', () => {
       expect(getSearch()).not.toHaveFocus();
     });
 
-    it(': placeholder', () => {
+    it('placeholder[string]', () => {
       const customPlaceholder = '自定义占位符';
       render(<Search placeholder={customPlaceholder} />);
       expect(getSearch()).toHaveAttribute('placeholder', customPlaceholder);
     });
 
-    it(': maxlength', () => {
+    it('maxlength[string/number]', () => {
       const { container } = render(<Search maxlength={5} />);
       const input = container.querySelector('input') as HTMLInputElement;
       expect(input.maxLength).toBe(5);
 
       fireEvent.input(input, { target: { value: '123456' } });
       expect(input).toHaveValue('12345');
+
+      const { container: stringContainer } = render(<Search maxlength="5" />);
+      const stringInput = stringContainer.querySelector('input') as HTMLInputElement;
+      expect(stringInput.maxLength).toBe(5);
+      fireEvent.input(stringInput, { target: { value: '654321' } });
+      expect(stringInput).toHaveValue('65432');
     });
 
-    it(': maxcharacter', () => {
+    it('maxcharacter[number]', () => {
       render(<Search maxcharacter={5} />);
       const input = getSearch();
       // a(1) b(1) 中(2) d(1) => 5，e 超出后被截断
@@ -139,13 +145,13 @@ describe('Search', () => {
       expect(input).not.toHaveAttribute('maxlength');
     });
 
-    it(': readonly', () => {
+    it('readonly[boolean]', () => {
       const { container } = render(<Search readonly />);
       expect(container.querySelector(`${name}__input-box`)).toBeTruthy();
       expect(getSearch()).toHaveAttribute('readonly');
     });
 
-    it(': shape', () => {
+    it('shape[square/round]', () => {
       const shapes = ['square', 'round'] as const;
       shapes.forEach((shape) => {
         const { container } = render(<Search shape={shape} />);
@@ -154,18 +160,18 @@ describe('Search', () => {
       });
     });
 
-    it(': value', () => {
+    it('value[string]', () => {
       render(<Search value="search" />);
       expect(getSearch()).toHaveValue('search');
     });
 
-    it(': defaultValue', () => {
+    it('defaultValue[string]', () => {
       // 非受控模式下传入 defaultValue 不应抛错，组件可正常渲染
       const { container } = render(<Search defaultValue="new" />);
       expect(container.querySelector('.t-search')).not.toBe(null);
     });
 
-    it(': resultList', () => {
+    it('resultList[array<string>]', () => {
       // 初始未聚焦输入时不展示联想词
       const { container } = render(<Search resultList={['apple', 'banana']} value="ap" />);
       expect(container.querySelector(`${name}__result-list`)).toBeFalsy();
@@ -192,16 +198,18 @@ describe('Search', () => {
     });
   });
 
-  describe('event', () => {
-    it(': onActionClick', () => {
+  describe('events', () => {
+    it('onActionClick', () => {
       const handleActionClick = vi.fn();
       render(<Search action="搜索" value="test" onActionClick={handleActionClick} />);
       fireEvent.click(screen.getByText('搜索'));
       expect(handleActionClick).toHaveBeenCalledTimes(1);
-      expect(handleActionClick).toHaveBeenCalledWith({ e: expect.anything() });
+      expect(handleActionClick).toHaveBeenCalledWith({
+        e: expect.anything(),
+      });
     });
 
-    it(': onBlur', () => {
+    it('onBlur', () => {
       const handleBlur = vi.fn();
       render(<Search value="abc" onBlur={handleBlur} />);
       const search = getSearch();
@@ -214,7 +222,7 @@ describe('Search', () => {
       });
     });
 
-    it(': onClear', () => {
+    it('onClear', () => {
       const handleClear = vi.fn();
       const handleChange = vi.fn();
       const { container } = render(<Search clearable value="test" onClear={handleClear} onChange={handleChange} />);
@@ -225,7 +233,7 @@ describe('Search', () => {
       expect(handleChange).toHaveBeenCalledWith('', expect.objectContaining({ trigger: 'clear' }));
     });
 
-    it(': onFocus', () => {
+    it('onFocus', () => {
       const handleFocus = vi.fn();
       render(<Search value="hi" onFocus={handleFocus} />);
       fireEvent.focus(getSearch());
@@ -236,7 +244,7 @@ describe('Search', () => {
       });
     });
 
-    it(': onChange', () => {
+    it('onChange', () => {
       const handleChange = vi.fn();
       render(<Search value="10" onChange={handleChange} />);
       const search = getSearch();
@@ -245,7 +253,7 @@ describe('Search', () => {
       expect(handleChange).toHaveBeenCalledWith('20', expect.objectContaining({ trigger: 'input-change' }));
     });
 
-    it(': onChange 在合成输入(compositionEnd)结束后触发', () => {
+    it('onChange - 在合成输入(compositionEnd)结束后触发', () => {
       const handleChange = vi.fn();
       render(<Search onChange={handleChange} />);
       const search = getSearch();
@@ -256,7 +264,7 @@ describe('Search', () => {
       expect(handleChange).toHaveBeenCalledWith('你好', expect.objectContaining({ trigger: 'input-change' }));
     });
 
-    it(': 中文合成输入过程中(insertCompositionText)不应触发 onChange', () => {
+    it('onChange - 中文合成输入过程中(insertCompositionText)不应触发', () => {
       const handleChange = vi.fn();
       const { container } = render(<Search resultList={['a', 'b']} onChange={handleChange} />);
       const search = getSearch();
@@ -280,12 +288,14 @@ describe('Search', () => {
       expect(handleChange).toHaveBeenCalledWith('中', expect.objectContaining({ trigger: 'input-change' }));
     });
 
-    it(': 普通 input 事件(非合成态)正常触发 onChange', () => {
+    it('onChange - 普通 input 事件(非合成态)正常触发', () => {
       const handleChange = vi.fn();
       render(<Search onChange={handleChange} />);
       const search = getSearch();
       // 默认 inputType 为空字符串，不属于 insertCompositionText
-      const inputEvent = createEvent.input(search, { inputType: 'insertText' });
+      const inputEvent = createEvent.input(search, {
+        inputType: 'insertText',
+      });
       Object.defineProperty(search, 'value', {
         writable: true,
         value: 'hello',
@@ -295,7 +305,7 @@ describe('Search', () => {
       expect(handleChange).toHaveBeenCalledWith('hello', expect.objectContaining({ trigger: 'input-change' }));
     });
 
-    it(': onSubmit 仅在按下 Enter 键时触发', () => {
+    it('onSubmit - 仅在按下 Enter 键时触发', () => {
       const handleSubmit = vi.fn();
       render(<Search onSubmit={handleSubmit} />);
       const input = getSearch();
@@ -315,7 +325,7 @@ describe('Search', () => {
       });
     });
 
-    it(': resultList 选择联想词后触发 onChange', () => {
+    it('onChange - resultList 选择联想词后触发', () => {
       const handleChange = vi.fn();
       const { container } = render(<Search resultList={['apple', 'banana']} value="ap" onChange={handleChange} />);
       // 触发 input 让联想词列表展示
@@ -329,7 +339,7 @@ describe('Search', () => {
       expect(container.querySelector(`${name}__result-list`)).toBeFalsy();
     });
 
-    it(': defaultValue 非受控模式下输入触发 onChange', () => {
+    it('onChange - defaultValue 非受控模式下输入触发', () => {
       const handleChange = vi.fn();
       render(<Search defaultValue="abc" onChange={handleChange} />);
       const search = getSearch();
@@ -338,7 +348,7 @@ describe('Search', () => {
       expect(search).toHaveValue('abcd');
     });
 
-    it(': clear 后输入框重新聚焦', () => {
+    it('onClear - 后输入框重新聚焦', () => {
       const { container } = render(<Search clearable value="test" />);
       fireEvent.click(container.querySelector(`${name}__clear`) as HTMLElement);
       // 清空后 focusState 被设置为 true，input-box 应有 is-focused 样式

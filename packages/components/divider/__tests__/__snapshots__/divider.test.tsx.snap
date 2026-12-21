@@ -42,7 +42,7 @@ exports[`Divider > props > align[right] 1`] = `
 </div>
 `;
 
-exports[`Divider > props > content and children 1`] = `
+exports[`Divider > props > content[TNode] and children[TNode] 1`] = `
 <div>
   <div
     class="t-divider t-divider--horizontal t-divider--with-text t-divider--with-text-center"

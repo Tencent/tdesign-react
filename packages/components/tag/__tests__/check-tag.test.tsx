@@ -5,7 +5,7 @@ import { CheckTag } from '..';
 
 describe('CheckTag', () => {
   describe('props', () => {
-    test('content and children', () => {
+    it('content[TNode] and children[TNode]', () => {
       const node = <span className="custom-node">TNode</span>;
       const contentWrapper = render(<CheckTag content={node} />);
       const childrenWrapper = render(<CheckTag>{node}</CheckTag>);

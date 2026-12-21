@@ -4,18 +4,18 @@ import { describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-t
 import { Switch } from '..';
 
 describe('Switch', () => {
-  it('should render', () => {
-    const { container } = render(<Switch />);
-    expect(container).toMatchSnapshot();
-  });
-
   describe('props', () => {
-    it(':className', () => {
+    it('value[T] - render', () => {
+      const { container } = render(<Switch />);
+      expect(container).toMatchSnapshot();
+    });
+
+    it('className[string]', () => {
       const { container } = render(<Switch className="custom-class" />);
       expect(container.querySelector('.custom-class')).not.toBe(null);
     });
 
-    it(':style', () => {
+    it('style[CSSProperties]', () => {
       const { container } = render(<Switch style={{ color: 'rgb(255, 0, 0)' }} />);
       expect(container.querySelector('.t-switch')).not.toBe(null);
       expect(container.querySelector('.t-switch')).toHaveStyle({
@@ -23,17 +23,17 @@ describe('Switch', () => {
       });
     });
 
-    it(':value', () => {
+    it('value[T]', () => {
       const { container } = render(<Switch value={true} />);
       expect(container.querySelector('.t-switch--checked')).not.toBe(null);
     });
 
-    it(':defaultValue', () => {
+    it('defaultValue[T]', () => {
       const { container } = render(<Switch defaultValue={true} />);
       expect(container.querySelector('.t-switch--checked')).not.toBe(null);
     });
 
-    it(':customValue', () => {
+    it('customValue[array<SwitchValue>]', () => {
       expect(() => render(<Switch customValue={['true', 'false']} value={true} />)).toThrow(
         `true is not in customValue: ["true","false"]`,
       );
@@ -44,7 +44,7 @@ describe('Switch', () => {
       expect(container.querySelector('.t-switch--checked')).not.toBe(null);
     });
 
-    it(':disabled', () => {
+    it('disabled[boolean]', () => {
       const fn = vi.fn();
       const { container } = render(<Switch disabled={true} onChange={fn} />);
 
@@ -53,7 +53,7 @@ describe('Switch', () => {
       expect(fn).not.toHaveBeenCalled();
     });
 
-    it(':label', () => {
+    it('label[array<string | TNode>/TNode]', () => {
       const labelArr = ['是', '否'];
       const { container, rerender } = render(<Switch label={labelArr} value={true} />);
       expect(container.querySelector('.t-switch').textContent).toBe(labelArr[0]);
@@ -69,14 +69,21 @@ describe('Switch', () => {
       const labelTNode = <div>自定义</div>;
       const { container: container3 } = render(<Switch label={labelTNode} value={true} />);
       expect(container3.querySelector('.t-switch').textContent).toBe('自定义');
+
+      // array<string | TNode> 混合数组
+      const mixedLabel = [<span key="on">开启</span>, '关闭'];
+      const { container: container4, rerender: rerender4 } = render(<Switch label={mixedLabel} value={true} />);
+      expect(container4.querySelector('.t-switch').textContent).toBe('开启');
+      rerender4(<Switch label={mixedLabel} value={false} />);
+      expect(container4.querySelector('.t-switch').textContent).toBe('关闭');
     });
 
-    it(':loading', () => {
+    it('loading[boolean]', () => {
       const { container } = render(<Switch loading={true} />);
       expect(container.querySelector('.t-switch__loading')).not.toBe(null);
     });
 
-    it(':size', () => {
+    it('size[small/medium/large]', () => {
       const sizes = ['small', 'medium', 'large'] as const;
       function checkSize(size: (typeof sizes)[number]) {
         const { container } = render(<Switch size={size} />);
@@ -88,7 +95,7 @@ describe('Switch', () => {
   });
 
   describe('events', () => {
-    it(':onChange', () => {
+    it('onChange', () => {
       const handleChange = vi.fn();
       const { container } = render(<Switch onChange={handleChange} />);
       fireEvent.click(container.querySelector('.t-switch') as HTMLElement);

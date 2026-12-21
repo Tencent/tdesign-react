@@ -30,7 +30,7 @@ function getRadioGroupKidsMount(props: Record<string, any> = {}, events: Record<
 
 describe('RadioGroup', () => {
   describe('props', () => {
-    test('allowUncheck', () => {
+    it('allowUncheck[boolean]', () => {
       const onChangeFn = vi.fn();
       const { container: optionsContainer } = getRadioGroupDefaultMount(
         { value: 1, allowUncheck: true },
@@ -52,17 +52,17 @@ describe('RadioGroup', () => {
       expect(onChangeFn.mock.calls[0][1].e.type).toBe('click');
     });
 
-    test('disabled', () => {
+    it('disabled[boolean]', () => {
       const { container } = getRadioGroupDefaultMount({ disabled: true });
       expect(container.querySelectorAll('.t-radio.t-is-disabled').length).toBe(4);
     });
 
-    test('disabled with children', () => {
+    it('disabled[boolean] - children', () => {
       const { container } = getRadioGroupKidsMount({ disabled: true });
       expect(container.querySelectorAll('.t-radio.t-is-disabled').length).toBe(4);
     });
 
-    test('name', () => {
+    it('name[string]', () => {
       const { container: optionsContainer } = getRadioGroupDefaultMount({
         name: 'custom-radio-name',
       });
@@ -74,20 +74,20 @@ describe('RadioGroup', () => {
       expect(kidsContainer.querySelectorAll('input[name="custom-radio-name"]')).toHaveLength(4);
     });
 
-    test('options', () => {
+    it('options[array<RadioOption>]', () => {
       const { container } = getRadioGroupDefaultMount();
       expect(container.querySelectorAll('.t-radio').length).toBe(4);
       expect(container.querySelector('.custom-node')).toBeTruthy();
       expect(container.querySelectorAll('.t-radio.t-is-disabled').length).toBe(1);
     });
 
-    test('value[string]', () => {
+    it('value[string]', () => {
       const { container } = getRadioGroupDefaultMount({ value: '2' });
       const domWrapper = container.querySelector('.t-radio.t-is-checked input') as HTMLInputElement;
       expect(domWrapper.value).toBe('2');
     });
 
-    test('value[string] with children', () => {
+    it('value[string] - children', () => {
       const { container } = getRadioGroupKidsMount({ value: '2' });
       const domWrapper = container.querySelector('.t-radio.t-is-checked input') as HTMLInputElement;
       expect(domWrapper.value).toBe('2');
@@ -95,13 +95,13 @@ describe('RadioGroup', () => {
 
     const variantClassNameList = ['t-radio-group__outline', 't-radio-group--primary-filled', 't-radio-group--filled'];
     (['outline', 'primary-filled', 'default-filled'] as const).forEach((item, index) => {
-      test(`variant[${item}]`, () => {
+      it(`variant[${item}]`, () => {
         const { container } = render(<RadioGroup variant={item}></RadioGroup>);
         expect(container.firstChild).toHaveClass(variantClassNameList[index]);
       });
     });
 
-    test('value[string] with children', () => {
+    it('value[string] - Radio children', () => {
       const { container } = render(
         <Radio.Group value="gz">
           <Radio value="gz">广州</Radio>
@@ -113,7 +113,7 @@ describe('RadioGroup', () => {
       expect(container.firstChild.firstChild).toHaveClass('t-is-checked');
     });
 
-    test('variant[primary-filled] with options[array<RadioOption>]', () => {
+    it('variant[primary-filled] - options[array<RadioOption>]', () => {
       const { container } = render(
         <Radio.Group
           variant="primary-filled"
@@ -124,17 +124,17 @@ describe('RadioGroup', () => {
       expect(container.firstChild.firstChild).toHaveClass('t-radio');
     });
 
-    test('value[string]', () => {
+    it('value[string] - options', () => {
       const { container } = render(<Radio.Group options={['北京', '广州']} value="北京"></Radio.Group>);
       expect(container.firstChild.firstChild).toHaveClass('t-is-checked');
     });
 
-    test('value[number]', () => {
+    it('value[number]', () => {
       const { container } = render(<Radio.Group options={[1, 2]} value={1}></Radio.Group>);
       expect(container.firstChild.firstChild).toHaveClass('t-is-checked');
     });
 
-    test('defaultValue[string] with children', () => {
+    it('defaultValue[string] - children', () => {
       const { container } = render(
         <Radio.Group defaultValue="gz">
           <Radio value="gz">广州</Radio>
@@ -146,7 +146,7 @@ describe('RadioGroup', () => {
       expect(container.firstChild.firstChild).toHaveClass('t-is-checked');
     });
 
-    test('variant[primary-filled] with theme[default]', () => {
+    it('variant[primary-filled] - theme[default]', () => {
       const { container } = render(
         <Radio.Group
           variant="primary-filled"
@@ -157,7 +157,7 @@ describe('RadioGroup', () => {
       expect(container.firstChild.firstChild).toHaveClass('t-radio');
     });
 
-    test('theme[button]', () => {
+    it('theme[button]', () => {
       const { container } = render(
         <Radio.Group
           variant="primary-filled"
@@ -169,7 +169,7 @@ describe('RadioGroup', () => {
       expect(container.firstChild.firstChild).toHaveClass('t-radio-button');
     });
 
-    test('options[array<RadioOption>]', () => {
+    it('options[array<RadioOption>] - mixed values', () => {
       const { container } = render(
         <Radio.Group
           defaultValue="北京"
@@ -182,14 +182,16 @@ describe('RadioGroup', () => {
   });
 
   describe('events', () => {
-    test.each(["O'Reilly", false, '42', 42])('preserves the option value %s on keyboard selection', (value) => {
+    it.each(["O'Reilly", false, '42', 42])('preserves the option value %s on keyboard selection', (value) => {
       const onChange = vi.fn();
       const { getByText } = render(<Radio.Group options={[{ label: 'Choice', value }]} onChange={onChange} />);
-      fireEvent.keyDown(getByText('Choice').closest('label'), { key: 'Enter' });
+      fireEvent.keyDown(getByText('Choice').closest('label'), {
+        key: 'Enter',
+      });
       expect(onChange).toHaveBeenLastCalledWith(value, expect.any(Object));
     });
 
-    test('onChange', () => {
+    it('onChange', () => {
       const fn = vi.fn();
       const { container } = render(
         <Radio.Group defaultValue="sz" onChange={fn}>
@@ -252,7 +254,7 @@ describe('RadioGroup', () => {
 
       const mockRadioGroupSizes = () => mockElementSizes(MOCK_SIZES);
 
-      test('value and options remove the background block after clearing selection', async () => {
+      it('value and options remove the background block after clearing selection', async () => {
         const cleanup = mockRadioGroupSizes();
 
         const TestComponent = () => {
@@ -287,7 +289,7 @@ describe('RadioGroup', () => {
         cleanup();
       });
 
-      test('value and dynamic options position the background block after loading', async () => {
+      it('value and dynamic options position the background block after loading', async () => {
         const cleanup = mockRadioGroupSizes();
 
         const TestComponent = () => {
@@ -333,7 +335,7 @@ describe('RadioGroup', () => {
         cleanup();
       });
 
-      test('value and options position the background block after hidden content becomes visible', async () => {
+      it('value and options position the background block after hidden content becomes visible', async () => {
         const cleanup = mockRadioGroupSizes();
 
         let observerCallback: Function | null = null;

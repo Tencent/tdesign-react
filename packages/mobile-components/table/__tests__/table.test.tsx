@@ -51,26 +51,28 @@ const columns: BaseTableCol<TableRowData>[] = [
 ];
 
 describe('table', () => {
-  describe(' props ', () => {
-    it(': tableLayout', () => {
-      const { container, rerender } = render(<Table rowKey="index" columns={columns} data={data} />);
+  describe('props', () => {
+    it('tableLayout[auto/fixed]', () => {
+      const { container, rerender } = render(
+        <Table rowKey="index" columns={columns} data={data} tableLayout="fixed" />,
+      );
       expect(container.querySelector(`${name}--layout-fixed`)).toBeTruthy();
 
       rerender(<Table rowKey="index" columns={columns} data={data} tableLayout="auto" />);
       expect(container.querySelector(`${name}--layout-auto`)).toBeTruthy();
     });
 
-    it(': bordered', () => {
+    it('bordered[boolean]', () => {
       const { container } = render(<Table rowKey="index" columns={columns} data={data} bordered />);
       expect(container.querySelector(`${name}--bordered`)).toBeTruthy();
     });
 
-    it(': stripe', () => {
+    it('stripe[boolean]', () => {
       const { container } = render(<Table rowKey="index" columns={columns} data={data} stripe bordered />);
       expect(container.querySelector(`${name}--striped`)).toBeTruthy();
     });
 
-    it(': BaseTableCol colkey', () => {
+    it('columns[array<BaseTableCol<T>>] - BaseTableCol colkey', () => {
       const columns = [{ title: '姓名' }];
       const data = [{ name: 'Tom' }];
       const { container } = render(<Table rowKey="index" columns={columns} data={data} />);
@@ -78,7 +80,7 @@ describe('table', () => {
       expect(th.className).not.toContain('t-table__th-');
     });
 
-    it(': BaseTableCol align', () => {
+    it('align[center/right] - BaseTableCol align', () => {
       columns[0].align = 'center';
       columns[1].align = 'right';
       const { container } = render(<Table style={{ width: '200px' }} rowKey="index" columns={columns} data={data} />);
@@ -86,7 +88,7 @@ describe('table', () => {
       expect(container.querySelector('.t-align-right')).toBeTruthy();
     });
 
-    it(': BaseTableCol fixed', async () => {
+    it('fixed[left/right] - BaseTableCol fixed', async () => {
       const onScroll = vi.fn();
       columns[0].fixed = 'left';
       columns[3].fixed = 'right';
@@ -113,12 +115,12 @@ describe('table', () => {
       });
     });
 
-    it(': empty', () => {
+    it('empty[TNode]', () => {
       const { container } = render(<Table rowKey="index" columns={columns} data={[]} empty="暂无数据" />);
       expect(container.querySelector(`${name}__empty`).textContent).toBe('暂无数据');
     });
 
-    it(': cellEmptyContent', () => {
+    it('cellEmptyContent[string/TNode]', () => {
       const columns = [
         { colKey: 'id', title: 'ID' },
         { colKey: 'name', title: '姓名' },
@@ -145,24 +147,24 @@ describe('table', () => {
       expect(container.querySelector('.cell-empty-test')).toBeTruthy();
     });
 
-    it(': loading', () => {
+    it('loading[TNode]', () => {
       const { container } = render(<Table rowKey="index" columns={columns} data={data} loading />);
       expect(container.querySelector(`${name}__loading--full`)).toBeTruthy();
     });
 
-    it(': showHeader', () => {
+    it('showHeader[boolean]', () => {
       const { container } = render(<Table rowKey="index" columns={columns} data={data} showHeader={false} />);
       expect(container.querySelector(`${name}__header`)).toBeNull();
     });
 
-    it(': fixedRows', () => {
+    it('fixedRows[array<number>]', () => {
       const { container } = render(<Table rowKey="index" columns={columns} data={data} fixedRows={[1, 2]} />);
       expect(container.querySelector(`${name}__row--fixed-top`)).toBeTruthy();
       expect(container.querySelector(`${name}__row--fixed-bottom`)).toBeTruthy();
       expect(container.querySelector(`${name}__row--fixed-bottom-first`)).toBeTruthy();
     });
 
-    it(': height', () => {
+    it('height[string/number]', () => {
       const { container, rerender } = render(<Table rowKey="index" columns={columns} data={data} height={200} />);
       expect(container.querySelector(`${name}__content`)).toHaveStyle('height: 200px;');
       expect(container.querySelector(`${name}__header--fixed`)).toBeTruthy();
@@ -171,7 +173,7 @@ describe('table', () => {
       expect(container.querySelector(`${name}__content`)).toHaveStyle('height: 100%');
     });
 
-    it(': verticalAlign', () => {
+    it('verticalAlign[top/middle/bottom]', () => {
       const verticalAligns = ['top', 'middle', 'bottom'] as const;
       verticalAligns.forEach((verticalAlign) => {
         const { container } = render(
@@ -181,7 +183,7 @@ describe('table', () => {
       });
     });
 
-    it(': rowAttributes', () => {
+    it('rowAttributes[TableRowAttributes<T>]', () => {
       const { container, rerender } = render(
         <Table rowKey="index" columns={columns} data={data} rowAttributes={{ draggable: 'true' }} />,
       );
@@ -203,7 +205,7 @@ describe('table', () => {
       expect(row).toHaveAttribute('draggable', 'true');
     });
 
-    it(': rowClassName', () => {
+    it('rowClassName[ClassName/function]', () => {
       const { container, rerender } = render(
         <Table rowKey="index" columns={columns} data={data} rowClassName="row-test" />,
       );
@@ -227,28 +229,28 @@ describe('table', () => {
       { id: 1, name: '' },
       { id: 2, age: undefined },
     ];
-    it(': onCellClick', () => {
+    it('onCellClick', () => {
       const onCellClick = vi.fn();
       const { container } = render(<Table rowKey="index" columns={columns} data={data} onCellClick={onCellClick} />);
       fireEvent.click(container.querySelector('td'));
       expect(onCellClick).toHaveBeenCalled();
     });
 
-    it(': onRowClick', () => {
+    it('onRowClick', () => {
       const onRowClick = vi.fn();
       const { container } = render(<Table rowKey="index" columns={columns} data={data} onRowClick={onRowClick} />);
       fireEvent.click(container.querySelector('tbody tr'));
       expect(onRowClick).toHaveBeenCalled();
     });
 
-    it(': onScroll', () => {
+    it('onScroll', () => {
       const onScroll = vi.fn();
       const { container } = render(<Table rowKey="index" columns={columns} data={data} onScroll={onScroll} />);
       fireEvent.scroll(container.querySelector(`${name}__content`));
       expect(onScroll).toHaveBeenCalled();
     });
 
-    it(': refreshTable', async () => {
+    it('refreshTable', async () => {
       const ref = React.createRef<BaseTableRef>();
       render(<Table ref={ref} rowKey="index" columns={columns} data={data} />);
       expect(ref.current).toBeTruthy();
@@ -258,7 +260,7 @@ describe('table', () => {
       });
     });
 
-    it(': resize', async () => {
+    it('onResize', async () => {
       const { container } = render(<Table rowKey="index" columns={columns} data={data} />);
       const resizeEvent = new Event('resize');
       window.dispatchEvent(resizeEvent);

@@ -15,17 +15,43 @@ describe('DateRangePickerPanel', () => {
   });
 
   describe('props', () => {
-    test('value props', async () => {
-      const { container } = render(<DateRangePickerPanel defaultValue={['2023-09-14', '2023-09-14']} />);
-      expect(container.querySelector('.t-date-picker__cell--active')).toBeInTheDocument();
-      expect(container.querySelector('.t-date-picker__cell--active').firstChild).toHaveTextContent('14');
+    it('defaultValue[DateRangeValue]', async () => {
+      const activeTexts = (target: HTMLElement) =>
+        Array.from(target.querySelectorAll('.t-date-picker__cell--active')).map((el) => el.textContent.trim());
 
-      const { container: container2 } = render(<DateRangePickerPanel value={['2023-09-12', '2023-09-12']} />);
-      expect(container2.querySelector('.t-date-picker__cell--active')).toBeInTheDocument();
-      expect(container2.querySelector('.t-date-picker__cell--active').firstChild).toHaveTextContent('12');
+      const { container } = render(<DateRangePickerPanel defaultValue={['2023-09-12', '2023-09-14']} />);
+      expect(activeTexts(container)).toEqual(expect.arrayContaining(['12', '14']));
+
+      const start = new Date(2023, 8, 16).getTime();
+      const end = new Date(2023, 8, 18).getTime();
+      const { container: container2 } = render(<DateRangePickerPanel defaultValue={[start, end]} />);
+      expect(activeTexts(container2)).toEqual(expect.arrayContaining(['16', '18']));
+
+      const dateStart = new Date(2023, 8, 18);
+      const dateEnd = new Date(2023, 8, 22);
+      const { container: container3 } = render(<DateRangePickerPanel defaultValue={[dateStart, dateEnd]} />);
+      expect(activeTexts(container3)).toEqual(expect.arrayContaining(['18', '22']));
     });
 
-    test('disableDate props', async () => {
+    it('value[DateRangeValue]', async () => {
+      const activeTexts = (target: HTMLElement) =>
+        Array.from(target.querySelectorAll('.t-date-picker__cell--active')).map((el) => el.textContent.trim());
+
+      const { container } = render(<DateRangePickerPanel value={['2023-09-12', '2023-09-15']} />);
+      expect(activeTexts(container)).toEqual(expect.arrayContaining(['12', '15']));
+
+      const start = new Date(2023, 8, 15).getTime();
+      const end = new Date(2023, 8, 19).getTime();
+      const { container: container2 } = render(<DateRangePickerPanel value={[start, end]} />);
+      expect(activeTexts(container2)).toEqual(expect.arrayContaining(['15', '19']));
+
+      const dateStart = new Date(2023, 8, 17);
+      const dateEnd = new Date(2023, 8, 21);
+      const { container: container3 } = render(<DateRangePickerPanel value={[dateStart, dateEnd]} />);
+      expect(activeTexts(container3)).toEqual(expect.arrayContaining(['17', '21']));
+    });
+
+    it('disableDate[DisableDate]', async () => {
       const { container: container1 } = render(
         <DateRangePickerPanel
           disableDate={[dayjs().subtract(1, 'day').format(), dayjs().subtract(2, 'day').format()]}
@@ -57,24 +83,24 @@ describe('DateRangePickerPanel', () => {
       expect(container3.querySelector('.t-date-picker__cell--disabled').firstChild).toHaveTextContent('28');
     });
 
-    test('enableTimePicker props', async () => {
+    it('enableTimePicker[boolean]', async () => {
       const { container } = render(<DateRangePickerPanel enableTimePicker />);
       expect(container.querySelector('.t-time-picker__panel')).toBeInTheDocument();
     });
 
-    test('firstDayOfWeek props', async () => {
+    it('firstDayOfWeek[number]', async () => {
       const { container } = render(<DateRangePickerPanel firstDayOfWeek={2} />);
       expect(container.querySelector('.t-date-picker__table table thead tr').firstChild).toHaveTextContent('二');
     });
 
-    test('format props', async () => {
+    it('format[string]', async () => {
       const { container } = render(
         <DateRangePickerPanel defaultValue={['09/02/2023', '09/02/2023']} format="MM/DD/YYYY" />,
       );
       expect(container.querySelector('.t-date-picker__cell--active').firstChild).toHaveTextContent('2');
     });
 
-    test('mode props', async () => {
+    it('mode[year/quarter/month/week/date]', async () => {
       const { container: container1 } = render(
         <DateRangePickerPanel mode="date" defaultValue={['2023-09-03', '2023-09-03']} />,
       );
@@ -94,22 +120,36 @@ describe('DateRangePickerPanel', () => {
       const { container: container4 } = render(<DateRangePickerPanel mode="year" defaultValue={['2024', '2024']} />);
       expect(container4.querySelector('.t-date-picker__cell--active').firstChild).toHaveTextContent('2024');
 
-      // const { container: container5 } = render(<DateRangePickerPanel mode="quarter" defaultValue={['2023-Q2', '2023-Q2']} />);
-      // expect(container5.querySelector('.t-date-picker__cell--active')).toHaveTextContent('二季度');
+      const { container: container5 } = render(
+        <DateRangePickerPanel mode="quarter" defaultValue={['2023-Q2', '2023-Q2']} />,
+      );
+      expect(container5.querySelector('.t-date-picker__cell--active')).toHaveTextContent('二季度');
     });
 
-    test('presets and presetsPlacement render the footer', async () => {
-      const { container } = render(
-        <DateRangePickerPanel presets={{ 今天: [new Date(), new Date()] }} presetsPlacement="left" />,
+    it('presets[TNode/PresetRange] and presetsPlacement[left/top/right/bottom] - render the footer', async () => {
+      const presetRange: [Date, Date] = [new Date(2023, 8, 1), new Date(2023, 8, 7)];
+      const { container, rerender } = render(
+        <DateRangePickerPanel presets={{ 今天: presetRange }} presetsPlacement="left" />,
       );
-      expect(container.querySelector('.t-date-picker__presets')).toBeInTheDocument();
-      expect(container.querySelector('.t-date-picker__presets').firstChild.firstChild).toHaveTextContent('今天');
-      expect(container.querySelector('.t-date-picker__presets').parentNode).toHaveClass('t-date-picker__footer--left');
+      (['left', 'top', 'right', 'bottom'] as const).forEach((placement) => {
+        rerender(<DateRangePickerPanel presets={{ 今天: presetRange }} presetsPlacement={placement} />);
+        expect(container.querySelector('.t-date-picker__presets')).toBeInTheDocument();
+        expect(container.querySelector('.t-date-picker__presets').firstChild.firstChild).toHaveTextContent('今天');
+        expect(container.querySelector('.t-date-picker__presets').parentNode).toHaveClass(
+          `t-date-picker__footer--${placement}`,
+        );
+      });
+
+      rerender(<DateRangePickerPanel presets={<span className="custom-preset-node">自定义预设</span>} />);
+      expect(container.querySelector('.custom-preset-node')).toHaveTextContent('自定义预设');
+
+      rerender(<DateRangePickerPanel presets={() => <span className="custom-preset-fn">函数预设</span>} />);
+      expect(container.querySelector('.custom-preset-fn')).toHaveTextContent('函数预设');
     });
   });
 
   describe('events', () => {
-    test('cell handleClick', async () => {
+    it('cell handleClick', async () => {
       const fn = vi.fn();
       const { container } = render(<DateRangePickerPanel onChange={fn} />);
 
@@ -118,7 +158,7 @@ describe('DateRangePickerPanel', () => {
       expect(fn).toHaveBeenCalledTimes(1);
     });
 
-    test('onJumperClick', async () => {
+    it('onJumperClick', async () => {
       const fn = vi.fn();
       const { container } = render(<DateRangePickerPanel onMonthChange={fn} />);
 
@@ -127,7 +167,7 @@ describe('DateRangePickerPanel', () => {
       expect(fn).toHaveBeenCalledTimes(1);
     });
 
-    test('onPresetClick', async () => {
+    it('onPresetClick', async () => {
       const fn = vi.fn();
       const { getByText } = render(
         <DateRangePickerPanel
@@ -145,7 +185,7 @@ describe('DateRangePickerPanel', () => {
   });
 
   describe('scenarios', () => {
-    test('range panel coordinates input focus and calendar cell hover', async () => {
+    it('range panel coordinates input focus and calendar cell hover', async () => {
       const { container } = render(<DateRangePickerPanel />);
       const inputEle = container.querySelector('.t-input__inner');
       fireEvent.mouseDown(inputEle);
@@ -154,7 +194,7 @@ describe('DateRangePickerPanel', () => {
       fireEvent.mouseLeave(document.querySelector('.t-date-picker__cell-inner'));
     });
 
-    test('range panel coordinates previous next and current pagination controls', async () => {
+    it('range panel coordinates previous next and current pagination controls', async () => {
       const { container } = render(<DateRangePickerPanel />);
       const inputEle = container.querySelector('.t-input__inner');
       fireEvent.mouseDown(inputEle);
@@ -167,7 +207,7 @@ describe('DateRangePickerPanel', () => {
       fireEvent.click(jumperCurrent);
     });
 
-    test('enableTimePicker coordinates time selection and confirmation', async () => {
+    it('enableTimePicker coordinates time selection and confirmation', async () => {
       const { container, getByText } = render(<DateRangePickerPanel enableTimePicker />);
       expect(container.querySelector('.t-date-picker__panel-time')).toBeTruthy();
       fireEvent.mouseDown(container.querySelector('input'));
@@ -179,7 +219,7 @@ describe('DateRangePickerPanel', () => {
       fireEvent.click(confirmBtn);
     });
 
-    test('range panel coordinates year and month header controls', async () => {
+    it('range panel coordinates year and month header controls', async () => {
       const { container } = render(<DateRangePickerPanel />);
       const inputEle = container.querySelector('.t-input__inner');
       fireEvent.mouseDown(inputEle);

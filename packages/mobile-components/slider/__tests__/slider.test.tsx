@@ -1,5 +1,5 @@
 import React from 'react';
-import { beforeEach, describe, expect, it, test, vi } from '@tdesign/internal-tests';
+import { beforeEach, describe, expect, it, vi } from '@tdesign/internal-tests';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import Slider from '../index';
@@ -9,21 +9,21 @@ const name = `.${prefix}-slider`;
 
 describe('Slider', () => {
   describe('props', () => {
-    it(': className', () => {
+    it('className[string]', () => {
       const { container } = render(<Slider className="custom-class" />);
       expect(container.firstChild).toHaveClass('custom-class');
     });
 
-    it(': style', () => {
+    it('style[CSSProperties]', () => {
       const { container } = render(<Slider style={{ color: '#fff' }} />);
       expect(container.firstChild).toHaveStyle('color: #fff');
     });
 
-    it(': defaultValue', () => {
+    it('defaultValue[SliderValue]', () => {
       const { container } = render(<Slider defaultValue={30} />);
       expect(container.querySelector(`${name}__bar--default`)).toBeTruthy();
     });
-    it(': label', () => {
+    it('label[string/boolean/function]', () => {
       const label1 = (value) => `Processed: ${value}`;
       const { container: container1 } = render(<Slider label={label1} value={1} />);
       const { container: container2 } = render(<Slider label={false} value={1} />);
@@ -35,11 +35,11 @@ describe('Slider', () => {
       const { container: container3 } = render(<Slider label={label3} value={value3} />);
       expect(container3.querySelector(`${name}__dot-value`)).toBeTruthy();
     });
-    it(': value', () => {
+    it('value[SliderValue]', () => {
       const { container: container1 } = render(<Slider label value={1} />);
       expect(container1.querySelector(`${name}__dot-value`)).toBeTruthy();
     });
-    it(': step', () => {
+    it('step[number]', () => {
       const { container } = render(<Slider step={20} min={0} max={15} showExtremeValue />);
       const slider = container.querySelector(`${name}__line`);
       fireEvent.click(slider, { clientX: 20 });
@@ -47,13 +47,13 @@ describe('Slider', () => {
       const slider1 = container1.querySelector(`${name}__line`);
       fireEvent.click(slider1, { clientX: 0.1 });
     });
-    it(':disabled', () => {
+    it('disabled[boolean]', () => {
       const { container } = render(<Slider disabled />);
       const sliderContainer = container.querySelector(`${name}--disabled`);
       expect(sliderContainer).toHaveClass('t-slider--disabled');
     });
 
-    it(': range', () => {
+    it('range[boolean]', () => {
       // 显式数组 defaultValue 仍然生效
       const { container } = render(<Slider range defaultValue={[20, 80]} />);
       const sliderContainer = container.querySelector(`${name}`);
@@ -70,7 +70,7 @@ describe('Slider', () => {
       expect(sliders3.length).toBe(2);
     });
 
-    it(': marks', () => {
+    it('marks[SliderMarks]', () => {
       const marks1 = { 0: '0°C', 50: '50°C', 100: '100°C' };
       const marks2 = { 10: (val) => `${val}%` };
       const { container: container1 } = render(<Slider marks={marks1} theme="capsule" />);
@@ -81,29 +81,29 @@ describe('Slider', () => {
       expect(scaleItems2.length).toBe(1);
       expect(screen.getByText('0°C')).toBeInTheDocument();
     });
-    it(': marks array', () => {
+    it('marks[array<number>]', () => {
       const testMarks = [10, 20, 30];
       const { container } = render(<Slider marks={testMarks} range value={[10, 20]} />);
       const scaleItems = container.querySelectorAll(`${name}__scale-item`);
       expect(scaleItems).toHaveLength(testMarks.length);
     });
-    it(': showExtremeValue', () => {
+    it('showExtremeValue[boolean]', () => {
       render(<Slider showExtremeValue min={0} max={100} />);
       expect(screen.getByText('0')).toBeInTheDocument();
       expect(screen.getByText('100')).toBeInTheDocument();
     });
 
-    it(': showExtremeValue label', () => {
+    it('showExtremeValue[boolean] - label', () => {
       render(<Slider showExtremeValue label min={0} max={100} />);
       expect(screen.getByText('100')).toBeInTheDocument();
     });
 
-    it(': min range showExtremeValue', () => {
+    it('min[number] - range showExtremeValue', () => {
       render(<Slider range showExtremeValue defaultValue={[20, 60]} label={10} min={10} />);
       expect(screen.getByText('10')).toBeInTheDocument();
     });
 
-    it(': theme', () => {
+    it('theme[default/capsule]', () => {
       const themes = ['default', 'capsule'] as const;
       themes.forEach((theme) => {
         const { container } = render(<Slider theme={theme} />);
@@ -112,13 +112,13 @@ describe('Slider', () => {
       });
     });
 
-    it(': vertical', () => {
+    it('vertical[boolean]', () => {
       const { container } = render(<Slider vertical />);
       expect(container.firstChild).toHaveClass(`${prefix}-slider--vertical`);
     });
   });
 
-  describe('event', () => {
+  describe('events', () => {
     const mockVerticalSliderRect = () =>
       vi.spyOn(HTMLDivElement.prototype, 'getBoundingClientRect').mockReturnValue({
         top: 100,
@@ -128,7 +128,7 @@ describe('Slider', () => {
         right: 4,
       } as DOMRect);
 
-    it(': vertical touch interaction', () => {
+    it('vertical touch interaction', () => {
       const handleChange = vi.fn();
       const rectSpy = mockVerticalSliderRect();
       const { container } = render(<Slider vertical defaultValue={30} onChange={handleChange} />);
@@ -142,7 +142,7 @@ describe('Slider', () => {
       expect(handleChange).toHaveBeenCalledWith(50);
     });
 
-    it(': vertical range right dot keeps the correct stepped value while dragging', () => {
+    it('vertical range right dot keeps the correct stepped value while dragging', () => {
       const handleChange = vi.fn();
       const rectSpy = mockVerticalSliderRect();
       const { container } = render(<Slider vertical range step={20} defaultValue={[20, 80]} onChange={handleChange} />);
@@ -155,7 +155,7 @@ describe('Slider', () => {
 
       expect(handleChange).toHaveBeenCalledWith([20, 40]);
     });
-    it(': touch drag prevents page scroll', () => {
+    it('touch drag prevents page scroll', () => {
       const rectSpy = mockVerticalSliderRect();
       const { container } = render(<Slider vertical defaultValue={30} />);
       const dot = container.querySelector(`${name}__dot`) as HTMLElement;
@@ -176,7 +176,9 @@ describe('Slider', () => {
       ).toBe(false);
 
       // 拖动结束后，不应再阻止默认行为
-      fireEvent.touchEnd(dot, { changedTouches: [{ clientY: 300 } as Touch] });
+      fireEvent.touchEnd(dot, {
+        changedTouches: [{ clientY: 300 } as Touch],
+      });
       expect(
         fireEvent.touchMove(dot, {
           changedTouches: [{ clientY: 200 } as Touch],
@@ -185,7 +187,7 @@ describe('Slider', () => {
       rectSpy.mockRestore();
     });
 
-    it(': multi-touch drag keeps preventing page scroll until last finger lifts', () => {
+    it('multi-touch drag keeps preventing page scroll until last finger lifts', () => {
       const rectSpy = mockVerticalSliderRect();
       const { container } = render(<Slider vertical defaultValue={30} />);
       const dot = container.querySelector(`${name}__dot`) as HTMLElement;
@@ -220,7 +222,7 @@ describe('Slider', () => {
       rectSpy.mockRestore();
     });
 
-    it(': onChange (single slider)', () => {
+    it('onChange - single slider', () => {
       const handleChange = vi.fn();
       const { container } = render(<Slider defaultValue={30} onChange={handleChange} />);
       const sliderLine = container.querySelector(`${name}__line`);
@@ -228,7 +230,7 @@ describe('Slider', () => {
       expect(handleChange).toHaveBeenCalled();
     });
 
-    it(': onChange (touch interaction)', () => {
+    it('onChange - touch interaction', () => {
       const handleChange = vi.fn();
       const { container: container1 } = render(<Slider defaultValue={30} onChange={handleChange} />);
       const { container: container2 } = render(<Slider disabled defaultValue={30} onChange={handleChange} />);
@@ -249,7 +251,7 @@ describe('Slider', () => {
       expect(handleChange).toHaveBeenCalled();
     });
 
-    it(': onDragstart', () => {
+    it('onDragStart', () => {
       const onDragstart = vi.fn();
       const { container } = render(<Slider defaultValue={30} onDragstart={onDragstart} />);
       const dot = container.querySelector(`${name}__dot`);
@@ -260,7 +262,7 @@ describe('Slider', () => {
       expect(onDragstart).toHaveBeenCalledWith(expect.objectContaining({ e: expect.any(Object) }));
     });
 
-    it(': onDragend', () => {
+    it('onDragEnd', () => {
       const onDragend = vi.fn();
       const { container } = render(<Slider defaultValue={30} onDragend={onDragend} />);
       const dot = container.querySelector(`${name}__dot`);
@@ -271,7 +273,7 @@ describe('Slider', () => {
       expect(onDragend).toHaveBeenCalledWith(30, expect.objectContaining({ e: expect.any(Object) }));
     });
 
-    it(': onDragend range', () => {
+    it('onDragEnd - range', () => {
       const onDragend = vi.fn();
       const { container } = render(<Slider range defaultValue={[20, 80]} onDragend={onDragend} />);
       const rightDot = container.querySelector(`${name}__dot--right`);
@@ -282,7 +284,7 @@ describe('Slider', () => {
       expect(onDragend).toHaveBeenCalledWith([20, 80], expect.objectContaining({ e: expect.any(Object) }));
     });
 
-    it(': click handleRangeClick', () => {
+    it('onClick - handleRangeClick', () => {
       const onChange = vi.fn();
       const { container: container1 } = render(
         <Slider range min={0} max={100} defaultValue={[20, 80]} onChange={onChange} theme="capsule" />,
@@ -298,7 +300,7 @@ describe('Slider', () => {
       expect(onChange).toHaveBeenCalled();
     });
 
-    it(': click disabled', () => {
+    it('onClick - disabled', () => {
       const onChange = vi.fn();
       const { container: container1 } = render(
         <Slider disabled range min={0} max={100} defaultValue={[20, 80]} onChange={onChange} />,
@@ -313,7 +315,7 @@ describe('Slider', () => {
       expect(onChange).not.toHaveBeenCalled();
     });
 
-    it(': onTouchMoveLeft', () => {
+    it('onTouchMoveLeft', () => {
       const onChange = vi.fn();
       const { container } = render(
         <Slider range min={0} max={100} step={1} defaultValue={[20, 80]} onChange={onChange} theme="default" />,
@@ -332,7 +334,7 @@ describe('Slider', () => {
       expect(onChange).toHaveBeenCalledWith(expect.arrayContaining([expect.any(Number), 80]));
     });
 
-    it(': onTouchMoveRight', () => {
+    it('onTouchMoveRight', () => {
       const onChange = vi.fn();
       const { container } = render(
         <Slider range min={0} max={100} step={1} defaultValue={[20, 80]} onChange={onChange} theme="default" />,
@@ -350,7 +352,7 @@ describe('Slider', () => {
       expect(onChange).toHaveBeenCalledWith(expect.arrayContaining([20, expect.any(Number)]));
     });
 
-    it(': touchMove disabled', () => {
+    it('touchMove disabled', () => {
       const onChange = vi.fn();
       const { container } = render(
         <Slider disabled range min={0} max={100} defaultValue={[20, 80]} onChange={onChange} />,
@@ -373,48 +375,50 @@ describe('Slider', () => {
     });
   });
 
-  describe('slider handleRangeClick', () => {
-    const defaultProps = {
-      range: true,
-      min: 0,
-      max: 100,
-      step: 1,
-      defaultValue: [20, 80],
-      onChange: vi.fn(),
-    };
-    const TRACK_WIDTH = 400;
-    const TRACK_LEFT = 100;
+  describe('scenarios', () => {
+    describe('slider handleRangeClick', () => {
+      const defaultProps = {
+        range: true,
+        min: 0,
+        max: 100,
+        step: 1,
+        defaultValue: [20, 80],
+        onChange: vi.fn(),
+      };
+      const TRACK_WIDTH = 400;
+      const TRACK_LEFT = 100;
 
-    // 模拟轨道位置和宽度
-    const mockBoundingClientRect = () => {
-      vi.spyOn(HTMLDivElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({
-        left: TRACK_LEFT,
-        right: TRACK_LEFT + TRACK_WIDTH,
-        top: 0,
-        bottom: 0,
-        width: TRACK_WIDTH,
-        height: 0,
-        x: TRACK_LEFT,
-        y: 0,
-        toJSON: vi.fn(),
-      }));
-    };
+      // 模拟轨道位置和宽度
+      const mockBoundingClientRect = () => {
+        vi.spyOn(HTMLDivElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({
+          left: TRACK_LEFT,
+          right: TRACK_LEFT + TRACK_WIDTH,
+          top: 0,
+          bottom: 0,
+          width: TRACK_WIDTH,
+          height: 0,
+          x: TRACK_LEFT,
+          y: 0,
+          toJSON: vi.fn(),
+        }));
+      };
 
-    beforeEach(() => {
-      vi.clearAllMocks();
-    });
-    test('click left', () => {
-      mockBoundingClientRect();
-      const { container } = render(<Slider {...defaultProps} theme="default" />);
-      const sliderLine = container.querySelector(`${name}__line`) as HTMLElement;
-      fireEvent.click(sliderLine, { clientX: TRACK_LEFT + 100 });
-    });
+      beforeEach(() => {
+        vi.clearAllMocks();
+      });
+      it('click left', () => {
+        mockBoundingClientRect();
+        const { container } = render(<Slider {...defaultProps} theme="default" />);
+        const sliderLine = container.querySelector(`${name}__line`) as HTMLElement;
+        fireEvent.click(sliderLine, { clientX: TRACK_LEFT + 100 });
+      });
 
-    test('click right', () => {
-      mockBoundingClientRect();
-      const { container } = render(<Slider {...defaultProps} theme="default" />);
-      const sliderLine = container.querySelector(`${name}__line`) as HTMLElement;
-      fireEvent.click(sliderLine, { clientX: TRACK_LEFT + 300 });
+      it('click right', () => {
+        mockBoundingClientRect();
+        const { container } = render(<Slider {...defaultProps} theme="default" />);
+        const sliderLine = container.querySelector(`${name}__line`) as HTMLElement;
+        fireEvent.click(sliderLine, { clientX: TRACK_LEFT + 300 });
+      });
     });
   });
 });

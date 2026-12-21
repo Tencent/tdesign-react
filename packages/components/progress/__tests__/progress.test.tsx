@@ -33,7 +33,7 @@ Object.defineProperties(HTMLElement.prototype, {
 
 describe('Progress', () => {
   describe('props', () => {
-    test.each<[ThemeEnum, string]>([
+    it.each<[ThemeEnum, string]>([
       ['line', 'thin'],
       ['plump', 'plump'],
       ['circle', 'circle'],
@@ -49,7 +49,7 @@ describe('Progress', () => {
       expect(instance.querySelector(`.t-progress--${classSuffix}`)).not.toBeNull();
     });
 
-    test.each([
+    it.each([
       ['small', 72],
       ['medium', 112],
       ['large', 160],
@@ -63,7 +63,7 @@ describe('Progress', () => {
       expect(instance.querySelector('.t-progress--circle')).toHaveStyle(`width: ${expectedWidth}px`);
     });
 
-    test('size[number]', async () => {
+    it('size[number]', async () => {
       const { getByTestId } = render(
         <div data-testid="progress-size-number">
           <Progress strokeWidth="120px" theme="circle" size={240} />
@@ -73,7 +73,7 @@ describe('Progress', () => {
       expect(instance.querySelector('.t-progress--circle')).toHaveStyle('width: 240px');
     });
 
-    test('label[TNode]', async () => {
+    it('label[TNode]', async () => {
       const testId = 'progress plump custom label';
       const customLabel = <span data-testid="custom-label">Custom</span>;
       const { getByTestId } = render(
@@ -86,7 +86,7 @@ describe('Progress', () => {
       expect(instance.querySelector('[data-testid="custom-label"]')).toBeTruthy();
     });
 
-    test('theme[plump] and label[false]', async () => {
+    it('theme[plump] and label[false]', async () => {
       const testId = 'progress plump no label';
       const { getByTestId } = render(
         <div data-testid={testId}>
@@ -101,7 +101,7 @@ describe('Progress', () => {
   });
 
   describe('scenarios', () => {
-    test('plump theme and percentage place label inside when width is sufficient', async () => {
+    it('plump theme and percentage place label inside when width is sufficient', async () => {
       const testId = 'progress plump inside';
       const { getByTestId } = render(
         <div data-testid={testId}>
@@ -114,7 +114,7 @@ describe('Progress', () => {
       expect(instance.querySelector('.t-progress--over-ten')).toBeTruthy();
     });
 
-    test('plump theme and percentage place label outside when width is insufficient', async () => {
+    it('plump theme and percentage place label outside when width is insufficient', async () => {
       const testId = 'progress plump outside';
       // Mock 小的 inner 宽度
       Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {

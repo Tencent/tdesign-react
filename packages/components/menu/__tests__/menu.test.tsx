@@ -35,7 +35,7 @@ describe('Menu', () => {
     );
 
   describe('props', () => {
-    test('defaultExpanded', () => {
+    it('defaultExpanded[array<MenuValue>]', () => {
       const { container, queryByText } = renderSubmenu({
         defaultExpanded: ['1'],
       });
@@ -45,7 +45,7 @@ describe('Menu', () => {
       expect(queryByText('二级菜单-1').parentElement.parentElement.parentElement.style.maxHeight).toBe('0');
     });
 
-    test('expanded', () => {
+    it('expanded[array<MenuValue>]', () => {
       const { container, queryByText } = renderSubmenu({ expanded: ['1'] });
       expect(container.firstChild).not.toHaveClass('t-is-collapsed');
       expect(container.querySelectorAll('.t-submenu.t-is-opened').length).toBe(1);
@@ -53,7 +53,7 @@ describe('Menu', () => {
       expect(queryByText('二级菜单-1').parentElement.parentElement.parentElement.style.maxHeight).toBe('0');
     });
 
-    test('SubMenu.icon[TNode]', async () => {
+    it('icon[TNode] - SubMenu', async () => {
       const { container, getByText } = render(
         <HeadMenu>
           <SubMenu value="sub-2" title="水果蔬菜" icon={<UserIcon />}>
@@ -68,7 +68,7 @@ describe('Menu', () => {
       expect(container.querySelector('.t-icon-user')).toBeInTheDocument();
     });
 
-    test('collapsed', async () => {
+    it('collapsed[boolean]', async () => {
       const { container } = renderSubmenu({ collapsed: true });
       expect(container.firstChild).toHaveClass('t-is-collapsed');
       expect(container.querySelectorAll('.t-submenu.t-is-opened').length).toBe(0);
@@ -84,7 +84,7 @@ describe('Menu', () => {
   });
 
   describe('events', () => {
-    test('menuItem.onClick', () => {
+    it('menuItem.onClick', () => {
       const clickFn = vi.fn();
       const { getByText } = render(
         <Menu>
@@ -104,7 +104,7 @@ describe('Menu', () => {
   });
 
   describe('scenarios', () => {
-    test('head navigation handles item selection', () => {
+    it('head navigation handles item selection', () => {
       const onItemClickFn = vi.fn();
       const { container, queryByText } = render(
         <HeadMenu>
@@ -119,7 +119,7 @@ describe('Menu', () => {
       expect(onItemClickFn).toHaveBeenCalledTimes(1);
     });
 
-    test('nested head navigation handles submenu selection', async () => {
+    it('nested head navigation handles submenu selection', async () => {
       const onChangeFn = vi.fn();
       const onExpandFn = vi.fn();
       const { container, queryByText, getByText } = render(
@@ -155,7 +155,7 @@ describe('Menu', () => {
       expect(onChangeFn).toHaveBeenCalledTimes(2);
     });
 
-    test('side navigation handles item selection', () => {
+    it('side navigation handles item selection', () => {
       const clickFn = vi.fn();
       const { container, queryByText, getByText } = render(
         <Menu onChange={clickFn}>
@@ -173,7 +173,7 @@ describe('Menu', () => {
       expect(clickFn).toHaveBeenCalledTimes(1);
     });
 
-    test('expanded side navigation handles submenu expansion', () => {
+    it('expanded side navigation handles submenu expansion', () => {
       const onExpandFn = vi.fn();
       const onChangeFn = vi.fn();
       const { queryByText, getByText } = render(
@@ -192,7 +192,7 @@ describe('Menu', () => {
       expect(onExpandFn).toHaveBeenCalledTimes(1);
     });
 
-    test('grouped navigation handles item selection and expansion', () => {
+    it('grouped navigation handles item selection and expansion', () => {
       const clickFn = vi.fn();
       const { container, queryByText, getByText } = render(
         <Menu onChange={clickFn}>

@@ -9,7 +9,7 @@ const name = `.${prefix}-textarea`;
 
 describe('Textarea', () => {
   describe('props', () => {
-    it(': allowInputOverMax', () => {
+    it('allowInputOverMax[boolean]', () => {
       const onCompositionstart = vi.fn();
       const onCompositionend = vi.fn();
       const { rerender } = render(
@@ -34,17 +34,17 @@ describe('Textarea', () => {
       expect(screen.getByRole('textbox')).toHaveValue('textarea');
     });
 
-    it(': value', () => {
+    it('value[TextareaValue]', () => {
       render(<Textarea value="textarea" />);
       expect(screen.getByRole('textbox')).toHaveValue('textarea');
     });
 
-    it(': label', () => {
+    it('label[TNode]', () => {
       const { container } = render(<Textarea label="标签文字" />);
       expect(container.querySelector(`${name}__label`)).toBeTruthy();
     });
 
-    it(': disabled', () => {
+    it('disabled[boolean]', () => {
       const onFocus = vi.fn();
       const { container } = render(<Textarea disabled onFocus={onFocus} />);
       expect(container.querySelector(`${name}--disabled`)).toBeTruthy();
@@ -54,7 +54,7 @@ describe('Textarea', () => {
       expect(onFocus).not.toHaveBeenCalled();
     });
 
-    it(': layout', () => {
+    it('layout[vertical/horizontal]', () => {
       const { container, rerender } = render(<Textarea layout="vertical" />);
       expect(container.querySelector(`${name}--layout-vertical`)).toBeTruthy();
 
@@ -62,7 +62,7 @@ describe('Textarea', () => {
       expect(container.querySelector(`${name}--layout-horizontal`)).toBeTruthy();
     });
 
-    it(': indicator & (maxlength | maxcharacter)', () => {
+    it('indicator[boolean] - & (maxlength | maxcharacter)', () => {
       const { container, rerender } = render(<Textarea indicator maxlength={500} />);
       expect(container.querySelector(`${name}__indicator`)).toBeTruthy();
       expect(screen.getByText('0/500')).toBeInTheDocument();
@@ -71,7 +71,7 @@ describe('Textarea', () => {
       expect(screen.getByText('0/500')).toBeInTheDocument();
     });
 
-    it(': autosize', () => {
+    it('autosize[boolean/object]', () => {
       const { rerender } = render(<Textarea autosize={false} rows={4} />);
       expect(screen.getByRole('textbox').style.height).not.toBe('');
 
@@ -85,7 +85,7 @@ describe('Textarea', () => {
   });
 
   describe('events', () => {
-    it(': onBlur', () => {
+    it('onBlur', () => {
       const onBlur = vi.fn();
       render(<Textarea onBlur={onBlur} />);
       const textarea = screen.getByRole('textbox');
@@ -93,7 +93,7 @@ describe('Textarea', () => {
       expect(onBlur).toHaveBeenCalled();
     });
 
-    it(': onFocus', () => {
+    it('onFocus', () => {
       const onFocus = vi.fn();
       render(<Textarea onFocus={onFocus} />);
       const textarea = screen.getByRole('textbox');
@@ -101,7 +101,7 @@ describe('Textarea', () => {
       expect(onFocus).toHaveBeenCalled();
     });
 
-    it(': onChange', () => {
+    it('onChange', () => {
       const onChange = vi.fn();
       render(<Textarea onChange={onChange} />);
       const textarea = screen.getByRole('textbox');
@@ -109,7 +109,7 @@ describe('Textarea', () => {
       expect(onChange).toHaveBeenCalled();
     });
 
-    it(': onCompositionstart', () => {
+    it('onCompositionStart', () => {
       const onCompositionstart = vi.fn();
       render(<Textarea onCompositionstart={onCompositionstart} />);
       const textarea = screen.getByRole('textbox');
@@ -117,7 +117,7 @@ describe('Textarea', () => {
       expect(onCompositionstart).toHaveBeenCalled();
     });
 
-    it(': onCompositionend', () => {
+    it('onCompositionEnd', () => {
       const onCompositionend = vi.fn();
       render(<Textarea onCompositionend={onCompositionend} />);
       const textarea = screen.getByRole('textbox');

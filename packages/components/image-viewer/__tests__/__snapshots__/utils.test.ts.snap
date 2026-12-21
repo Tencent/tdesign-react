@@ -1,8 +1,8 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`formatImages snapshots > empty images skip downloading > formatImages-empty 1`] = `[]`;
+exports[`formatImages snapshots > scenarios > empty images skip downloading > formatImages-empty 1`] = `[]`;
 
-exports[`formatImages snapshots > images[array<ImageInfo>] > formatImages-image-info-array 1`] = `
+exports[`formatImages snapshots > scenarios > images[array<ImageInfo>] > formatImages-image-info-array 1`] = `
 [
   {
     "download": true,
@@ -18,7 +18,7 @@ exports[`formatImages snapshots > images[array<ImageInfo>] > formatImages-image-
 ]
 `;
 
-exports[`formatImages snapshots > images[array<string | ImageInfo>] > formatImages-mixed-array 1`] = `
+exports[`formatImages snapshots > scenarios > images[array<string | ImageInfo>] > formatImages-mixed-array 1`] = `
 [
   {
     "download": true,
@@ -33,7 +33,7 @@ exports[`formatImages snapshots > images[array<string | ImageInfo>] > formatImag
 ]
 `;
 
-exports[`formatImages snapshots > images[array<string>] > formatImages-string-array 1`] = `
+exports[`formatImages snapshots > scenarios > images[array<string>] > formatImages-string-array 1`] = `
 [
   {
     "download": true,

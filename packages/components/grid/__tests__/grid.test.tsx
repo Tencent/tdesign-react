@@ -6,7 +6,7 @@ import Row from '../Row';
 
 describe('Row', () => {
   describe('props', () => {
-    test('Grid ', async () => {
+    it('gutter[number] - Grid', async () => {
       window.innerWidth = 1500;
       const { container } = render(
         <Row gutter={12}>
@@ -18,7 +18,7 @@ describe('Row', () => {
       expect(container.firstChild).toHaveClass(...defaultClass);
     });
 
-    test('Row gutter', async () => {
+    it('gutter[number/GutterObject/array<GutterObject | number>] - Row gutter', async () => {
       // 校验默认className
       const defaultClass = ['t-row'];
       window.innerWidth = 1300;
@@ -77,7 +77,7 @@ describe('Row', () => {
 
 describe('Col', () => {
   describe('props', () => {
-    test('Col flex', async () => {
+    it('flex[string/number] - Col flex', async () => {
       window.innerWidth = 800;
       // number
       const { container: container1 } = render(

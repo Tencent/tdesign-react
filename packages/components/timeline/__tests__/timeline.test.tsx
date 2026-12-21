@@ -37,7 +37,7 @@ describe('Timeline', () => {
       right: 't-timeline-right',
     };
     Object.entries(labelAlignClassNameMap).forEach(([enumValue, expectedClassName]) => {
-      test(`labelAlign[${enumValue}]`, () => {
+      it(`labelAlign[${enumValue}]`, () => {
         let propValue: any = { true: true, false: false }[enumValue];
         propValue = propValue === undefined ? enumValue : propValue;
         const { container } = getTimelineDefaultMount({
@@ -48,7 +48,7 @@ describe('Timeline', () => {
     });
 
     (['top', 'bottom'] as const).forEach((item) => {
-      test(`labelAlign[${item}]`, () => {
+      it(`labelAlign[${item}]`, () => {
         const { container } = getTimelineDefaultMount({
           layout: 'horizontal',
           labelAlign: item,
@@ -58,25 +58,25 @@ describe('Timeline', () => {
     });
 
     (['horizontal', 'vertical'] as const).forEach((item) => {
-      test(`layout[${item}]`, () => {
+      it(`layout[${item}]`, () => {
         const { container } = getTimelineDefaultMount({ layout: item });
         expect(container.firstChild).toHaveClass(`t-timeline-${item}`);
       });
     });
 
     (['alternate', 'same'] as const).forEach((item) => {
-      test(`mode[${item}]`, () => {
+      it(`mode[${item}]`, () => {
         const { container } = render(<Timeline mode={item}></Timeline>);
         expect(container.firstChild).toHaveClass(`t-timeline-label--${item}`);
       });
     });
 
-    test('reverse', () => {
+    it('reverse[boolean]', () => {
       const { container } = getTimelineDefaultMount({ reverse: true });
       expect(container.querySelector('.t-timeline-item__content').textContent).toBe('Event4');
     });
 
-    test('theme[dot]', () => {
+    it('theme[dot]', () => {
       const { container } = getTimelineDefaultMount({ theme: 'dot' });
       expect(container.querySelectorAll('.t-timeline-item__tail--theme-dot').length).toBe(4);
     });
@@ -92,7 +92,7 @@ describe('TimelineItem', () => {
       default: 't-timeline-item__dot--default',
     };
     Object.entries(dotColorClassNameMap).forEach(([enumValue, expectedClassName]) => {
-      test(`dotColor[${enumValue}]`, () => {
+      it(`dotColor[${enumValue}]`, () => {
         let propValue: any = { true: true, false: false }[enumValue];
         propValue = propValue === undefined ? enumValue : propValue;
         const wrapper = render(<TimelineItem dotColor={propValue}></TimelineItem>);
@@ -101,18 +101,18 @@ describe('TimelineItem', () => {
       });
     });
 
-    test('dotColor[yellowgreen]', () => {
+    it('dotColor[yellowgreen]', () => {
       const { container } = render(<TimelineItem dotColor="yellowgreen"></TimelineItem>);
       const domWrapper = container.querySelector('.t-timeline-item__dot') as HTMLElement;
       expect(domWrapper.style.borderColor).toBe('yellowgreen');
     });
 
-    test.skip('labelAlign[left]', () => {
+    it.skip('labelAlign[left]', () => {
       const { container } = getTimelineItemMount({ labelAlign: 'left' });
       expect(container.querySelectorAll('.t-timeline-item:first-child .t-timeline-item-left').length).toBe(1);
     });
 
-    test('loading', () => {
+    it('loading[boolean]', () => {
       // loading default value is
       const { container } = render(<TimelineItem></TimelineItem>);
       expect(container.querySelector('.t-timeline-item__dot .t-loading')).toBeFalsy();
@@ -124,7 +124,7 @@ describe('TimelineItem', () => {
       expect(container2.querySelector('.t-timeline-item__dot .t-loading')).toBeTruthy();
     });
 
-    test('content and children', () => {
+    it('content[TNode] and children[TNode]', () => {
       const node = <span className="custom-node">TNode</span>;
       const contentWrapper = render(<TimelineItem content={node} />);
       const childrenWrapper = render(<TimelineItem>{node}</TimelineItem>);
@@ -135,12 +135,12 @@ describe('TimelineItem', () => {
       });
     });
 
-    test('dot', () => {
+    it('dot[TElement]', () => {
       const { container } = render(<TimelineItem dot={<span className="custom-node">TNode</span>}></TimelineItem>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('label', () => {
+    it('label[TNode]', () => {
       const { container } = render(<TimelineItem label={<span className="custom-node">TNode</span>}></TimelineItem>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
       expect(container).toMatchSnapshot();

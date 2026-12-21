@@ -29,21 +29,21 @@ const items = [
 describe('Descriptions', () => {
   describe('props', () => {
     // bordered
-    test('bordered', () => {
+    it('bordered[boolean]', () => {
       const { container } = render(<Descriptions items={items} title="Shipping address" bordered />);
 
       expect(container.querySelector('.t-descriptions__body--border')).toBeTruthy();
     });
 
     // colon
-    test('colon', () => {
+    it('colon[boolean]', () => {
       const { container } = render(<Descriptions items={items} title="Shipping address" bordered colon />);
 
       expect(container.querySelector('.t-descriptions__label')).toHaveTextContent('：');
     });
 
     // size
-    test('size', () => {
+    it('size[SizeEnum]', () => {
       const sizeList: SizeEnum[] = ['small', 'medium', 'large'];
       sizeList.forEach((size) => {
         const { container } = render(
@@ -54,7 +54,7 @@ describe('Descriptions', () => {
       });
     });
     // jsx
-    test('jsx and DescriptionsItem span', () => {
+    it('span[number] - jsx and DescriptionsItem span', () => {
       const { container } = render(
         <Descriptions>
           <DescriptionsItem label="Name">TDesign</DescriptionsItem>
@@ -70,7 +70,7 @@ describe('Descriptions', () => {
     });
 
     // props jsx
-    test('items[array<TdDescriptionsItemProps>]', () => {
+    it('items[array<TdDescriptionsItemProps>]', () => {
       const itemsProps = [
         { label: 'Name', content: 'TDesign' },
         { label: <button>Telephone Number</button>, content: '139****0609' },
@@ -85,12 +85,12 @@ describe('Descriptions', () => {
       expect(container.querySelector('.t-descriptions')).toBeInTheDocument();
     });
 
-    test('title', () => {
+    it('title[TNode]', () => {
       const { container } = render(<Descriptions items={items} title="Shipping address" />);
       expect(container.querySelector('.t-descriptions')).toBeInTheDocument();
     });
 
-    test('column', () => {
+    it('column[number]', () => {
       const borderedProps = {
         items,
         title: 'Shipping address',
@@ -122,7 +122,7 @@ describe('Descriptions', () => {
       expect(multiRowSecondTr.querySelectorAll('td')[1].getAttribute('colspan')).toBe('5');
     });
 
-    test('labelStyle and contentStyle', () => {
+    it('labelStyle[Styles] and contentStyle[Styles]', () => {
       const customLabelClassName: React.CSSProperties = {
         width: '100px',
         textAlign: 'left',
@@ -146,7 +146,7 @@ describe('Descriptions', () => {
       expect(container.querySelector('.t-descriptions__content')).toHaveStyle('text-align: center;');
     });
 
-    test('layout[vertical]', () => {
+    it('layout[vertical]', () => {
       const { container } = render(
         <Descriptions items={items} column={3} layout="vertical" title="Shipping address" bordered colon />,
       );
@@ -168,7 +168,7 @@ describe('Descriptions', () => {
       expect(thirdTrTd.getAttribute('colspan')).toBe('1');
     });
 
-    test('itemLayout[vertical]', () => {
+    it('itemLayout[vertical]', () => {
       const { container } = render(
         <Descriptions items={items} column={3} itemLayout="vertical" title="Shipping address" bordered colon />,
       );
@@ -190,7 +190,7 @@ describe('Descriptions', () => {
       expect(thirdTrTd.getAttribute('colspan')).toBe('3');
     });
 
-    test('layout[vertical] itemLayout[vertical]', () => {
+    it('layout[vertical] and itemLayout[vertical]', () => {
       const { container } = render(
         <Descriptions
           items={items}
@@ -220,7 +220,7 @@ describe('Descriptions', () => {
       expect(thirdTrTd.getAttribute('colspan')).toBe('1');
     });
 
-    test('items with nested Descriptions content[TNode]', () => {
+    it('items[array<TdDescriptionsItemProps>] - nested Descriptions content[TNode]', () => {
       const itemsContent = [
         {
           label: 'City',

@@ -11,7 +11,7 @@ describe('Popconfirm', () => {
   const text = '弹出层描述';
 
   describe('props', () => {
-    test('confirmBtn and cancelBtn', async () => {
+    it('confirmBtn[null] and cancelBtn[ButtonProps]', async () => {
       const onCancelMock = vi.fn();
       const onConfirmMock = vi.fn();
       const { getByText, queryByTestId, queryByText, queryAllByRole } = render(
@@ -62,7 +62,83 @@ describe('Popconfirm', () => {
       expect(onCancelMock).toHaveBeenCalledTimes(1);
     });
 
-    test('theme and content', () => {
+    it('confirmBtn[ButtonProps]', async () => {
+      const onConfirmMock = vi.fn();
+      const { getByText, queryByText } = render(
+        <Popconfirm
+          placement="top"
+          content={<div data-testid={testId}>{text}</div>}
+          onConfirm={onConfirmMock}
+          confirmBtn={{ children: '确认操作', theme: 'success' }}
+        >
+          {triggerElement}
+        </Popconfirm>,
+      );
+      act(() => {
+        fireEvent.click(getByText(triggerElement));
+      });
+      const confirmBtn = await waitFor(() => queryByText('确认操作'));
+      expect(confirmBtn).not.toBeNull();
+      expect((confirmBtn as HTMLElement).parentElement).toHaveClass('t-button--theme-success');
+      act(() => {
+        fireEvent.click(confirmBtn);
+      });
+      expect(onConfirmMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('confirmBtn[TNode]', async () => {
+      const onTNodeClick = vi.fn();
+      const { getByText, queryByText } = render(
+        <Popconfirm
+          placement="top"
+          content={<div data-testid={testId}>{text}</div>}
+          confirmBtn={
+            <span className="custom-confirm" onClick={onTNodeClick}>
+              自定义确认
+            </span>
+          }
+        >
+          {triggerElement}
+        </Popconfirm>,
+      );
+      act(() => {
+        fireEvent.click(getByText(triggerElement));
+      });
+      const confirmNode = await waitFor(() => queryByText('自定义确认'));
+      expect(confirmNode).toHaveClass('custom-confirm');
+      act(() => {
+        fireEvent.click(confirmNode);
+      });
+      expect(onTNodeClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('cancelBtn[TNode]', async () => {
+      const onTNodeClick = vi.fn();
+      const { getByText, queryByText } = render(
+        <Popconfirm
+          placement="top"
+          content={<div data-testid={testId}>{text}</div>}
+          cancelBtn={
+            <span className="custom-cancel" onClick={onTNodeClick}>
+              自定义取消
+            </span>
+          }
+        >
+          {triggerElement}
+        </Popconfirm>,
+      );
+      act(() => {
+        fireEvent.click(getByText(triggerElement));
+      });
+      const cancelNode = await waitFor(() => queryByText('自定义取消'));
+      expect(cancelNode).toHaveClass('custom-cancel');
+      act(() => {
+        fireEvent.click(cancelNode);
+      });
+      expect(onTNodeClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('theme[warning] and content[TNode]', () => {
       render(
         <Popconfirm placement="top" content={<div data-testid={testId}>{text}</div>} theme="warning">
           {triggerElement}
@@ -72,7 +148,7 @@ describe('Popconfirm', () => {
   });
 
   describe('events', () => {
-    test('onConfirm and onCancel', async () => {
+    it('onConfirm and onCancel', async () => {
       const onCancelMock = vi.fn();
       const onConfirmMock = vi.fn();
       const { getByText, queryByTestId, queryByText } = render(
@@ -120,7 +196,7 @@ describe('Popconfirm', () => {
   });
 
   describe('scenarios', () => {
-    test('confirmBtnTheme maps popconfirm theme to the confirm button', () => {
+    it('confirmBtnTheme maps popconfirm theme to the confirm button', () => {
       const { unmount } = render(
         <Popconfirm visible theme="danger" content="锁定分支">
           <span>trigger</span>

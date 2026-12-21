@@ -7,13 +7,13 @@ import Switch from '../Switch';
 
 describe('Switch', () => {
   describe('props', () => {
-    test('loading', async () => {
+    it('loading[boolean]', async () => {
       const { container } = render(<Switch loading />);
       expect(container.children[0].classList.contains('t-is-loading')).toBeTruthy();
     });
 
     (['small', 'medium', 'large'] as const).forEach((item) => {
-      test(`size[${item}]`, async () => {
+      it(`size[${item}]`, async () => {
         const { container } = render(<Switch size={item} />);
         const classMap = {
           small: 't-size-s',
@@ -24,22 +24,22 @@ describe('Switch', () => {
       });
     });
 
-    test('label[array<string>]', async () => {
+    it('label[array<string>]', async () => {
       const { queryByText } = render(<Switch label={['开', '关']} />);
       expect(queryByText('关')).toBeInTheDocument();
     });
 
-    test('label[function]', async () => {
+    it('label[function]', async () => {
       const { queryByText } = render(<Switch value={false} label={({ value }) => (value ? '开' : '关')} />);
       expect(queryByText('关')).toBeInTheDocument();
     });
 
-    test('disabled', async () => {
+    it('disabled[boolean]', async () => {
       const { container } = render(<Switch disabled />);
       expect(container.firstChild).toBeDisabled();
     });
 
-    test('customValue[array<number>]', async () => {
+    it('customValue[array<number>]', async () => {
       const logSpy = vi.spyOn(log, 'error').mockImplementation(noop);
       render(<Switch customValue={[0, 1]} value={false} />);
       expect(logSpy).toHaveBeenCalledTimes(1);
@@ -48,21 +48,21 @@ describe('Switch', () => {
   });
 
   describe('events', () => {
-    test('onChange', async () => {
+    it('onChange', async () => {
       const clickFn = vi.fn();
       const { container } = render(<Switch onChange={clickFn} />);
       fireEvent.click(container.firstChild);
       expect(clickFn).toHaveBeenCalledTimes(1);
     });
 
-    test('disabled prevents onChange', async () => {
+    it('onChange - disabled prevents trigger', async () => {
       const clickFn = vi.fn();
       const { container } = render(<Switch disabled onChange={clickFn} />);
       fireEvent.click(container.firstChild);
       expect(clickFn).toHaveBeenCalledTimes(0);
     });
 
-    test('beforeChange[function]: resolve', async () => {
+    it('beforeChange - resolve', async () => {
       const onChange = vi.fn();
       const beforeChangeResolve = (): Promise<boolean> =>
         new Promise((resolve) => {
@@ -77,7 +77,7 @@ describe('Switch', () => {
       expect(container.children[0].classList.contains('t-is-checked')).toBeTruthy();
     });
 
-    test('beforeChange[function]: reject', async () => {
+    it('beforeChange - reject', async () => {
       const onChange = vi.fn();
       const beforeChangeReject = (): Promise<boolean> =>
         new Promise((_resolve, reject) => {

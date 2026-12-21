@@ -5,7 +5,7 @@ import PaginationMini from '../PaginationMini';
 
 describe('PaginationMini', () => {
   describe('props', () => {
-    test('disabled[object]', () => {
+    it('disabled[object]', () => {
       const disabledPrev = {
         prev: true,
         current: false,
@@ -33,8 +33,8 @@ describe('PaginationMini', () => {
       expect(next).toHaveClass('t-is-disabled');
     });
 
-    test('tips', () => {
-      const { container } = render(<PaginationMini tips />);
+    it('tips[boolean/JumperTipsConfig]', () => {
+      const { container, rerender } = render(<PaginationMini tips />);
       const prev = container.querySelector('.t-pagination-mini__prev');
       const current = container.querySelector('.t-pagination-mini__current');
       const next = container.querySelector('.t-pagination-mini__next');
@@ -42,9 +42,14 @@ describe('PaginationMini', () => {
       expect(prev.getAttribute('title')).toBe('上一页');
       expect(current.getAttribute('title')).toBe('当前');
       expect(next.getAttribute('title')).toBe('下一页');
+
+      rerender(<PaginationMini tips={{ prev: 'previous', current: 'now', next: 'next' }} />);
+      expect(prev.getAttribute('title')).toBe('previous');
+      expect(current.getAttribute('title')).toBe('now');
+      expect(next.getAttribute('title')).toBe('next');
     });
 
-    test('size[small]', () => {
+    it('size[small]', () => {
       const { container } = render(<PaginationMini size="small" />);
       container.querySelectorAll('.t-button').forEach((item) => {
         expect(item).toHaveClass('t-size-s');
@@ -53,14 +58,14 @@ describe('PaginationMini', () => {
       expect(container.querySelectorAll('.t-button').length).toBe(3);
     });
 
-    test('size[medium]', () => {
+    it('size[medium]', () => {
       const wrapper = render(<PaginationMini />);
       expect(() => wrapper.unmount()).not.toThrow();
     });
   });
 
   describe('events', () => {
-    test('onChange', () => {
+    it('onChange', () => {
       const onChange = vi.fn();
       const { container } = render(<PaginationMini onChange={onChange} />);
       const prev = container.querySelector('.t-pagination-mini__prev');

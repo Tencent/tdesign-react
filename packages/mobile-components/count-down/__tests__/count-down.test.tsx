@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, afterEach, beforeEach, describe, expect, render, test, vi } from '@tdesign/internal-tests';
+import { act, afterEach, beforeEach, describe, expect, it, render, vi } from '@tdesign/internal-tests';
 
 import CountDown from '../CountDown';
 
@@ -17,7 +17,7 @@ describe('CountDown', () => {
   });
 
   describe('props', () => {
-    test(':time', async () => {
+    it('time[number]', async () => {
       const { container } = render(<CountDown time={time} />);
 
       await act(async () => {
@@ -27,7 +27,7 @@ describe('CountDown', () => {
       expect(container.querySelector('.t-count-down')).toBeTruthy();
     });
 
-    test(':autoStart true', async () => {
+    it('autoStart[boolean] - true', async () => {
       const onChange = vi.fn();
       const { container } = render(<CountDown time={time} autoStart={true} onChange={onChange} />);
 
@@ -39,7 +39,7 @@ describe('CountDown', () => {
       expect(container.querySelector('.t-count-down')).toBeTruthy();
     });
 
-    test(':autoStart false', async () => {
+    it('autoStart[boolean] - false', async () => {
       const onChange = vi.fn();
       const { container } = render(<CountDown time={time} autoStart={false} onChange={onChange} />);
 
@@ -51,7 +51,7 @@ describe('CountDown', () => {
       expect(container.querySelector('.t-count-down')).toBeTruthy();
     });
 
-    test(':format', async () => {
+    it('format[string]', async () => {
       const { container } = render(<CountDown time={time} format="HH:mm:ss" />);
 
       await act(async () => {
@@ -61,7 +61,7 @@ describe('CountDown', () => {
       expect(container.textContent).toMatch(/\d{2}:\d{2}:\d{2}/);
     });
 
-    test(':millisecond', async () => {
+    it('millisecond[boolean]', async () => {
       const { container } = render(<CountDown time={time} millisecond />);
 
       await act(async () => {
@@ -73,7 +73,7 @@ describe('CountDown', () => {
     });
 
     /* eslint-disable no-await-in-loop */
-    test(':size', async () => {
+    it('size[small/medium/large]', async () => {
       const sizes = ['small', 'medium', 'large'] as const;
 
       // eslint-disable-next-line no-await-in-loop
@@ -99,7 +99,7 @@ describe('CountDown', () => {
       }
     });
 
-    test(':splitWithUnit', async () => {
+    it('splitWithUnit[boolean]', async () => {
       // 测试 splitWithUnit=true 显示文字单位（使用中文格式）
       const { container: containerWithUnit } = render(
         <CountDown time={time} splitWithUnit format="HH时mm分ss秒" theme="square" />,
@@ -139,7 +139,7 @@ describe('CountDown', () => {
       expect(defaultContainer.textContent).toMatch(/\d{2}:\d{2}/);
     });
 
-    test(':theme', async () => {
+    it('theme[default/round/square]', async () => {
       // 测试 default 主题 - 纯文本显示
       const { container: defaultContainer } = render(<CountDown time={time} theme="default" />);
 
@@ -174,7 +174,7 @@ describe('CountDown', () => {
       expect(roundItems.length).toBeGreaterThan(0);
     });
 
-    test(':content', async () => {
+    it('content[TNode]', async () => {
       // 测试自定义内容函数，验证时间数据传递
       const customContent = (timeData: any) => (
         <span className="custom">
@@ -214,7 +214,7 @@ describe('CountDown', () => {
       expect(jsxContainer.textContent).toBe('JSX Content');
     });
 
-    test(':className', async () => {
+    it('className[string]', async () => {
       const { container } = render(<CountDown time={time} className="custom-countdown" />);
 
       await act(async () => {
@@ -224,7 +224,7 @@ describe('CountDown', () => {
       expect(container.querySelector('.custom-countdown')).toBeTruthy();
     });
 
-    test(':style', async () => {
+    it('style[CSSProperties]', async () => {
       const { container } = render(<CountDown time={time} style={{ color: 'red' }} />);
 
       await act(async () => {
@@ -237,7 +237,7 @@ describe('CountDown', () => {
   });
 
   describe('events', () => {
-    test('start method', async () => {
+    it('start method', async () => {
       const ref = React.createRef<CountDownRef>();
       const { container } = render(<CountDown ref={ref} time={time} autoStart={false} />);
 
@@ -249,7 +249,7 @@ describe('CountDown', () => {
       expect(container.querySelector('.t-count-down')).toBeTruthy();
     });
 
-    test('pause method', async () => {
+    it('pause method', async () => {
       const ref = React.createRef<CountDownRef>();
       const { container } = render(<CountDown ref={ref} time={time} />);
 
@@ -261,7 +261,7 @@ describe('CountDown', () => {
       expect(container.querySelector('.t-count-down')).toBeTruthy();
     });
 
-    test('reset method', async () => {
+    it('reset method', async () => {
       const ref = React.createRef<CountDownRef>();
       const { container } = render(<CountDown ref={ref} time={time} />);
 
@@ -273,7 +273,7 @@ describe('CountDown', () => {
       expect(container.querySelector('.t-count-down')).toBeTruthy();
     });
 
-    test('onChange callback', async () => {
+    it('onChange - callback', async () => {
       const onChange = vi.fn();
       render(<CountDown time={time} onChange={onChange} />);
 
@@ -285,7 +285,7 @@ describe('CountDown', () => {
       expect(onChange.mock.calls[0][0]).toHaveProperty('days');
     });
 
-    test('onFinish callback', async () => {
+    it('onFinish - callback', async () => {
       const onFinish = vi.fn();
       render(<CountDown time={1000} onFinish={onFinish} />);
 
@@ -297,64 +297,64 @@ describe('CountDown', () => {
     });
   });
 
-  describe('edge cases', () => {
-    test('zero time', async () => {
-      const { container } = render(<CountDown time={0} />);
+  describe('scenarios', () => {
+    describe('edge cases', () => {
+      it('zero time', async () => {
+        const { container } = render(<CountDown time={0} />);
 
-      await act(async () => {
-        vi.advanceTimersByTime(100);
+        await act(async () => {
+          vi.advanceTimersByTime(100);
+        });
+
+        expect(container.querySelector('.t-count-down')).toBeTruthy();
       });
 
-      expect(container.querySelector('.t-count-down')).toBeTruthy();
-    });
+      it('negative time', async () => {
+        const { container } = render(<CountDown time={-1000} />);
 
-    test('negative time', async () => {
-      const { container } = render(<CountDown time={-1000} />);
+        await act(async () => {
+          vi.advanceTimersByTime(100);
+        });
 
-      await act(async () => {
-        vi.advanceTimersByTime(100);
+        expect(container.querySelector('.t-count-down')).toBeTruthy();
       });
 
-      expect(container.querySelector('.t-count-down')).toBeTruthy();
-    });
+      it('large time value', async () => {
+        const largeTime = 365 * 24 * 60 * 60 * 1000; // 1年
+        const { container } = render(<CountDown time={largeTime} />);
 
-    test('large time value', async () => {
-      const largeTime = 365 * 24 * 60 * 60 * 1000; // 1年
-      const { container } = render(<CountDown time={largeTime} />);
+        await act(async () => {
+          vi.advanceTimersByTime(100);
+        });
 
-      await act(async () => {
-        vi.advanceTimersByTime(100);
+        expect(container.querySelector('.t-count-down')).toBeTruthy();
       });
 
-      expect(container.querySelector('.t-count-down')).toBeTruthy();
-    });
+      it('empty format string', async () => {
+        const { container } = render(<CountDown time={time} format="" />);
 
-    test('empty format string', async () => {
-      const { container } = render(<CountDown time={time} format="" />);
+        await act(async () => {
+          vi.advanceTimersByTime(100);
+        });
 
-      await act(async () => {
-        vi.advanceTimersByTime(100);
+        // 空格式字符串会导致组件返回 null
+        expect(container.querySelector('.t-count-down')).toBeNull();
       });
 
-      // 空格式字符串会导致组件返回 null
-      expect(container.querySelector('.t-count-down')).toBeNull();
-    });
+      it('invalid format string', async () => {
+        const { container } = render(<CountDown time={time} format="xyz" />);
 
-    test('invalid format string', async () => {
-      const { container } = render(<CountDown time={time} format="xyz" />);
+        await act(async () => {
+          vi.advanceTimersByTime(100);
+        });
 
-      await act(async () => {
-        vi.advanceTimersByTime(100);
+        // 无效格式字符串的处理结果
+        expect(container.textContent).toMatch(/^(xyz|)$/);
       });
-
-      // 无效格式字符串的处理结果
-      expect(container.textContent).toMatch(/^(xyz|)$/);
     });
-  });
 
-  describe('format variations', () => {
     /* eslint-disable no-await-in-loop */
-    test('detailed formats', async () => {
+    it('detailed formats', async () => {
       const testCases = [
         { format: 'HH:mm:ss', time: 3661000, expected: /\d{2}:\d{2}:\d{2}/ },
         { format: 'mm:ss', time: 61000, expected: /\d{2}:\d{2}/ },

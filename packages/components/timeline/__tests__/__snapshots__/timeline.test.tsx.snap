@@ -56,7 +56,63 @@ exports[`TimelineItem > props > content and children 2`] = `
 </div>
 `;
 
-exports[`TimelineItem > props > label 1`] = `
+exports[`TimelineItem > props > content[TNode] and children[TNode] 1`] = `
+<div>
+  <li
+    class="t-timeline-item t-timeline-item-left"
+  >
+    <div
+      class="t-timeline-item__wrapper"
+    >
+      <div
+        class="t-timeline-item__dot t-timeline-item__dot--primary"
+      />
+      <div
+        class="t-timeline-item__tail t-timeline-item__tail--theme-default"
+      />
+    </div>
+    <div
+      class="t-timeline-item__content"
+    >
+      <span
+        class="custom-node"
+      >
+        TNode
+      </span>
+    </div>
+  </li>
+</div>
+`;
+
+exports[`TimelineItem > props > content[TNode] and children[TNode] 2`] = `
+<div>
+  <li
+    class="t-timeline-item t-timeline-item-left"
+  >
+    <div
+      class="t-timeline-item__wrapper"
+    >
+      <div
+        class="t-timeline-item__dot t-timeline-item__dot--primary"
+      />
+      <div
+        class="t-timeline-item__tail t-timeline-item__tail--theme-default"
+      />
+    </div>
+    <div
+      class="t-timeline-item__content"
+    >
+      <span
+        class="custom-node"
+      >
+        TNode
+      </span>
+    </div>
+  </li>
+</div>
+`;
+
+exports[`TimelineItem > props > label[TNode] 1`] = `
 <div>
   <li
     class="t-timeline-item t-timeline-item-left"
