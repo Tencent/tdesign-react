@@ -91,6 +91,67 @@ describe('Dialog', () => {
       expect(document.querySelector('.t-portal-wrapper .t-dialog__normal')).not.toBeInTheDocument();
     });
 
+    describe('display styles', () => {
+      test('style[flex/grid]', () => {
+        const { rerender } = render(<Dialog visible style={{ display: 'flex' }} body="Layout" />);
+
+        expect(document.querySelector('.t-dialog')).toHaveStyle({
+          display: 'flex',
+        });
+        expect(document.querySelector('.t-dialog')).toBeVisible();
+
+        rerender(<Dialog visible style={{ display: 'grid' }} body="Layout" />);
+        expect(document.querySelector('.t-dialog')).toHaveStyle({
+          display: 'grid',
+        });
+      });
+
+      test('dialogStyle[flex/grid]', () => {
+        const { rerender } = render(<Dialog visible dialogStyle={{ display: 'flex' }} body="Layout" />);
+
+        expect(document.querySelector('.t-dialog')).toHaveStyle({
+          display: 'flex',
+        });
+        expect(document.querySelector('.t-dialog')).toBeVisible();
+
+        rerender(<Dialog visible dialogStyle={{ display: 'grid' }} body="Layout" />);
+        expect(document.querySelector('.t-dialog')).toHaveStyle({
+          display: 'grid',
+        });
+      });
+
+      test('style and dialogStyle preserve display precedence', () => {
+        const { rerender } = render(
+          <Dialog visible style={{ display: 'flex' }} dialogStyle={{ display: 'grid' }} body="Layout" />,
+        );
+
+        expect(document.querySelector('.t-dialog')).toHaveStyle({
+          display: 'grid',
+        });
+
+        rerender(<Dialog visible style={{ display: 'flex' }} dialogStyle={{}} body="Layout" />);
+        expect(document.querySelector('.t-dialog')).toHaveStyle({
+          display: 'flex',
+        });
+
+        rerender(<Dialog visible style={{ display: 'flex' }} dialogStyle={{ display: undefined }} body="Layout" />);
+        expect(document.querySelector<HTMLElement>('.t-dialog').style.display).toBe('');
+        expect(document.querySelector('.t-dialog')).toBeVisible();
+      });
+
+      test('display defaults preserve visibility', async () => {
+        const { rerender } = render(<Dialog visible lazy={false} body="Layout" />);
+
+        expect(document.querySelector('.t-dialog')).toBeVisible();
+
+        rerender(<Dialog visible={false} lazy={false} body="Layout" />);
+        await mockTimeout(() => expect(document.querySelector('.t-dialog')).not.toBeVisible(), 400);
+
+        rerender(<Dialog visible lazy={false} body="Layout" />);
+        expect(document.querySelector('.t-dialog')).toBeVisible();
+      });
+    });
+
     describe('focusable', () => {
       (['confirm-button', 'cancel-button'] as const).forEach((defaultFocus) => {
         test(`defaultFocus[${defaultFocus}]`, () => {
@@ -247,6 +308,56 @@ describe('Dialog', () => {
   });
 
   describe('scenarios', () => {
+    describe('display through visibility transitions', () => {
+      test('style and dialogStyle retain their layout after close and reopen', async () => {
+        const styles = {
+          style: { display: 'flex' },
+          dialogStyle: { display: 'grid' },
+        } as const;
+        const { rerender } = render(<Dialog visible={false} lazy={false} {...styles} body="Layout" />);
+        const dialog = document.querySelector('.t-dialog');
+
+        expect(dialog).not.toBeVisible();
+
+        rerender(<Dialog visible lazy={false} {...styles} body="Layout" />);
+        expect(dialog).toHaveStyle({ display: 'grid' });
+        expect(dialog).toBeVisible();
+
+        rerender(<Dialog visible={false} lazy={false} {...styles} body="Layout" />);
+        await mockTimeout(() => expect(dialog).not.toBeVisible(), 400);
+
+        rerender(<Dialog visible lazy={false} {...styles} body="Layout" />);
+        expect(document.querySelector('.t-dialog')).toBe(dialog);
+        expect(dialog).toHaveStyle({ display: 'grid' });
+        expect(dialog).toBeVisible();
+      });
+
+      test('dialogClassName keeps CSS display after close and reopen', async () => {
+        const stylesheet = document.createElement('style');
+        stylesheet.textContent = '.custom-dialog-layout { display: flex; }';
+        document.head.appendChild(stylesheet);
+
+        try {
+          const { rerender } = render(
+            <Dialog visible lazy={false} dialogClassName="custom-dialog-layout" body="Layout" />,
+          );
+          const dialog = document.querySelector('.t-dialog');
+
+          expect(dialog).toHaveStyle({ display: 'flex' });
+          expect(dialog).toBeVisible();
+
+          rerender(<Dialog visible={false} lazy={false} dialogClassName="custom-dialog-layout" body="Layout" />);
+          await mockTimeout(() => expect(dialog).not.toBeVisible(), 400);
+
+          rerender(<Dialog visible lazy={false} dialogClassName="custom-dialog-layout" body="Layout" />);
+          expect(dialog).toHaveStyle({ display: 'flex' });
+          expect(dialog).toBeVisible();
+        } finally {
+          stylesheet.remove();
+        }
+      });
+    });
+
     describe('ConfigContext', () => {
       test('placement and zIndex', () => {
         const globalConfig = {
