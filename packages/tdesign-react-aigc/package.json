@@ -25,12 +25,7 @@
     "directory": "packages/tdesign-react-aigc"
   },
   "scripts": {
-    "start": "pnpm dev",
-    "dev": "vite",
-    "prebuild": "rimraf es/*",
-    "build": "cross-env NODE_ENV=production rollup -c script/rollup.config.js && npm run build:tsc",
-    "build:tsc": "run-p build:tsc-*",
-    "build:tsc-es": "tsc --emitDeclarationOnly -d -p ./tsconfig.build.json --outDir es/"
+    "build": "pnpm -C ../../internal/builds build:chat"
   },
   "config": {
     "commitizen": {
