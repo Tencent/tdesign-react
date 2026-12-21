@@ -2225,12 +2225,13 @@ describe('Table', () => {
           expect(container.textContent).toContain('149:B-149');
           expect(container.textContent).not.toContain('A-');
 
-          // 确认 useEffect 不会混用旧 80px 行高表导致 translateY >= scrollHeight
+          // 确认 useIsomorphicLayoutEffect 不会导致 translateY >= scrollHeight，且已主动 clamp 越界 scrollTop
           const tbody = container.querySelector('tbody') as HTMLElement;
           const cursor = container.querySelector('.t-table__virtual-scroll-cursor') as HTMLElement;
           const translateYMatch = tbody.style.transform.match(/translateY\(([-\d.]+)px\)/);
           const cursorMatch = cursor.style.transform.match(/translate\(0,\s*([-\d.]+)px\)/);
           expect(Number(translateYMatch?.[1])).toBeLessThan(Number(cursorMatch?.[1]));
+          expect(scrollContent.scrollTop).toBeLessThanOrEqual(Number(cursorMatch?.[1]));
         } finally {
           restoreSizes();
         }
@@ -2698,6 +2699,275 @@ describe('Table', () => {
           await mockDelay(20);
           expect(container.textContent).toContain('B-');
           expect(container.textContent).not.toContain('A-');
+        } finally {
+          restoreSizes();
+        }
+      });
+
+      it('clamps container scrollTop and recovers from overshoot scroll events when data shrinks while scrolled down', async () => {
+        const columns = [
+          {
+            colKey: 'label',
+            title: 'Label',
+            cell: ({ row, rowIndex }: { row: ModeARow; rowIndex: number }) => (
+              <span>{`${rowIndex}:${row.detailA.label}`}</span>
+            ),
+          },
+        ];
+
+        const restoreSizes = mockElementSizes([
+          {
+            selector: '.t-table__content',
+            height: 400,
+            clientHeight: 400,
+            width: 600,
+          },
+        ]);
+
+        try {
+          const { container, rerender } = render(
+            <Table
+              rowKey="id"
+              height={400}
+              data={createModeAData(947)}
+              columns={columns}
+              rowAttributes={({ row }) => ({ 'data-id': String(row.id) })}
+              scroll={{
+                type: 'virtual',
+                rowHeight: 47,
+                bufferSize: 10,
+                isFixedRowHeight: true,
+              }}
+            />,
+          );
+          await mockDelay(20);
+
+          const scrollContent = container.querySelector('.t-table__content') as HTMLElement;
+          await act(async () => {
+            scrollContent.scrollTop = 23000;
+            fireEvent.scroll(scrollContent);
+            await mockDelay(20);
+          });
+
+          // 数据骤减 947 -> 227（新总高 227 * 47 = 10669px，maxScrollTop = 10269px），不主动重置 scrollTop
+          rerender(
+            <Table
+              rowKey="id"
+              height={400}
+              data={createModeAData(227)}
+              columns={columns}
+              rowAttributes={({ row }) => ({ 'data-id': String(row.id) })}
+              scroll={{
+                type: 'virtual',
+                rowHeight: 47,
+                bufferSize: 10,
+                isFixedRowHeight: true,
+              }}
+            />,
+          );
+
+          const expectedTotalHeight = 227 * 47;
+          const expectedMaxScrollTop = expectedTotalHeight - 400;
+          expect(scrollContent.scrollTop).toBe(expectedMaxScrollTop);
+          expect(container.textContent).toContain('226:A-226');
+
+          // 即使 Chromium 因 cursor transition 产生超界 scroll 事件，updateVisibleData 也应兜底收敛而非静默死锁
+          await act(async () => {
+            scrollContent.scrollTop = 22901;
+            fireEvent.scroll(scrollContent);
+          });
+
+          expect(scrollContent.scrollTop).toBe(expectedMaxScrollTop);
+          expect(container.textContent).toContain('226:A-226');
+          const tbody = container.querySelector('tbody') as HTMLElement;
+          const translateYMatch = tbody.style.transform.match(/translateY\(([-\d.]+)px\)/);
+          expect(Number(translateYMatch?.[1])).toBeLessThan(expectedTotalHeight);
+        } finally {
+          restoreSizes();
+        }
+      });
+
+      it('keeps tbody translateY synchronized before paint when filtering data and resetting scrollTop to 0', async () => {
+        const columns = [
+          {
+            colKey: 'label',
+            title: 'Label',
+            cell: ({ row }: { row: ModeARow }) => <span>{row.detailA.label}</span>,
+          },
+        ];
+
+        function TrackedFilterTable() {
+          const [rows, setRows] = useState(() => createModeAData(500));
+          const wrapperRef = React.useRef<HTMLDivElement>(null);
+
+          const handleFilterAndResetTop = () => {
+            const content = wrapperRef.current?.querySelector('.t-table__content') as HTMLElement | null;
+            if (content) {
+              content.scrollTop = 0;
+            }
+            setRows(createModeAData(129));
+          };
+
+          return (
+            <div ref={wrapperRef}>
+              <button type="button" data-testid="filter-reset-btn" onClick={handleFilterAndResetTop}>
+                Filter
+              </button>
+              <Table
+                rowKey="id"
+                height={400}
+                data={rows}
+                columns={columns}
+                firstFullRow="First"
+                rowAttributes={({ row }) => ({ 'data-id': String(row.id) })}
+                scroll={{
+                  type: 'virtual',
+                  rowHeight: 47,
+                  bufferSize: 10,
+                  isFixedRowHeight: true,
+                }}
+              />
+            </div>
+          );
+        }
+
+        const restoreSizes = mockElementSizes([{ selector: '.t-table__content', height: 400, width: 600 }]);
+
+        try {
+          const { container, getByTestId } = render(<TrackedFilterTable />);
+          await mockDelay(20);
+
+          const scrollContent = container.querySelector('.t-table__content') as HTMLElement;
+          await act(async () => {
+            scrollContent.scrollTop = 15000;
+            fireEvent.scroll(scrollContent);
+            await mockDelay(20);
+          });
+
+          const tbodyBefore = container.querySelector('tbody') as HTMLElement;
+          expect(tbodyBefore.style.transform).not.toBe('translateY(0px)');
+
+          fireEvent.click(getByTestId('filter-reset-btn'));
+
+          // 在浏览器绘制之前（同步 layout flush 完成，不依赖任何异步 scroll 事件或定时器），tbody 偏移已收敛为 translateY(0px) 且渲染首行
+          const tbodyAfter = container.querySelector('tbody') as HTMLElement;
+          const firstRowAfter = container.querySelector('tbody tr[data-id]');
+          expect(tbodyAfter.style.transform).toBe('translateY(0px)');
+          expect(firstRowAfter?.getAttribute('data-id')).toBe('a-0');
+        } finally {
+          restoreSizes();
+        }
+      });
+
+      it('preserves measured trHeightList on same-length deep edits without jumping and avoids bottom scrollTop jitter', async () => {
+        const columns = [
+          {
+            colKey: 'label',
+            title: 'Label',
+            cell: ({ row, rowIndex }: { row: ModeARow; rowIndex: number }) => (
+              <span>{`${rowIndex}:${row.detailA.label}`}</span>
+            ),
+          },
+        ];
+
+        const restoreSizes = mockElementSizes([
+          {
+            selector: '.t-table__content',
+            height: 300,
+            clientHeight: 300,
+            width: 600,
+          },
+          { selector: 'tr', height: 35, width: 600 },
+        ]);
+
+        try {
+          const initialRows = createModeAData(250);
+          const { container, rerender } = render(
+            <Table
+              rowKey="id"
+              height={300}
+              data={initialRows}
+              columns={columns}
+              rowAttributes={({ row }) => ({ 'data-id': String(row.id) })}
+              scroll={{ type: 'virtual', bufferSize: 10 }}
+            />,
+          );
+          await mockDelay(20);
+
+          const scrollContent = container.querySelector('.t-table__content') as HTMLElement;
+          // 模拟用户在小行高（35px vs 默认 47px）长表中逐步滚到较深位置，累积 trHeightList 实测高度
+          for (let top = 70; top <= 5600; top += 70) {
+            act(() => {
+              scrollContent.scrollTop = top;
+              fireEvent.scroll(scrollContent);
+            });
+          }
+
+          const cursorBefore = container.querySelector('.t-table__virtual-scroll-cursor') as HTMLElement;
+          const cursorHeightBefore = Number(cursorBefore.style.transform.match(/translate\(0,\s*([-\d.]+)px\)/)?.[1]);
+          // 已累积多行 35px 实测高度，总高应明显低于默认 47px 估算值（250 * 47 = 11750）
+          expect(cursorHeightBefore).toBeLessThan(250 * 47 - 500);
+
+          const tbodyBefore = container.querySelector('tbody') as HTMLElement;
+          const transformBefore = tbodyBefore.style.transform;
+          const renderedBefore = Array.from(container.querySelectorAll('tbody tr[data-id]'), (tr) =>
+            tr.getAttribute('data-id'),
+          );
+          const targetId = renderedBefore[Math.floor(renderedBefore.length / 2)];
+          const targetIndex = Number(targetId.replace('a-', ''));
+          const targetTrBefore = container.querySelector(`tbody tr[data-id="${targetId}"]`);
+          expect(targetTrBefore).toBeTruthy();
+
+          // 模拟深位置单元格编辑（行数不变、仅修改当前行内容）
+          const editedRows = initialRows.map((row, index) =>
+            index === targetIndex ? { ...row, detailA: { label: `EDITED-${index}` } } : row,
+          );
+          rerender(
+            <Table
+              rowKey="id"
+              height={300}
+              data={editedRows}
+              columns={columns}
+              rowAttributes={({ row }) => ({ 'data-id': String(row.id) })}
+              scroll={{ type: 'virtual', bufferSize: 10 }}
+            />,
+          );
+
+          // 编辑后该行仍留在视口内（同一 <tr> 未被切出卸载），且行高缓存与 translateY 保持稳定
+          const targetTrAfter = container.querySelector(`tbody tr[data-id="${targetId}"]`);
+          expect(targetTrAfter).toBe(targetTrBefore);
+          expect(container.textContent).toContain(`${targetIndex}:EDITED-${targetIndex}`);
+          expect((container.querySelector('tbody') as HTMLElement).style.transform).toBe(transformBefore);
+          const cursorHeightAfter = Number(
+            (container.querySelector('.t-table__virtual-scroll-cursor') as HTMLElement).style.transform.match(
+              /translate\(0,\s*([-\d.]+)px\)/,
+            )?.[1],
+          );
+          // 保留既有 trHeightList（不会退回 250 * 47 = 11750），且允许被编辑行自身经 handleRowMounted 补测（最多 -12px）
+          expect(cursorHeightAfter).toBeLessThan(250 * 47 - 500);
+          expect(Math.abs(cursorHeightAfter - cursorHeightBefore)).toBeLessThanOrEqual(47 - 35);
+
+          // 滚至表尾自然底部（含表头高度余量，scrollTop 略大于 totalHeight - viewportHeight 但 <= totalHeight）时编辑最后一行，不抖动 scrollTop
+          const naturalBottomScrollTop = Math.min(cursorHeightAfter, cursorHeightAfter - 300 + 40);
+          await act(async () => {
+            scrollContent.scrollTop = naturalBottomScrollTop;
+            fireEvent.scroll(scrollContent);
+          });
+          const bottomEditedRows = editedRows.map((row, index) =>
+            index === 249 ? { ...row, detailA: { label: 'BOTTOM-EDITED' } } : row,
+          );
+          rerender(
+            <Table
+              rowKey="id"
+              height={300}
+              data={bottomEditedRows}
+              columns={columns}
+              rowAttributes={({ row }) => ({ 'data-id': String(row.id) })}
+              scroll={{ type: 'virtual', bufferSize: 10 }}
+            />,
+          );
+          expect(scrollContent.scrollTop).toBe(naturalBottomScrollTop);
+          expect(container.textContent).toContain('249:BOTTOM-EDITED');
         } finally {
           restoreSizes();
         }
