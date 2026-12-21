@@ -518,6 +518,17 @@ const Swiper = forwardRefWithStatics(
           setSwiperStatus(SwiperStatus.IDLE);
           break;
       }
+
+      return () => {
+        if (intervalTimer.current) {
+          clearTimeout(intervalTimer.current);
+          intervalTimer.current = null;
+        }
+        if (durationTimer.current) {
+          clearTimeout(durationTimer.current);
+          durationTimer.current = null;
+        }
+      };
     }, [autoplay, directionAxis, duration, disabled, enterIdle, enterSwitching, interval, quitSwitching, swiperStatus]);
 
     const changeProvide = () => {
