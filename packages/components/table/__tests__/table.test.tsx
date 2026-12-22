@@ -2771,17 +2771,150 @@ describe('Table', () => {
           expect(scrollContent.scrollTop).toBe(expectedMaxScrollTop);
           expect(container.textContent).toContain('226:A-226');
 
-          // 即使 Chromium 因 cursor transition 产生超界 scroll 事件，updateVisibleData 也应兜底收敛而非静默死锁
+          // cursor transition 期间仍可能产生超界 scroll 事件：应渲染尾部窗口而非静默死锁，且不改写用户的 scrollTop
           await act(async () => {
             scrollContent.scrollTop = 22901;
             fireEvent.scroll(scrollContent);
           });
 
-          expect(scrollContent.scrollTop).toBe(expectedMaxScrollTop);
+          expect(scrollContent.scrollTop).toBe(22901);
           expect(container.textContent).toContain('226:A-226');
           const tbody = container.querySelector('tbody') as HTMLElement;
           const translateYMatch = tbody.style.transform.match(/translateY\(([-\d.]+)px\)/);
           expect(Number(translateYMatch?.[1])).toBeLessThan(expectedTotalHeight);
+        } finally {
+          restoreSizes();
+        }
+      });
+
+      it('keeps scrollTop reachable to the bottom when expandedRow makes content taller than measured rows', async () => {
+        const rows = createModeAData(150);
+        const expandedRowKeys = rows.slice(-2).map((row) => row.id);
+        const columns = [
+          {
+            colKey: 'label',
+            title: 'Label',
+            cell: ({ row }: { row: ModeARow }) => <span>{row.detailA.label}</span>,
+          },
+        ];
+        const renderTable = (data: ModeARow[]) => (
+          <Table
+            rowKey="id"
+            height={400}
+            data={data}
+            columns={columns}
+            expandedRowKeys={expandedRowKeys}
+            expandedRow={({ row }) => <div>{`expanded ${row.id}`}</div>}
+            scroll={{
+              type: 'virtual',
+              rowHeight: 40,
+              bufferSize: 10,
+              isFixedRowHeight: true,
+            }}
+          />
+        );
+
+        const restoreSizes = mockElementSizes([
+          {
+            selector: '.t-table__content',
+            height: 400,
+            clientHeight: 400,
+            width: 600,
+          },
+        ]);
+
+        try {
+          const { container, rerender } = render(renderTable(rows));
+          await mockDelay(20);
+
+          const scrollContent = container.querySelector('.t-table__content') as HTMLElement;
+          // 行总高 150 * 40 = 6000，展开行高度未计入，真实可滚动位置允许超过 6000
+          const bottomScrollTop = 6250;
+          await act(async () => {
+            scrollContent.scrollTop = bottomScrollTop;
+            fireEvent.scroll(scrollContent);
+            await mockDelay(20);
+          });
+
+          expect(scrollContent.scrollTop).toBe(bottomScrollTop);
+          expect(container.textContent).toContain('A-149');
+          expect(container.textContent).toContain('expanded a-149');
+
+          // 停留在底部时等长编辑，同样不应改写滚动位置
+          rerender(
+            renderTable(rows.map((row, index) => (index === 149 ? { ...row, detailA: { label: 'Edited' } } : row))),
+          );
+          await mockDelay(20);
+
+          expect(scrollContent.scrollTop).toBe(bottomScrollTop);
+          expect(container.textContent).toContain('Edited');
+          expect(container.textContent).toContain('expanded a-149');
+        } finally {
+          restoreSizes();
+        }
+      });
+
+      it('keeps row offsets continuous while scrolling with firstFullRow and top fixedRows', async () => {
+        const ROW_HEIGHT = 40;
+        const FULL_ROW_HEIGHT = 100;
+        const rows = createModeAData(150);
+        const columns = [
+          {
+            colKey: 'label',
+            title: 'Label',
+            cell: ({ row }: { row: ModeARow }) => <span>{row.detailA.label}</span>,
+          },
+        ];
+
+        const restoreSizes = mockElementSizes([
+          {
+            selector: '.t-table__content',
+            height: 300,
+            clientHeight: 300,
+            width: 600,
+          },
+          { selector: 'tbody tr[data-id]', height: ROW_HEIGHT, width: 600 },
+          { selector: 'tbody tr', height: FULL_ROW_HEIGHT, width: 600 },
+        ]);
+
+        try {
+          const { container } = render(
+            <Table
+              rowKey="id"
+              height={300}
+              data={rows}
+              columns={columns}
+              fixedRows={[2, 0]}
+              firstFullRow="First"
+              rowAttributes={({ row }) => ({ 'data-id': String(row.id) })}
+              scroll={{
+                type: 'virtual',
+                rowHeight: ROW_HEIGHT,
+                bufferSize: 10,
+              }}
+            />,
+          );
+          await mockDelay(20);
+
+          const scrollContent = container.querySelector('.t-table__content') as HTMLElement;
+          const tbody = container.querySelector('tbody') as HTMLElement;
+
+          // 覆盖 startIndex 为 0、1（仅越过 firstFullRow）、固定行区间内及之后的窗口
+          for (const scrollTop of [0, 480, 520, 560, 600, 1000, 2000]) {
+            act(() => {
+              scrollContent.scrollTop = scrollTop;
+              fireEvent.scroll(scrollContent);
+            });
+
+            const trList = Array.from(tbody.querySelectorAll('tr'));
+            const targetPosition = trList.length - 1;
+            const targetIndex = Number(trList[targetPosition].getAttribute('data-id').replace('a-', ''));
+            const heightBefore = trList.slice(0, targetPosition).reduce((sum, tr) => sum + tr.offsetHeight, 0);
+            const translateY = Number(tbody.style.transform.match(/translateY\(([-\d.]+)px\)/)?.[1]);
+
+            // 任意窗口下，同一行距离内容顶部的偏移都应等于其前方所有行的高度之和
+            expect(translateY + heightBefore).toBe(FULL_ROW_HEIGHT + targetIndex * ROW_HEIGHT);
+          }
         } finally {
           restoreSizes();
         }

@@ -162,18 +162,24 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
     return list;
   };
 
+  // 主窗口之前实际渲染的首部固定行总高度，需与 visibleData 的切片保持一致（不含 firstFullRow 占位行）
+  const getStickyHeight = (scrollTopHeightList: number[], startIndex: number) => {
+    const startOffset = data[0]?.__VIRTUAL_FAKE_DATA ? 1 : 0;
+    const fixedStartEnd = Math.min(startOffset + tScroll.fixedRows[0], startIndex);
+    if (fixedStartEnd <= startOffset) return 0;
+    return (scrollTopHeightList[fixedStartEnd - 1] || 0) - (scrollTopHeightList[startOffset - 1] || 0);
+  };
+
   const updateVisibleData = (scrollTopHeightList: number[], scrollTop: number) => {
     if (!container?.current || !scrollTopHeightList.length) return;
     const containerCurrentHeight = getContainerViewportHeight();
     const totalHeight = scrollTopHeightList[scrollTopHeightList.length - 1] || 0;
     let effectiveScrollTop = scrollTop;
 
-    // 当容器 scrollTop 越过总内容高度（如数据骤缩或行高重测变矮但浏览器未自动 clamp scrollTop）时，主动收敛避免空白死锁
+    // totalHeight 不含展开行、未测量行的真实高度，scrollTop 越过它可能是合法位置，因此仅按尾部计算窗口，
+    // 既避免空白死锁，又不改写容器 scrollTop，否则用户将无法滚动到底部
     if (effectiveScrollTop > totalHeight) {
       effectiveScrollTop = Math.max(0, totalHeight - containerCurrentHeight);
-      if (container.current.scrollTop !== effectiveScrollTop) {
-        container.current.scrollTop = effectiveScrollTop;
-      }
     }
 
     let currentIndex = -1;
@@ -201,10 +207,9 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
     const startIndex = Math.max(currentIndex - tScroll.bufferSize, 0);
     const endIndex = Math.min(lastIndex + tScroll.bufferSize, scrollTopHeightList.length);
 
-    const [fixedStart] = tScroll.fixedRows;
     const lastScrollTop = scrollTopHeightList[startIndex - 1];
     const top = lastScrollTop > 0 ? lastScrollTop : 0;
-    const stickyHeight = scrollTopHeightList[Math.min(startIndex, fixedStart) - 1] || 0;
+    const stickyHeight = getStickyHeight(scrollTopHeightList, startIndex);
     const nextTranslateY = Math.max(0, top - stickyHeight);
 
     setTranslateY((prev) => (prev === nextTranslateY ? prev : nextTranslateY));
@@ -318,11 +323,9 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
         const maxScrollTop = Math.max(0, totalScrollHeight - containerCurrentHeight);
         let currentScrollTop = container.current?.scrollTop || 0;
 
-        // 数据缩减导致容器 scrollTop 超出新内容高度时主动 clamp，避免 Chromium 因 cursor transition 未自动收敛而死锁在空白区域
-        if (
-          container.current &&
-          (currentScrollTop > totalScrollHeight || (dataShrank && currentScrollTop > maxScrollTop))
-        ) {
+        // 仅在数据缩减导致容器 scrollTop 超出新内容高度时主动 clamp，避免 Chromium 因 cursor transition 未自动收敛而停留在空白区域；
+        // 等长更新或增量追加时，超出部分可能来自展开行等未计入的高度，不应改写用户的滚动位置
+        if (container.current && dataShrank && currentScrollTop > maxScrollTop) {
           currentScrollTop = maxScrollTop;
           container.current.scrollTop = maxScrollTop;
         }
@@ -352,9 +355,8 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
         const startIndex = Math.min(Math.max(currentIndex - tScroll.bufferSize, 0), maxStartIndex);
         const endIndex = Math.min(Math.max(startIndex + visibleCount, lastIndex + tScroll.bufferSize), dataLength);
 
-        const [fixedStart] = tScroll.fixedRows;
         const prevHeight = startIndex > 0 ? nextScrollTopHeightList[startIndex - 1] || 0 : 0;
-        const stickyHeight = nextScrollTopHeightList[Math.min(startIndex, fixedStart) - 1] || 0;
+        const stickyHeight = getStickyHeight(nextScrollTopHeightList, startIndex);
         const nextTranslateY = Math.max(0, prevHeight - stickyHeight);
 
         setTranslateY((prev) => (prev === nextTranslateY ? prev : nextTranslateY));
