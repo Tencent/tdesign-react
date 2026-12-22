@@ -50,6 +50,7 @@ const Guide: React.FC<GuideProps> = (originalProps) => {
   const referenceLayerRef = useRef<HTMLDivElement>(null);
   // 当前高亮的元素
   const currentHighlightLayerElm = useRef<HTMLElement>(null);
+  const positionTimer = useRef<ReturnType<typeof setTimeout>>(null);
   // dialog wrapper ref
   const dialogWrapperRef = useRef<HTMLDivElement>(null);
   // dialog ref
@@ -95,7 +96,7 @@ const Guide: React.FC<GuideProps> = (originalProps) => {
 
   const showPopupGuide = () => {
     currentHighlightLayerElm.current = getTargetElm(currentStepInfo.element);
-    setTimeout(() => {
+    positionTimer.current = setTimeout(() => {
       scrollToParentVisibleArea(currentHighlightLayerElm.current);
       setHighlightLayerPosition(highlightLayerRef.current);
       setHighlightLayerPosition(referenceLayerRef.current);
@@ -108,7 +109,7 @@ const Guide: React.FC<GuideProps> = (originalProps) => {
   };
 
   const showDialogGuide = () => {
-    setTimeout(() => {
+    positionTimer.current = setTimeout(() => {
       currentHighlightLayerElm.current = dialogTooltipRef.current;
 
       scrollToParentVisibleArea(currentHighlightLayerElm.current);
@@ -124,6 +125,7 @@ const Guide: React.FC<GuideProps> = (originalProps) => {
 
   const showGuide = useEventCallback(() => {
     if (!currentStepInfo) return;
+    clearTimeout(positionTimer.current);
     if (isPopup) {
       destroyDialogTooltipElm();
       showPopupGuide();
@@ -137,6 +139,7 @@ const Guide: React.FC<GuideProps> = (originalProps) => {
 
   const destroyGuide = () => {
     showGuideDebounce.cancel();
+    clearTimeout(positionTimer.current);
     destroyTooltipElm();
     destroyDialogTooltipElm();
     highlightLayerRef.current?.parentNode.removeChild(highlightLayerRef.current);

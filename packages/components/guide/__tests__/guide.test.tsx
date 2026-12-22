@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, mockDelay, render, vi } from '@tdesign/internal-tests';
+import { act, fireEvent, mockDelay, render, vi } from '@tdesign/internal-tests';
 
 import Button from '../../button';
 import { Row } from '../../grid';
@@ -95,6 +95,17 @@ function getCustomMultipleGuideStepMount(props: Record<string, any> = {}) {
 }
 
 describe('Guide', () => {
+  test('does not position a dialog after an immediate unmount', () => {
+    vi.useFakeTimers();
+    try {
+      const { unmount } = getCustomGuideStepMount({ mode: 'dialog' });
+      unmount();
+      expect(() => vi.advanceTimersByTime(1)).not.toThrow();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   test('ignores window resize when the guide is closed', () => {
     vi.useFakeTimers();
     try {
@@ -111,10 +122,14 @@ describe('Guide', () => {
     try {
       const element = vi.fn(() => document.body);
       const { unmount } = getCustomGuideStepMount({ element });
-      vi.advanceTimersByTime(1);
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
       element.mockClear();
-      window.dispatchEvent(new Event('resize'));
-      vi.advanceTimersByTime(300);
+      act(() => {
+        window.dispatchEvent(new Event('resize'));
+        vi.advanceTimersByTime(300);
+      });
       expect(element).toHaveBeenCalledTimes(1);
 
       element.mockClear();
