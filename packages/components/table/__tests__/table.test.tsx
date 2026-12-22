@@ -2289,5 +2289,50 @@ describe('Table', () => {
         }
       });
     });
+
+    test('virtual scroll keeps measured heights of all rows mounted in the same commit', async () => {
+      const ROW_HEIGHT = 47;
+      const TALL_ROW_HEIGHT = 113;
+      const data = Array.from({ length: 200 }, (_, index) => ({
+        id: index,
+        tall: index % 7 === 3,
+      }));
+      const resetElementMock = mockElementSizes([
+        { selector: '.t-table__content', clientHeight: 400 },
+        {
+          selector: 'tbody tr',
+          height: (element: HTMLElement) => (element.querySelector('.tall-cell') ? TALL_ROW_HEIGHT : ROW_HEIGHT),
+        },
+      ]);
+      const restoreResizeObserver = mockResizeObserver();
+
+      const { container, unmount } = render(
+        <Table
+          rowKey="id"
+          data={data}
+          columns={[
+            {
+              colKey: 'id',
+              cell: ({ row }) => <span className={row.tall ? 'tall-cell' : undefined}>{row.id}</span>,
+            },
+          ]}
+          maxHeight={400}
+          scroll={{ type: 'virtual' }}
+        />,
+      );
+
+      try {
+        await mockDelay(20);
+
+        // 首屏挂载 30 行，其中第 3、10、17、24 行为高行，其余行按默认行高计算
+        const cursor = container.querySelector<HTMLElement>('.t-table__virtual-scroll-cursor');
+        const expectedHeight = data.length * ROW_HEIGHT + 4 * (TALL_ROW_HEIGHT - ROW_HEIGHT);
+        expect(cursor?.style.transform).toBe(`translate(0, ${expectedHeight}px)`);
+      } finally {
+        unmount();
+        restoreResizeObserver();
+        resetElementMock();
+      }
+    });
   });
 });

@@ -56,6 +56,8 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
   const trScrollTopHeightList = useRef<number[]>([]);
   // 每一行的实际高度
   const [trHeightList, setTrHeightList] = useState<number[]>([]);
+  // 同一次提交会挂载多行，需基于最新值逐行累积，避免相互覆盖
+  const trHeightListRef = useRef<number[]>(trHeightList);
 
   const tScroll = useMemo(() => {
     if (!scroll) return {};
@@ -162,10 +164,10 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
 
   const flushPendingRowHeights = () => {
     if (tScroll.isFixedRowHeight || !pendingRowRefs.current.size) {
-      return { heightList: trHeightList, updated: false };
+      return { heightList: trHeightListRef.current, updated: false };
     }
     let updated = false;
-    const newTrHeightList = [...trHeightList];
+    const newTrHeightList = [...trHeightListRef.current];
     pendingRowRefs.current.forEach((rowEl, rowIndex) => {
       if (!rowEl || rowEl.isConnected === false) {
         pendingRowRefs.current.delete(rowIndex);
@@ -181,6 +183,7 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
       }
     });
     if (updated) {
+      trHeightListRef.current = newTrHeightList;
       setTrHeightList(newTrHeightList);
     }
     return { heightList: newTrHeightList, updated };
@@ -192,7 +195,7 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
     if (nextHeight <= 0) {
       containerHeight.current = 0;
       if (trScrollTopHeightList.current.length !== data.length) {
-        trScrollTopHeightList.current = getTrScrollTopHeightList(trHeightList);
+        trScrollTopHeightList.current = getTrScrollTopHeightList(trHeightListRef.current);
       }
       return;
     }
@@ -227,9 +230,10 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
       return;
     }
     pendingRowRefs.current.delete(rowIndex);
-    const newTrHeightList = [...trHeightList];
-    if (newTrHeightList[rowIndex] !== trHeight) {
+    if (trHeightListRef.current[rowIndex] !== trHeight) {
+      const newTrHeightList = [...trHeightListRef.current];
       newTrHeightList[rowIndex] = trHeight;
+      trHeightListRef.current = newTrHeightList;
       setTrHeightList(newTrHeightList);
 
       const scrollTopHeightList = getTrScrollTopHeightList(newTrHeightList);
