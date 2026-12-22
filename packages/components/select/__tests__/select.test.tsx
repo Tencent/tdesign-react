@@ -1011,7 +1011,10 @@ describe('Select', () => {
         {
           field: 'nested keys.disabled',
           keys: { disabled: 'meta.disabled' },
-          options: keyboardOptions.map(({ disabled, ...option }) => ({ ...option, meta: { disabled } })),
+          options: keyboardOptions.map(({ disabled, ...option }) => ({
+            ...option,
+            meta: { disabled },
+          })),
         },
       ])(
         'skips consecutive options disabled by $field when navigating with the keyboard',
@@ -1032,7 +1035,11 @@ describe('Select', () => {
         const onChange = vi.fn();
         const user = userEvent.setup();
         const option = { label: 'First', value: 'first' };
-        const props = { defaultPopupVisible: true, keys: { disabled: 'meta.disabled' }, onChange };
+        const props = {
+          defaultPopupVisible: true,
+          keys: { disabled: 'meta.disabled' },
+          onChange,
+        };
         const { getByRole, rerender } = render(<Select {...props} options={[option]} />);
 
         act(() => getByRole('textbox').focus());
@@ -1102,6 +1109,39 @@ describe('Select', () => {
         clickOption('All');
         expect(onChange).toHaveBeenCalledWith(['apple', 'orange'], expect.anything());
       });
+    });
+
+    test('virtual scroll options and keys stay synchronized on simultaneous update', async () => {
+      const optionsA = Array.from({ length: 120 }, (_, i) => ({
+        idA: `a-${i}`,
+        nameA: `Option A ${i}`,
+      }));
+      const optionsB = Array.from({ length: 120 }, (_, i) => ({
+        idB: `b-${i}`,
+        nameB: `Option B ${i}`,
+      }));
+
+      const { getByText, queryByText, rerender } = render(
+        <Select
+          popupVisible
+          options={optionsA}
+          keys={{ label: 'nameA', value: 'idA' }}
+          scroll={{ type: 'virtual', threshold: 20, bufferSize: 10 }}
+        />,
+      );
+      await waitFor(() => expect(getByText('Option A 0')).toBeVisible());
+
+      rerender(
+        <Select
+          popupVisible
+          options={optionsB}
+          keys={{ label: 'nameB', value: 'idB' }}
+          scroll={{ type: 'virtual', threshold: 20, bufferSize: 10 }}
+        />,
+      );
+
+      await waitFor(() => expect(getByText('Option B 0')).toBeVisible());
+      expect(queryByText('Option A 0')).toBeNull();
     });
   });
 });
