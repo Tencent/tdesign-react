@@ -123,6 +123,7 @@ const Guide: React.FC<GuideProps> = (originalProps) => {
   };
 
   const showGuide = useEventCallback(() => {
+    if (!currentStepInfo) return;
     if (isPopup) {
       destroyDialogTooltipElm();
       showPopupGuide();
@@ -135,6 +136,7 @@ const Guide: React.FC<GuideProps> = (originalProps) => {
   const showGuideDebounce = useMemo(() => debounce(showGuide, 250), [showGuide]);
 
   const destroyGuide = () => {
+    showGuideDebounce.cancel();
     destroyTooltipElm();
     destroyDialogTooltipElm();
     highlightLayerRef.current?.parentNode.removeChild(highlightLayerRef.current);

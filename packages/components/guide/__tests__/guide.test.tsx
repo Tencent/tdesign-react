@@ -95,6 +95,38 @@ function getCustomMultipleGuideStepMount(props: Record<string, any> = {}) {
 }
 
 describe('Guide', () => {
+  test('ignores window resize when the guide is closed', () => {
+    vi.useFakeTimers();
+    try {
+      render(<Guide current={-1} steps={STEPS} />);
+      window.dispatchEvent(new Event('resize'));
+      expect(() => vi.advanceTimersByTime(300)).not.toThrow();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('updates the active guide on resize and cancels a pending resize on unmount', () => {
+    vi.useFakeTimers();
+    try {
+      const element = vi.fn(() => document.body);
+      const { unmount } = getCustomGuideStepMount({ element });
+      vi.advanceTimersByTime(1);
+      element.mockClear();
+      window.dispatchEvent(new Event('resize'));
+      vi.advanceTimersByTime(300);
+      expect(element).toHaveBeenCalledTimes(1);
+
+      element.mockClear();
+      window.dispatchEvent(new Event('resize'));
+      unmount();
+      vi.advanceTimersByTime(300);
+      expect(element).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   describe('props', () => {
     test('current[number]', async () => {
       const first = getGuideMultipleStepsMount({ current: 0 });
