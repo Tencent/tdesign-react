@@ -1,38 +1,27 @@
-import { useRef } from 'react';
-
 import { canUseDocument } from '../_util/dom';
 import useLatest from './useLatest';
 import useIsomorphicLayoutEffect from './useLayoutEffect';
 
+type ResizeTarget = Element | React.RefObject<Element | null>;
+
 export default function useResizeObserver(
-  container: React.MutableRefObject<HTMLElement | null>,
+  target: ResizeTarget | ResizeTarget[] | null,
   callback: (data: ResizeObserverEntry[]) => void,
   enabled = true,
+  box: ResizeObserverBoxOptions = 'content-box',
 ) {
   const callbackRef = useLatest(callback);
-  const observerRef = useRef<ResizeObserver | null>(null);
 
   useIsomorphicLayoutEffect(() => {
-    const isSupport = canUseDocument && window.ResizeObserver;
-    const element = container.current;
+    if (!enabled || !target || !canUseDocument || !window.ResizeObserver) return;
 
-    if (!enabled) return;
+    const elements = (Array.isArray(target) ? target : [target])
+      .map((item) => ('nodeType' in item ? item : item.current))
+      .filter((element): element is Element => element?.nodeType === Node.ELEMENT_NODE);
+    if (!elements.length) return;
 
-    if (isSupport && element && element instanceof Element) {
-      const resizeCallback: ResizeObserverCallback = (entries) => {
-        callbackRef.current(entries);
-      };
-      observerRef.current = new ResizeObserver(resizeCallback);
-      observerRef.current.observe(element);
-    }
-
-    return () => {
-      if (observerRef.current && element && element instanceof Element) {
-        observerRef.current.unobserve(element);
-        observerRef.current.disconnect?.();
-        observerRef.current = null;
-      }
-    };
-    // eslint-disable-next-line
-  }, [container, enabled]);
+    const observer = new ResizeObserver((entries) => callbackRef.current(entries));
+    elements.forEach((element) => observer.observe(element, { box }));
+    return () => observer.disconnect();
+  }, [target, enabled, box, callbackRef]);
 }
