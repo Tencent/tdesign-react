@@ -5,6 +5,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isEqual } from 'lodash-es';
 
+import { usePersistFn } from './usePersistFn';
+
 import type { ScrollToElementParams, TScroll } from '../common';
 
 export type UseVirtualScrollParams = {
@@ -26,12 +28,23 @@ export type RowMountedParams = {
 const requestAnimationFrame =
   (typeof window === 'undefined' ? false : window.requestAnimationFrame) || ((cb) => setTimeout(cb, 16.6));
 
+const getContainerHeight = (el: HTMLElement | null) => {
+  if (!el) return 0;
+  // 优先使用布局坐标系下的 clientHeight / offsetHeight，避免祖先存在 transform: scale() 动画时
+  // getBoundingClientRect().height 被缩放扭曲而与 row.offsetHeight / scrollTop 坐标系不一致；
+  // 仅当二者均为 0 时回退至 getBoundingClientRect().height，兼容仅 mock 该方法的测试环境。
+  return el.clientHeight || el.offsetHeight || el.getBoundingClientRect().height || 0;
+};
+
 const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params: UseVirtualScrollParams) => {
   const { enable = true, data, scroll } = params;
 
   const dataRef = useRef(data);
   const lastVisibleDataRef = useRef(data);
   const containerHeight = useRef(0);
+  const pendingRowRefs = useRef<Map<number, HTMLElement>>(new Map());
+  const observedElementRef = useRef<HTMLElement | null>(null);
+  const resizeObserverRef = useRef<ResizeObserver | null>(null);
 
   /** 注意测试：数据长度为空；数据长度小于表格高度等情况。即期望只有数据量达到一定程度才允许开启虚拟滚动 */
   const [visibleData, setVisibleData] = useState<any[]>([]);
@@ -43,6 +56,8 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
   const trScrollTopHeightList = useRef<number[]>([]);
   // 每一行的实际高度
   const [trHeightList, setTrHeightList] = useState<number[]>([]);
+  // 同一次提交会挂载多行，需基于最新值逐行累积，避免相互覆盖
+  const trHeightListRef = useRef<number[]>(trHeightList);
 
   const tScroll = useMemo(() => {
     if (!scroll) return {};
@@ -76,6 +91,7 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
   };
 
   const updateVisibleData = (trScrollTopHeightList: number[], scrollTop: number) => {
+    if (!container?.current) return;
     let currentIndex = -1;
     // 获取当前滚动到哪一个元素（大数据场景不建议使用 forEach 一类函数迭代）
     for (let i = 0, len = trScrollTopHeightList.length; i < len; i++) {
@@ -85,7 +101,14 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
       }
     }
     let lastIndex = trScrollTopHeightList.length;
-    const containerCurrentHeight = containerHeight.current || container.current.getBoundingClientRect().height;
+    const measuredContainerHeight = getContainerHeight(container.current);
+    const containerCurrentHeight = measuredContainerHeight || containerHeight.current;
+    if (measuredContainerHeight > 0) {
+      containerHeight.current = measuredContainerHeight;
+    } else if (containerCurrentHeight <= 0 && scrollTop === 0) {
+      // 容器尚不可见（如 display: none）且位于顶部，避免按 0 高度将首屏数据误裁为仅剩 bufferSize 行
+      return;
+    }
     const scrollBottom = scrollTop + containerCurrentHeight;
     // 获取当前视窗的最后一个元素（大数据场景不建议使用 forEach 一类函数迭代）
     for (let i = currentIndex, len = trScrollTopHeightList.length; i < len; i++) {
@@ -139,14 +162,78 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
     }
   };
 
+  const flushPendingRowHeights = () => {
+    if (tScroll.isFixedRowHeight || !pendingRowRefs.current.size) {
+      return { heightList: trHeightListRef.current, updated: false };
+    }
+    let updated = false;
+    const newTrHeightList = [...trHeightListRef.current];
+    pendingRowRefs.current.forEach((rowEl, rowIndex) => {
+      if (!rowEl || rowEl.isConnected === false) {
+        pendingRowRefs.current.delete(rowIndex);
+        return;
+      }
+      const trHeight = rowEl.offsetHeight;
+      if (trHeight > 0) {
+        pendingRowRefs.current.delete(rowIndex);
+        if (newTrHeightList[rowIndex] !== trHeight) {
+          newTrHeightList[rowIndex] = trHeight;
+          updated = true;
+        }
+      }
+    });
+    if (updated) {
+      trHeightListRef.current = newTrHeightList;
+      setTrHeightList(newTrHeightList);
+    }
+    return { heightList: newTrHeightList, updated };
+  };
+
+  const syncContainerHeight = usePersistFn(() => {
+    if (!isVirtualScroll || !container?.current) return;
+    const nextHeight = getContainerHeight(container.current);
+    if (nextHeight <= 0) {
+      containerHeight.current = 0;
+      if (trScrollTopHeightList.current.length !== data.length) {
+        trScrollTopHeightList.current = getTrScrollTopHeightList(trHeightListRef.current);
+      }
+      return;
+    }
+
+    const heightChanged = nextHeight !== containerHeight.current;
+    containerHeight.current = nextHeight;
+
+    const { heightList, updated } = flushPendingRowHeights();
+    const needRebuildList = updated || trScrollTopHeightList.current.length !== data.length;
+    const scrollTopHeightList = needRebuildList ? getTrScrollTopHeightList(heightList) : trScrollTopHeightList.current;
+    if (needRebuildList) {
+      trScrollTopHeightList.current = scrollTopHeightList;
+      if (scrollTopHeightList.length > 0) {
+        setScrollHeight(scrollTopHeightList[scrollTopHeightList.length - 1]);
+      }
+    }
+
+    if (heightChanged || updated) {
+      updateVisibleData(scrollTopHeightList, container.current.scrollTop);
+    }
+  });
+
   // 仅非固定高度场景需要
   const handleRowMounted = (rowData: RowMountedParams) => {
     if (!isVirtualScroll || !rowData || tScroll.isFixedRowHeight || !container?.current) return;
     const trHeight = rowData.ref.offsetHeight;
     const rowIndex = rowData.data.__VIRTUAL_SCROLL_INDEX;
-    const newTrHeightList = [...trHeightList];
-    if (newTrHeightList[rowIndex] !== trHeight) {
+    if (typeof rowIndex !== 'number') return;
+    if (trHeight <= 0) {
+      // 隐藏容器内挂载时行高为 0，暂存节点待容器可见后再补测，避免污染 trHeightList 或触发首屏误裁
+      pendingRowRefs.current.set(rowIndex, rowData.ref);
+      return;
+    }
+    pendingRowRefs.current.delete(rowIndex);
+    if (trHeightListRef.current[rowIndex] !== trHeight) {
+      const newTrHeightList = [...trHeightListRef.current];
       newTrHeightList[rowIndex] = trHeight;
+      trHeightListRef.current = newTrHeightList;
       setTrHeightList(newTrHeightList);
 
       const scrollTopHeightList = getTrScrollTopHeightList(newTrHeightList);
@@ -159,7 +246,7 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
   };
 
   const handleScroll = () => {
-    if (!isVirtualScroll) return;
+    if (!isVirtualScroll || !container?.current) return;
     updateVisibleData(trScrollTopHeightList.current, container.current.scrollTop);
   };
 
@@ -199,6 +286,7 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
       if (!enableVirtualScroll) return;
 
       if (!isVirtualScroll) {
+        pendingRowRefs.current.clear();
         if (!data.length) return;
         // 避免从非虚拟滚动切换到虚拟滚动时，数据瞬间为[]，导致滚动位置重置的问题
         setVisibleData(data);
@@ -223,6 +311,7 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
          * - 初始化
          * - 外部数据动态更新（长度变化、内容结构变化等）
          */
+        pendingRowRefs.current.clear();
         dataRef.current = data;
         setScrollHeight(data.length * tScroll.rowHeight);
 
@@ -256,17 +345,52 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
       }
 
       const timer = setTimeout(() => {
-        if (container.current) {
-          const tmpContainerHeight = container.current.getBoundingClientRect().height;
-          containerHeight.current = tmpContainerHeight;
-          const scrollTopHeightList = getTrScrollTopHeightList(trHeightList);
-          trScrollTopHeightList.current = scrollTopHeightList;
-          clearTimeout(timer);
-        }
+        syncContainerHeight();
       }, 1);
+
+      return () => {
+        clearTimeout(timer);
+      };
     },
     // eslint-disable-next-line
     [container, data, tScroll, isVirtualScroll, startAndEndIndex, trHeightList],
+  );
+
+  useEffect(() => {
+    if (!isVirtualScroll || typeof window === 'undefined' || typeof window.ResizeObserver === 'undefined') {
+      resizeObserverRef.current?.disconnect();
+      resizeObserverRef.current = null;
+      observedElementRef.current = null;
+      return;
+    }
+
+    const el = container?.current;
+    if (!el || !(el instanceof Element)) {
+      resizeObserverRef.current?.disconnect();
+      resizeObserverRef.current = null;
+      observedElementRef.current = null;
+      return;
+    }
+
+    if (observedElementRef.current === el && resizeObserverRef.current) return;
+
+    resizeObserverRef.current?.disconnect();
+    const observer = new ResizeObserver(() => {
+      syncContainerHeight();
+    });
+    observer.observe(el);
+    resizeObserverRef.current = observer;
+    observedElementRef.current = el;
+  });
+
+  useEffect(
+    () => () => {
+      resizeObserverRef.current?.disconnect();
+      resizeObserverRef.current = null;
+      observedElementRef.current = null;
+      pendingRowRefs.current.clear();
+    },
+    [],
   );
 
   return {
