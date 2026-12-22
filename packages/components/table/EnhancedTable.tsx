@@ -17,7 +17,11 @@ import type { DragSortContext, PrimaryTableCol, TableRowData, TdPrimaryTableProp
 
 export interface TEnhancedTableProps extends EnhancedTableProps, StyledProps {}
 
-const EnhancedTable = forwardRef<EnhancedTableRef, TEnhancedTableProps>((props, ref) => {
+const EnhancedTable = forwardRef<EnhancedTableRef, TEnhancedTableProps>((originalProps, ref) => {
+  // resizable 仅透传，此处与 type.ts 中的类型保持一致
+  const props = originalProps as TEnhancedTableProps & {
+    resizable?: boolean;
+  };
   const { tree, columns, style, className } = props;
 
   const { classPrefix } = useConfig();

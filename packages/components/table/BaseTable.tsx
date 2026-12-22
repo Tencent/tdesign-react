@@ -40,7 +40,11 @@ export interface TableListeners {
 }
 
 const BaseTable = forwardRef<BaseTableRef, BaseTableProps>((originalProps, ref) => {
-  const props = useDefaultProps<BaseTableProps<TableRowData>>(originalProps, baseTableDefaultProps);
+  const { resizable: resizableConfig, ...restProps } = useDefaultProps<BaseTableProps<TableRowData>>(
+    originalProps,
+    baseTableDefaultProps,
+  );
+  const props = { ...restProps, resizable: Boolean(resizableConfig) };
   const {
     rowKey,
     showHeader,
@@ -119,12 +123,19 @@ const BaseTable = forwardRef<BaseTableRef, BaseTableProps>((originalProps, ref) 
     getThWidthList,
     updateThWidthList,
     updateTableAfterColumnResize,
-  } = useFixed(props, finalColumns, {
-    paginationAffixRef,
-    horizontalScrollAffixRef,
-    headerTopAffixRef,
-    footerBottomAffixRef,
-  });
+    independentResize,
+  } = useFixed(
+    props,
+    finalColumns,
+    {
+      paginationAffixRef,
+      horizontalScrollAffixRef,
+      headerTopAffixRef,
+      footerBottomAffixRef,
+    },
+    resizableConfig,
+  );
+  const { isIndependent, isColumnResized } = independentResize;
 
   const { onMount: onAffixHeaderMount } = useDomRefMount(affixHeaderRef);
 
@@ -132,6 +143,8 @@ const BaseTable = forwardRef<BaseTableRef, BaseTableProps>((originalProps, ref) 
 
   // 列宽拖拽逻辑
   const columnResizeParams = useColumnResize({
+    columns,
+    independentResize,
     isWidthOverflow,
     tableContentRef,
     showColumnShadow,
@@ -322,6 +335,17 @@ const BaseTable = forwardRef<BaseTableRef, BaseTableProps>((originalProps, ref) 
   const renderColGroup = (isFixedHeader = true) => (
     <colgroup>
       {finalColumns.map((col, index) => {
+        // 独立调整过列宽后，列宽均为确定值，且已经考虑最小宽度
+        if (isColumnResized && thWidthList.current[col.colKey]) {
+          return (
+            <col
+              key={col.colKey || index}
+              style={{
+                width: formatCSSUnit(thWidthList.current[col.colKey]),
+              }}
+            />
+          );
+        }
         const style: Styles = {
           width: formatCSSUnit((isFixedHeader || resizable ? thWidthList.current[col.colKey] : undefined) || col.width),
         };
@@ -554,7 +578,11 @@ const BaseTable = forwardRef<BaseTableRef, BaseTableProps>((originalProps, ref) 
         className={classNames(tableElmClasses)}
         style={{
           ...tableElementStyles,
-          width: resizable && isWidthOverflow && tableElmWidth ? `${tableElmWidth}px` : tableElementStyles.width,
+          width:
+            // 独立调整模式，未调整过列宽时，由浏览器分配列宽
+            (isIndependent ? isColumnResized : resizable && isWidthOverflow) && tableElmWidth
+              ? `${tableElmWidth}px`
+              : tableElementStyles.width,
         }}
       >
         {renderColGroup(false)}
