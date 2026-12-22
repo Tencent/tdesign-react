@@ -59,6 +59,8 @@ function useDragSort(props: TdEnhancedTableProps, options: DragSortOptions) {
 
   const dragRowInstance = useRef<Sortable>(null);
   const dragColInstance = useRef<Sortable>(null);
+  // 当前注册的全部实例（多级表头、吸顶表头会有多个），用于统一销毁
+  const dragInstances = useRef<Sortable[]>([]);
 
   // 存储拖拽前的数据
   const trIdList = useRef<string[]>([]);
@@ -325,6 +327,7 @@ function useDragSort(props: TdEnhancedTableProps, options: DragSortOptions) {
           handle: `.${tableDraggableClasses.handle}`,
         });
       }
+      dragInstances.current.push(dragRowInstance.current);
     } catch (error) {
       //
     }
@@ -382,6 +385,7 @@ function useDragSort(props: TdEnhancedTableProps, options: DragSortOptions) {
     if (!container) return;
 
     dragColInstance.current = new Sortable(container, options);
+    dragInstances.current.push(dragColInstance.current);
     return dragColInstance.current;
   };
 
@@ -415,13 +419,30 @@ function useDragSort(props: TdEnhancedTableProps, options: DragSortOptions) {
   // 注册拖拽事件
   useEffect(() => {
     if (!primaryTableRef.current) return;
-    registerRowDragEvent(primaryTableRef.current.tableElement);
-    registerColDragEvent(primaryTableRef.current.tableHtmlElement);
-    primaryTableRef.current.onAffixHeaderMount((el: HTMLDivElement) => {
-      registerColDragEvent(el);
+    const { tableElement, tableHtmlElement, affixHeaderElement, onAffixHeaderMount } = primaryTableRef.current;
+    let isActive = true;
+    registerRowDragEvent(tableElement);
+    registerColDragEvent(tableHtmlElement);
+    // 吸顶表头已挂载时不会再触发挂载回调，需直接注册
+    registerColDragEvent(affixHeaderElement);
+    onAffixHeaderMount((el: HTMLDivElement) => {
+      if (isActive) registerColDragEvent(el);
     });
+    return () => {
+      isActive = false;
+      dragRowInstance.current = null;
+      dragInstances.current = dragInstances.current.filter((instance) => {
+        // destroy() 会中断进行中的拖拽且不触发 onEnd，此时仅禁用，留到下次清理再销毁
+        if (Sortable.dragged) {
+          instance.option('disabled', true);
+          return true;
+        }
+        instance.destroy();
+        return false;
+      });
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [columns, dragSort, innerPagination]);
+  }, [columns, dragSort, sortOnRowDraggable, innerPagination]);
 
   return {
     isRowDraggable,
