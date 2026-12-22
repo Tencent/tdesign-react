@@ -19,25 +19,25 @@ describe('Table column resize', () => {
   let restoreSizes: () => void;
   let restoreResizeObserver: () => void;
 
-  const getLeafThs = (th: Element) => {
+  const getLeafThList = (th: Element) => {
     const table = th.closest('table');
     const colCount = table.querySelectorAll('col').length;
-    const ths = Array.from(table.querySelectorAll<HTMLElement>('th[data-colkey]')).filter(
+    const thList = Array.from(table.querySelectorAll<HTMLElement>('th[data-colkey]')).filter(
       (item) => !(item.colSpan > 1),
     );
-    return ths.slice(0, colCount);
+    return thList.slice(0, colCount);
   };
-  const isLeaf = (th: Element) => getLeafThs(th).includes(th as HTMLElement);
+  const isLeaf = (th: Element) => getLeafThList(th).includes(th as HTMLElement);
 
   // jsdom 没有布局能力，以 col 元素的宽度模拟 table-layout: fixed 的结果
   const getColWidth = (th: Element) => {
-    const col = th.closest('table').querySelectorAll('col')[getLeafThs(th).indexOf(th as HTMLElement)];
+    const col = th.closest('table').querySelectorAll('col')[getLeafThList(th).indexOf(th as HTMLElement)];
     return parseFloat(col.style.width);
   };
   const getWidth = (th: Element) => (isLeaf(th) ? getColWidth(th) : 0);
   const getLeft = (th: Element) => {
-    const ths = getLeafThs(th);
-    return ths.slice(0, ths.indexOf(th as HTMLElement)).reduce((total, item) => total + getColWidth(item), 0);
+    const thList = getLeafThList(th);
+    return thList.slice(0, thList.indexOf(th as HTMLElement)).reduce((total, item) => total + getColWidth(item), 0);
   };
 
   const fireMouse = (
