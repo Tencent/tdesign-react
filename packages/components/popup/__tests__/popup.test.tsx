@@ -10,6 +10,47 @@ describe('Popup', () => {
   const triggerElement = '触发元素';
 
   describe('props', () => {
+    test('debounces bottom events and cancels the pending callback on unmount', () => {
+      const onScroll = vi.fn();
+      const onScrollToBottom = vi.fn();
+      const { getByTestId, unmount } = render(
+        <Popup
+          visible
+          content={<div data-testid={popupTestId} />}
+          onScroll={onScroll}
+          onScrollToBottom={onScrollToBottom}
+        >
+          <span>{triggerElement}</span>
+        </Popup>,
+      );
+      const content = getByTestId(popupTestId).parentElement;
+      Object.defineProperties(content, {
+        clientHeight: { value: 100 },
+        scrollHeight: { value: 300 },
+        scrollTop: { value: 200 },
+      });
+
+      vi.useFakeTimers();
+      try {
+        fireEvent.scroll(content);
+        vi.advanceTimersByTime(50);
+        fireEvent.scroll(content);
+        expect(onScroll).toHaveBeenCalledTimes(2);
+        vi.advanceTimersByTime(50);
+        expect(onScrollToBottom).not.toHaveBeenCalled();
+        vi.advanceTimersByTime(50);
+        expect(onScrollToBottom).toHaveBeenCalledTimes(1);
+        expect(onScrollToBottom.mock.calls[0][0].e).toBe(onScroll.mock.calls[1][0].e);
+
+        fireEvent.scroll(content);
+        unmount();
+        vi.advanceTimersByTime(100);
+        expect(onScrollToBottom).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     test('destroyOnClose', async () => {
       const { getByText, queryByTestId } = render(
         <Popup destroyOnClose placement="top" content={<div data-testid={popupTestId}>{popupText}</div>}>
