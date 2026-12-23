@@ -47,7 +47,7 @@ const PrimaryTable = forwardRef<PrimaryTableRef, InternalPrimaryTableProps>((ori
   const { tDisplayColumns, renderColumnController } = useColumnController(props, { onColumnReduce });
 
   // 排序功能
-  const { renderSortIcon } = useSorter(props);
+  const { renderSortIcon, formatToToggleSortColumn } = useSorter(props);
   // 行选中功能
   const {
     selectedRowClassNames,
@@ -133,6 +133,7 @@ const PrimaryTable = forwardRef<PrimaryTableRef, InternalPrimaryTableProps>((ori
       const isDisplayColumn = item.children?.length || tDisplayColumns?.includes(item.colKey);
       if (!isDisplayColumn && props.columnController && tDisplayColumns) continue;
       item = formatToRowSelectColumn(item);
+      item = formatToToggleSortColumn(item);
       const { sort } = props;
       if (item.sorter && props.showSortColumnBgColor) {
         const sorts = sort instanceof Array ? sort : [sort];

@@ -1,21 +1,28 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { isFunction } from 'lodash-es';
 
 import useControlled from '../../hooks/useControlled';
 import SorterButton from '../SorterButton';
+import useClassName from './useClassName';
 
 import type { MouseEvent } from 'react';
-import type { PrimaryTableCol, SortInfo, TableRowData, TdPrimaryTableProps } from '../type';
+import type { PrimaryTableProps } from '../interface';
+import type { SortOrder } from '../SorterButton';
+import type { CellData, PrimaryTableCol, SortInfo, TableRowData } from '../type';
 
 export type SortMap = Record<string, SortInfo & { index: number }>;
 
-export default function useSorter(props: TdPrimaryTableProps) {
+export default function useSorter(props: PrimaryTableProps) {
+  const { classPrefix, tableSortClasses, tableFilterClasses } = useClassName();
   const [originalData, setOriginalData] = useState<TableRowData[]>();
   const [tSortInfo, setTSortInfo] = useControlled(props, 'sort', props.onSortChange);
   const [tData, setTData] = useControlled(props, 'data', props.onDataChange);
   // 本地数据排序：用于记录哪些字段是自定义排序函数
   const sorterFuncMap = getSorterFuncMap(props.columns);
   const [innerSort, setInnerSort] = useState<SortInfo | SortInfo[]>();
+  // 点击列头切换排序方向。不会取消排序，因此不适用于多列排序
+  const isToggleMode = props.sortMode === 'toggle' && !props.multipleSort;
+  const isResizeHandlePressed = useRef(false);
 
   const sortArray = (() => {
     const sort = tSortInfo;
@@ -98,7 +105,7 @@ export default function useSorter(props: TdPrimaryTableProps) {
     setInnerSort(sortInfo);
   }
 
-  function getSortOrder(descending: boolean) {
+  function getSortOrder(descending: boolean): SortOrder {
     if (descending === undefined) return;
     return descending ? 'desc' : 'asc';
   }
@@ -128,14 +135,67 @@ export default function useSorter(props: TdPrimaryTableProps) {
     return result;
   }
 
+  function getNextSortOrder(col: PrimaryTableCol<TableRowData>): SortOrder {
+    const sortOrder = getSortOrder(sortMap[col.colKey]?.descending);
+    if (!sortOrder) return col.sortType === 'desc' ? 'desc' : 'asc';
+    return sortOrder === 'desc' ? 'asc' : 'desc';
+  }
+
+  // 列头内的筛选图标、筛选浮层（含渲染到其他节点的浮层，React 事件仍会冒泡至列头）不触发排序
+  function isSortArea(e: MouseEvent<HTMLElement>) {
+    const target = e.target as HTMLElement;
+    return e.currentTarget.contains(target) && !target.closest(`.${tableFilterClasses.icon}, .${classPrefix}-popup`);
+  }
+
+  // 点击列头切换排序方向：为列头添加点击事件
+  function formatToToggleSortColumn(col: PrimaryTableCol<TableRowData>): PrimaryTableCol<TableRowData> {
+    if (!isToggleMode || !col.sorter) return col;
+    return {
+      ...col,
+      thClassName: [].concat(col.thClassName, tableSortClasses.toggleTh),
+      attrs: (params: CellData<TableRowData>) => {
+        const attrs = isFunction(col.attrs) ? col.attrs(params) : col.attrs;
+        if (params.type !== 'th') return attrs;
+        return {
+          ...attrs,
+          onMouseDownCapture: (e: MouseEvent<HTMLElement>) => {
+            attrs?.onMouseDownCapture?.(e);
+            // 鼠标位于列宽调整区域时，useColumnResize 会设置该光标。调整列宽后，浏览器仍可能触发列头的 click
+            isResizeHandlePressed.current = e.currentTarget.style.cursor === 'col-resize';
+          },
+          onClick: (e: MouseEvent<HTMLElement>) => {
+            attrs?.onClick?.(e);
+            if (isResizeHandlePressed.current || !isSortArea(e)) return;
+            handleSortHeaderClick(col, {
+              descending: getNextSortOrder(col) === 'desc',
+            });
+          },
+        };
+      },
+    };
+  }
+
   function renderSortIcon({ col }: { col: PrimaryTableCol<TableRowData>; colIndex: number }) {
     if (!col.sorter) return null;
+    const sortOrder = getSortOrder(sortMap[col.colKey]?.descending);
     const sorterButtonsProps = {
       sortType: col.sortType,
-      sortOrder: getSortOrder(sortMap[col.colKey]?.descending),
+      sortOrder,
       sortIcon: props.sortIcon,
       hideSortTips: props.hideSortTips,
     };
+    if (isToggleMode) {
+      const nextSortOrder = getNextSortOrder(col);
+      // 仅展示一个图标：已排序时为当前方向，未排序时为首次点击的方向
+      return (
+        <SorterButton
+          key={`sorter-button-${col.colKey}`}
+          {...sorterButtonsProps}
+          sortType={sortOrder || nextSortOrder}
+          nextSortOrder={nextSortOrder}
+        />
+      );
+    }
     return (
       // @ts-ignore TODO 待类型完善后移除
       <SorterButton
@@ -170,5 +230,6 @@ export default function useSorter(props: TdPrimaryTableProps) {
 
   return {
     renderSortIcon,
+    formatToToggleSortColumn,
   };
 }
