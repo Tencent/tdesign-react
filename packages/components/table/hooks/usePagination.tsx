@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import useConfig from '../../hooks/useConfig';
 import Pagination from '../../pagination';
@@ -7,6 +7,7 @@ import {
   getPaginationCurrent,
   getPaginationPageSize,
   isControlledPagination,
+  resolveUncontrolledPageInfo,
   TABLE_DEFAULT_PAGE_CURRENT,
   TABLE_DEFAULT_PAGE_SIZE,
 } from '../utils';
@@ -22,10 +23,13 @@ export default function usePagination(props: TdBaseTableProps, tableContentRef: 
   const { pagination, data, disableDataPage } = props;
   const { classPrefix } = useConfig();
   const [innerPagination, setInnerPagination] = useState<PaginationProps>(props.pagination);
+  // 非受控时，用户最近一次切换到的分页
+  const changedPageInfoRef = useRef<PageInfo>(null);
 
   const [dataSource, setDataSource] = useState<TableRowData[]>([]);
   const [isPaginateData, setIsPaginateData] = useState(false);
 
+  const hasPagination = Boolean(pagination);
   const isControlled = isControlledPagination(pagination);
 
   const calculatePaginatedData = useCallback(
@@ -66,24 +70,38 @@ export default function usePagination(props: TdBaseTableProps, tableContentRef: 
   // 非受控情况
   useEffect(() => {
     if (!pagination || isControlled) return;
-    const current = getPaginationCurrent(pagination, false);
-    const pageSize = getPaginationPageSize(pagination, false);
+    const { current, pageSize } = resolveUncontrolledPageInfo(
+      pagination,
+      changedPageInfoRef.current,
+      data,
+      disableDataPage,
+    );
     updateDataSourceAndPaginate(current, pageSize);
+    setInnerPagination({ current, pageSize });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isControlled, updateDataSourceAndPaginate]);
+  }, [hasPagination, isControlled, pagination?.total, updateDataSourceAndPaginate]);
 
   const renderPagination = () => {
     if (!pagination) return null;
+    // 非受控时，分页器与表格使用同一份页码
+    const pageProps: PaginationProps = isControlled
+      ? {}
+      : {
+          current: innerPagination?.current ?? getPaginationCurrent(pagination, false),
+          pageSize: pagination.pageSize ?? innerPagination?.pageSize ?? getPaginationPageSize(pagination, false),
+        };
     return (
       <div className={`${classPrefix}-table__pagination`}>
         <Pagination
           {...pagination}
+          {...pageProps}
           onChange={(pageInfo: PageInfo) => {
             props.pagination?.onChange?.(pageInfo);
             if (isControlled) {
               const { newData } = calculatePaginatedData(pageInfo.current, pageInfo.pageSize);
               props.onPageChange?.(pageInfo, newData);
             } else {
+              changedPageInfoRef.current = pageInfo;
               setInnerPagination(pageInfo);
               const newData = updateDataSourceAndPaginate(pageInfo.current, pageInfo.pageSize);
               props.onPageChange?.(pageInfo, newData);

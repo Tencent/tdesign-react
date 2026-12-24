@@ -206,7 +206,7 @@ const PrimaryTable = forwardRef<PrimaryTableRef, InternalPrimaryTableProps>((ori
 
   const onInnerPageChange = (pageInfo: PageInfo, newData: Array<TableRowData>) => {
     innerPagination.current = { ...innerPagination, ...pageInfo };
-    setCurrentPaginateData(newData);
+    setCurrentPaginateData(newData, pageInfo);
     props.onPageChange?.(pageInfo, newData);
     const changeParams: Parameters<TdPrimaryTableProps['onChange']> = [
       { pagination: pageInfo },
