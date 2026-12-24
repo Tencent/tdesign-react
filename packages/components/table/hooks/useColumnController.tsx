@@ -3,7 +3,7 @@
  */
 import React, { useEffect, useRef } from 'react';
 import classNames from 'classnames';
-import { intersection, xorWith } from 'lodash-es';
+import { difference, intersection, isEqual, union, xorWith } from 'lodash-es';
 import { SettingIcon as TdSettingIcon } from 'tdesign-icons-react';
 
 import TButton from '../../button';
@@ -58,11 +58,30 @@ export default function useColumnController(
   // 内部选中的列配置，确认前
   const columnCheckboxKeys = useRef<CheckboxGroupValue>(currentDisplayColumns);
 
+  const lastColumns = useRef({ displayColumns: tDisplayColumns, keys });
+
   useEffect(() => {
-    columnCheckboxKeys.current = [...currentDisplayColumns];
-    dialogInstance.current?.update({ body: getDialogContent() });
+    const last = lastColumns.current;
+    lastColumns.current = { displayColumns: tDisplayColumns, keys };
+    if (!isEqual(last.displayColumns, tDisplayColumns)) {
+      columnCheckboxKeys.current = [...currentDisplayColumns];
+    } else if (!tDisplayColumns) {
+      // 未设置显示列时，新增的列默认勾选
+      columnCheckboxKeys.current = union(columnCheckboxKeys.current, difference(keys, last.keys));
+    }
+    // 弹窗使用最新的列、语言和回调，保留未确认的勾选
+    dialogInstance.current?.update(getDialogOptions());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tDisplayColumns]);
+  }, [
+    tDisplayColumns,
+    columns,
+    columnController,
+    columnControllerVisible,
+    table,
+    props.onColumnChange,
+    props.onDisplayColumnsChange,
+    props.onColumnControllerVisibleChange,
+  ]);
 
   function getCheckboxOptions(columns: PrimaryTableCol[], arr: CheckboxOptionObj[] = []) {
     // 减少循环次数
@@ -149,9 +168,7 @@ export default function useColumnController(
     );
   }
 
-  const getDialogOptions = () => {
-    // 每次打开都从当前显示的列开始，丢弃上次未确认的改动
-    columnCheckboxKeys.current = [...currentDisplayColumns];
+  function getDialogOptions() {
     return {
       header: table.columnConfigTitleText,
       body: getDialogContent(),
@@ -184,9 +201,15 @@ export default function useColumnController(
       },
       ...(columnController?.dialogProps || {}),
     };
+  }
+
+  // 每次打开都从当前显示的列开始，丢弃上次未确认的改动
+  const resetCheckedColumns = () => {
+    columnCheckboxKeys.current = [...currentDisplayColumns];
   };
 
   const handleToggleColumnController = () => {
+    resetCheckedColumns();
     dialogInstance.current = DialogPlugin.confirm(getDialogOptions());
   };
 
@@ -196,6 +219,7 @@ export default function useColumnController(
       if (columnControllerVisible === undefined) return;
       if (dialogInstance.current) {
         if (columnControllerVisible) {
+          resetCheckedColumns();
           dialogInstance.current.update(getDialogOptions());
           dialogInstance.current.show();
         } else {
