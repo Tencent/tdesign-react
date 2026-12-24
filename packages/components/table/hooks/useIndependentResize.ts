@@ -5,6 +5,7 @@
  * - 调整过列宽：记录各列宽度和容器宽度作为基准，列宽均为确定值；容器宽度变化时，以基准值等比缩放
  */
 import { useRef } from 'react';
+import { mapValues } from 'lodash-es';
 
 import useLayoutEffect from '../../hooks/useLayoutEffect';
 import {
@@ -67,7 +68,20 @@ export default function useIndependentResize(params: {
     onColumnsWidthReset();
   };
 
-  const getColumnsWidth = () => (isResized() ? thWidthList.current : measureColumnsWidth());
+  // 表格处于 transform: scale 的容器中时，getBoundingClientRect 和鼠标坐标均为缩放后的数值，需要换算为列宽使用的布局尺寸
+  const getScale = () => {
+    const layoutWidth = getContainerWidth();
+    const visualWidth = tableContentRef.current?.getBoundingClientRect().width;
+    // offsetWidth 为整数，差值小于 1 时视为没有缩放
+    if (!layoutWidth || !visualWidth || Math.abs(visualWidth - layoutWidth) < 1) return 1;
+    return visualWidth / layoutWidth;
+  };
+
+  const getColumnsWidth = (): ColumnsWidth => {
+    if (isResized()) return thWidthList.current;
+    const scale = getScale();
+    return mapValues(measureColumnsWidth(), (width) => width / scale);
+  };
 
   const resizeColumn = (colKey: string, width: number): ColumnsWidth => {
     const currentWidths = getColumnsWidth();
@@ -130,6 +144,7 @@ export default function useIndependentResize(params: {
   return {
     isIndependent,
     isColumnResized: isResized(),
+    getScale,
     getColumnsWidth,
     resizeColumn,
     updateWidthOnContainerResize,

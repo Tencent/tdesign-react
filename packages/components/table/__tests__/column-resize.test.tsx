@@ -235,6 +235,17 @@ describe('Table column resize', () => {
       resizeContainer(1800);
       expect(onColumnResizeChange).toHaveBeenCalledTimes(1);
     });
+
+    it('onColumnResizeChange does not trigger when unmounted during dragging', () => {
+      const onColumnResizeChange = vi.fn();
+      const { container, unmount } = renderTable({ onColumnResizeChange });
+      const th = queryTh(container, 'a');
+      fireMouse(th, 'mouseDown', 149, { buttons: 1 });
+      fireMouse(document, 'mouseMove', 109, { buttons: 1 });
+      unmount();
+      fireMouse(document, 'mouseUp', 109);
+      expect(onColumnResizeChange).not.toHaveBeenCalled();
+    });
   });
 
   describe('scenarios', () => {
@@ -310,6 +321,28 @@ describe('Table column resize', () => {
           cols: [150, 300, 300],
           table: '750px',
         });
+      });
+
+      it('converts mouse distance and column width inside scaled container', () => {
+        const getRect = Element.prototype.getBoundingClientRect;
+        vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+          const { left, top, width, height } = getRect.call(this);
+          return new DOMRect(left / 2, top / 2, width / 2, height / 2);
+        });
+        const { container } = renderTable();
+        drag(container, 'a', -20);
+        expect(getLayout(container)).toEqual({
+          cols: [110, 300, 450],
+          table: '860px',
+        });
+        drag(container, 'b', 30);
+        expect(getLayout(container)).toEqual({
+          cols: [110, 360, 450],
+          table: '920px',
+        });
+        // 最小宽度按缩放前的尺寸计算
+        drag(container, 'a', -100);
+        expect(getLayout(container).cols).toEqual([80, 360, 450]);
       });
 
       it('uses latest width as base after resizing again', () => {

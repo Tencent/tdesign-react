@@ -263,8 +263,9 @@ export default function useColumnResize(params: {
   const getIndependentResizeInfo = (
     { col, edge, linePosition }: ReturnType<typeof getIndependentResizeTarget>,
     tableBoundRect: DOMRect,
+    scale: number,
   ) => {
-    const resizeLinePos = linePosition - tableBoundRect.left;
+    const resizeLinePos = (linePosition - tableBoundRect.left) / scale;
     const width = independentResize.getColumnsWidth()[col.colKey];
     const { min, max } = getColumnResizeRange(col, width);
     return edge === 'right'
@@ -314,6 +315,7 @@ export default function useColumnResize(params: {
     if (e.button === CONTEXTMENU || !target || !leafColumns.some((item) => item.colKey === col.colKey)) return;
     const targetBoundRect = target.getBoundingClientRect();
     const tableBoundRect = tableContentRef.current?.getBoundingClientRect();
+    const scale = independentTarget ? independentResize.getScale() : 1;
     const effectNextCol = effectColMap.current[col.colKey]?.next;
     const effectPrevCol = effectColMap.current[col.colKey]?.prev;
     const getAdjacentResizeInfo = () =>
@@ -321,7 +323,7 @@ export default function useColumnResize(params: {
         ? getFixedToRightResizeInfo(target, col, effectNextCol, targetBoundRect, tableBoundRect)
         : getNormalResizeInfo(col, effectPrevCol, targetBoundRect, tableBoundRect);
     const { resizeLinePos, minResizeLineLeft, maxResizeLineLeft } = independentTarget
-      ? getIndependentResizeInfo(independentTarget, tableBoundRect)
+      ? getIndependentResizeInfo(independentTarget, tableBoundRect, scale)
       : getAdjacentResizeInfo();
 
     // 开始拖拽，记录下鼠标起始位置
@@ -332,10 +334,10 @@ export default function useColumnResize(params: {
     if (resizeLineRef?.current) {
       const styles: CSSProperties = { ...resizeLineStyle };
       styles.display = 'block';
-      styles.height = `${tableBoundRect.bottom - targetBoundRect.top}px`;
+      styles.height = `${(tableBoundRect.bottom - targetBoundRect.top) / scale}px`;
       styles.left = `${resizeLinePos}px`;
       const parent = tableContentRef.current.parentElement.getBoundingClientRect();
-      styles.bottom = `${parent.bottom - tableBoundRect.bottom}px`;
+      styles.bottom = `${(parent.bottom - tableBoundRect.bottom) / scale}px`;
       setResizeLineStyle(styles);
       resizeLineParams.resizeLineStyle = styles;
     }
@@ -346,7 +348,7 @@ export default function useColumnResize(params: {
         return;
       }
       if (resizeLineParams.isDragging) {
-        const left = resizeLinePos + e.clientX - resizeLineParams.draggingStart;
+        const left = resizeLinePos + (e.clientX - resizeLineParams.draggingStart) / scale;
         const styles = {
           ...resizeLineParams.resizeLineStyle,
           left: `${Math.min(Math.max(left, minResizeLineLeft), maxResizeLineLeft)}px`,
@@ -407,9 +409,9 @@ export default function useColumnResize(params: {
       return newThWidthList;
     };
 
-    // 宽度没有变化时，不需要更新
+    // 宽度没有变化，或拖拽过程中表格已经卸载时，不需要更新
     const resizeIndependentColumn = (moveDistance: number) => {
-      if (Math.abs(moveDistance) < 0.01) return;
+      if (!tableContentRef.current || Math.abs(moveDistance) < 0.01) return;
       const { col: targetCol, edge } = independentTarget;
       const width = independentResize.getColumnsWidth()[targetCol.colKey];
       const leafWidths = independentResize.resizeColumn(
