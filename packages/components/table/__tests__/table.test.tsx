@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { StrictMode, useState } from 'react';
 import {
   act,
   createEvent,
@@ -1330,8 +1330,7 @@ describe('Table', () => {
         { colKey: 'name', title: 'Name' },
       ];
       const onChoose = vi.fn();
-      const onUnchoose = vi.fn();
-      const dragSortOptions = { onChoose, onUnchoose };
+      const dragSortOptions = { onChoose };
       const dragTable = (props: Partial<PrimaryTableProps>) => (
         <Table rowKey="id" columns={dragColumns} data={dragData} dragSortOptions={dragSortOptions} {...props} />
       );
@@ -1391,25 +1390,95 @@ describe('Table', () => {
         }
       });
 
-      test('changing dragSort while dragging does not interrupt the current drag', () => {
-        const { container, rerender } = render(dragTable({ dragSort: 'row-handler' }));
-        const handle = container.querySelector('.drag-icon');
-        onUnchoose.mockClear();
-        fireEvent.mouseDown(handle);
+      // 等到出现占位样式，说明拖拽已真正开始
+      const startDragging = async (row: Element) => {
+        fireEvent.mouseDown(row.querySelector('.drag-icon'));
+        fireEvent.dragStart(row);
+        await waitFor(() => expect(row.className).toContain('draggable-ghost'));
+      };
 
-        rerender(dragTable({ dragSort: undefined }));
-        fireEvent.mouseUp(document);
-        expect(onUnchoose).toHaveBeenCalledTimes(1);
-        expect(countChoose(handle)).toBe(0);
+      test('changing columns or dragSort while dragging does not interrupt the current drag', async () => {
+        const restoreSizes = mockElementSizes([{ selector: 'tbody tr', width: 300, height: 40 }]);
+        // jsdom 未实现，SortableJS 自动滚动时会用到
+        document.elementFromPoint = () => null;
+        try {
+          const onDragSort = vi.fn();
+          const props: Partial<PrimaryTableProps> = {
+            dragSort: 'row-handler',
+            data: [...dragData, { id: 2, name: 'Bob' }],
+            onDragSort,
+          };
+          const { container, rerender } = render(dragTable(props));
+          const [row, nextRow] = container.querySelectorAll('tbody tr');
+          await startDragging(row);
+
+          rerender(
+            dragTable({
+              ...props,
+              columns: [...dragColumns, { colKey: 'id', title: 'ID' }],
+            }),
+          );
+          rerender(dragTable({ ...props, dragSort: 'row' }));
+          // jsdom 没有 DragEvent，fireEvent.dragOver 会丢失坐标
+          fireEvent(
+            nextRow,
+            new MouseEvent('dragover', {
+              bubbles: true,
+              cancelable: true,
+              clientX: 10,
+              clientY: 10,
+            }),
+          );
+          fireEvent.dragEnd(row);
+          expect(onDragSort).toHaveBeenCalledTimes(1);
+          expect(onDragSort.mock.calls[0][0]).toMatchObject({
+            currentIndex: 0,
+            targetIndex: 1,
+          });
+
+          // 拖拽结束后切换到最新配置，整行可拖
+          await waitFor(() => expect(countChoose(row.querySelector('td:last-child'))).toBe(1));
+        } finally {
+          delete document.elementFromPoint;
+          restoreSizes();
+        }
+      });
+
+      test('draggable attributes set by users are kept', () => {
+        const columns: PrimaryTableCol[] = [
+          ...dragColumns,
+          {
+            colKey: 'tag',
+            title: 'Tag',
+            cell: () => <span className="tag" draggable />,
+          },
+        ];
+        const { container, rerender } = render(dragTable({ columns, dragSort: 'row-handler' }));
+        rerender(dragTable({ columns, dragSort: undefined }));
+        expect(container.querySelector('.tag')).toHaveAttribute('draggable', 'true');
+      });
+
+      test('a table mounted in StrictMode while another is being dragged can still drag', async () => {
+        const { container } = render(dragTable({ dragSort: 'row-handler' }));
+        const row = container.querySelector('tbody tr');
+        await startDragging(row);
+
+        const strictTable = (props: Partial<PrimaryTableProps>) => <StrictMode>{dragTable(props)}</StrictMode>;
+        const other = render(strictTable({ dragSort: 'row-handler' }));
+        fireEvent.dragEnd(row);
+        await mockDelay(150);
+        expect(countChoose(other.container.querySelector('.drag-icon'))).toBe(1);
+
+        other.rerender(strictTable({ dragSort: 'row' }));
+        expect(countChoose(other.container.querySelector('tbody td:last-child'))).toBe(1);
+        expect(() => other.unmount()).not.toThrow();
       });
 
       test('unmounting while dragging destroys the instance once the drag ends', async () => {
         const { container, unmount } = render(dragTable({ dragSort: 'row-handler' }));
         const tbody = container.querySelector('tbody');
         const row = tbody.querySelector('tr');
-        fireEvent.mouseDown(container.querySelector('.drag-icon'));
-        fireEvent.dragStart(row);
-        await waitFor(() => expect(row.className).toContain('draggable-ghost'));
+        await startDragging(row);
 
         // 销毁时 SortableJS 会移除容器上的 mousedown 监听，并不再持有该容器，卸载的表格才能被回收
         const removeListener = vi.spyOn(tbody, 'removeEventListener');
