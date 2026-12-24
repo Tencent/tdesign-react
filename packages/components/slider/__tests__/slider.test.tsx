@@ -204,6 +204,36 @@ describe('Slider', () => {
   });
 
   describe('scenarios', () => {
+    test('step and showStep keep small decimal positions selectable', () => {
+      const onChange = vi.fn();
+      const { container } = render(
+        <Slider min={0} max={4e-7} step={1e-7} defaultValue={0} showStep label={false} onChange={onChange} />,
+      );
+      const slider = mockSliderRect(container);
+      expect(container.querySelectorAll('.t-slider__stop')).toHaveLength(3);
+      fireEvent.click(slider, { clientX: 75, clientY: 0 });
+      expect(onChange).toHaveBeenLastCalledWith(3e-7);
+    });
+
+    test('snap positions retain the precision of a fractional minimum', () => {
+      const onChange = vi.fn();
+      const { container } = render(
+        <Slider min={0.05} max={0.45} step={0.1} defaultValue={0.05} label={false} onChange={onChange} />,
+      );
+      fireEvent.click(mockSliderRect(container), { clientX: 50, clientY: 0 });
+      expect(onChange).toHaveBeenLastCalledWith(0.25);
+    });
+
+    test('clicks use the lower step on ties and stop at the last in-range step', () => {
+      const onChange = vi.fn();
+      const { container } = render(<Slider min={0} max={8} step={3} defaultValue={0} onChange={onChange} />);
+      const slider = mockSliderRect(container);
+      fireEvent.click(slider, { clientX: 56.25, clientY: 0 });
+      expect(onChange).toHaveBeenLastCalledWith(3);
+      fireEvent.click(slider, { clientX: 100, clientY: 0 });
+      expect(onChange).toHaveBeenLastCalledWith(6);
+    });
+
     test('layout and value preserve tooltip visibility across pointer interactions', async () => {
       render(<Slider layout="horizontal" value={50} />);
 
