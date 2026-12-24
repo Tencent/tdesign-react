@@ -121,7 +121,6 @@ export default function useClassName() {
       tableSortClasses: {
         sortable: `${classPrefix}-table__cell--sortable`,
         sortColumn: `${classPrefix}-table__sort-column`,
-        toggleTh: `${classPrefix}-table__th--sort-toggle`,
         title: `${classPrefix}-table__cell--title`,
         trigger: `${classPrefix}-table__cell--sort-trigger`,
         doubleIcon: `${classPrefix}-table__double-icons`,

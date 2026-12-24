@@ -21,7 +21,7 @@ export interface TableSortModeProps {
   /**
    * 排序交互方式，仅单列排序时有效。
    * `separate` 表示升序和降序图标分别点击，再次点击同一图标则取消排序；
-   * `toggle` 表示点击列头排序，再次点击则切换排序方向，不会取消排序。首次点击的排序方向由列属性 `sortType` 决定，`desc` 为降序，其余为升序
+   * `toggle` 表示仅展示一个图标，点击图标排序，再次点击则切换排序方向，不会取消排序。首次点击的排序方向由列属性 `sortType` 决定，`desc` 为降序，其余为升序
    * @default 'separate'
    */
   sortMode?: 'separate' | 'toggle';

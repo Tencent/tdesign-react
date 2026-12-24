@@ -22,9 +22,9 @@ export interface SorterButtonProps {
   sortIcon: TNode;
   tooltipProps?: TooltipProps;
   hideSortTips?: boolean;
-  /** 点击列头切换排序时，下一次点击的排序方向。存在时，图标仅用于展示，点击由列头处理 */
+  /** 切换排序方向的模式下，下一次点击的排序方向 */
   nextSortOrder?: SortOrder;
-  onSortIconClick?: (e: MouseEvent<HTMLSpanElement>, p: { descending: boolean }) => void;
+  onSortIconClick: (e: MouseEvent<HTMLSpanElement>, p: { descending: boolean }) => void;
 }
 
 export default function SorterButton(props: SorterButtonProps) {
@@ -38,7 +38,9 @@ export default function SorterButton(props: SorterButtonProps) {
   const allowSortTypes: SortTypeEnums = sortType === 'all' ? ['asc', 'desc'] : [sortType];
 
   const onSortIconClick = (e: MouseEvent<HTMLSpanElement>, direction: string) => {
-    props.onSortIconClick?.(e, { descending: direction === 'desc' });
+    props?.onSortIconClick(e, {
+      descending: (nextSortOrder || direction) === 'desc',
+    });
   };
 
   // 切换排序方向时复用同一个图标元素，避免文本提示被重新挂载
