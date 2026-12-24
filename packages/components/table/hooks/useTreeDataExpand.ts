@@ -64,7 +64,10 @@ export function useTreeDataExpand(
    * 对外暴露的组件实例方法，收起所有节点
    */
   function foldAll() {
-    setDataSource([...store.foldAll(dataSourceRef.current, rowDataKeys)]);
+    // 重新初始化后，所有节点均为收起状态
+    const newData = getTreeNode();
+    initTreeStore(newData);
+    setDataSource(newData);
     setTExpandedTreeNode([], {
       row: undefined,
       rowState: undefined,

@@ -106,6 +106,32 @@ describe('EnhancedTable', () => {
       expect(getRowTexts(container)).toEqual(['lazy', 'lazy-0', 'a', 'a-0', 'b', 'b-0']);
     });
 
+    it('foldAll works with children modified by instance functions', () => {
+      const { ref, container } = renderTreeTable({
+        data: getTreeData(0, 2),
+        defaultExpandedTreeNodes: ['0'],
+      });
+      act(() => {
+        ref.current.setData('0', { key: '0', name: 'lazy', children: true });
+        ref.current.setData('1', {
+          key: '1',
+          name: '1',
+          children: [{ key: 'new', name: 'new' }],
+        });
+        ref.current.appendTo('', {
+          key: 'a',
+          name: 'a',
+          children: [{ key: 'a-0', name: 'a-0' }],
+        });
+      });
+
+      act(() => ref.current.foldAll());
+      expect(getRowTexts(container)).toEqual(['lazy', '1', 'a']);
+
+      act(() => ref.current.expandAll());
+      expect(getRowTexts(container)).toEqual(['lazy', '1', 'new', 'a', 'a-0']);
+    });
+
     it('appendTo keeps every root node when called twice in one batch', () => {
       const { ref, container } = renderTreeTable({ data: getTreeData(0, 1) });
       act(() => {
