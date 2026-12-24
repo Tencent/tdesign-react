@@ -5,17 +5,21 @@ import useControlled from '../../hooks/useControlled';
 import SorterButton from '../SorterButton';
 
 import type { MouseEvent } from 'react';
-import type { PrimaryTableCol, SortInfo, TableRowData, TdPrimaryTableProps } from '../type';
+import type { PrimaryTableProps } from '../interface';
+import type { SortOrder } from '../SorterButton';
+import type { PrimaryTableCol, SortInfo, TableRowData } from '../type';
 
 export type SortMap = Record<string, SortInfo & { index: number }>;
 
-export default function useSorter(props: TdPrimaryTableProps) {
+export default function useSorter(props: PrimaryTableProps) {
   const [originalData, setOriginalData] = useState<TableRowData[]>();
   const [tSortInfo, setTSortInfo] = useControlled(props, 'sort', props.onSortChange);
   const [tData, setTData] = useControlled(props, 'data', props.onDataChange);
   // 本地数据排序：用于记录哪些字段是自定义排序函数
   const sorterFuncMap = getSorterFuncMap(props.columns);
   const [innerSort, setInnerSort] = useState<SortInfo | SortInfo[]>();
+  // 仅展示一个图标，点击切换排序方向。不会取消排序，因此不适用于多列排序
+  const isToggleMode = props.sortMode === 'toggle' && !props.multipleSort;
 
   const sortArray = (() => {
     const sort = tSortInfo;
@@ -128,11 +132,20 @@ export default function useSorter(props: TdPrimaryTableProps) {
     return result;
   }
 
+  function getNextSortOrder(col: PrimaryTableCol<TableRowData>, sortOrder: SortOrder): SortOrder {
+    if (!sortOrder) return col.sortType === 'desc' ? 'desc' : 'asc';
+    return sortOrder === 'desc' ? 'asc' : 'desc';
+  }
+
   function renderSortIcon({ col }: { col: PrimaryTableCol<TableRowData>; colIndex: number }) {
     if (!col.sorter) return null;
+    const sortOrder = getSortOrder(sortMap[col.colKey]?.descending);
+    const nextSortOrder = isToggleMode ? getNextSortOrder(col, sortOrder) : undefined;
     const sorterButtonsProps = {
-      sortType: col.sortType,
-      sortOrder: getSortOrder(sortMap[col.colKey]?.descending),
+      // 切换模式的图标：已排序时为当前方向，未排序时为首次点击的方向
+      sortType: isToggleMode ? sortOrder || nextSortOrder : col.sortType,
+      sortOrder,
+      nextSortOrder,
       sortIcon: props.sortIcon,
       hideSortTips: props.hideSortTips,
     };
