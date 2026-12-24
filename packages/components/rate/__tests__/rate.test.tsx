@@ -22,6 +22,32 @@ describe('Rate', () => {
       expect(document.querySelectorAll('.custom-node')).toHaveLength(10);
     });
 
+    test('showText uses the matching level for half stars without changing the value', () => {
+      const texts = ['Poor', 'Fair', 'Good', 'Great', 'Excellent'];
+      const rating = (value: number) => <Rate allowHalf showText texts={texts} value={value} />;
+      const { container, rerender } = render(rating(0.5));
+      const label = () => container.querySelector('.t-rate__text');
+
+      expect(label()).toHaveTextContent('Poor');
+      rerender(rating(2.5));
+      expect(label()).toHaveTextContent('Good');
+      expect(container.querySelectorAll('.t-rate__item--full')).toHaveLength(2);
+      expect(container.querySelectorAll('.t-rate__item--half')).toHaveLength(1);
+      rerender(rating(2));
+      expect(label()).toHaveTextContent('Fair');
+      rerender(rating(0));
+      expect(label()).toBeEmptyDOMElement();
+    });
+
+    test('a half star shows the same label in the tooltip and next to the stars', () => {
+      const { container, getAllByText } = render(
+        <Rate allowHalf showText count={2} defaultValue={1.5} texts={['A', 'B']} />,
+      );
+
+      fireEvent.mouseOver(container.querySelector('.t-rate__item--half .t-rate__star-top'));
+      expect(getAllByText('B')).toHaveLength(2);
+    });
+
     test('allowHalf', () => {
       render(<Rate allowHalf={true} defaultValue={2.5} />);
       expect(document.querySelector('.t-rate__item--half')).toBeTruthy();
