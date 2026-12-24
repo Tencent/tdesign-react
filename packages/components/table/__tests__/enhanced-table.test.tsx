@@ -80,6 +80,32 @@ describe('EnhancedTable', () => {
       expect(getRowTexts(container)).toEqual(['0@0', '1@0', '2@0', 'new']);
     });
 
+    it('expandAll expands children of nodes added by instance functions', () => {
+      const { ref, container } = renderTreeTable({
+        data: [{ key: 'lazy', name: 'lazy', children: true }],
+      });
+      act(() => {
+        ref.current.setData('lazy', {
+          key: 'lazy',
+          name: 'lazy',
+          children: [{ key: 'lazy-0', name: 'lazy-0' }],
+        });
+        ref.current.appendTo('', {
+          key: 'a',
+          name: 'a',
+          children: [{ key: 'a-0', name: 'a-0' }],
+        });
+        ref.current.insertAfter('a', {
+          key: 'b',
+          name: 'b',
+          children: [{ key: 'b-0', name: 'b-0' }],
+        });
+      });
+
+      act(() => ref.current.expandAll());
+      expect(getRowTexts(container)).toEqual(['lazy', 'lazy-0', 'a', 'a-0', 'b', 'b-0']);
+    });
+
     it('appendTo keeps every root node when called twice in one batch', () => {
       const { ref, container } = renderTreeTable({ data: getTreeData(0, 1) });
       act(() => {
@@ -131,6 +157,33 @@ describe('EnhancedTable', () => {
 
         update({ expandedTreeNodes: ['0'] });
         expect(getRowTexts(container)).toEqual(['0@0', '0-0@0', 'new']);
+      });
+
+      it('changing expandedTreeNodes works after an expanded node is reset to lazy loading', () => {
+        const { ref, container, update } = renderTreeTable({
+          data: getTreeData(0, 2),
+          expandedTreeNodes: ['0'],
+        });
+        act(() => ref.current.setData('0', { key: '0', name: 'lazy', children: true }));
+
+        update({ expandedTreeNodes: ['0', '1'] });
+        expect(getRowTexts(container)).toEqual(['lazy', '1@0', '1-0@0']);
+      });
+
+      it('rowKey and expandedTreeNodes can be changed together', () => {
+        const { container, update } = renderTreeTable({
+          data: [
+            {
+              key: '0',
+              id: 'a',
+              name: 'a',
+              children: [{ key: '0-0', id: 'a-0', name: 'a-0' }],
+            },
+          ],
+          expandedTreeNodes: [],
+        });
+        update({ rowKey: 'id', expandedTreeNodes: ['a'] });
+        expect(getRowTexts(container)).toEqual(['a', 'a-0']);
       });
 
       it('new data always replaces nodes modified by instance functions', () => {

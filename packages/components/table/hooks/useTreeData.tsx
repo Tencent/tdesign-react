@@ -31,6 +31,7 @@ export default function useTreeData(props: TdEnhancedTableProps) {
   });
 
   const dataRef = useRef<TdEnhancedTableProps['data']>(null);
+  const rowKeyRef = useRef(rowKey);
 
   const [store] = useState(() => new TableTreeStore() as InstanceType<typeof TableTreeStore>);
   const [treeNodeCol, setTreeNodeCol] = useState<PrimaryTableCol>(() => getTreeNodeColumnCol());
@@ -56,6 +57,8 @@ export default function useTreeData(props: TdEnhancedTableProps) {
     dataSourceRef,
     rowDataKeys,
     setDataSource,
+    initTreeStore,
+    getTreeNode,
   });
 
   const checkedColumn = useMemo(() => columns.find((col) => col.colKey === 'row-select'), [columns]);
@@ -80,12 +83,14 @@ export default function useTreeData(props: TdEnhancedTableProps) {
       return;
     }
 
-    const isDataChanged = dataRef.current !== data;
+    // rowKey 变化后，store 中的 key 全部失效，同样需要重新初始化
+    const isDataChanged = dataRef.current !== data || rowKeyRef.current !== rowKey;
     dataRef.current = data;
+    rowKeyRef.current = rowKey;
     // 仅展开状态变化时，以当前数据为准，保留通过实例方法或拖拽做的修改
     resetData(isDataChanged ? data : getTreeNode());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, expandedTreeNodes]);
+  }, [data, expandedTreeNodes, rowKey]);
 
   useEffect(
     () => {
@@ -96,9 +101,12 @@ export default function useTreeData(props: TdEnhancedTableProps) {
     [columns, props.tree?.treeNodeColumnIndex],
   );
 
+  function initTreeStore(data: TableRowData[]) {
+    store.initialTreeStore(data, props.columns, rowDataKeys);
+  }
+
   function resetData(data: TableRowData[]) {
-    const { columns } = props;
-    store.initialTreeStore(data, columns, rowDataKeys);
+    initTreeStore(data);
     updateExpandOnDataChange([...data]);
   }
 
@@ -287,7 +295,11 @@ export default function useTreeData(props: TdEnhancedTableProps) {
    * @param key 节点唯一标识
    */
   function getTreeNode() {
-    return store.getTreeNode(dataSourceRef.current, rowDataKeys);
+    // store 尚未初始化，数据均为根节点
+    if (!store.treeDataMap.size) return [...dataSourceRef.current];
+    // 节点重置为懒加载后，仍显示的旧子节点已不在 store 中，需忽略
+    const data = dataSourceRef.current.filter((row) => store.treeDataMap.has(get(row, rowDataKeys.rowKey)));
+    return store.getTreeNode(data, rowDataKeys);
   }
 
   /**

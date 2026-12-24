@@ -15,9 +15,11 @@ export function useTreeDataExpand(
     dataSourceRef: React.MutableRefObject<TdEnhancedTableProps['data']>;
     setDataSource: (data: TableRowData[]) => void;
     rowDataKeys: { rowKey: string; childrenKey: string };
+    initTreeStore: (data: TableRowData[]) => void;
+    getTreeNode: () => TableRowData[];
   },
 ) {
-  const { store, dataSourceRef, rowDataKeys, setDataSource } = params;
+  const { store, dataSourceRef, rowDataKeys, setDataSource, initTreeStore, getTreeNode } = params;
   const { tree } = props;
 
   const [isDefaultExpandAllExecute, setIsDefaultExpandAllExecute] = useState(false);
@@ -42,7 +44,9 @@ export function useTreeDataExpand(
    * 对外暴露的组件实例方法，展开所有节点
    */
   function expandAll(type: 'expand-all' | 'default-expand-all' = 'expand-all', list?: TableRowData[]) {
-    const newData = list || store.getTreeNode(dataSourceRef.current, rowDataKeys);
+    const newData = list || getTreeNode();
+    // 通过实例方法新增的子孙节点可能不在 store 中，需先同步
+    if (!list) initTreeStore(newData);
     const expandedData = store.expandAll(newData, rowDataKeys);
     setDataSource(expandedData);
     const expandedNode = expandedData.map((t) => getUniqueRowValue(t, rowDataKeys.rowKey));
