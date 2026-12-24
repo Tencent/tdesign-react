@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { act, fireEvent, mockDelay, mockElementSizes, render, vi } from '@tdesign/internal-tests';
 
 import { EnhancedTable } from '..';
+
+import type { EnhancedTableProps } from '..';
+import type { EnhancedTableRef } from '../interface';
 
 const data = [
   {
@@ -24,6 +27,28 @@ const data = [
 ];
 const columns = [{ colKey: 'name', title: 'name' }];
 
+const getTreeData = (version = 0, rootCount = 3) =>
+  Array.from({ length: rootCount }, (_, i) => ({
+    key: `${i}`,
+    name: `${i}@${version}`,
+    children: [{ key: `${i}-0`, name: `${i}-0@${version}` }],
+  }));
+
+const getRowTexts = (container: HTMLElement) => [...container.querySelectorAll('tbody tr')].map((tr) => tr.textContent);
+
+const renderTreeTable = (props: Partial<EnhancedTableProps> = {}) => {
+  const ref = React.createRef<EnhancedTableRef>();
+  const getTable = (extra: Partial<EnhancedTableProps> = {}) => (
+    <EnhancedTable ref={ref} rowKey="key" data={[]} columns={columns} tree={{}} {...props} {...extra} />
+  );
+  const { container, rerender } = render(getTable());
+  return {
+    ref,
+    container,
+    update: (extra: Partial<EnhancedTableProps>) => rerender(getTable(extra)),
+  };
+};
+
 describe('EnhancedTable', () => {
   describe('props', () => {
     it('defaultExpandedTreeNodes[array<string | number>]', () => {
@@ -43,7 +68,207 @@ describe('EnhancedTable', () => {
     });
   });
 
+  describe('instanceFunctions', () => {
+    it('expandAll and foldAll keep root nodes added by appendTo', () => {
+      const { ref, container } = renderTreeTable({ data: getTreeData() });
+      act(() => ref.current.appendTo('', { key: 'new', name: 'new' }));
+
+      act(() => ref.current.expandAll());
+      expect(getRowTexts(container)).toEqual(['0@0', '0-0@0', '1@0', '1-0@0', '2@0', '2-0@0', 'new']);
+
+      act(() => ref.current.foldAll());
+      expect(getRowTexts(container)).toEqual(['0@0', '1@0', '2@0', 'new']);
+    });
+
+    it('expandAll expands children of nodes added by instance functions', () => {
+      const { ref, container } = renderTreeTable({
+        data: [{ key: 'lazy', name: 'lazy', children: true }],
+      });
+      act(() => {
+        ref.current.setData('lazy', {
+          key: 'lazy',
+          name: 'lazy',
+          children: [{ key: 'lazy-0', name: 'lazy-0' }],
+        });
+        ref.current.appendTo('', {
+          key: 'a',
+          name: 'a',
+          children: [{ key: 'a-0', name: 'a-0' }],
+        });
+        ref.current.insertAfter('a', {
+          key: 'b',
+          name: 'b',
+          children: [{ key: 'b-0', name: 'b-0' }],
+        });
+      });
+
+      act(() => ref.current.expandAll());
+      expect(getRowTexts(container)).toEqual(['lazy', 'lazy-0', 'a', 'a-0', 'b', 'b-0']);
+    });
+
+    it('foldAll works with children modified by instance functions', () => {
+      const { ref, container } = renderTreeTable({
+        data: getTreeData(0, 2),
+        defaultExpandedTreeNodes: ['0'],
+      });
+      act(() => {
+        ref.current.setData('0', { key: '0', name: 'lazy', children: true });
+        ref.current.setData('1', {
+          key: '1',
+          name: '1',
+          children: [{ key: 'new', name: 'new' }],
+        });
+        ref.current.appendTo('', {
+          key: 'a',
+          name: 'a',
+          children: [{ key: 'a-0', name: 'a-0' }],
+        });
+      });
+
+      act(() => ref.current.foldAll());
+      expect(getRowTexts(container)).toEqual(['lazy', '1', 'a']);
+
+      act(() => ref.current.expandAll());
+      expect(getRowTexts(container)).toEqual(['lazy', '1', 'new', 'a', 'a-0']);
+    });
+
+    it('appendTo keeps every root node when called twice in one batch', () => {
+      const { ref, container } = renderTreeTable({ data: getTreeData(0, 1) });
+      act(() => {
+        ref.current.appendTo('', { key: 'a', name: 'a' });
+        ref.current.appendTo('', { key: 'b', name: 'b' });
+      });
+      expect(getRowTexts(container)).toEqual(['0@0', 'a', 'b']);
+    });
+  });
+
   describe('scenarios', () => {
+    describe('data and expandedTreeNodes', () => {
+      it('changing expandedTreeNodes keeps nodes modified by instance functions', () => {
+        const tableData = getTreeData();
+        const { ref, container, update } = renderTreeTable({
+          data: tableData,
+          expandedTreeNodes: [],
+        });
+        act(() => {
+          ref.current.remove('0');
+          ref.current.appendTo('', { key: 'new', name: 'new' });
+        });
+
+        update({ expandedTreeNodes: ['1'] });
+        expect(getRowTexts(container)).toEqual(['1@0', '1-0@0', '2@0', 'new']);
+        update({ expandedTreeNodes: ['2'] });
+        expect(getRowTexts(container)).toEqual(['1@0', '2@0', '2-0@0', 'new']);
+        update({ expandedTreeNodes: [] });
+        expect(getRowTexts(container)).toEqual(['1@0', '2@0', 'new']);
+      });
+
+      it('changing expandedTreeNodes keeps data set by resetData', () => {
+        const { ref, container, update } = renderTreeTable({
+          data: getTreeData(),
+          expandedTreeNodes: [],
+        });
+        act(() => ref.current.resetData(getTreeData(1)));
+
+        update({ expandedTreeNodes: ['0'] });
+        expect(getRowTexts(container)).toEqual(['0@1', '0-0@1', '1@1', '2@1']);
+      });
+
+      it('children appended to a collapsed node are visible once it is expanded', () => {
+        const { ref, container, update } = renderTreeTable({
+          data: getTreeData(0, 1),
+          expandedTreeNodes: [],
+        });
+        act(() => ref.current.appendTo('0', { key: 'new', name: 'new' }));
+
+        update({ expandedTreeNodes: ['0'] });
+        expect(getRowTexts(container)).toEqual(['0@0', '0-0@0', 'new']);
+      });
+
+      it('changing expandedTreeNodes works after an expanded node is reset to lazy loading', () => {
+        const { ref, container, update } = renderTreeTable({
+          data: getTreeData(0, 2),
+          expandedTreeNodes: ['0'],
+        });
+        act(() => ref.current.setData('0', { key: '0', name: 'lazy', children: true }));
+
+        update({ expandedTreeNodes: ['0', '1'] });
+        expect(getRowTexts(container)).toEqual(['lazy', '1@0', '1-0@0']);
+      });
+
+      it('rowKey and expandedTreeNodes can be changed together', () => {
+        const { container, update } = renderTreeTable({
+          data: [
+            {
+              key: '0',
+              id: 'a',
+              name: 'a',
+              children: [{ key: '0-0', id: 'a-0', name: 'a-0' }],
+            },
+          ],
+          expandedTreeNodes: [],
+        });
+        update({ rowKey: 'id', expandedTreeNodes: ['a'] });
+        expect(getRowTexts(container)).toEqual(['a', 'a-0']);
+      });
+
+      it('new data always replaces nodes modified by instance functions', () => {
+        const { ref, container, update } = renderTreeTable({
+          data: getTreeData(),
+          expandedTreeNodes: [],
+        });
+        act(() => ref.current.insertAfter('0', { key: 'new', name: 'new' }));
+        update({ data: getTreeData(1), expandedTreeNodes: ['0'] });
+        expect(getRowTexts(container)).toEqual(['0@1', '0-0@1', '1@1', '2@1']);
+
+        act(() => ref.current.appendTo('', { key: 'new', name: 'new' }));
+        // 内容与上一次相同，但属于新的数据
+        update({ data: getTreeData(1) });
+        expect(getRowTexts(container)).toEqual(['0@1', '1@1', '2@1']);
+      });
+
+      it('expandedTreeNodes works when tree is enabled after mount', () => {
+        const tableData = getTreeData();
+        const { container, update } = renderTreeTable({
+          data: tableData,
+          tree: undefined,
+        });
+        update({ tree: {}, expandedTreeNodes: ['0'] });
+        expect(getRowTexts(container)).toEqual(['0@0', '0-0@0', '1@0', '2@0']);
+      });
+
+      it('data with fewer rows and new row-select column does not throw on synchronous re-render', () => {
+        const setDataRef: {
+          current?: (value: ReturnType<typeof getTreeData>) => void;
+        } = {};
+
+        function InlineColumnsTable() {
+          const [tableData, setTableData] = useState(() => getTreeData());
+          const [, setCount] = useState(0);
+          const isMounted = useRef(false);
+          setDataRef.current = setTableData;
+
+          useLayoutEffect(() => {
+            if (isMounted.current) setCount((count) => count + 1);
+            isMounted.current = true;
+          }, [tableData]);
+
+          return (
+            <EnhancedTable
+              rowKey="key"
+              data={tableData}
+              columns={[{ colKey: 'row-select', type: 'multiple' }, ...columns]}
+              tree={{}}
+            />
+          );
+        }
+
+        const { container } = render(<InlineColumnsTable />);
+        act(() => setDataRef.current(getTreeData(1, 2)));
+        expect(getRowTexts(container)).toEqual(['0@1', '1@1']);
+      });
+    });
+
     describe('select', () => {
       const TEnhancedTable = ({
         checkStrictly = false,
