@@ -1,4 +1,4 @@
-import type { PaginationProps } from '../../pagination';
+import type { PageInfo, PaginationProps } from '../../pagination';
 import type { TableRowData } from '../type';
 
 /** 本地分页默认页码 */
@@ -104,6 +104,25 @@ export function getLocalPaginatedData(
     return { newData: [...data.slice(start, end)], shouldPaginate: true };
   }
   return { newData: data, shouldPaginate: false };
+}
+
+/**
+ * 解析非受控分页的页码：优先使用用户切换后的分页，未切换过则使用默认值
+ *
+ * 本地数据变少、当前页不存在时，返回最后一页；远程分页的 data 只有当前页，不调整页码
+ */
+export function resolveUncontrolledPageInfo(
+  pagination: PaginationProps,
+  changedPageInfo: PageInfo | null,
+  data: TableRowData[],
+  disableDataPage?: boolean,
+) {
+  const current = changedPageInfo?.current ?? getPaginationCurrent(pagination, false);
+  const pageSize = changedPageInfo?.pageSize ?? getPaginationPageSize(pagination, false);
+  const isLocalData = !disableDataPage && (data.length > pageSize || data.length >= (pagination.total ?? 0));
+  if (!isLocalData) return { current, pageSize };
+  const pageCount = Math.max(1, Math.ceil(data.length / pageSize));
+  return { current: Math.min(current, pageCount), pageSize };
 }
 
 /**

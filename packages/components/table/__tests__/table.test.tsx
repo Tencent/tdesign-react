@@ -783,6 +783,84 @@ describe('Table', () => {
         expect(container1.querySelector('tbody tr td').textContent).toBe('1');
         expect(container1.querySelectorAll('tbody tr').length).toBe(10);
       });
+
+      describe('uncontrolled page after navigation', () => {
+        const pagination = { defaultCurrent: 1, defaultPageSize: 2 };
+        const columns = [
+          { colKey: 'serial-number', title: 'No.' },
+          { colKey: 'index', title: 'Index' },
+        ];
+
+        function pageTable(total: number, props?: Partial<PaginationMountProps>) {
+          return paginationTable({
+            columns,
+            pagination: { ...pagination, total },
+            ...props,
+          });
+        }
+
+        function goToPage(container: HTMLElement, page: number) {
+          const button = [...container.querySelectorAll('.t-pagination__number')].find(
+            (el) => el.textContent === String(page),
+          );
+          fireEvent.click(button);
+        }
+
+        // 行数据、序号和分页器应始终对应同一页
+        function expectPage(container: HTMLElement, page: number, rows: number[]) {
+          const cells = (nth: number) =>
+            [...container.querySelectorAll(`tbody tr td:nth-child(${nth})`)].map((td) => Number(td.textContent));
+          expect(cells(2)).toEqual(rows);
+          expect(cells(1)).toEqual(rows);
+          expect(container.querySelector('.t-pagination__number.t-is-current')?.textContent).toBe(String(page));
+        }
+
+        it('keeps the current page when data changes', () => {
+          const { container, rerender } = render(pageTable(12));
+          goToPage(container, 3);
+          expectPage(container, 3, [5, 6]);
+
+          rerender(pageTable(12));
+          expectPage(container, 3, [5, 6]);
+        });
+
+        it('shows the last page while data is too short, then returns to the current page', () => {
+          const onPageChange = vi.fn();
+          const { container, rerender } = render(pageTable(12, { onPageChange }));
+          goToPage(container, 5);
+          onPageChange.mockClear();
+
+          rerender(pageTable(6, { onPageChange }));
+          expectPage(container, 3, [5, 6]);
+          // 剩余数据不足一页，不再需要切片
+          rerender(pageTable(1, { onPageChange }));
+          expectPage(container, 1, [1]);
+          rerender(pageTable(12, { onPageChange }));
+          expectPage(container, 5, [9, 10]);
+          expect(onPageChange).not.toHaveBeenCalled();
+        });
+
+        it('keeps the current page when pagination is removed and restored', () => {
+          const data = getTableData(12);
+          const { container, rerender } = render(pageTable(12, { data }));
+          goToPage(container, 3);
+
+          rerender(<Table rowKey="index" data={data} columns={columns} />);
+          expect(container.querySelectorAll('tbody tr')).toHaveLength(12);
+          rerender(pageTable(12, { data }));
+          expectPage(container, 3, [5, 6]);
+        });
+
+        it('leaves the page of remote data unchanged', () => {
+          const remotePagination = { ...pagination, total: 12 };
+          const { container, rerender } = render(pageTable(2, { pagination: remotePagination }));
+          goToPage(container, 3);
+
+          rerender(pageTable(1, { pagination: remotePagination }));
+          expect(container.querySelector('tbody tr td').textContent).toBe('5');
+          expect(container.querySelector('.t-pagination__number.t-is-current').textContent).toBe('3');
+        });
+      });
     });
   });
 
@@ -1265,6 +1343,29 @@ describe('Table', () => {
           const { container } = render(<PageTable onSelectChange={onSelectChange} />);
 
           await fireEvent.click(container.querySelector('.t-pagination__btn-next'));
+          await fireEvent.click(selectAllBox(container));
+          expectSelection(onSelectChange, [3, 4]);
+        });
+
+        it('selects the page shown after uncontrolled data changes', async () => {
+          const onSelectChange = vi.fn();
+          const { container, rerender } = render(<PageTable onSelectChange={onSelectChange} />);
+          await fireEvent.click(container.querySelector('.t-pagination__btn-next'));
+          await fireEvent.click(container.querySelector('.t-pagination__btn-next'));
+
+          rerender(<PageTable data={[...rows]} onSelectChange={onSelectChange} />);
+          await fireEvent.click(selectAllBox(container));
+          expectSelection(onSelectChange, [5, 6]);
+
+          // 第 3 页已不存在，全选对应显示的最后一页
+          rerender(
+            <PageTable
+              data={rows.slice(0, 4)}
+              pagination={{ defaultCurrent: 1, defaultPageSize: 2, total: 4 }}
+              selectedRowKeys={[]}
+              onSelectChange={onSelectChange}
+            />,
+          );
           await fireEvent.click(selectAllBox(container));
           expectSelection(onSelectChange, [3, 4]);
         });
@@ -1878,7 +1979,10 @@ describe('Table', () => {
         const table = (round: number) => (
           <Table
             rowKey="id"
-            data={Array.from({ length: 200 }, (_, id) => ({ id, name: `row ${id} @${round}` }))}
+            data={Array.from({ length: 200 }, (_, id) => ({
+              id,
+              name: `row ${id} @${round}`,
+            }))}
             columns={[{ colKey: 'name', title: 'Name' }]}
             scroll={{ type: 'virtual', rowHeight: 36, isFixedRowHeight: true }}
             maxHeight={300}

@@ -6,10 +6,16 @@ import { isRowSelectedDisabled } from '@tdesign/common-js/table/utils';
 import Checkbox from '../../checkbox';
 import useControlled from '../../hooks/useControlled';
 import Radio from '../../radio';
-import { getLocalPaginatedData, isControlledPagination, resolvePaginationPageInfo } from '../utils';
+import {
+  getLocalPaginatedData,
+  isControlledPagination,
+  resolvePaginationPageInfo,
+  resolveUncontrolledPageInfo,
+} from '../utils';
 
 import type { MouseEvent } from 'react';
 import type { ClassName } from '../../common';
+import type { PageInfo } from '../../pagination';
 import type { InternalPrimaryTableProps } from '../PrimaryTable';
 import type {
   PrimaryTableCellParams,
@@ -40,6 +46,8 @@ export default function useRowSelect(
 
   const selectedRowDataMapRef = useRef<Map<string | number, TableRowData>>(new Map());
 
+  // 非受控分页时，用户最近一次切换到的分页
+  const changedPageInfoRef = useRef<PageInfo>(null);
   const [currentPaginateData, setCurrentPaginateData] = useState<TableRowData[]>(data);
   const [selectedRowClassNames, setSelectedRowClassNames] = useState<TdBaseTableProps['rowClassName']>();
 
@@ -88,7 +96,10 @@ export default function useRowSelect(
   const paginationPageSize = isControlled ? pagination?.pageSize : undefined;
 
   useEffect(() => {
-    const { current, pageSize } = resolvePaginationPageInfo(pagination);
+    const { current, pageSize } =
+      !pagination || isControlled
+        ? resolvePaginationPageInfo(pagination)
+        : resolveUncontrolledPageInfo(pagination, changedPageInfoRef.current, data, disableDataPage);
     const { newData } = getLocalPaginatedData(data, current, pageSize, {
       disableDataPage,
       requirePagination: true,
@@ -96,7 +107,7 @@ export default function useRowSelect(
     });
     setCurrentPaginateData(newData);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, disableDataPage, paginationCurrent, paginationPageSize]);
+  }, [data, disableDataPage, hasPagination, pagination?.total, paginationCurrent, paginationPageSize]);
 
   // 取消分页时，缓存也应恢复为完整数据
   useEffect(() => {
@@ -299,9 +310,11 @@ export default function useRowSelect(
   return {
     selectedRowClassNames,
     currentPaginateData,
-    setCurrentPaginateData: (newData: TableRowData[]) => {
+    setCurrentPaginateData: (newData: TableRowData[], pageInfo: PageInfo) => {
       // 受控分页以 props 为准，避免未被接受的翻页请求覆盖当前页数据
-      if (!isControlled) setCurrentPaginateData(newData);
+      if (isControlled) return;
+      changedPageInfoRef.current = pageInfo;
+      setCurrentPaginateData(newData);
     },
     setTSelectedRowKeys,
     formatToRowSelectColumn,
