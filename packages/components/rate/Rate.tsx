@@ -45,6 +45,7 @@ const Rate = React.forwardRef<HTMLDivElement, RateProps>((originalProps, ref) =>
 
   const [hoverValue, setHoverValue] = useState<number | undefined>(undefined);
   const displayValue = hoverValue || starValue;
+  const displayText = displayTexts[Math.ceil(displayValue) - 1];
 
   const rootRef = React.useRef<HTMLUListElement>(null);
 
@@ -126,7 +127,7 @@ const Rate = React.forwardRef<HTMLDivElement, RateProps>((originalProps, ref) =>
             onMouseMove={(event) => mouseEnterHandler(event, index + 1)}
           >
             {showText ? (
-              <TooltipLite key={index} content={displayTexts[displayValue - 1]}>
+              <TooltipLite key={index} content={displayText}>
                 <div className={`${classPrefix}-rate__star-top`}>
                   <RateIcon size={size} color={activeColor} icon={icon} />
                 </div>
@@ -147,7 +148,7 @@ const Rate = React.forwardRef<HTMLDivElement, RateProps>((originalProps, ref) =>
           </li>
         ))}
       </ul>
-      {showText && <div className={`${classPrefix}-rate__text`}>{displayTexts[displayValue - 1]}</div>}
+      {showText && <div className={`${classPrefix}-rate__text`}>{displayText}</div>}
     </div>
   );
 });
