@@ -59,6 +59,10 @@ function useDragSort(props: TdEnhancedTableProps, options: DragSortOptions) {
 
   const dragRowInstance = useRef<Sortable>(null);
   const dragColInstance = useRef<Sortable>(null);
+  // 当前注册的全部实例（多级表头、吸顶表头会有多个），用于统一销毁
+  const dragInstances = useRef<Sortable[]>([]);
+  // 取消卸载后等待中的销毁
+  const cancelDestroy = useRef<() => void>(null);
 
   // 存储拖拽前的数据
   const trIdList = useRef<string[]>([]);
@@ -242,6 +246,8 @@ function useDragSort(props: TdEnhancedTableProps, options: DragSortOptions) {
       },
       onEnd: (evt: SortableEvent) => {
         try {
+          // 拖拽途中表格已卸载。此处若报错，Sortable 不会重置全局状态，页面上所有表格都无法再拖拽
+          if (!primaryTableRef.current) return;
           const dragId = evt.item.getAttribute(DATA_ID_ATTR);
 
           const prevId = getValidSiblingId(evt.item.previousElementSibling, 'prev');
@@ -325,6 +331,7 @@ function useDragSort(props: TdEnhancedTableProps, options: DragSortOptions) {
           handle: `.${tableDraggableClasses.handle}`,
         });
       }
+      dragInstances.current.push(dragRowInstance.current);
     } catch (error) {
       //
     }
@@ -382,6 +389,7 @@ function useDragSort(props: TdEnhancedTableProps, options: DragSortOptions) {
     if (!container) return;
 
     dragColInstance.current = new Sortable(container, options);
+    dragInstances.current.push(dragColInstance.current);
     return dragColInstance.current;
   };
 
@@ -412,16 +420,63 @@ function useDragSort(props: TdEnhancedTableProps, options: DragSortOptions) {
     originalColumns.current = props.columns;
   }, [props.columns]);
 
+  const destroyDragInstances = () => {
+    dragInstances.current.forEach((instance) => {
+      // destroy() 会移除容器内所有元素的 draggable 属性，需还原业务自行设置的值
+      const elements = Array.from(instance.el.querySelectorAll('[draggable]'));
+      const values = elements.map((el) => el.getAttribute('draggable'));
+      instance.destroy();
+      elements.forEach((el, index) => el.setAttribute('draggable', values[index]));
+    });
+    dragInstances.current = [];
+    dragRowInstance.current = null;
+    dragColInstance.current = null;
+  };
+
+  // destroy() 会中断页面上进行中的拖拽且不触发 onEnd，因此有旧实例需要销毁时，等拖拽结束后再执行；返回取消函数
+  const runAfterDragging = (callback: () => void) => {
+    if (!dragInstances.current.length || !Sortable.dragged) {
+      callback();
+      return;
+    }
+    const timer = setInterval(() => {
+      if (Sortable.dragged) return;
+      clearInterval(timer);
+      callback();
+    }, 100);
+    return () => clearInterval(timer);
+  };
+
   // 注册拖拽事件
   useEffect(() => {
-    if (!primaryTableRef.current) return;
-    registerRowDragEvent(primaryTableRef.current.tableElement);
-    registerColDragEvent(primaryTableRef.current.tableHtmlElement);
-    primaryTableRef.current.onAffixHeaderMount((el: HTMLDivElement) => {
-      registerColDragEvent(el);
+    let isActive = true;
+    const cancel = runAfterDragging(() => {
+      if (!primaryTableRef.current) return;
+      destroyDragInstances();
+      const { tableElement, tableHtmlElement, affixHeaderElement, onAffixHeaderMount } = primaryTableRef.current;
+      registerRowDragEvent(tableElement);
+      registerColDragEvent(tableHtmlElement);
+      // 吸顶表头已挂载时不会再触发挂载回调，需直接注册
+      registerColDragEvent(affixHeaderElement);
+      onAffixHeaderMount((el: HTMLDivElement) => {
+        if (isActive) registerColDragEvent(el);
+      });
     });
+    return () => {
+      isActive = false;
+      cancel?.();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [columns, dragSort, innerPagination]);
+  }, [columns, dragSort, sortOnRowDraggable, innerPagination]);
+
+  useEffect(() => {
+    // StrictMode 会模拟卸载再重新挂载，需取消等待中的销毁，否则会误伤仍在使用的实例
+    cancelDestroy.current?.();
+    return () => {
+      cancelDestroy.current = runAfterDragging(destroyDragInstances);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return {
     isRowDraggable,
