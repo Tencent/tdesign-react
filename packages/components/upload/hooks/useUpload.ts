@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { merge } from 'lodash-es';
 import {
   formatToUploadFile,
@@ -37,14 +37,19 @@ export default function useUpload(props: TdUploadProps) {
   const [sizeOverLimitMessage, setSizeOverLimitMessage] = useState('');
   const [update, forceUpdate] = useState({});
 
+  const abortRequests = useCallback(() => {
+    const requests = xhrReq.current;
+    xhrReq.current = [];
+    requests.forEach(({ xhrReq: request }) => request.abort());
+  }, []);
+
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      xhrReq.current.forEach(({ xhrReq: request }) => request.abort());
-      xhrReq.current = [];
+      abortRequests();
     };
-  }, []);
+  }, [abortRequests]);
 
   const locale = useMemo(() => merge({}, globalLocale, props.locale), [globalLocale, props.locale]);
 
@@ -64,6 +69,11 @@ export default function useUpload(props: TdUploadProps) {
   }, [locale.triggerUploadText, uploadValue, props.multiple, isBatchUpload, autoUpload]);
 
   const [uploading, setUploading] = useState(false);
+
+  // 当前批次结束时，其他批次的请求可能仍在上传
+  const syncUploading = () => {
+    setUploading(xhrReq.current.some(({ xhrReq: request }) => request.readyState !== request.DONE));
+  };
 
   // 文件列表显示的内容（自动上传和非自动上传有所不同）
   const [displayFiles, setDisplayFiles] = useState(uploadValue || []);
@@ -283,7 +293,6 @@ export default function useUpload(props: TdUploadProps) {
     const notUploadedFiles = uploadValue.filter((t) => t.status !== 'success');
     const files = toFiles || notUploadedFiles;
     if (!files || !files.length) return;
-    xhrReq.current = [];
     setUploading(true);
 
     // 确保 beforeUpload 完成后再执行上传
@@ -301,7 +310,7 @@ export default function useUpload(props: TdUploadProps) {
         if (!mountedRef.current) return;
         const filteredFiles = validFiles.filter(Boolean);
         if (!filteredFiles.length) {
-          setUploading(false);
+          syncUploading();
           return;
         }
 
@@ -331,12 +340,17 @@ export default function useUpload(props: TdUploadProps) {
               xhr.xhrReq.abort();
               return;
             }
-            if (xhr.files[0]?.raw && xhrReq.current.find((item) => item.files[0].raw === xhr.files[0].raw)) return;
-            xhrReq.current = xhrReq.current.concat(xhr);
+            xhrReq.current.push(xhr);
+            const removeRequest = () => {
+              xhrReq.current = xhrReq.current.filter((item) => item !== xhr);
+            };
+            xhr.xhrReq.addEventListener('loadend', removeRequest, {
+              once: true,
+            });
           },
         }).then(({ status, data, list, failedFiles }) => {
           if (!mountedRef.current) return;
-          setUploading(false);
+          syncUploading();
           if (status === 'success') {
             setUploadValue([...data.files], {
               trigger: 'add',
@@ -350,7 +364,6 @@ export default function useUpload(props: TdUploadProps) {
               response: data.response || list.map((t) => t.data.response),
               XMLHttpRequest: data.XMLHttpRequest,
             });
-            xhrReq.current = [];
           } else if (failedFiles?.[0]) {
             props.onFail?.({
               e: data.event,
@@ -373,7 +386,7 @@ export default function useUpload(props: TdUploadProps) {
       })
       .catch(() => {
         if (!mountedRef.current) return;
-        setUploading(false);
+        syncUploading();
       });
   }
 
@@ -390,7 +403,8 @@ export default function useUpload(props: TdUploadProps) {
       props.onWaitingUploadFilesChange?.({ files: [], trigger: 'remove' });
       setUploadValue([], changePrams);
       setToUploadFiles([]);
-      xhrReq.current = [];
+      abortRequests();
+      setUploading(false);
     } else if (!props.autoUpload) {
       const newUploadValue = uploadValue.filter((_, i) => i !== p.index);
       setUploadValue(newUploadValue, changePrams);
@@ -417,9 +431,7 @@ export default function useUpload(props: TdUploadProps) {
   };
 
   const cancelUpload = (context?: { file?: UploadFile; e?: MouseEvent<HTMLElement> }) => {
-    xhrReq.current?.forEach((item) => {
-      item.xhrReq?.abort();
-    });
+    abortRequests();
     setUploading(false);
 
     // autoUpload do not need to reset to waiting state
