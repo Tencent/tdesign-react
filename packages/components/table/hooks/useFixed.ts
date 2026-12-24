@@ -123,6 +123,7 @@ export default function useFixed(
   // 固定列、固定表头、固定表尾等内容的位置信息
   const [rowAndColFixedPosition, setRowAndColFixedPosition] = useState<RowAndColFixedPosition>(() => new Map());
   const [layoutId, setLayoutId] = useState(0);
+  const [widthResetId, setWidthResetId] = useState(0);
   const [showColumnShadow, setShowColumnShadow] = useState({
     left: false,
     right: false,
@@ -451,6 +452,10 @@ export default function useFixed(
       setTableElmWidthState(width);
       updateTableAfterColumnResize();
     },
+    onColumnsWidthReset: () => {
+      setTableElmWidthState(0);
+      setWidthResetId((id) => id + 1);
+    },
   });
 
   const updateTableWidth = () => {
@@ -646,6 +651,12 @@ export default function useFixed(
     updateColumnFixedShadow(tableContentRef.current, { skipScrollLimit: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layoutId]);
+
+  // 列宽重置并重新渲染后，再根据浏览器分配的结果更新表格宽度，保证吸顶表头等与表体一致
+  useLayoutEffect(() => {
+    if (!widthResetId) return;
+    refreshTable();
+  }, [widthResetId, refreshTable]);
 
   return {
     tableWidth,

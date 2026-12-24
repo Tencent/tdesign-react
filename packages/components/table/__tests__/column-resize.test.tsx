@@ -110,6 +110,11 @@ describe('Table column resize', () => {
           ),
       },
       { selector: '.t-table', width: () => containerWidth, height: 200 },
+      {
+        selector: 'table',
+        width: (element: HTMLElement) => parseFloat(element.style.width) || containerWidth,
+        height: 80,
+      },
       { selector: 'th', width: getWidth, left: getLeft, height: 40 },
     ]);
     restoreResizeObserver = mockResizeObserver(
@@ -349,13 +354,56 @@ describe('Table column resize', () => {
         });
       });
 
-      it('falls back to adjacent mode after switching resizable', () => {
-        const { container, update } = renderTable();
-        drag(container, 'b', -100);
-        update({ resizable: false });
+      it('restores native layout when all columns are replaced', () => {
+        const { container, update } = renderTable({ headerAffixedTop: true });
+        drag(container, 'a', -40);
+        update({ columns: [] });
+        update({ columns: COLUMNS });
+        expect(getLayout(container)).toEqual({
+          cols: [110, 300, 450],
+          table: '860px',
+        });
+
+        update({
+          columns: [
+            { colKey: 'd', title: 'D', width: 200 },
+            { colKey: 'e', title: 'E' },
+          ],
+        });
+        expect(getLayout(container)).toEqual({ cols: [200, NaN], table: '' });
+        expect(getLayout(container, '.t-table__affixed-header-elm')).toEqual({
+          cols: [200, NaN],
+          table: '900px',
+        });
+
+        // 不再保留之前调整的结果，可以重新调整
+        update({ columns: COLUMNS });
         expect(getLayout(container)).toEqual({
           cols: [150, 300, 450],
           table: '',
+        });
+        drag(container, 'b', -100);
+        expect(getLayout(container)).toEqual({
+          cols: [150, 200, 450],
+          table: '800px',
+        });
+      });
+
+      it.each([
+        { name: 'false', resizable: false },
+        { name: 'true', resizable: true },
+        { name: 'object', resizable: {} },
+      ])('restores native layout after switching to resizable[$name]', ({ resizable }) => {
+        const { container, update } = renderTable({ headerAffixedTop: true });
+        drag(container, 'b', -100);
+        update({ resizable });
+        expect(getLayout(container)).toEqual({
+          cols: [150, 300, 450],
+          table: '',
+        });
+        expect(getLayout(container, '.t-table__affixed-header-elm')).toEqual({
+          cols: [150, 300, 450],
+          table: '900px',
         });
       });
 

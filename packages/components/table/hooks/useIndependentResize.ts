@@ -27,8 +27,17 @@ export default function useIndependentResize(params: {
   thWidthList: MutableRefObject<ColumnsWidth>;
   measureColumnsWidth: () => ColumnsWidth;
   onColumnsWidthChange: (tableWidth: number) => void;
+  onColumnsWidthReset: () => void;
 }) {
-  const { resizable, columns, tableContentRef, thWidthList, measureColumnsWidth, onColumnsWidthChange } = params;
+  const {
+    resizable,
+    columns,
+    tableContentRef,
+    thWidthList,
+    measureColumnsWidth,
+    onColumnsWidthChange,
+    onColumnsWidthReset,
+  } = params;
   const isIndependent = isIndependentResize(resizable);
 
   const baseRef = useRef<{ widths: ColumnsWidth; containerWidth: number }>(null);
@@ -48,6 +57,14 @@ export default function useIndependentResize(params: {
     // eslint-disable-next-line no-param-reassign
     thWidthList.current = widths;
     onColumnsWidthChange(getColumnsTotalWidth(columns, widths));
+  };
+
+  // 恢复为未调整过列宽的状态，由浏览器重新分配列宽
+  const resetColumnsWidth = () => {
+    baseRef.current = null;
+    // eslint-disable-next-line no-param-reassign
+    thWidthList.current = {};
+    onColumnsWidthReset();
   };
 
   const getColumnsWidth = () => (isResized() ? thWidthList.current : measureColumnsWidth());
@@ -83,12 +100,16 @@ export default function useIndependentResize(params: {
     updateColumnsWidth(widths);
   };
 
-  // 列数量或顺序变化：保留已有列宽，新增列使用其声明的宽度
+  // 列数量或顺序变化：保留已有列宽，新增列使用其声明的宽度；整体换成另一组列时，已有列宽不再适用
   const colKeys = columns.map((col) => col.colKey).join();
   useLayoutEffect(() => {
     if (!isResized()) return;
-    const ratio = getRatio() ?? 1;
     const { widths: baseWidths } = baseRef.current;
+    if (columns.length && !columns.some((col) => baseWidths[col.colKey])) {
+      resetColumnsWidth();
+      return;
+    }
+    const ratio = getRatio() ?? 1;
     columns.forEach((col) => {
       if (!baseWidths[col.colKey]) {
         baseWidths[col.colKey] = getColumnInitialWidth(col) / ratio;
@@ -100,9 +121,10 @@ export default function useIndependentResize(params: {
 
   // 切换为其他模式后，不再保留独立调整的结果
   useLayoutEffect(() => {
-    if (!isIndependent) {
-      baseRef.current = null;
+    if (!isIndependent && baseRef.current) {
+      resetColumnsWidth();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isIndependent]);
 
   return {
