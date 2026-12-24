@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import classNames from 'classnames';
 import { isFunction } from 'lodash-es';
 
@@ -56,6 +56,16 @@ export interface TheadProps {
 export default function THead(props: TheadProps) {
   const { columnResizeParams, classPrefix, showColumnShadow } = props;
   const theadRef = useRef<HTMLTableSectionElement>(null);
+
+  const dragTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+  useEffect(
+    () => () => {
+      dragTimersRef.current.forEach(clearTimeout);
+      dragTimersRef.current.clear();
+    },
+    [],
+  );
+
   const classnames = useClassName();
   const { tableHeaderClasses, tableBaseClass } = classnames;
   const theadClasses = [
@@ -162,10 +172,11 @@ export default function THead(props: TheadProps) {
                   }
                   if (!canDragSort) {
                     const timer = setTimeout(() => {
-                      const thList = theadRef.current.querySelectorAll<HTMLTableCellElement>('th');
-                      thList[index]?.removeAttribute('draggable');
-                      clearTimeout(timer);
+                      const thList = theadRef.current?.querySelectorAll<HTMLTableCellElement>('th');
+                      thList?.[index]?.removeAttribute('draggable');
+                      dragTimersRef.current.delete(timer);
                     }, 10);
+                    dragTimersRef.current.add(timer);
                   }
                 },
                 onMouseMove: (e: React.MouseEvent<HTMLTableHeaderCellElement, MouseEvent>) => {
