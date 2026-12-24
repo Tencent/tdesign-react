@@ -1402,6 +1402,29 @@ describe('Table', () => {
         expect(onUnchoose).toHaveBeenCalledTimes(1);
         expect(countChoose(handle)).toBe(0);
       });
+
+      test('unmounting while dragging destroys the instance once the drag ends', async () => {
+        const { container, unmount } = render(dragTable({ dragSort: 'row-handler' }));
+        const tbody = container.querySelector('tbody');
+        const row = tbody.querySelector('tr');
+        fireEvent.mouseDown(container.querySelector('.drag-icon'));
+        fireEvent.dragStart(row);
+        await waitFor(() => expect(row.className).toContain('draggable-ghost'));
+
+        // 销毁时 SortableJS 会移除容器上的 mousedown 监听，并不再持有该容器，卸载的表格才能被回收
+        const removeListener = vi.spyOn(tbody, 'removeEventListener');
+        const isDestroyed = () => removeListener.mock.calls.some(([type]) => type === 'mousedown');
+        unmount();
+        await mockDelay(150);
+        expect(isDestroyed()).toBe(false);
+
+        fireEvent.dragEnd(row);
+        await waitFor(() => expect(isDestroyed()).toBe(true));
+
+        // 全局拖拽状态已重置，其他表格仍可拖拽
+        const next = render(dragTable({ dragSort: 'row-handler' }));
+        expect(countChoose(next.container.querySelector('.drag-icon'))).toBe(1);
+      });
     });
 
     describe('filterable', () => {

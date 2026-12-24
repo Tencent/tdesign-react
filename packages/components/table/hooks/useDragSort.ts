@@ -244,6 +244,8 @@ function useDragSort(props: TdEnhancedTableProps, options: DragSortOptions) {
       },
       onEnd: (evt: SortableEvent) => {
         try {
+          // 拖拽途中表格已卸载。此处若报错，Sortable 不会重置全局状态，页面上所有表格都无法再拖拽
+          if (!primaryTableRef.current) return;
           const dragId = evt.item.getAttribute(DATA_ID_ATTR);
 
           const prevId = getValidSiblingId(evt.item.previousElementSibling, 'prev');
@@ -443,6 +445,20 @@ function useDragSort(props: TdEnhancedTableProps, options: DragSortOptions) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [columns, dragSort, sortOnRowDraggable, innerPagination]);
+
+  // 需放在注册 effect 之后：卸载时若仍在拖拽，上面只会禁用实例，且不会再有下次清理，等拖拽结束后再销毁
+  useEffect(
+    () => () => {
+      const instances = dragInstances.current;
+      if (!instances.length) return;
+      const timer = setInterval(() => {
+        if (Sortable.dragged) return;
+        clearInterval(timer);
+        instances.forEach((instance) => instance.destroy());
+      }, 100);
+    },
+    [],
+  );
 
   return {
     isRowDraggable,
