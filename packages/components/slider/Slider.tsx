@@ -10,6 +10,7 @@ import useDefaultProps from '../hooks/useDefaultProps';
 import InputNumber from '../input-number/InputNumber';
 import { sliderDefaultProps } from './defaultProps';
 import SliderHandleButton from './SliderHandleButton';
+import SliderRangeTrack from './SliderRangeTrack';
 
 import type { StyledProps, TNode } from '../common';
 import type { MouseCallback } from '../hooks/useMouseEvent';
@@ -46,6 +47,7 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>((originalProps, ref
     max,
     min,
     range,
+    rangeDraggable,
     showStep,
     step,
     tooltipProps,
@@ -226,6 +228,33 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>((originalProps, ref
     nearbyValueChange(value, true);
   };
 
+  const renderTrack = () => {
+    const trackProps = {
+      style: {
+        [startDirection]: numberToPercent(start),
+        [sizeKey]: numberToPercent(width),
+      },
+      className: `${classPrefix}-slider__track`,
+    };
+    if (!range || !rangeDraggable || disabled || !Array.isArray(value) || value.length !== 2) {
+      return <div {...trackProps} />;
+    }
+
+    return (
+      <SliderRangeTrack
+        {...trackProps}
+        vertical={isVertical}
+        min={min}
+        max={max}
+        step={step}
+        precision={precision ?? 0}
+        value={value}
+        onChange={internalOnChange}
+        onChangeEnd={onChangeEnd}
+      />
+    );
+  };
+
   const createHandleButton = (nodeIndex: SliderHandleNode, style: React.CSSProperties) => {
     const currentValue = renderValue[nodeIndex];
     // 模板替换
@@ -273,13 +302,7 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>((originalProps, ref
         onClick={(e) => onSliderChange(e, undefined, true)}
       >
         <div className={classNames(`${classPrefix}-slider__rail`)}>
-          <div
-            style={{
-              [startDirection]: numberToPercent(start),
-              [sizeKey]: numberToPercent(width),
-            }}
-            className={classNames(`${classPrefix}-slider__track`)}
-          ></div>
+          {renderTrack()}
           {range
             ? createHandleButton(LEFT_NODE, {
                 [startDirection]: numberToPercent(start),
