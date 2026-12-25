@@ -37,7 +37,11 @@ export interface InternalPrimaryTableProps extends PrimaryTableProps, StyledProp
 }
 
 const PrimaryTable = forwardRef<PrimaryTableRef, InternalPrimaryTableProps>((originalProps, ref) => {
-  const props = useDefaultProps<InternalPrimaryTableProps>(originalProps, primaryTableDefaultProps);
+  // resizable 仅用于判断是否开启和透传，此处与 type.ts 中的类型保持一致
+  const props = useDefaultProps(
+    originalProps as InternalPrimaryTableProps & { resizable?: boolean },
+    primaryTableDefaultProps,
+  );
   const { columns, columnController, editableRowKeys, style, className } = props;
   const primaryTableRef = useRef(null);
   const innerPagination = useRef<PaginationProps>(props.pagination);

@@ -4,17 +4,24 @@
  * - 固定列，调整列宽，需要更新固定位置；右侧固定列，调整列宽，需特殊处理
  * - 当表格内容没有超出时，即没有出现横向滚动条时，此时认为表格有足够的列宽呈现内容，修改宽度为相邻宽度调整
  * - 当表格内容超出，出现横向滚动条时，会自动调整当前列宽和表格总列宽，不影响相邻列宽
+ * - 独立调整模式（resizable.mode = 'independent'），始终只调整当前列宽和表格总列宽
  */
 import { useEffect, useRef, useState } from 'react';
 import { isNumber } from 'lodash-es';
 
 import { off, on } from '../../_util/listener';
+import useLatest from '../../hooks/useLatest';
+import {
+  DEFAULT_MAX_WIDTH,
+  DEFAULT_MIN_WIDTH,
+  getColumnResizeRange,
+  withGroupColumnsWidth,
+} from '../utils/columnWidth';
 
 import type { CSSProperties, MouseEvent as ReactMouseEvent, MutableRefObject } from 'react';
 import type { BaseTableCol, TableRowData, TdBaseTableProps } from '../type';
+import type useIndependentResize from './useIndependentResize';
 
-const DEFAULT_MIN_WIDTH = 80;
-const DEFAULT_MAX_WIDTH = 600;
 // 当离右边框的距离不超过 8 时，显示拖拽图标
 const distance = 8;
 // 鼠标右键 event.button = 2
@@ -24,6 +31,8 @@ let originalSelectStart: (this: GlobalEventHandlers, ev: Event) => any;
 let originalDragStart: (this: GlobalEventHandlers, ev: Event) => any;
 
 export default function useColumnResize(params: {
+  columns: BaseTableCol<TableRowData>[];
+  independentResize: ReturnType<typeof useIndependentResize>;
   isWidthOverflow: boolean;
   tableContentRef: MutableRefObject<HTMLDivElement>;
   showColumnShadow: {
@@ -39,6 +48,8 @@ export default function useColumnResize(params: {
   onColumnResizeChange: TdBaseTableProps['onColumnResizeChange'];
 }) {
   const {
+    columns,
+    independentResize,
     isWidthOverflow,
     tableContentRef,
     showColumnShadow,
@@ -49,6 +60,8 @@ export default function useColumnResize(params: {
     onColumnResizeChange,
   } = params;
 
+  // 拖拽过程中列可能变化，结束时需按最新的列计算
+  const latestRef = useLatest({ columns, independentResize });
   const resizeLineRef = useRef<HTMLDivElement>(null);
   const effectColMap = useRef<{ [colKey: string]: any }>({});
   const [leafColumns, setLeafColumns] = useState([]);
@@ -113,6 +126,45 @@ export default function useColumnResize(params: {
   // 当前列是否配置右侧固定并且处于固定激活状态
   const isColRightFixActive = (col: BaseTableCol<TableRowData>) => col.fixed === 'right' && showColumnShadow.right;
 
+  /**
+   * 独立调整模式：根据鼠标位置，获取分割线所属的列。
+   * 分割线属于其左侧的列；激活状态的右侧固定列，左边框属于固定列自身
+   */
+  const getIndependentResizeTarget = (
+    e: ReactMouseEvent<HTMLTableHeaderCellElement, MouseEvent>,
+    col: BaseTableCol<TableRowData>,
+  ) => {
+    const th = (e.target as HTMLElement)?.closest?.('th');
+    const index = leafColumns.findIndex((t) => t.colKey === col.colKey);
+    if (!th || index === -1) return null;
+    const { left, right } = th.getBoundingClientRect();
+    // 单行合并表头包含多列，右边框属于最后一列
+    const lastIndex = Math.min(index + Math.max(col.colspan || 1, 1) - 1, leafColumns.length - 1);
+
+    let targetCol: BaseTableCol<TableRowData>;
+    let edge: 'left' | 'right' = 'right';
+    let linePosition = right;
+    if (right - e.clientX <= distance) {
+      const nextCol = leafColumns[lastIndex + 1];
+      if (!isColRightFixActive(leafColumns[lastIndex])) {
+        targetCol = leafColumns[lastIndex];
+      } else if (nextCol) {
+        targetCol = nextCol;
+        edge = 'left';
+      }
+    } else if (e.clientX - left <= distance) {
+      linePosition = left;
+      if (isColRightFixActive(col)) {
+        targetCol = col;
+        edge = 'left';
+      } else {
+        targetCol = leafColumns[index - 1];
+      }
+    }
+    if (!targetCol || targetCol.resizable === false) return null;
+    return { th, col: targetCol, edge, linePosition };
+  };
+
   // 表格列宽拖拽事件
   // 只在表头显示拖拽图标
   const onColumnMouseover = (
@@ -125,6 +177,12 @@ export default function useColumnResize(params: {
     if (!resizeLineRef.current || resizeLineParams.isDragging || !e.target) return;
     const target = (e.target as HTMLElement).closest('th');
     if (!target) return;
+    if (independentResize.isIndependent) {
+      if (leafColumns.some((t) => t.colKey === col.colKey)) {
+        target.style.cursor = getIndependentResizeTarget(e, col) ? 'col-resize' : '';
+      }
+      return;
+    }
     // 判断是否为叶子阶段，仅叶子结点允许拖拽
     const colKey = target.getAttribute('data-colkey');
     if (!leafColumns.find((t) => t.colKey === colKey)) {
@@ -205,6 +263,27 @@ export default function useColumnResize(params: {
     };
   };
 
+  const getIndependentResizeInfo = (
+    { col, edge, linePosition }: ReturnType<typeof getIndependentResizeTarget>,
+    tableBoundRect: DOMRect,
+    scale: number,
+  ) => {
+    const resizeLinePos = (linePosition - tableBoundRect.left) / scale;
+    const width = independentResize.getColumnsWidth()[col.colKey];
+    const { min, max } = getColumnResizeRange(col, width);
+    return edge === 'right'
+      ? {
+          resizeLinePos,
+          minResizeLineLeft: resizeLinePos - width + min,
+          maxResizeLineLeft: resizeLinePos - width + max,
+        }
+      : {
+          resizeLinePos,
+          minResizeLineLeft: resizeLinePos + width - max,
+          maxResizeLineLeft: resizeLinePos + width - min,
+        };
+  };
+
   const getTotalTableWidth = (thWidthList: { [key: string]: number }): number => {
     let tableWidth = 0;
     leafColumns.forEach((col) => {
@@ -234,20 +313,21 @@ export default function useColumnResize(params: {
     col: BaseTableCol<TableRowData>,
     index: number,
   ) => {
-    if (
-      e.button === CONTEXTMENU ||
-      !resizeLineParams.draggingCol ||
-      !leafColumns.some((item) => item.colKey === col.colKey)
-    )
-      return;
-    const target = resizeLineParams.draggingCol;
+    const independentTarget = independentResize.isIndependent ? getIndependentResizeTarget(e, col) : null;
+    const target = independentResize.isIndependent ? independentTarget?.th : resizeLineParams.draggingCol;
+    if (e.button === CONTEXTMENU || !target || !leafColumns.some((item) => item.colKey === col.colKey)) return;
     const targetBoundRect = target.getBoundingClientRect();
     const tableBoundRect = tableContentRef.current?.getBoundingClientRect();
+    const scale = independentTarget ? independentResize.getScale() : 1;
     const effectNextCol = effectColMap.current[col.colKey]?.next;
     const effectPrevCol = effectColMap.current[col.colKey]?.prev;
-    const { resizeLinePos, minResizeLineLeft, maxResizeLineLeft } = isColRightFixActive(col)
-      ? getFixedToRightResizeInfo(target, col, effectNextCol, targetBoundRect, tableBoundRect)
-      : getNormalResizeInfo(col, effectPrevCol, targetBoundRect, tableBoundRect);
+    const getAdjacentResizeInfo = () =>
+      isColRightFixActive(col)
+        ? getFixedToRightResizeInfo(target, col, effectNextCol, targetBoundRect, tableBoundRect)
+        : getNormalResizeInfo(col, effectPrevCol, targetBoundRect, tableBoundRect);
+    const { resizeLinePos, minResizeLineLeft, maxResizeLineLeft } = independentTarget
+      ? getIndependentResizeInfo(independentTarget, tableBoundRect, scale)
+      : getAdjacentResizeInfo();
 
     // 开始拖拽，记录下鼠标起始位置
     resizeLineParams.isDragging = true;
@@ -257,10 +337,10 @@ export default function useColumnResize(params: {
     if (resizeLineRef?.current) {
       const styles: CSSProperties = { ...resizeLineStyle };
       styles.display = 'block';
-      styles.height = `${tableBoundRect.bottom - targetBoundRect.top}px`;
+      styles.height = `${(tableBoundRect.bottom - targetBoundRect.top) / scale}px`;
       styles.left = `${resizeLinePos}px`;
       const parent = tableContentRef.current.parentElement.getBoundingClientRect();
-      styles.bottom = `${parent.bottom - tableBoundRect.bottom}px`;
+      styles.bottom = `${(parent.bottom - tableBoundRect.bottom) / scale}px`;
       setResizeLineStyle(styles);
       resizeLineParams.resizeLineStyle = styles;
     }
@@ -271,7 +351,7 @@ export default function useColumnResize(params: {
         return;
       }
       if (resizeLineParams.isDragging) {
-        const left = resizeLinePos + e.clientX - resizeLineParams.draggingStart;
+        const left = resizeLinePos + (e.clientX - resizeLineParams.draggingStart) / scale;
         const styles = {
           ...resizeLineParams.resizeLineStyle,
           left: `${Math.min(Math.max(left, minResizeLineLeft), maxResizeLineLeft)}px`,
@@ -281,10 +361,7 @@ export default function useColumnResize(params: {
       }
     };
 
-    // 拖拽时鼠标可能会超出 table 范围，需要给 document 绑定拖拽相关事件
-    function onDragEnd() {
-      if (!resizeLineParams.isDragging) return;
-      const moveDistance = resizeLinePos - (parseFloat(String(resizeLineParams.resizeLineStyle?.left || '')) || 0);
+    const resizeAdjacentColumns = (moveDistance: number) => {
       /**
        * 计算列宽
        *  - 若表格宽度已经超出，存在横向滚动，则直接改变当前列宽，也意味着改变表格总宽度
@@ -332,6 +409,30 @@ export default function useColumnResize(params: {
       if (!effectNextCol?.colKey) setTableElmWidth(Math.max(initTableElmWidth, Math.round(tableWidth)));
       else setTableElmWidth(Math.round(tableWidth));
       updateTableAfterColumnResize();
+      return newThWidthList;
+    };
+
+    // 宽度没有变化，或拖拽过程中表格已经卸载、当前列已经移除时，不需要更新
+    const resizeIndependentColumn = (moveDistance: number) => {
+      if (!tableContentRef.current || Math.abs(moveDistance) < 0.01) return;
+      const { col: targetCol, edge } = independentTarget;
+      const latest = latestRef.current;
+      const width = latest.independentResize.getColumnsWidth()[targetCol.colKey];
+      if (!width) return;
+      const leafWidths = latest.independentResize.resizeColumn(
+        targetCol.colKey,
+        edge === 'right' ? width - moveDistance : width + moveDistance,
+      );
+      return withGroupColumnsWidth(latest.columns, leafWidths);
+    };
+
+    // 拖拽时鼠标可能会超出 table 范围，需要给 document 绑定拖拽相关事件
+    function onDragEnd() {
+      if (!resizeLineParams.isDragging) return;
+      const moveDistance = resizeLinePos - (parseFloat(String(resizeLineParams.resizeLineStyle?.left || '')) || 0);
+      const columnsWidth = independentTarget
+        ? resizeIndependentColumn(moveDistance)
+        : resizeAdjacentColumns(moveDistance);
 
       // 恢复设置
       resizeLineParams.isDragging = false;
@@ -348,7 +449,7 @@ export default function useColumnResize(params: {
       off(document, 'mousemove', onDragOver);
       document.onselectstart = originalSelectStart;
       document.ondragstart = originalDragStart;
-      onColumnResizeChange?.({ columnsWidth: newThWidthList });
+      columnsWidth && onColumnResizeChange?.({ columnsWidth });
     }
 
     on(document, 'mouseup', onDragEnd);
@@ -364,6 +465,7 @@ export default function useColumnResize(params: {
    * @params colKeys 减少的列
    */
   const updateTableWidthOnColumnChange = (colKeys: string[]) => {
+    if (independentResize.isColumnResized) return;
     const thWidthList = getThWidthList('calculate');
     let reduceWidth = 0;
     colKeys.forEach((key) => {

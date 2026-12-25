@@ -10,11 +10,18 @@ import useLayoutEffect from '../../hooks/useLayoutEffect';
 import { usePersistFn } from '../../hooks/usePersistFn';
 import usePrevious from '../../hooks/usePrevious';
 import { resizeObserverElement } from '../utils';
+import useIndependentResize from './useIndependentResize';
 
 import type { MutableRefObject } from 'react';
 import type { AffixRef } from '../../affix';
 import type { ClassName, Styles } from '../../common';
-import type { FixedColumnInfo, RowAndColFixedPosition, TableColFixedClasses, TableRowFixedClasses } from '../interface';
+import type {
+  BaseTableProps,
+  FixedColumnInfo,
+  RowAndColFixedPosition,
+  TableColFixedClasses,
+  TableRowFixedClasses,
+} from '../interface';
 import type { BaseTableCol, TableRowData, TdBaseTableProps } from '../type';
 
 // 固定列相关类名处理
@@ -85,6 +92,7 @@ export default function useFixed(
     headerTopAffixRef: MutableRefObject<AffixRef>;
     footerBottomAffixRef: MutableRefObject<AffixRef>;
   },
+  resizableConfig?: BaseTableProps['resizable'],
 ) {
   const {
     columns,
@@ -115,6 +123,7 @@ export default function useFixed(
   // 固定列、固定表头、固定表尾等内容的位置信息
   const [rowAndColFixedPosition, setRowAndColFixedPosition] = useState<RowAndColFixedPosition>(() => new Map());
   const [layoutId, setLayoutId] = useState(0);
+  const [widthResetId, setWidthResetId] = useState(0);
   const [showColumnShadow, setShowColumnShadow] = useState({
     left: false,
     right: false,
@@ -240,8 +249,10 @@ export default function useFixed(
     if (!finalColumns.some((col) => col.colspan > 1)) return widthMap;
     const colList = tableElmRef.current?.querySelector('colgroup')?.children;
     finalColumns.forEach((col, index) => {
-      if (colList?.[index]) {
-        widthMap[col.colKey] = colList[index].getBoundingClientRect().width;
+      const colElement = colList?.[index] as HTMLElement;
+      if (colElement) {
+        // Safari 中 col 元素的 getBoundingClientRect 宽度始终为 0
+        widthMap[col.colKey] = colElement.getBoundingClientRect().width || colElement.offsetWidth;
       }
     });
     return widthMap;
@@ -405,18 +416,6 @@ export default function useFixed(
     setTableElmWidthState(width);
   };
 
-  const updateTableWidth = () => {
-    const tRef = tableContentRef.current;
-    if (!tRef) return;
-    // clientWidth excludes border and scrollbar
-    setTableWidth(tRef.clientWidth);
-
-    const elmRect = tableElmRef?.current?.getBoundingClientRect();
-    if (elmRect?.width) {
-      setTableElmWidth(elmRect?.width);
-    }
-  };
-
   // 在表格高度变化的时候 需要手动调整affix的位置 因为affix本身无法监听到这些变化触发重新计算
   const updateAffixPosition = () => {
     affixRef.paginationAffixRef.current?.handleScroll?.();
@@ -437,6 +436,40 @@ export default function useFixed(
       }
     }
     return { ...widthMap, ...getColspanWidthList() };
+  };
+
+  const updateTableAfterColumnResize = () => {
+    setLayoutId((id) => id + 1);
+  };
+
+  const independentResize = useIndependentResize({
+    resizable: resizableConfig,
+    columns: finalColumns,
+    tableContentRef,
+    thWidthList,
+    measureColumnsWidth: () => calculateThWidthList(tableContentRef.current?.querySelector('thead')?.children),
+    onColumnsWidthChange: (width) => {
+      setTableElmWidthState(width);
+      updateTableAfterColumnResize();
+    },
+    onColumnsWidthReset: () => {
+      setTableElmWidthState(0);
+      setWidthResetId((id) => id + 1);
+    },
+  });
+
+  const updateTableWidth = () => {
+    const tRef = tableContentRef.current;
+    if (!tRef) return;
+    // clientWidth excludes border and scrollbar
+    setTableWidth(tRef.clientWidth);
+
+    // 独立调整过列宽后，表格宽度由各列宽度决定
+    if (independentResize.isColumnResized) return;
+    const elmRect = tableElmRef?.current?.getBoundingClientRect();
+    if (elmRect?.width) {
+      setTableElmWidth(elmRect?.width);
+    }
   };
 
   const updateThWidthList = (trList: HTMLCollection | { [colKey: string]: number }) => {
@@ -477,6 +510,7 @@ export default function useFixed(
     finalColumns: BaseTableCol<TableRowData>[] = [],
     preFinalColumns: BaseTableCol<TableRowData>[] = [],
   ) => {
+    if (independentResize.isColumnResized) return;
     const finalColKeys = finalColumns.map((t) => t.colKey);
     const preColKeys = (preFinalColumns ?? []).map((t) => t.colKey);
 
@@ -552,6 +586,7 @@ export default function useFixed(
   );
 
   const refreshTable = usePersistFn(() => {
+    independentResize.updateWidthOnContainerResize();
     updateThWidthListHandler();
     updateFixedHeader();
     updateTableWidth();
@@ -609,10 +644,6 @@ export default function useFixed(
     };
   }, [refreshTable]);
 
-  const updateTableAfterColumnResize = () => {
-    setLayoutId((id) => id + 1);
-  };
-
   useLayoutEffect(() => {
     if (!layoutId) return;
     updateFixedStatus();
@@ -620,6 +651,12 @@ export default function useFixed(
     updateColumnFixedShadow(tableContentRef.current, { skipScrollLimit: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layoutId]);
+
+  // 列宽重置并重新渲染后，再根据浏览器分配的结果更新表格宽度，保证吸顶表头等与表体一致
+  useLayoutEffect(() => {
+    if (!widthResetId) return;
+    refreshTable();
+  }, [widthResetId, refreshTable]);
 
   return {
     tableWidth,
@@ -643,5 +680,6 @@ export default function useFixed(
     getThWidthList,
     updateThWidthList,
     updateTableAfterColumnResize,
+    independentResize,
   };
 }
