@@ -6,6 +6,7 @@ import log from '@tdesign/common-js/log/index';
 
 import { validate } from '../form/formModel';
 import useConfig from '../hooks/useConfig';
+import useEventCallback from '../hooks/useEventCallback';
 import useGlobalIcon from '../hooks/useGlobalIcon';
 import { renderCell } from './Cell';
 
@@ -41,6 +42,8 @@ const EditableCell = (props: EditableCellProps) => {
   const { row, col, colIndex, rowIndex, errors, editable, tableBaseClass } = props;
   const { Edit1Icon } = useGlobalIcon({ Edit1Icon: TdEdit1Icon });
   const tableEditableCellRef = useRef(null);
+  const editWrapRef = useRef<HTMLDivElement>(null);
+  const exitEditTimer = useRef<ReturnType<typeof setTimeout>>(null);
   const isKeepEditMode = Boolean(col.edit?.keepEditMode);
   const [isEdit, setIsEdit] = useState(() => isKeepEditMode || props.col.edit?.defaultEditable || false);
   const [editValue, setEditValue] = useState();
@@ -85,7 +88,12 @@ const EditableCell = (props: EditableCellProps) => {
   };
 
   const editOnListeners = useMemo(
-    () => col.edit?.on?.({ ...cellParams, editedRow: currentRow, updateEditedCellValue }) || {},
+    () =>
+      col.edit?.on?.({
+        ...cellParams,
+        editedRow: currentRow,
+        updateEditedCellValue,
+      }) || {},
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [cellParams, currentRow],
   );
@@ -107,7 +115,11 @@ const EditableCell = (props: EditableCellProps) => {
     const { edit } = col;
     if (!edit) return {};
     const editProps = isFunction(edit.props)
-      ? edit.props({ ...cellParams, editedRow: currentRow, updateEditedCellValue })
+      ? edit.props({
+          ...cellParams,
+          editedRow: currentRow,
+          updateEditedCellValue,
+        })
       : { ...edit.props };
     // to remove warn: runtime-core.esm-bundler.js:38 [Vue warn]: Invalid prop: type check failed for prop "onChange". Expected Function, got Array
     delete editProps.onChange;
@@ -246,13 +258,16 @@ const EditableCell = (props: EditableCellProps) => {
     }
   };
 
-  const documentClickHandler: EventListener = (e) => {
+  const getClickPath = (e: Event): HTMLElement[] =>
+    // @ts-ignore some browser is also only support e.path
+    e.composedPath?.() || e.path || [];
+
+  const isInElement = (path: HTMLElement[], className: string) =>
+    path.some((node) => node.classList?.contains(`${classPrefix}-${className}`));
+
+  const exitEditOnClickOutside = useEventCallback(() => {
     if (!col.edit || !col.edit.component) return;
     if (!isEdit) return;
-    // @ts-ignore some browser is also only support e.path
-    const path = e.composedPath?.() || e.path || [];
-    const node = path.find((node: HTMLElement) => node.classList?.contains(`${classPrefix}-popup__content`));
-    if (node) return;
     const outsideAbortEvent = col.edit.onEdited;
     updateAndSaveAbort(outsideAbortEvent, '', {
       value: editValue,
@@ -260,7 +275,25 @@ const EditableCell = (props: EditableCellProps) => {
       newRowData: currentRow,
       rowIndex: props.rowIndex,
     });
-  };
+  });
+
+  const documentClickHandler = useEventCallback((e: Event) => {
+    clearTimeout(exitEditTimer.current);
+    if (isInElement(getClickPath(e), 'popup__content')) return;
+    exitEditOnClickOutside();
+  });
+
+  // 表格内的其他可编辑单元格、行选择框、展开图标等会阻止点击事件冒泡，document 收不到。
+  // 因此在捕获阶段预约退出编辑；如果点击能冒泡到 document，或来自编辑组件自身（含 Portal 内容），则取消预约
+  const tableClickCaptureHandler = useEventCallback((e: Event) => {
+    const path = getClickPath(e);
+    if (path.includes(editWrapRef.current)) return;
+    if (!isInElement(path, 'table') || isInElement(path, 'popup__content')) return;
+    // 始终处于编辑态的单元格，没有修改时不处理，避免点击任意单元格都触发校验
+    if (isKeepEditMode && isSame(editValue, cellValue)) return;
+    clearTimeout(exitEditTimer.current);
+    exitEditTimer.current = setTimeout(exitEditOnClickOutside, 0);
+  });
 
   useEffect(() => {
     setEditValue(cellValue);
@@ -272,14 +305,14 @@ const EditableCell = (props: EditableCellProps) => {
     if (!col.edit || !col.edit.component || !isCellEditable) return;
     if (isEdit) {
       document.addEventListener('click', documentClickHandler);
-    } else {
-      document.removeEventListener('click', documentClickHandler);
+      document.addEventListener('click', tableClickCaptureHandler, true);
     }
     return () => {
       document.removeEventListener('click', documentClickHandler);
+      document.removeEventListener('click', tableClickCaptureHandler, true);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [col.edit, isEdit, editValue]);
+  }, [col.edit, isEdit]);
 
   useEffect(() => {
     // 退出编辑态时，恢复原始值，等待父组件传入新的 data 值
@@ -343,7 +376,9 @@ const EditableCell = (props: EditableCellProps) => {
   }
   return (
     <div
+      ref={editWrapRef}
       className={tableBaseClass.cellEditWrap}
+      onClickCapture={() => clearTimeout(exitEditTimer.current)}
       onClick={(e) => {
         e.stopPropagation();
         e.nativeEvent.stopImmediatePropagation();
