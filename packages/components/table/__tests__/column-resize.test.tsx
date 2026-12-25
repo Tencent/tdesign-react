@@ -246,6 +246,41 @@ describe('Table column resize', () => {
       fireMouse(document, 'mouseUp', 109);
       expect(onColumnResizeChange).not.toHaveBeenCalled();
     });
+
+    it('onColumnResizeChange uses the latest columns when columns change during dragging', () => {
+      const onColumnResizeChange = vi.fn();
+      const { container, update } = renderTable({ onColumnResizeChange });
+      const dragWithColumns = (colKey: string, distance: number, columns: PrimaryTableCol[]) => {
+        const th = queryTh(container, colKey);
+        const start = th.getBoundingClientRect().right - 1;
+        fireMouse(th, 'mouseDown', start, { buttons: 1 });
+        fireMouse(document, 'mouseMove', start + distance, { buttons: 1 });
+        update({ columns });
+        fireMouse(document, 'mouseUp', start + distance);
+      };
+
+      // 新增的列包含在结果中，之后可以正常调整
+      dragWithColumns('a', -40, [...COLUMNS, { colKey: 'd', title: 'D', width: 200 }]);
+      expect(onColumnResizeChange).toHaveBeenLastCalledWith({
+        columnsWidth: { a: 110, b: 300, c: 450, d: 200 },
+      });
+      drag(container, 'd', -50);
+      expect(onColumnResizeChange).toHaveBeenLastCalledWith({
+        columnsWidth: { a: 110, b: 300, c: 450, d: 150 },
+      });
+
+      // 正在调整的列被移除时忽略本次操作，之后可以正常调整
+      onColumnResizeChange.mockClear();
+      dragWithColumns('a', -20, [
+        { colKey: 'e', title: 'E', width: 200 },
+        { colKey: 'f', title: 'F', width: 700 },
+      ]);
+      expect(onColumnResizeChange).not.toHaveBeenCalled();
+      drag(container, 'e', -50);
+      expect(onColumnResizeChange).toHaveBeenLastCalledWith({
+        columnsWidth: { e: 150, f: 700 },
+      });
+    });
   });
 
   describe('scenarios', () => {

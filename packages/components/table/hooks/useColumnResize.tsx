@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import { isNumber } from 'lodash-es';
 
 import { off, on } from '../../_util/listener';
+import useLatest from '../../hooks/useLatest';
 import {
   DEFAULT_MAX_WIDTH,
   DEFAULT_MIN_WIDTH,
@@ -59,6 +60,8 @@ export default function useColumnResize(params: {
     onColumnResizeChange,
   } = params;
 
+  // 拖拽过程中列可能变化，结束时需按最新的列计算
+  const latestRef = useLatest({ columns, independentResize });
   const resizeLineRef = useRef<HTMLDivElement>(null);
   const effectColMap = useRef<{ [colKey: string]: any }>({});
   const [leafColumns, setLeafColumns] = useState([]);
@@ -409,16 +412,18 @@ export default function useColumnResize(params: {
       return newThWidthList;
     };
 
-    // 宽度没有变化，或拖拽过程中表格已经卸载时，不需要更新
+    // 宽度没有变化，或拖拽过程中表格已经卸载、当前列已经移除时，不需要更新
     const resizeIndependentColumn = (moveDistance: number) => {
       if (!tableContentRef.current || Math.abs(moveDistance) < 0.01) return;
       const { col: targetCol, edge } = independentTarget;
-      const width = independentResize.getColumnsWidth()[targetCol.colKey];
-      const leafWidths = independentResize.resizeColumn(
+      const latest = latestRef.current;
+      const width = latest.independentResize.getColumnsWidth()[targetCol.colKey];
+      if (!width) return;
+      const leafWidths = latest.independentResize.resizeColumn(
         targetCol.colKey,
         edge === 'right' ? width - moveDistance : width + moveDistance,
       );
-      return withGroupColumnsWidth(columns, leafWidths);
+      return withGroupColumnsWidth(latest.columns, leafWidths);
     };
 
     // 拖拽时鼠标可能会超出 table 范围，需要给 document 绑定拖拽相关事件
