@@ -2334,5 +2334,134 @@ describe('Table', () => {
         resetElementMock();
       }
     });
+
+    describe('virtual scroll keeps rows and scroll height in sync after updates', () => {
+      const CONTAINER_HEIGHT = 400;
+      const createRows = (count: number, height: number) =>
+        Array.from({ length: count }, (_, id) => ({
+          id,
+          height,
+          name: `row ${id}`,
+        }));
+      const getScrollHeight = (container: HTMLElement) => {
+        const cursor = container.querySelector<HTMLElement>('.t-table__virtual-scroll-cursor');
+        return Number(cursor?.style.transform.match(/, (\d+)px/)?.[1]);
+      };
+      const getRowIds = (container: HTMLElement) =>
+        Array.from(container.querySelectorAll('tbody [data-row-id]')).map((el) =>
+          Number(el.getAttribute('data-row-id')),
+        );
+      const columns: PrimaryTableCol[] = [
+        {
+          colKey: 'id',
+          cell: ({ row }) => (
+            <span data-row-id={row.id} data-row-height={row.height}>
+              {row.name}
+            </span>
+          ),
+        },
+      ];
+      const renderTable = (props: Partial<BaseTableProps>) => (
+        <Table
+          rowKey="id"
+          data={[]}
+          columns={columns}
+          maxHeight={CONTAINER_HEIGHT}
+          scroll={{ type: 'virtual' }}
+          {...props}
+        />
+      );
+      const scrollTo = async (container: HTMLElement, scrollTop: number) => {
+        const content = container.querySelector('.t-table__content') as HTMLElement;
+        content.scrollTop = scrollTop;
+        fireEvent.scroll(content);
+        await mockDelay(20);
+      };
+
+      let resetElementMock: () => void;
+      let restoreResizeObserver: () => void;
+
+      beforeEach(() => {
+        resetElementMock = mockElementSizes([
+          { selector: '.t-table__content', clientHeight: CONTAINER_HEIGHT },
+          {
+            selector: 'tbody tr',
+            height: (element: HTMLElement) =>
+              Number(element.querySelector('[data-row-height]')?.getAttribute('data-row-height')) || 0,
+          },
+        ]);
+        restoreResizeObserver = mockResizeObserver();
+      });
+
+      afterEach(() => {
+        restoreResizeObserver();
+        resetElementMock();
+      });
+
+      test('renders the last rows when data shrinks far below the scrolled position', async () => {
+        const data = createRows(400, 60);
+        const { container, rerender } = render(renderTable({ data }));
+        await mockDelay(20);
+        await scrollTo(container, 390 * 47);
+
+        rerender(renderTable({ data: data.slice(0, 200) }));
+        await mockDelay(20);
+
+        expect(getRowIds(container)).toContain(199);
+      });
+
+      test('rebuilds row positions when rowHeight changes', async () => {
+        const data = createRows(200, 40);
+        const getScroll = (rowHeight: number) => ({
+          type: 'virtual' as const,
+          isFixedRowHeight: true,
+          rowHeight,
+        });
+        const { container, rerender } = render(renderTable({ data, scroll: getScroll(40) }));
+        await mockDelay(20);
+        expect(getScrollHeight(container)).toBe(8000);
+
+        rerender(renderTable({ data, scroll: getScroll(80) }));
+        await mockDelay(20);
+        expect(getScrollHeight(container)).toBe(16000);
+
+        // 3000 / 80 = 37.5，可视首行为第 37 行，向前保留 10 行
+        await scrollTo(container, 3000);
+        expect(getRowIds(container)[0]).toBe(27);
+      });
+
+      test('keeps measured scroll height when a row is edited at the bottom', async () => {
+        const data = createRows(200, 60);
+        const { container, rerender } = render(renderTable({ data }));
+        await mockDelay(20);
+        // 首次滚到底时才测得尾部行高，再滚一次对齐到实际底部
+        await scrollTo(container, getScrollHeight(container) - CONTAINER_HEIGHT);
+        await scrollTo(container, getScrollHeight(container) - CONTAINER_HEIGHT);
+        const measuredHeight = getScrollHeight(container);
+        expect(measuredHeight).toBeGreaterThan(200 * 47);
+
+        rerender(
+          renderTable({
+            data: data.map((row) => (row.id === 197 ? { ...row, name: 'edited' } : row)),
+          }),
+        );
+        await mockDelay(20);
+
+        expect(getScrollHeight(container)).toBe(measuredHeight);
+      });
+
+      test('measures mounted rows again when their index changes', async () => {
+        const data = createRows(200, 60).map((row) => (row.id < 5 ? { ...row, height: 200 } : row));
+        const { container, rerender } = render(renderTable({ data }));
+        await mockDelay(20);
+
+        // 移除 5 个高行后，仍挂载的行沿用原有数据引用，只有下标变化
+        rerender(renderTable({ data: data.slice(5) }));
+        await mockDelay(20);
+
+        // 首屏 30 行按 60px 记录，其余按默认 47px 估算，不应残留旧下标上的 200px
+        expect(getScrollHeight(container)).toBe(195 * 47 + 30 * (60 - 47));
+      });
+    });
   });
 });
