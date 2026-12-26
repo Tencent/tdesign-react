@@ -71,22 +71,27 @@ const Pagination = forwardRef<HTMLDivElement, PaginationProps>((originalProps, r
 
   // 处理改变当前页的逻辑
   const changeCurrent = (_nextCurrent: number, _nextPageSize?: number) => {
-    if (disabled || current === _nextCurrent) {
+    if (disabled) {
       return;
     }
 
     let nextCurrent = Math.trunc(_nextCurrent);
     if (isNaN(nextCurrent)) return;
+
+    // 输入值取整并限制在页码范围内后，才知道当前页是否改变
+    if (nextCurrent < min) nextCurrent = min;
+    if (nextCurrent > pageCount) nextCurrent = pageCount;
+    if (nextCurrent === current) {
+      setJumpValue(current);
+      return;
+    }
+
     let nextPageSize = _nextPageSize;
 
     if (!nextPageSize && !pageSizeValidator(nextPageSize)) {
       nextPageSize =
         pageSize ?? (typeof pageSizeOptions[0] === 'number' ? pageSizeOptions[0] : pageSizeOptions[0]?.value);
     }
-    // 边界处理
-    if (nextCurrent < min) nextCurrent = min;
-    if (nextCurrent > pageCount) nextCurrent = pageCount;
-
     setCurrent(nextCurrent, { current: nextCurrent, previous: current, pageSize: nextPageSize });
 
     onChange({
