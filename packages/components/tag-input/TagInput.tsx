@@ -148,12 +148,14 @@ const TagInput = forwardRef<InputRef, TagInputProps>((originalProps, ref) => {
     inputProps?.onCompositionend?.(value, context);
   };
 
+  const isComposingKey = (e: KeyboardEvent<HTMLInputElement>) =>
+    isCompositionRef.current || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229;
+
   const onInputEnter = (value: InputValue, context: { e: KeyboardEvent<HTMLInputElement> }) => {
+    if (isComposingKey(context.e)) return;
     context.e?.preventDefault?.();
     setTInputValue('', { e: context.e, trigger: 'enter' });
-    if (!isCompositionRef.current) {
-      onInnerEnter(value, context);
-    }
+    onInnerEnter(value, context);
   };
 
   const onInnerClick = (context: { e: MouseEvent<HTMLDivElement> }) => {
@@ -170,7 +172,9 @@ const TagInput = forwardRef<InputRef, TagInputProps>((originalProps, ref) => {
   };
 
   const onKeydown = (value: string, context: { e: React.KeyboardEvent<HTMLInputElement> }) => {
-    onInputBackspaceKeyDown(value, context);
+    if (!isComposingKey(context.e)) {
+      onInputBackspaceKeyDown(value, context);
+    }
     inputProps?.onKeydown?.(value, context);
   };
 

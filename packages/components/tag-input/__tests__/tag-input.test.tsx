@@ -364,6 +364,38 @@ describe('TagInput', () => {
       expect(fn.mock.calls[0][0].e.type).toBe('click');
     });
 
+    test('keeps the input when Enter confirms an IME candidate', () => {
+      const onInputChange = vi.fn();
+      const onEnter = vi.fn();
+      const { container } = render(
+        <TagInput defaultInputValue="draft" onInputChange={onInputChange} onEnter={onEnter} />,
+      );
+      const input = container.querySelector('input');
+      fireEvent.compositionStart(input);
+      expect(fireEvent.keyDown(input, { key: 'Enter' })).toBe(true);
+      expect(onInputChange).not.toHaveBeenCalled();
+      expect(onEnter).not.toHaveBeenCalled();
+
+      fireEvent.compositionEnd(input, { data: '草稿', target: { value: '草稿' } });
+      fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 });
+      expect(onEnter).not.toHaveBeenCalled();
+      fireEvent.keyDown(input, { key: 'Enter' });
+      expect(onEnter).toHaveBeenCalledTimes(1);
+      expect(onEnter.mock.calls[0][0]).toEqual(['草稿']);
+    });
+
+    test('keeps existing tags when Backspace edits an IME composition', () => {
+      const onRemove = vi.fn();
+      const onKeydown = vi.fn();
+      const { container } = render(<TagInput defaultValue={['tag']} onRemove={onRemove} inputProps={{ onKeydown }} />);
+      const input = container.querySelector('input');
+      fireEvent.keyDown(input, { key: 'Backspace', isComposing: true });
+      expect(onRemove).not.toHaveBeenCalled();
+      expect(onKeydown).toHaveBeenCalledTimes(1);
+      fireEvent.keyDown(input, { key: 'Backspace' });
+      expect(onRemove).toHaveBeenCalledTimes(1);
+    });
+
     test('enter', () => {
       const onEnterFn = vi.fn();
       const { container: callbackContainer } = getTagInputDefaultMount({ value: ['tag'] }, { onEnter: onEnterFn });
