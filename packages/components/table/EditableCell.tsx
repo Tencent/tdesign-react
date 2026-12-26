@@ -44,6 +44,8 @@ const EditableCell = (props: EditableCellProps) => {
   const tableEditableCellRef = useRef(null);
   const editWrapRef = useRef<HTMLDivElement>(null);
   const exitEditTimer = useRef<ReturnType<typeof setTimeout>>(null);
+  // 等待保存的值。同一个值可能多次发起校验，只保存一次
+  const pendingSave = useRef<{ value: any; isSaved: boolean }>(null);
   const isKeepEditMode = Boolean(col.edit?.keepEditMode);
   const [isEdit, setIsEdit] = useState(() => isKeepEditMode || props.col.edit?.defaultEditable || false);
   const [editValue, setEditValue] = useState();
@@ -136,6 +138,8 @@ const EditableCell = (props: EditableCellProps) => {
     return Boolean(edit.abortEditOnEvent?.includes('onChange'));
   }, [col]);
 
+  const getLatestRow = useEventCallback(() => row);
+
   const validateEdit = (trigger: 'self' | 'parent', newVal: any) =>
     new Promise<AllValidateResult[] | boolean>((resolve) => {
       const params: PrimaryTableRowValidateContext<TableRowData> = {
@@ -176,14 +180,26 @@ const EditableCell = (props: EditableCellProps) => {
   };
 
   const updateAndSaveAbort = (outsideAbortEvent: Function, eventName: string, ...args: any) => {
+    if (!pendingSave.current || !Object.is(pendingSave.current.value, args[0].value)) {
+      pendingSave.current = { value: args[0].value, isSaved: false };
+    }
+    const currentSave = pendingSave.current;
     validateEdit('self', args[0].value).then((result) => {
-      if (result !== true) return;
-      const oldValue = get(row, col.colKey);
+      // 异步校验期间又修改了值，或其他校验已先通过并保存，不再处理
+      if (result !== true || pendingSave.current !== currentSave || currentSave.isSaved) return;
+      currentSave.isSaved = true;
+      // 异步校验期间同一行的其他单元格可能已保存，需使用最新的行数据，避免覆盖
+      const latestRow = getLatestRow();
+      const oldValue = get(latestRow, col.colKey);
       // 相同的值无需触发变化
-      if (!isSame(args[0].value, oldValue)) {
+      if (isSame(args[0].value, oldValue)) {
+        pendingSave.current = null;
+      } else {
         // 恢复数据，保持受控
         setEditValue(oldValue);
-        outsideAbortEvent?.(...args);
+        const [context, ...restArgs] = args;
+        const newRowData = getCurrentRow(latestRow, col.colKey, context.value);
+        outsideAbortEvent?.({ ...context, newRowData }, ...restArgs);
       }
       editOnListeners[eventName]?.(args[2]);
       // 此处必须在事件执行完成后异步销毁编辑组件，否则会导致事件清除不及时引起的其他问题
@@ -226,6 +242,8 @@ const EditableCell = (props: EditableCellProps) => {
   }, [col, currentRow, isEdit, props.rowIndex]);
 
   const onEditChange = (val: any, ...args: any) => {
+    // 之前的值已保存，或校验期间又修改了值，丢弃之前的保存标记
+    if (pendingSave.current?.isSaved || !Object.is(pendingSave.current?.value, val)) pendingSave.current = null;
     setEditValue(val);
     const editedRow = getCurrentRow(props.row, props.col.colKey, val);
     const params = {
@@ -295,9 +313,17 @@ const EditableCell = (props: EditableCellProps) => {
     exitEditTimer.current = setTimeout(exitEditOnClickOutside, 0);
   });
 
+  // 单元格已卸载（如编辑中删除该行）时取消预约，避免用过期的 rowIndex 触发 onEdited
+  useEffect(() => () => clearTimeout(exitEditTimer.current), []);
+
   useEffect(() => {
     setEditValue(cellValue);
   }, [cellValue]);
+
+  // 保存后要等重新渲染才能清除，否则渲染前的点击会用旧的 editValue 再保存一次
+  useEffect(() => {
+    if (pendingSave.current?.isSaved) pendingSave.current = null;
+  }, [editValue, isEdit]);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;

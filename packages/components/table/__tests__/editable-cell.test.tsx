@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { act, fireEvent, mockDelay, render, vi } from '@tdesign/internal-tests';
+import { act, fireEvent, mockDelay, mockTimeout, render, vi } from '@tdesign/internal-tests';
 
 import { Input } from '../../input';
 import { EnhancedTable, PrimaryTable } from '..';
@@ -173,6 +173,290 @@ describe('Table editable cell', () => {
 
         expect(onEdited).toHaveBeenCalledTimes(1);
         expect(onRowValidate).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    test('deleting the row being edited does not save it', async () => {
+      const onEdited = vi.fn();
+      const Demo = () => {
+        const [data, setData] = useState(createData);
+        return (
+          <PrimaryTable
+            rowKey="id"
+            data={data}
+            columns={[
+              {
+                colKey: 'name',
+                title: 'name',
+                edit: { component: Input, onEdited },
+              },
+              {
+                colKey: 'operation',
+                title: 'operation',
+                cell: ({ row }) => (
+                  <button
+                    onClick={(e) => {
+                      // 点击不会到达 document，只剩预约的退出编辑
+                      e.nativeEvent.stopPropagation();
+                      setData((prev) => prev.filter((item) => item.id !== row.id));
+                    }}
+                  >
+                    delete
+                  </button>
+                ),
+              },
+            ]}
+          />
+        );
+      };
+      const { container } = render(<Demo />);
+      await enterEdit(getCell(container, 0, 0));
+      input(getCell(container, 0, 0), 'new name');
+      await click(getCell(container, 0, 1).querySelector('button'));
+
+      expect(container.querySelectorAll('tbody tr')).toHaveLength(1);
+      expect(getCell(container, 0, 0)).toHaveTextContent('name2');
+      expect(onEdited).not.toHaveBeenCalled();
+    });
+
+    describe('async validation', () => {
+      const asyncRules = (validator: () => Promise<any>): TableEditableCellConfig<TableRowData> => ({
+        rules: [{ validator, message: 'invalid' }],
+      });
+      const slowPass = () => mockTimeout(() => true, 60);
+
+      test('clicking several cells before the validation returns saves only once', async () => {
+        const onEdited = vi.fn();
+        const { container } = render(<EditableTable edit={asyncRules(slowPass)} onEdited={onEdited} />);
+        await enterEdit(getCell(container, 0, 0));
+        input(getCell(container, 0, 0), 'new name');
+        await enterEdit(getCell(container, 1, 0));
+        await enterEdit(getCell(container, 1, 1));
+        await mockDelay(150);
+
+        expect(onEdited.mock.calls.filter(([row]) => row.id === 1)).toHaveLength(1);
+        expect(getInput(getCell(container, 0, 0))).toBeNull();
+        expect(getCell(container, 0, 0)).toHaveTextContent('new name');
+      });
+
+      test('exiting by abortEditOnEvent and then clicking another cell saves only once', async () => {
+        const onEdited = vi.fn();
+        const { container } = render(
+          <EditableTable edit={{ ...asyncRules(slowPass), abortEditOnEvent: ['onBlur'] }} onEdited={onEdited} />,
+        );
+        await enterEdit(getCell(container, 0, 0));
+        input(getCell(container, 0, 0), 'new name');
+        fireEvent.blur(getInput(getCell(container, 0, 0)));
+        await enterEdit(getCell(container, 1, 1));
+        await mockDelay(150);
+
+        expect(onEdited).toHaveBeenCalledTimes(1);
+      });
+
+      test('input typed again before the validation returns is kept and saved next time', async () => {
+        const onEdited = vi.fn();
+        const { container } = render(<EditableTable edit={asyncRules(slowPass)} onEdited={onEdited} />);
+        await enterEdit(getCell(container, 0, 0));
+        input(getCell(container, 0, 0), 'new');
+        await enterEdit(getCell(container, 1, 1));
+        input(getCell(container, 0, 0), 'new name');
+        await mockDelay(100);
+        expect(onEdited).not.toHaveBeenCalled();
+        expect(getInput(getCell(container, 0, 0))).toHaveValue('new name');
+
+        await click(document.body);
+        await mockDelay(100);
+        expect(onEdited).toHaveBeenCalledTimes(1);
+        expect(getCell(container, 0, 0)).toHaveTextContent('new name');
+      });
+
+      test('a component reporting the same value after onBlur still saves', async () => {
+        const Editor = React.forwardRef<HTMLInputElement, any>(({ value, onChange, onBlur }, ref) => (
+          <input
+            ref={ref}
+            value={value ?? ''}
+            onChange={(e) => onChange(e.target.value)}
+            onBlur={(e) => {
+              onBlur(e);
+              onChange(e.target.value);
+            }}
+          />
+        ));
+        const { container } = render(<EditableTable edit={{ component: Editor, abortEditOnEvent: ['onBlur'] }} />);
+        await enterEdit(getCell(container, 0, 0));
+        input(getCell(container, 0, 0), 'new name');
+        fireEvent.blur(getInput(getCell(container, 0, 0)));
+        await mockDelay(20);
+        expect(getInput(getCell(container, 0, 0))).toBeNull();
+        expect(getCell(container, 0, 0)).toHaveTextContent('new name');
+      });
+
+      test('a slow validation does not overwrite another cell of the same row saved earlier', async () => {
+        // 只有 name 列的校验较慢，remark 列先保存
+        const validator = (value: string) => (value === 'new name' ? mockTimeout(() => true, 120) : true);
+        const { container } = render(<EditableTable edit={{ rules: [{ validator, message: 'invalid' }] }} />);
+        await enterEdit(getCell(container, 0, 0));
+        input(getCell(container, 0, 0), 'new name');
+        await enterEdit(getCell(container, 0, 1));
+        input(getCell(container, 0, 1), 'new remark');
+        await click(document.body);
+        expect(getCell(container, 0, 1)).toHaveTextContent('new remark');
+        await mockDelay(150);
+
+        expect(getCell(container, 0, 0)).toHaveTextContent('new name');
+        expect(getCell(container, 0, 1)).toHaveTextContent('new remark');
+      });
+
+      test('a click right after saving and before rendering does not save again', async () => {
+        const onEdited = vi.fn(() => {
+          if (onEdited.mock.calls.length === 1) document.body.click();
+        });
+        const { container } = render(<EditableTable onEdited={onEdited} />);
+        await enterEdit(getCell(container, 0, 0));
+        input(getCell(container, 0, 0), 'new name');
+        await click(document.body);
+
+        expect(onEdited).toHaveBeenCalledTimes(1);
+        expect(getInput(getCell(container, 0, 0))).toBeNull();
+        expect(getCell(container, 0, 0)).toHaveTextContent('new name');
+      });
+
+      test('a validation that never returns does not block the next one', async () => {
+        const onEdited = vi.fn();
+        const validator = vi.fn(() =>
+          validator.mock.calls.length > 1 ? Promise.resolve(true) : new Promise(() => {}),
+        );
+        const { container } = render(<EditableTable edit={asyncRules(validator)} onEdited={onEdited} />);
+        await enterEdit(getCell(container, 0, 0));
+        input(getCell(container, 0, 0), 'new name');
+        await click(document.body);
+        expect(onEdited).not.toHaveBeenCalled();
+        await click(document.body);
+
+        expect(onEdited).toHaveBeenCalledTimes(1);
+        expect(getInput(getCell(container, 0, 0))).toBeNull();
+      });
+
+      test('an error thrown by onRowValidate does not block the next save', async () => {
+        const onEdited = vi.fn();
+        const onError = vi.fn();
+        const listeners = process.listeners('unhandledRejection');
+        process.removeAllListeners('unhandledRejection');
+        process.on('unhandledRejection', onError);
+        const onRowValidate = vi.fn(() => {
+          if (onRowValidate.mock.calls.length === 1) throw new Error('onRowValidate error');
+        });
+        const { container } = render(
+          <EditableTable
+            edit={{ rules: [{ required: true, message: 'required' }] }}
+            tableProps={{ onRowValidate }}
+            onEdited={onEdited}
+          />,
+        );
+        await enterEdit(getCell(container, 0, 0));
+        input(getCell(container, 0, 0), 'new name');
+        await click(document.body);
+        await click(document.body);
+        process.removeAllListeners('unhandledRejection');
+        listeners.forEach((listener) => process.on('unhandledRejection', listener));
+
+        expect(onError).toHaveBeenCalledTimes(1);
+        expect(onEdited).toHaveBeenCalledTimes(1);
+      });
+
+      test('the same value can be saved again after it was saved', async () => {
+        const onEdited = vi.fn();
+        const { container } = render(
+          <PrimaryTable
+            rowKey="id"
+            data={createData()}
+            columns={[
+              {
+                colKey: 'name',
+                title: 'name',
+                edit: { component: Input, onEdited },
+              },
+            ]}
+          />,
+        );
+        // data 没有更新，再次输入相同的值仍需触发
+        const save = async () => {
+          await enterEdit(getCell(container, 0, 0));
+          input(getCell(container, 0, 0), 'new name');
+          await click(document.body);
+        };
+        await save();
+        expect(onEdited).toHaveBeenCalledTimes(1);
+        await save();
+        expect(onEdited).toHaveBeenCalledTimes(2);
+      });
+
+      test('the same value can be saved again when restoring the old value is batched with the change', async () => {
+        const onEdited = vi.fn();
+        let change: (value: string) => void;
+        const Editor = React.forwardRef<HTMLSpanElement, any>(({ value, onChange }, ref) => {
+          change = onChange;
+          return <span ref={ref}>{value}</span>;
+        });
+        // data 没有更新，如保存失败
+        render(
+          <PrimaryTable
+            rowKey="id"
+            data={createData().slice(0, 1)}
+            columns={[
+              {
+                colKey: 'name',
+                title: 'name',
+                edit: {
+                  component: Editor,
+                  keepEditMode: true,
+                  abortEditOnEvent: ['onChange'],
+                  onEdited,
+                },
+              },
+            ]}
+          />,
+        );
+        // 异步 act 中的更新会等到校验返回后才渲染，与组件在异步回调中触发 onChange 时相同
+        const save = () =>
+          act(async () => {
+            change('new name');
+            await mockTimeout(() => true, 20);
+          });
+        await save();
+        expect(onEdited).toHaveBeenCalledTimes(1);
+        await save();
+        expect(onEdited).toHaveBeenCalledTimes(2);
+        await save();
+        expect(onEdited).toHaveBeenCalledTimes(3);
+      });
+
+      test('a value changed during the validation is still saved', async () => {
+        const onEdited = vi.fn();
+        const { container } = render(<EditableTable edit={asyncRules(slowPass)} onEdited={onEdited} />);
+        await enterEdit(getCell(container, 0, 0));
+        input(getCell(container, 0, 0), 'first');
+        await enterEdit(getCell(container, 1, 0));
+        input(getCell(container, 0, 0), 'second');
+        await enterEdit(getCell(container, 1, 1));
+        await mockDelay(150);
+
+        expect(onEdited).toHaveBeenLastCalledWith(expect.objectContaining({ id: 1, name: 'second' }), 'name');
+        expect(getCell(container, 0, 0)).toHaveTextContent('second');
+      });
+
+      test('an invalid cell can be validated again by another click', async () => {
+        const onEdited = vi.fn();
+        const validator = vi.fn(() => mockTimeout(() => validator.mock.calls.length > 1, 10));
+        const { container } = render(<EditableTable edit={asyncRules(validator)} onEdited={onEdited} />);
+        await enterEdit(getCell(container, 0, 0));
+        input(getCell(container, 0, 0), 'new name');
+        await click(document.body);
+        await mockDelay(50);
+        expect(onEdited).not.toHaveBeenCalled();
+        await click(document.body);
+        await mockDelay(50);
+        expect(onEdited).toHaveBeenCalledTimes(1);
       });
     });
 
