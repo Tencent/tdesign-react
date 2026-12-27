@@ -116,9 +116,8 @@ export default function TR(props: TrProps) {
         data: row,
       });
     }
-    // 行高按下标记录，增删行后下标变化时需重新上报
     // eslint-disable-next-line
-  }, [virtualConfig.isVirtualScroll, trRef, row, rowIndex]);
+  }, [virtualConfig.isVirtualScroll, trRef, row]);
 
   const columnVNodeList = props.columns?.map((col, colIndex) => {
     const cellSpans: RowspanColspan = {};

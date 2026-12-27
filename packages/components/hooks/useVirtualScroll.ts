@@ -42,7 +42,8 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
   const dataRef = useRef(data);
   const lastVisibleDataRef = useRef(data);
   const containerHeight = useRef(0);
-  const pendingRowRefs = useRef<Map<number, HTMLElement>>(new Map());
+  const lastMeasureRef = useRef({ height: 0, contentHeight: 0, autoHeight: 0 });
+  const mountedRowRefs = useRef<Map<HTMLElement, RowMountedParams['data']>>(new Map());
   const observedElementRef = useRef<HTMLElement | null>(null);
   const resizeObserverRef = useRef<ResizeObserver | null>(null);
 
@@ -54,6 +55,8 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
   const [scrollHeight, setScrollHeight] = useState(0);
   // 每一行到顶部的距离总和
   const trScrollTopHeightList = useRef<number[]>([]);
+  // 上次同步时的总高度，用于判断总高度是否变小
+  const lastTotalHeightRef = useRef(0);
   // 每一行的实际高度
   const [trHeightList, setTrHeightList] = useState<number[]>([]);
   // 同一次提交会挂载多行，需基于最新值逐行累积，避免相互覆盖
@@ -90,9 +93,35 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
     return list;
   };
 
+  // 容器没有限高时会被渲染的行撑高，若据此继续增加行数会循环增长，此时沿用被撑高前的高度
+  const measureContainerHeight = (el: HTMLElement) => {
+    const height = getContainerHeight(el);
+    if (height <= 0) return 0;
+    const contentHeight = Array.from(el.children || []).reduce(
+      (total, child) => total + ((child as HTMLElement).offsetHeight || 0),
+      0,
+    );
+    const last = lastMeasureRef.current;
+    const heightDiff = height - last.height;
+    const contentDiff = contentHeight - last.contentHeight;
+    // 2px 以内视为取整误差
+    if (Math.abs(heightDiff) > 2 || Math.abs(contentDiff) > 2) {
+      const resizedByContent = Math.abs(contentDiff) > 2 && Math.abs(heightDiff - contentDiff) <= 2;
+      let autoHeight = 0;
+      // max-height 为具体数值时，高度增长有上限，按实际高度处理即可
+      const isUnlimited = !window.getComputedStyle(el).maxHeight.endsWith('px');
+      if (last.height > 0 && resizedByContent && isUnlimited) {
+        // 高度上限为百分比等情况时也会先随内容增高，至少按窗口高度渲染，才能撑到上限
+        autoHeight = last.autoHeight || Math.max(last.height, window.innerHeight, visibleCount * tScroll.rowHeight);
+      }
+      lastMeasureRef.current = { height, contentHeight, autoHeight };
+    }
+    return lastMeasureRef.current.autoHeight || height;
+  };
+
   const updateVisibleData = (trScrollTopHeightList: number[], scrollTop: number) => {
     if (!container?.current) return;
-    const measuredContainerHeight = getContainerHeight(container.current);
+    const measuredContainerHeight = measureContainerHeight(container.current);
     const containerCurrentHeight = measuredContainerHeight || containerHeight.current;
     if (measuredContainerHeight > 0) {
       containerHeight.current = measuredContainerHeight;
@@ -101,19 +130,37 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
       return;
     }
 
-    const totalHeight = trScrollTopHeightList[trScrollTopHeightList.length - 1] || 0;
-    // 数据骤减时 scrollTop 可能超出总高度，此时按尾部计算，避免表格空白
-    const visibleTop = scrollTop > totalHeight ? Math.max(totalHeight - containerCurrentHeight, 0) : scrollTop;
+    let startTop = scrollTop;
+    let scrollBottom = scrollTop + containerCurrentHeight;
+    // 容器被行撑高时，上方的缓冲行也会计入容器高度，导致末尾几行滚动不到，因此不保留
+    const { height: actualHeight, autoHeight } = lastMeasureRef.current;
+    const isAutoHeight = autoHeight > 0;
+    if (isAutoHeight) {
+      startTop += 1;
+      const dataLength = trScrollTopHeightList.length;
+      const totalHeight = trScrollTopHeightList[dataLength - 1];
+      // 占位元素更新前 scrollHeight 会偏小，需同时满足已滚过估算总高
+      if (scrollTop + actualHeight >= Math.max(container.current.scrollHeight, totalHeight) - 1) {
+        const [start, end] = startAndEndIndex;
+        const renderedHeight = totalHeight - (trScrollTopHeightList[start - 1] || 0);
+        // 已渲染到末尾时保持不变，避免行数与容器高度互相推高
+        if (end === dataLength && lastVisibleDataRef.current === data && renderedHeight >= containerCurrentHeight) {
+          return;
+        }
+        startTop = Math.min(startTop, totalHeight - containerCurrentHeight + 1);
+        scrollBottom = Infinity;
+      }
+    }
+
     let currentIndex = -1;
     // 获取当前滚动到哪一个元素（大数据场景不建议使用 forEach 一类函数迭代）
     for (let i = 0, len = trScrollTopHeightList.length; i < len; i++) {
-      if (trScrollTopHeightList[i] >= visibleTop) {
+      if (trScrollTopHeightList[i] >= startTop) {
         currentIndex = i;
         break;
       }
     }
     let lastIndex = trScrollTopHeightList.length;
-    const scrollBottom = visibleTop + containerCurrentHeight;
     // 获取当前视窗的最后一个元素（大数据场景不建议使用 forEach 一类函数迭代）
     for (let i = currentIndex, len = trScrollTopHeightList.length; i < len; i++) {
       if (trScrollTopHeightList[i] >= scrollBottom) {
@@ -123,7 +170,7 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
     }
 
     if (currentIndex < 0) return;
-    const startIndex = Math.max(currentIndex - tScroll.bufferSize, 0);
+    const startIndex = isAutoHeight ? currentIndex : Math.max(currentIndex - tScroll.bufferSize, 0);
     const endIndex = Math.min(lastIndex + tScroll.bufferSize, trScrollTopHeightList.length);
 
     // 计算固定行情况
@@ -149,16 +196,18 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
       fixedEndData = fixedEndData.slice(bottomStartIndex);
     }
 
+    // 渲染范围不变时，前面行的高度也可能已更新，需始终按最新行高计算
+    const lastScrollTop = trScrollTopHeightList[startIndex - 1];
+    const top = lastScrollTop > 0 ? lastScrollTop : 0;
+    const stickyHeight = trScrollTopHeightList[Math.min(startIndex, fixedStart) - 1] || 0;
+    setTranslateY(top - stickyHeight);
+
     // 除了视口起止下标发生变化外，还需要考虑底层 data 引用的变化
     const indexChanged = startAndEndIndex.join() !== [startIndex, endIndex].join();
     const dataSourceChanged = lastVisibleDataRef.current !== data;
     if ((indexChanged || dataSourceChanged) && startIndex >= 0) {
       const tmpVisibleData = fixedStartData.concat(data.slice(startIndex, endIndex)).concat(fixedEndData);
       setVisibleData(tmpVisibleData);
-      const lastScrollTop = trScrollTopHeightList[startIndex - 1];
-      const top = lastScrollTop > 0 ? lastScrollTop : 0;
-      const stickyHeight = trScrollTopHeightList[Math.min(startIndex, fixedStart) - 1] || 0;
-      setTranslateY(top - stickyHeight);
       lastVisibleDataRef.current = data;
       if (indexChanged) {
         setStartAndEndIndex([startIndex, endIndex]);
@@ -166,22 +215,30 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
     }
   };
 
-  const flushPendingRowHeights = () => {
-    if (tScroll.isFixedRowHeight || !pendingRowRefs.current.size) return;
+  const addIndexToData = (data: any[]) => {
+    data.forEach((item, index) => {
+      Reflect.set(item, '__VIRTUAL_SCROLL_INDEX', index);
+    });
+  };
+
+  // 已挂载的行可能因容器变宽、内容折叠等改变高度，同步时统一重测
+  const measureMountedRows = () => {
+    if (tScroll.isFixedRowHeight || !mountedRowRefs.current.size) return;
+    // 行数据可能被多个列表共用，下标会被其他列表改写，重测前先写回
+    addIndexToData(data);
     let updated = false;
     const newTrHeightList = [...trHeightListRef.current];
-    pendingRowRefs.current.forEach((rowEl, rowIndex) => {
-      if (!rowEl || rowEl.isConnected === false) {
-        pendingRowRefs.current.delete(rowIndex);
+    mountedRowRefs.current.forEach((rowData, rowEl) => {
+      if (rowEl.isConnected === false) {
+        mountedRowRefs.current.delete(rowEl);
+        resizeObserverRef.current?.unobserve?.(rowEl);
         return;
       }
+      const rowIndex = rowData.__VIRTUAL_SCROLL_INDEX;
       const trHeight = rowEl.offsetHeight;
-      if (trHeight > 0) {
-        pendingRowRefs.current.delete(rowIndex);
-        if (newTrHeightList[rowIndex] !== trHeight) {
-          newTrHeightList[rowIndex] = trHeight;
-          updated = true;
-        }
+      if (trHeight > 0 && rowIndex < data.length && newTrHeightList[rowIndex] !== trHeight) {
+        newTrHeightList[rowIndex] = trHeight;
+        updated = true;
       }
     });
     if (updated) {
@@ -200,12 +257,17 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
       return;
     }
 
-    flushPendingRowHeights();
+    measureMountedRows();
     // 行数、行高或 rowHeight 变化后都需重建
     const scrollTopHeightList = getTrScrollTopHeightList(trHeightListRef.current);
     trScrollTopHeightList.current = scrollTopHeightList;
-    setScrollHeight(scrollTopHeightList[scrollTopHeightList.length - 1]);
-    updateVisibleData(scrollTopHeightList, container.current.scrollTop);
+    const totalHeight = scrollTopHeightList[scrollTopHeightList.length - 1];
+    const isShrunk = totalHeight < lastTotalHeightRef.current;
+    lastTotalHeightRef.current = totalHeight;
+    setScrollHeight(totalHeight);
+    // 总高度变小后 scrollTop 可能超出范围，需收回到末尾；展开行也会使其超出，但不改变总高度，保持原位置
+    const { scrollTop } = container.current;
+    updateVisibleData(scrollTopHeightList, isShrunk ? Math.min(scrollTop, totalHeight - 1) : scrollTop);
   });
 
   // 仅非固定高度场景需要
@@ -213,13 +275,12 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
     if (!isVirtualScroll || !rowData || tScroll.isFixedRowHeight || !container?.current) return;
     const trHeight = rowData.ref.offsetHeight;
     const rowIndex = rowData.data.__VIRTUAL_SCROLL_INDEX;
-    if (typeof rowIndex !== 'number') return;
-    if (trHeight <= 0) {
-      // 隐藏容器内挂载时行高为 0，暂存节点待容器可见后再补测，避免污染 trHeightList 或触发首屏误裁
-      pendingRowRefs.current.set(rowIndex, rowData.ref);
-      return;
+    if (!mountedRowRefs.current.has(rowData.ref)) {
+      resizeObserverRef.current?.observe(rowData.ref);
     }
-    pendingRowRefs.current.delete(rowIndex);
+    mountedRowRefs.current.set(rowData.ref, rowData.data);
+    // 隐藏容器内挂载时行高为 0，数据刚超过 threshold 时行下标还未写入，均留待同步时补测
+    if (trHeight <= 0 || typeof rowIndex !== 'number') return;
     if (trHeightListRef.current[rowIndex] !== trHeight) {
       const newTrHeightList = [...trHeightListRef.current];
       newTrHeightList[rowIndex] = trHeight;
@@ -238,12 +299,6 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
   const handleScroll = () => {
     if (!isVirtualScroll || !container?.current) return;
     updateVisibleData(trScrollTopHeightList.current, container.current.scrollTop);
-  };
-
-  const addIndexToData = (data: any[]) => {
-    data.forEach((item, index) => {
-      Reflect.set(item, '__VIRTUAL_SCROLL_INDEX', index);
-    });
   };
 
   const updateScrollTop = ({ index, top = 0, behavior }: ScrollToElementParams) => {
@@ -276,7 +331,7 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
       if (!enableVirtualScroll) return;
 
       if (!isVirtualScroll) {
-        pendingRowRefs.current.clear();
+        mountedRowRefs.current.clear();
         if (!data.length) return;
         // 避免从非虚拟滚动切换到虚拟滚动时，数据瞬间为[]，导致滚动位置重置的问题
         setVisibleData(data);
@@ -301,7 +356,6 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
          * - 初始化
          * - 外部数据动态更新（长度变化、内容结构变化等）
          */
-        pendingRowRefs.current.clear();
         dataRef.current = data;
         // 沿用已测得的行高估算，避免总高度短暂变小导致滚动位置被浏览器收回
         setScrollHeight(getTrScrollTopHeightList(trHeightListRef.current)[data.length - 1]);
@@ -367,10 +421,12 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
     if (observedElementRef.current === el && resizeObserverRef.current) return;
 
     resizeObserverRef.current?.disconnect();
+    // 延后到下一帧，避免在回调内同步挂载新行，触发 ResizeObserver loop 报错
     const observer = new ResizeObserver(() => {
-      syncContainerHeight();
+      requestAnimationFrame(syncContainerHeight);
     });
     observer.observe(el);
+    mountedRowRefs.current.forEach((_, rowEl) => observer.observe(rowEl));
     resizeObserverRef.current = observer;
     observedElementRef.current = el;
   });
@@ -380,7 +436,7 @@ const useVirtualScroll = (container: React.MutableRefObject<HTMLElement>, params
       resizeObserverRef.current?.disconnect();
       resizeObserverRef.current = null;
       observedElementRef.current = null;
-      pendingRowRefs.current.clear();
+      mountedRowRefs.current.clear();
     },
     [],
   );
