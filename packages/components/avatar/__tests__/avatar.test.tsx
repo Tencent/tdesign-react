@@ -1,115 +1,109 @@
 import React from 'react';
-import { mockDelay, render, simulateImageEvent, vi } from '@tdesign/internal-tests';
+import { render, simulateImageEvent, vi } from '@tdesign/internal-tests';
 
 import { Avatar } from '..';
 
-import type { TdAvatarProps } from '../type';
-
 const imageSrc = 'https://tdesign.gtimg.com/site/avatar.jpg';
+const imageAlt = 'test-avatar';
+const customNode = <span className="custom-node">TNode</span>;
 
 describe('Avatar', () => {
   describe('props', () => {
-    test('alt[string]', () => {
-      const wrapper = render(<Avatar alt={'Avatar'} image={'https://tdesign.gtimg.com/site/avatar.jpg'}></Avatar>);
-      const container = wrapper.container.querySelector('img');
-      expect(container.getAttribute('alt')).toBe('Avatar');
+    it('image[string] and alt[string]', () => {
+      const { getByAltText } = render(<Avatar image={imageSrc} alt={imageAlt} />);
+      expect(getByAltText(imageAlt)).toHaveAttribute('src', imageSrc);
     });
 
-    test('hideOnLoadFailed', async () => {
-      const { container } = render(
-        <Avatar image={'https://this.is.an.error.path.jpg'} hideOnLoadFailed={true}></Avatar>,
+    it('hideOnLoadFailed', () => {
+      const { getByRole, getByText, queryByRole } = render(
+        <Avatar image={imageSrc} hideOnLoadFailed>
+          Fallback
+        </Avatar>,
       );
-      const imgDom = container.querySelector('img');
-      simulateImageEvent(imgDom, 'error');
-      await mockDelay(300);
-      expect(container.querySelector('.t-image')).toBeFalsy();
+
+      simulateImageEvent(getByRole('img'), 'error');
+
+      expect(queryByRole('img')).not.toBeInTheDocument();
+      expect(getByText('Fallback')).toBeInTheDocument();
     });
 
-    test('image[string]', () => {
-      const { container } = render(<Avatar image={'https://tdesign.tencent.com/'}></Avatar>);
-      const domWrapper = container.querySelector('img');
-      expect(domWrapper.getAttribute('src')).toBe('https://tdesign.tencent.com/');
-    });
-
-    ['circle', 'round'].forEach((item) => {
-      test(`shape[${item}]`, () => {
-        const { container } = render(<Avatar shape={item as TdAvatarProps['shape']}></Avatar>);
-        expect(container.firstChild).toHaveClass(`t-avatar--${item}`);
-        expect(container).toMatchSnapshot();
-      });
-    });
-
-    const sizeClassNameMap = {
-      small: 't-size-s',
-      medium: 't-size-m',
-      large: 't-size-l',
-    };
-    Object.entries(sizeClassNameMap).forEach(([enumValue, expectedClassName]) => {
-      test(`size[${enumValue}]`, () => {
-        const { container } = render(<Avatar size={enumValue as TdAvatarProps['size']}></Avatar>);
-        expect(container.firstChild).toHaveClass(expectedClassName);
-      });
-    });
-
-    test('size[string]', () => {
-      const { container } = render(<Avatar size={'120px'}></Avatar>);
-      const domWrapper = container.firstChild as HTMLElement;
-      expect(domWrapper.style.width).toBe('120px');
-      expect(domWrapper.style.height).toBe('120px');
-      expect(domWrapper.style.fontSize).toBe('60px');
-
-      const imageWrapper = render(<Avatar image={imageSrc} alt="test-avatar" size={'50px'}></Avatar>);
-      expect(imageWrapper.container.querySelector('.t-image__wrapper')).toHaveStyle('width: 50px');
-    });
-
-    test('shape[round]', () => {
-      const { container } = render(<Avatar shape="round" size="28px"></Avatar>);
-      expect(container.firstChild).toHaveClass('t-avatar--round');
-    });
-
-    test('content and children', () => {
-      const node = <span className="custom-node">TNode</span>;
-      const contentWrapper = render(<Avatar content={node} />);
-      const childrenWrapper = render(<Avatar>{node}</Avatar>);
+    it('content and children', () => {
+      const contentWrapper = render(<Avatar content={customNode} />);
+      const childrenWrapper = render(<Avatar>{customNode}</Avatar>);
 
       [contentWrapper, childrenWrapper].forEach(({ container }) => {
-        expect(container.querySelector('.custom-node')).toBeTruthy();
+        expect(container.querySelector('.custom-node')).toHaveTextContent('TNode');
         expect(container).toMatchSnapshot();
       });
     });
 
-    test('icon[TNode]', () => {
-      const { container } = render(<Avatar icon={<span className="custom-node">TNode</span>}></Avatar>);
-      expect(container.querySelector('.custom-node')).toBeTruthy();
-      expect(container.querySelector('.t-avatar__icon')).toBeTruthy();
+    it('icon[TNode]', () => {
+      const { container } = render(<Avatar icon={customNode} />);
+      expect(container.firstChild).toHaveClass('t-avatar__icon');
+      expect(container.querySelector('.custom-node')).toHaveTextContent('TNode');
     });
 
-    test('image[string] and alt[string]', () => {
-      const wrapper = render(<Avatar image={imageSrc} alt="test-avatar"></Avatar>);
-      const image = wrapper.getByAltText('test-avatar') as HTMLImageElement;
-      expect(image.src).toBe(imageSrc);
+    describe('shape', () => {
+      it('shape[round] and size[string]', () => {
+        const { container } = render(<Avatar shape="round" size="28px" />);
+        expect(container.firstChild).toHaveClass('t-avatar--round');
+        expect(container.firstChild).toHaveStyle({
+          width: '28px',
+          height: '28px',
+        });
+      });
+
+      it.each(['circle', 'round'] as const)('shape[%s]', (shape) => {
+        const { container } = render(<Avatar shape={shape} />);
+        expect(container.firstChild).toHaveClass(`t-avatar--${shape}`);
+        expect(container).toMatchSnapshot();
+      });
+    });
+
+    describe('size', () => {
+      it('size[string]', () => {
+        const { container } = render(<Avatar size="120px" />);
+        expect(container.firstChild).toHaveStyle({
+          width: '120px',
+          height: '120px',
+          fontSize: '60px',
+        });
+      });
+
+      it('size[string] and image[string]', () => {
+        const { container, getByRole } = render(<Avatar image={imageSrc} size="50px" />);
+        expect(getByRole('img')).toHaveAttribute('src', imageSrc);
+        expect(container.querySelector('.t-image__wrapper')).toHaveStyle({
+          width: '50px',
+          height: '50px',
+        });
+      });
+
+      it.each([
+        ['small', 't-size-s'],
+        ['medium', 't-size-m'],
+        ['large', 't-size-l'],
+      ])('size[%s]', (size, className) => {
+        const { container } = render(<Avatar size={size} />);
+        expect(container.firstChild).toHaveClass(className);
+      });
     });
   });
 
   describe('events', () => {
-    test('onError', async () => {
-      const onErrorFn = vi.fn();
-      const { container } = render(<Avatar image={'https://this.is.an.error.path.jpg'} onError={onErrorFn}></Avatar>);
-      const imgDom = container.querySelector('img');
-      simulateImageEvent(imgDom, 'error');
-      await mockDelay(300);
-      expect(onErrorFn).toHaveBeenCalled();
-      expect(onErrorFn.mock.calls[0][0].e.type).toBe('error');
+    it.each([
+      ['without alt', undefined],
+      ['with alt', imageAlt],
+    ])('onError - %s', (_, alt) => {
+      const onError = vi.fn();
+      const { getByRole } = render(<Avatar image={imageSrc} alt={alt} onError={onError} />);
 
-      const mockOnErrorFn = vi.fn();
-      const { container: altContainer } = render(
-        <Avatar image="http://error/" alt="test-avatar" onError={mockOnErrorFn}></Avatar>,
-      );
-      const imageDom = altContainer.querySelector('img');
-      simulateImageEvent(imageDom, 'error');
-      await mockDelay(300);
-      expect(mockOnErrorFn).toHaveBeenCalled();
-      expect(mockOnErrorFn.mock.calls[0][0].e.type).toBe('error');
+      simulateImageEvent(getByRole('img'), 'error');
+
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(onError).toHaveBeenCalledWith({
+        e: expect.objectContaining({ type: 'error' }),
+      });
     });
   });
 });

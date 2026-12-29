@@ -46,36 +46,7 @@ function expectThumbPositions(container: HTMLElement, expectedPositions: number[
 
 describe('Slider', () => {
   describe('props', () => {
-    test('marks[object/array]', async () => {
-      const View = (marks: any) => {
-        const { container } = render(<Slider layout="vertical" marks={marks} />);
-        return container;
-      };
-
-      const marks = { 10: '10°C', 20: '20°C' };
-      expect(View(marks).querySelector('.t-slider__mark').firstElementChild.textContent).toBe(marks[10]);
-
-      expect(View([1, 100]).querySelectorAll('.t-slider__mark')).toHaveLength(1);
-      expect(View('err').querySelectorAll('.t-slider__mark')).toHaveLength(1);
-      expect(View(['']).querySelectorAll('.t-slider__mark')).toHaveLength(1);
-    });
-
-    test('marks[object] ignores non-finite keys', () => {
-      const marks = {
-        50: 'Middle',
-        invalid: 'Invalid mark',
-        Infinity: 'Infinite mark',
-        '-Infinity': 'Negative infinite mark',
-      };
-      const { container } = render(<Slider marks={marks} />);
-
-      const markLabels = container.querySelectorAll('.t-slider__mark-text');
-      expect(markLabels).toHaveLength(1);
-      expect(markLabels[0]).toHaveTextContent('Middle');
-      expect(container.querySelectorAll('.t-slider__stop')).toHaveLength(1);
-    });
-
-    test('label[string]', async () => {
+    it('label[string]', async () => {
       const SliderView = () => {
         const [value, setValue] = useState(10);
         const onChange = (nextValue) => {
@@ -93,89 +64,122 @@ describe('Slider', () => {
       fireEvent.mouseEnter(document.querySelector(buttonSelector));
       expect(document.querySelector('.t-popup__content').textContent).toBe('10°C');
     });
+
+    describe('marks', () => {
+      it('marks[object/array]', async () => {
+        const View = (marks: any) => {
+          const { container } = render(<Slider layout="vertical" marks={marks} />);
+          return container;
+        };
+
+        const marks = { 10: '10°C', 20: '20°C' };
+        expect(View(marks).querySelector('.t-slider__mark').firstElementChild.textContent).toBe(marks[10]);
+
+        expect(View([1, 100]).querySelectorAll('.t-slider__mark')).toHaveLength(1);
+        expect(View('err').querySelectorAll('.t-slider__mark')).toHaveLength(1);
+        expect(View(['']).querySelectorAll('.t-slider__mark')).toHaveLength(1);
+      });
+
+      it('marks[object] - ignores non-finite keys', () => {
+        const marks = {
+          50: 'Middle',
+          invalid: 'Invalid mark',
+          Infinity: 'Infinite mark',
+          '-Infinity': 'Negative infinite mark',
+        };
+        const { container } = render(<Slider marks={marks} />);
+
+        const markLabels = container.querySelectorAll('.t-slider__mark-text');
+        expect(markLabels).toHaveLength(1);
+        expect(markLabels[0]).toHaveTextContent('Middle');
+        expect(container.querySelectorAll('.t-slider__stop')).toHaveLength(1);
+      });
+    });
   });
 
   describe('events', () => {
-    test('onChange with inputNumberProps', async () => {
-      const SliderView = () => {
-        const [value, setValue] = useState(10);
-        const onChange = (nextValue) => {
-          setValue(nextValue);
+    describe('onChange', () => {
+      it('input number', async () => {
+        const SliderView = () => {
+          const [value, setValue] = useState(10);
+          const onChange = (nextValue) => {
+            setValue(nextValue);
+          };
+
+          return (
+            <>
+              <Slider
+                value={value}
+                onChange={onChange}
+                min={10}
+                max={100}
+                layout="vertical"
+                inputNumberProps={{ theme: 'row' }}
+              />
+              <p id="slider_value">{value}</p>
+            </>
+          );
         };
 
-        return (
-          <>
-            <Slider
-              value={value}
-              onChange={onChange}
-              min={10}
-              max={100}
-              layout="vertical"
-              inputNumberProps={{ theme: 'row' }}
-            />
-            <p id="slider_value">{value}</p>
-          </>
-        );
-      };
+        const inputSelector = 'input';
 
-      const inputSelector = 'input';
+        render(<SliderView />);
+        expect(document.querySelector(inputSelector)).not.toBeNull();
+        expect(document.querySelector('#slider_value')).not.toBeNull();
 
-      render(<SliderView />);
-      expect(document.querySelector(inputSelector)).not.toBeNull();
-      expect(document.querySelector('#slider_value')).not.toBeNull();
+        let value = '80';
+        fireEvent.change(document.querySelector(inputSelector), {
+          target: { value },
+        });
+        fireEvent.click(document.querySelector(inputSelector));
+        expect(document.querySelector('#slider_value').textContent).toBe(value);
 
-      let value = '80';
-      fireEvent.change(document.querySelector(inputSelector), {
-        target: { value },
+        value = '10000';
+        fireEvent.change(document.querySelector(inputSelector), {
+          target: { value },
+        });
+        fireEvent.click(document.querySelector(inputSelector));
+        expect(document.querySelector('#slider_value').textContent).not.toBe(value);
+
+        value = '1';
+        fireEvent.change(document.querySelector(inputSelector), {
+          target: { value },
+        });
+        fireEvent.click(document.querySelector(inputSelector));
+        expect(document.querySelector('#slider_value').textContent).not.toBe(value);
       });
-      fireEvent.click(document.querySelector(inputSelector));
-      expect(document.querySelector('#slider_value').textContent).toBe(value);
 
-      value = '10000';
-      fireEvent.change(document.querySelector(inputSelector), {
-        target: { value },
-      });
-      fireEvent.click(document.querySelector(inputSelector));
-      expect(document.querySelector('#slider_value').textContent).not.toBe(value);
-
-      value = '1';
-      fireEvent.change(document.querySelector(inputSelector), {
-        target: { value },
-      });
-      fireEvent.click(document.querySelector(inputSelector));
-      expect(document.querySelector('#slider_value').textContent).not.toBe(value);
-    });
-
-    test('onChange with marks interaction', async () => {
-      const marks = { 10: '10°C', 20: '20°C' };
-      const SliderView = () => {
-        const [value, setValue] = useState(1);
-        const onChange = (nextValue) => {
-          setValue(nextValue);
+      it('marks', async () => {
+        const marks = { 10: '10°C', 20: '20°C' };
+        const SliderView = () => {
+          const [value, setValue] = useState(1);
+          const onChange = (nextValue) => {
+            setValue(nextValue);
+          };
+          return (
+            <>
+              <Slider value={value} onChange={onChange} min={1} max={100} layout="vertical" marks={marks} />
+              <p id="slider_value">{value}</p>
+            </>
+          );
         };
-        return (
-          <>
-            <Slider value={value} onChange={onChange} min={1} max={100} layout="vertical" marks={marks} />
-            <p id="slider_value">{value}</p>
-          </>
-        );
-      };
 
-      const index = 0;
-      const { getByText } = render(<SliderView />);
-      expect(document.querySelector('#slider_value')).not.toBeNull();
+        const index = 0;
+        const { getByText } = render(<SliderView />);
+        expect(document.querySelector('#slider_value')).not.toBeNull();
 
-      fireEvent.click(getByText(Object.values(marks)[index]));
-      expect(document.querySelector('#slider_value').textContent).toBe(Object.keys(marks)[index]);
+        fireEvent.click(getByText(Object.values(marks)[index]));
+        expect(document.querySelector('#slider_value').textContent).toBe(Object.keys(marks)[index]);
 
-      fireEvent.click(document.querySelector('.t-slider__mark'));
-      expect(document.querySelector('#slider_value').textContent).toBe('1');
+        fireEvent.click(document.querySelector('.t-slider__mark'));
+        expect(document.querySelector('#slider_value').textContent).toBe('1');
+      });
     });
 
     describe('mark clicks', () => {
       const marks = { 50: 'Middle' };
 
-      test('emits onChange for a different mark only when enabled', () => {
+      it('onChange - different mark when enabled', () => {
         const onChange = vi.fn();
         const { getByText, rerender } = render(<Slider disabled marks={marks} value={10} onChange={onChange} />);
 
@@ -188,7 +192,7 @@ describe('Slider', () => {
         expect(onChange).toHaveBeenCalledWith(50);
       });
 
-      test('emits onChangeEnd for the current mark only when enabled', () => {
+      it('onChangeEnd - current mark when enabled', () => {
         const onChangeEnd = vi.fn();
         const { getByText, rerender } = render(<Slider disabled marks={marks} value={50} onChangeEnd={onChangeEnd} />);
 
@@ -204,7 +208,7 @@ describe('Slider', () => {
   });
 
   describe('scenarios', () => {
-    test('layout and value preserve tooltip visibility across pointer interactions', async () => {
+    it('layout and value preserve tooltip visibility across pointer interactions', async () => {
       render(<Slider layout="horizontal" value={50} />);
 
       expect(document.querySelector('.t-slider__button-wrapper')).not.toBeNull();
@@ -234,7 +238,154 @@ describe('Slider', () => {
         ['existing pair', [0, 20]],
       ];
 
-      test.each(controlledValues)('drags both ends with a controlled %s', (_, initialValue) => {
+      const uncontrolledValues: Array<[string, SliderProps]> = [
+        ['omitted value', {}],
+        ['empty default value', { defaultValue: [] }],
+        ['existing default pair', { defaultValue: [0, 20] }],
+      ];
+
+      const scalarValues: Array<[string, SliderProps]> = [
+        ['value', { value: 70 }],
+        ['defaultValue', { defaultValue: 70 }],
+      ];
+
+      const explicitZeroValues: Array<[string, SliderProps]> = [
+        ['value', { value: 0 }],
+        ['defaultValue', { defaultValue: 0 }],
+      ];
+
+      const unchangedValues: Array<[string, SliderProps]> = [
+        ['controlled undefined', { value: undefined }],
+        ['empty default value', { defaultValue: [] }],
+        ['omitted value', {}],
+      ];
+
+      const changingMinimumValues: Array<[string, SliderProps]> = [
+        ['controlled empty array', { value: [] }],
+        ['omitted value', {}],
+      ];
+
+      const initiallyEmptyValues: Array<[string, SliderProps]> = [
+        ['omitted value', {}],
+        ['empty default value', { defaultValue: [] }],
+      ];
+
+      it('keeps a single slider value scalar', () => {
+        const onChange = vi.fn();
+        const { container } = render(<Slider label={false} onChange={onChange} />);
+        mockSliderRect(container);
+
+        dragThumb(container, 0, 60);
+
+        expect(onChange).toHaveBeenLastCalledWith(60);
+        expectThumbPositions(container, [60]);
+      });
+
+      it('opens an empty range by clicking the rail', () => {
+        const onChange = vi.fn();
+        const { container } = render(<Slider range label={false} defaultValue={[]} onChange={onChange} />);
+        const slider = mockSliderRect(container);
+
+        fireEvent.click(slider, { clientX: 60, clientY: 0 });
+
+        expect(onChange).toHaveBeenLastCalledWith([0, 60]);
+        expectThumbPositions(container, [0, 60]);
+      });
+
+      it('opens an empty range by clicking a mark', () => {
+        const onChange = vi.fn();
+        const { container, getByText } = render(
+          <Slider range label={false} defaultValue={[]} marks={{ 60: 'Sixty' }} onChange={onChange} />,
+        );
+
+        fireEvent.click(getByText('Sixty'));
+
+        expect(onChange).toHaveBeenLastCalledWith([0, 60]);
+        expectThumbPositions(container, [0, 60]);
+      });
+
+      it('keeps the left thumb preference at the midpoint of a non-collapsed pair', () => {
+        const onChange = vi.fn();
+        const { container } = render(<Slider range label={false} defaultValue={[20, 80]} onChange={onChange} />);
+        const slider = mockSliderRect(container);
+
+        fireEvent.click(slider, { clientX: 50, clientY: 0 });
+
+        expect(onChange).toHaveBeenLastCalledWith([50, 80]);
+      });
+
+      it('keeps an explicit undefined value controlled when the parent does not accept changes', () => {
+        const onChange = vi.fn();
+        const { container } = render(<Slider range label={false} value={undefined} onChange={onChange} />);
+        mockSliderRect(container);
+
+        dragThumb(container, 1, 60);
+
+        expect(onChange).toHaveBeenLastCalledWith([0, 60]);
+        expectThumbPositions(container, [0, 0]);
+      });
+
+      it('preserves the implicit zero endpoint when zero is within the range', () => {
+        const onChange = vi.fn();
+        const { container } = render(<Slider range label={false} min={-20} max={20} onChange={onChange} />);
+        mockSliderRect(container);
+        expectThumbPositions(container, [0, 50]);
+
+        dragThumb(container, 0, 25);
+
+        expect(onChange).toHaveBeenLastCalledWith([-10, 0]);
+        expectThumbPositions(container, [25, 50]);
+      });
+
+      it('does not reset an existing pair when the minimum changes', () => {
+        const onChange = vi.fn();
+        const { container, rerender } = render(
+          <Slider range label={false} min={10} max={110} defaultValue={[30, 70]} onChange={onChange} />,
+        );
+        mockSliderRect(container);
+
+        rerender(<Slider range label={false} min={20} max={120} defaultValue={[30, 70]} onChange={onChange} />);
+        expectThumbPositions(container, [10, 50]);
+        expect(onChange).not.toHaveBeenCalled();
+
+        dragThumb(container, 1, 80);
+
+        expect(onChange).toHaveBeenLastCalledWith([30, 100]);
+      });
+
+      it('keeps an initially omitted range default when a numeric defaultValue is added later', () => {
+        const onChange = vi.fn();
+        const { container, rerender } = render(<Slider range label={false} min={20} max={100} onChange={onChange} />);
+        mockSliderRect(container);
+        expectThumbPositions(container, [0, 0]);
+
+        rerender(<Slider range label={false} min={20} max={100} defaultValue={70} onChange={onChange} />);
+
+        expectThumbPositions(container, [0, 0]);
+        expect(onChange).not.toHaveBeenCalled();
+        dragThumb(container, 1, 50);
+        expect(onChange).toHaveBeenLastCalledWith([20, 60]);
+        expectThumbPositions(container, [0, 50]);
+      });
+
+      it('keeps an initially numeric range default scalar when defaultValue is removed later', () => {
+        const onChange = vi.fn();
+        const { container, rerender } = render(
+          <Slider<number> range label={false} defaultValue={70} onChange={onChange} />,
+        );
+        mockSliderRect(container);
+        expectThumbPositions(container, [0, 70]);
+
+        rerender(<Slider<number> range label={false} onChange={onChange} />);
+
+        expectThumbPositions(container, [0, 70]);
+        expect(onChange).not.toHaveBeenCalled();
+        dragThumb(container, 1, 60);
+        expect(onChange).toHaveBeenLastCalledWith(60);
+        expectThumbPositions(container, [0, 60]);
+      });
+
+      it.each(controlledValues)('drags both ends with a controlled %s', (_, initialValue) => {
         const onChange = vi.fn();
         const onChangeEnd = vi.fn();
         const ControlledSlider = () => {
@@ -267,13 +418,7 @@ describe('Slider', () => {
         expect(onChange).toHaveBeenCalledTimes(2);
       });
 
-      const uncontrolledValues: Array<[string, SliderProps]> = [
-        ['omitted value', {}],
-        ['empty default value', { defaultValue: [] }],
-        ['existing default pair', { defaultValue: [0, 20] }],
-      ];
-
-      test.each(uncontrolledValues)('retains both ends with an uncontrolled %s', (_, props) => {
+      it.each(uncontrolledValues)('retains both ends with an uncontrolled %s', (_, props) => {
         const onChange = vi.fn();
         const { container } = render(<Slider range label={false} {...props} onChange={onChange} />);
         mockSliderRect(container);
@@ -287,23 +432,7 @@ describe('Slider', () => {
         expectThumbPositions(container, [20, 60]);
       });
 
-      test('keeps a single slider value scalar', () => {
-        const onChange = vi.fn();
-        const { container } = render(<Slider label={false} onChange={onChange} />);
-        mockSliderRect(container);
-
-        dragThumb(container, 0, 60);
-
-        expect(onChange).toHaveBeenLastCalledWith(60);
-        expectThumbPositions(container, [60]);
-      });
-
-      const scalarValues: Array<[string, SliderProps]> = [
-        ['value', { value: 70 }],
-        ['defaultValue', { defaultValue: 70 }],
-      ];
-
-      test.each(scalarValues)('preserves scalar callbacks for an explicit numeric %s', (_, props) => {
+      it.each(scalarValues)('preserves scalar callbacks for an explicit numeric %s', (_, props) => {
         const onChange = vi.fn();
         const { container } = render(<Slider<number> range label={false} {...props} onChange={onChange} />);
         mockSliderRect(container);
@@ -314,12 +443,7 @@ describe('Slider', () => {
         expect(onChange).toHaveBeenLastCalledWith(60);
       });
 
-      const explicitZeroValues: Array<[string, SliderProps]> = [
-        ['value', { value: 0 }],
-        ['defaultValue', { defaultValue: 0 }],
-      ];
-
-      test.each(explicitZeroValues)('preserves scalar callbacks for an explicit zero %s', (_, props) => {
+      it.each(explicitZeroValues)('preserves scalar callbacks for an explicit zero %s', (_, props) => {
         const onChange = vi.fn();
         const { container } = render(
           <Slider<number> range label={false} min={-20} max={20} {...props} onChange={onChange} />,
@@ -332,30 +456,7 @@ describe('Slider', () => {
         expect(onChange).toHaveBeenLastCalledWith(10);
       });
 
-      test('opens an empty range by clicking the rail', () => {
-        const onChange = vi.fn();
-        const { container } = render(<Slider range label={false} defaultValue={[]} onChange={onChange} />);
-        const slider = mockSliderRect(container);
-
-        fireEvent.click(slider, { clientX: 60, clientY: 0 });
-
-        expect(onChange).toHaveBeenLastCalledWith([0, 60]);
-        expectThumbPositions(container, [0, 60]);
-      });
-
-      test('opens an empty range by clicking a mark', () => {
-        const onChange = vi.fn();
-        const { container, getByText } = render(
-          <Slider range label={false} defaultValue={[]} marks={{ 60: 'Sixty' }} onChange={onChange} />,
-        );
-
-        fireEvent.click(getByText('Sixty'));
-
-        expect(onChange).toHaveBeenLastCalledWith([0, 60]);
-        expectThumbPositions(container, [0, 60]);
-      });
-
-      test.each([
+      it.each([
         [20, [20, 40]],
         [60, [40, 60]],
       ])('opens a collapsed pair toward a rail click at %s', (clientX, expectedValue) => {
@@ -368,23 +469,7 @@ describe('Slider', () => {
         expect(onChange).toHaveBeenLastCalledWith(expectedValue);
       });
 
-      test('keeps the left thumb preference at the midpoint of a non-collapsed pair', () => {
-        const onChange = vi.fn();
-        const { container } = render(<Slider range label={false} defaultValue={[20, 80]} onChange={onChange} />);
-        const slider = mockSliderRect(container);
-
-        fireEvent.click(slider, { clientX: 50, clientY: 0 });
-
-        expect(onChange).toHaveBeenLastCalledWith([50, 80]);
-      });
-
-      const unchangedValues: Array<[string, SliderProps]> = [
-        ['controlled undefined', { value: undefined }],
-        ['empty default value', { defaultValue: [] }],
-        ['omitted value', {}],
-      ];
-
-      test.each(unchangedValues)('ends an unchanged drag without emitting a change for %s', (_, props) => {
+      it.each(unchangedValues)('ends an unchanged drag without emitting a change for %s', (_, props) => {
         const onChange = vi.fn();
         const onChangeEnd = vi.fn();
         const { container } = render(
@@ -400,23 +485,7 @@ describe('Slider', () => {
         expect(onChangeEnd).toHaveBeenLastCalledWith([0, 0]);
       });
 
-      test('keeps an explicit undefined value controlled when the parent does not accept changes', () => {
-        const onChange = vi.fn();
-        const { container } = render(<Slider range label={false} value={undefined} onChange={onChange} />);
-        mockSliderRect(container);
-
-        dragThumb(container, 1, 60);
-
-        expect(onChange).toHaveBeenLastCalledWith([0, 60]);
-        expectThumbPositions(container, [0, 0]);
-      });
-
-      const changingMinimumValues: Array<[string, SliderProps]> = [
-        ['controlled empty array', { value: [] }],
-        ['omitted value', {}],
-      ];
-
-      test.each(changingMinimumValues)('uses the current positive minimum for %s', (_, props) => {
+      it.each(changingMinimumValues)('uses the current positive minimum for %s', (_, props) => {
         const onChange = vi.fn();
         const { container, rerender } = render(
           <Slider range label={false} min={20} max={100} {...props} onChange={onChange} />,
@@ -433,24 +502,7 @@ describe('Slider', () => {
         expect(onChange).toHaveBeenLastCalledWith([40, 70]);
       });
 
-      test('preserves the implicit zero endpoint when zero is within the range', () => {
-        const onChange = vi.fn();
-        const { container } = render(<Slider range label={false} min={-20} max={20} onChange={onChange} />);
-        mockSliderRect(container);
-        expectThumbPositions(container, [0, 50]);
-
-        dragThumb(container, 0, 25);
-
-        expect(onChange).toHaveBeenLastCalledWith([-10, 0]);
-        expectThumbPositions(container, [25, 50]);
-      });
-
-      const initiallyEmptyValues: Array<[string, SliderProps]> = [
-        ['omitted value', {}],
-        ['empty default value', { defaultValue: [] }],
-      ];
-
-      test.each(initiallyEmptyValues)('retains a pair selected from an %s when the minimum changes', (_, props) => {
+      it.each(initiallyEmptyValues)('retains a pair selected from an %s when the minimum changes', (_, props) => {
         const onChange = vi.fn();
         const { container, rerender } = render(
           <Slider range label={false} min={0} max={100} {...props} onChange={onChange} />,
@@ -468,54 +520,6 @@ describe('Slider', () => {
         expect(onChange).not.toHaveBeenCalled();
         dragThumb(container, 1, 60);
         expect(onChange).toHaveBeenLastCalledWith([25, 50]);
-      });
-
-      test('does not reset an existing pair when the minimum changes', () => {
-        const onChange = vi.fn();
-        const { container, rerender } = render(
-          <Slider range label={false} min={10} max={110} defaultValue={[30, 70]} onChange={onChange} />,
-        );
-        mockSliderRect(container);
-
-        rerender(<Slider range label={false} min={20} max={120} defaultValue={[30, 70]} onChange={onChange} />);
-        expectThumbPositions(container, [10, 50]);
-        expect(onChange).not.toHaveBeenCalled();
-
-        dragThumb(container, 1, 80);
-
-        expect(onChange).toHaveBeenLastCalledWith([30, 100]);
-      });
-
-      test('keeps an initially omitted range default when a numeric defaultValue is added later', () => {
-        const onChange = vi.fn();
-        const { container, rerender } = render(<Slider range label={false} min={20} max={100} onChange={onChange} />);
-        mockSliderRect(container);
-        expectThumbPositions(container, [0, 0]);
-
-        rerender(<Slider range label={false} min={20} max={100} defaultValue={70} onChange={onChange} />);
-
-        expectThumbPositions(container, [0, 0]);
-        expect(onChange).not.toHaveBeenCalled();
-        dragThumb(container, 1, 50);
-        expect(onChange).toHaveBeenLastCalledWith([20, 60]);
-        expectThumbPositions(container, [0, 50]);
-      });
-
-      test('keeps an initially numeric range default scalar when defaultValue is removed later', () => {
-        const onChange = vi.fn();
-        const { container, rerender } = render(
-          <Slider<number> range label={false} defaultValue={70} onChange={onChange} />,
-        );
-        mockSliderRect(container);
-        expectThumbPositions(container, [0, 70]);
-
-        rerender(<Slider<number> range label={false} onChange={onChange} />);
-
-        expectThumbPositions(container, [0, 70]);
-        expect(onChange).not.toHaveBeenCalled();
-        dragThumb(container, 1, 60);
-        expect(onChange).toHaveBeenLastCalledWith(60);
-        expectThumbPositions(container, [0, 60]);
       });
     });
   });

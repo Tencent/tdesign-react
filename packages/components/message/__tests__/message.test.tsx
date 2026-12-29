@@ -11,7 +11,6 @@ import { fireEvent, mockTimeout, render, vi, waitFor } from '@tdesign/internal-t
 
 import Message, { MessagePlugin } from '../index';
 
-import type { TNode } from '../../common';
 import type { MessageInfoOptions, MessageInstance, MessagePlacementList, MessageThemeList } from '../type';
 
 const defaultMessage = '默认的message';
@@ -56,17 +55,9 @@ beforeAll(() => {
 
 describe('Message', () => {
   describe('props', () => {
-    THEME_LIST.forEach((t) => {
-      test(`theme[${t}]`, () => {
-        const { container, unmount } = render(<Message theme={t}>{t}</Message>);
-        expect(container.firstChild).toHaveClass(`t-is-${t}`);
-        expect(() => {
-          unmount();
-        }).not.toThrow();
-      });
-    });
+    const style = { backgroundColor: 'rgb(51, 51, 51)' };
 
-    test('content and children', () => {
+    it('content and children', () => {
       const { container, unmount } = render(<Message>{defaultMessage}</Message>);
       const contentWrapper = render(<Message content={defaultMessage} />);
 
@@ -74,72 +65,13 @@ describe('Message', () => {
       expect(contentWrapper.container).toHaveTextContent(defaultMessage);
       expect(container.firstChild).toHaveClass('t-message');
       expect(container.firstChild).toHaveClass('t-is-info');
-      expect(container.firstChild).not.toHaveClass('t-message__close');
+      expect(container.querySelector('.t-message__close')).not.toBeInTheDocument();
       expect(() => {
         unmount();
       }).not.toThrow();
     });
 
-    test('closeBtn', () => {
-      const { container } = render(<Message closeBtn={true}>{defaultMessage}</Message>);
-      expect(container.firstChild).toHaveClass('t-is-closable');
-      expect(container.getElementsByClassName('t-message__close').length).toBe(1);
-    });
-
-    test('icon[false]', () => {
-      const { container } = render(<Message icon={false}>{defaultMessage}</Message>);
-      expect(container.firstChild).not.toHaveClass('t-icon');
-    });
-
-    const style = { backgroundColor: 'rgb(51, 51, 51)' };
-    THEME_LIST.forEach((t) => {
-      test(`style[object] theme[${t}]`, () => {
-        const { container } = render(
-          <Message theme={t} style={style}>
-            {defaultMessage}
-          </Message>,
-        );
-        expect(container.firstChild).toHaveStyle(`background-color: ${style.backgroundColor};`);
-      });
-    });
-
-    THEME_LIST.forEach((t) => {
-      test(`content[string] theme[${t}]`, () => {
-        const { container } = render(<Message theme={t} content={defaultMessage} />);
-        expect(container.firstChild).toHaveTextContent(defaultMessage);
-      });
-    });
-
-    test('closeBtn[string]', () => {
-      const closeBtnTxt = '关闭';
-      const { container, getByText } = render(<Message closeBtn={closeBtnTxt}>{defaultMessage}</Message>);
-      expect(container.getElementsByClassName('t-message__close').length).toBe(1);
-      expect(getByText(closeBtnTxt).textContent).toBe(closeBtnTxt);
-    });
-
-    test('closeBtn[TNode]', () => {
-      const { container, getByText } = render(<Message closeBtn={<b>x</b>}>{defaultMessage}</Message>);
-      expect(container.getElementsByClassName('t-message__close').length).toBe(1);
-      expect(getByText('x')).toBeInTheDocument();
-    });
-
-    test('icon[TNode]', () => {
-      const { container } = render(
-        <Message icon={(() => <HelpIcon></HelpIcon>) as unknown as TNode}>{defaultMessage}</Message>,
-      );
-      expect(container.firstChild).not.toHaveClass('t-icon');
-    });
-
-    const contentNode = <p className="wrapper">{defaultMessage}</p>;
-    THEME_LIST.forEach((t) => {
-      test(`content[ReactNode] theme[${t}]`, () => {
-        const { container } = render(<Message theme={t} content={contentNode} />);
-        expect(container.querySelector('.wrapper')).not.toBe(null);
-        expect(container.querySelector('.wrapper')).toHaveTextContent(defaultMessage);
-      });
-    });
-
-    test('duration[number]', async () => {
+    it('duration[number]', async () => {
       const onClose = vi.fn();
       const duration = 300;
       render(
@@ -153,6 +85,89 @@ describe('Message', () => {
         trigger: 'duration-end',
       });
     });
+
+    THEME_LIST.forEach((t) => {
+      it(`theme[${t}]`, () => {
+        const { container, unmount } = render(<Message theme={t}>{t}</Message>);
+        expect(container.firstChild).toHaveClass(`t-is-${t}`);
+        expect(() => {
+          unmount();
+        }).not.toThrow();
+      });
+    });
+
+    THEME_LIST.forEach((t) => {
+      it(`style[object] and theme[${t}]`, () => {
+        const { container } = render(
+          <Message theme={t} style={style}>
+            {defaultMessage}
+          </Message>,
+        );
+        expect(container.firstChild).toHaveStyle(`background-color: ${style.backgroundColor};`);
+      });
+    });
+
+    describe('icon', () => {
+      it('icon[false]', () => {
+        const { container } = render(<Message icon={false}>{defaultMessage}</Message>);
+        expect(container.querySelector('.t-icon')).not.toBeInTheDocument();
+      });
+
+      it('icon[TNode]', () => {
+        const { container } = render(<Message icon={<HelpIcon />}>{defaultMessage}</Message>);
+        expect(container.querySelector('.t-icon-help')).toBeInTheDocument();
+      });
+    });
+
+    describe('content', () => {
+      THEME_LIST.forEach((t) => {
+        it(`content[string] and theme[${t}]`, () => {
+          const { container } = render(<Message theme={t} content={defaultMessage} />);
+          expect(container.firstChild).toHaveTextContent(defaultMessage);
+        });
+      });
+
+      THEME_LIST.forEach((t) => {
+        it(`content[ReactNode] and theme[${t}]`, () => {
+          const { container } = render(<Message theme={t} content={<p className="wrapper">{defaultMessage}</p>} />);
+          expect(container.querySelector('.wrapper')).not.toBe(null);
+          expect(container.querySelector('.wrapper')).toHaveTextContent(defaultMessage);
+        });
+      });
+    });
+
+    describe('closeBtn', () => {
+      it('closeBtn[string]', () => {
+        const closeBtnTxt = '关闭';
+        const { container, getByText } = render(<Message closeBtn={closeBtnTxt}>{defaultMessage}</Message>);
+        expect(container.querySelectorAll('.t-message__close')).toHaveLength(1);
+        expect(getByText(closeBtnTxt)).toBeInTheDocument();
+      });
+
+      it('closeBtn[TNode]', () => {
+        const { container, getByText } = render(<Message closeBtn={<b>x</b>}>{defaultMessage}</Message>);
+        expect(container.querySelectorAll('.t-message__close')).toHaveLength(1);
+        expect(getByText('x')).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('events', () => {
+    it('onCloseBtnClick and onClose', () => {
+      const onCloseBtnClick = vi.fn();
+      const onClose = vi.fn();
+      const { container } = render(
+        <Message closeBtn onCloseBtnClick={onCloseBtnClick} onClose={onClose}>
+          {defaultMessage}
+        </Message>,
+      );
+      expect(container.firstChild).toHaveClass('t-is-closable');
+      const buttons = container.querySelectorAll('.t-message__close');
+      expect(buttons).toHaveLength(1);
+      fireEvent.click(buttons[0]);
+      expect(onCloseBtnClick).toHaveBeenCalledTimes(1);
+      expect(onClose).toHaveBeenCalledWith({ trigger: 'close-click' });
+    });
   });
 
   describe('instanceFunctions', () => {
@@ -160,7 +175,7 @@ describe('Message', () => {
       document.getElementsByTagName('html')[0].innerHTML = '';
     });
 
-    test('open and close', async () => {
+    it('open and close', async () => {
       const openText = 'open';
       const closeText = 'close';
       const TestComponent = () => {
@@ -195,7 +210,7 @@ describe('Message', () => {
       );
     });
 
-    test('onCloseBtnClick', async () => {
+    it('onCloseBtnClick', async () => {
       const openText = 'open';
       const option: MessageInfoOptions = {
         content: defaultMessage,
@@ -224,7 +239,7 @@ describe('Message', () => {
       expect(document.querySelector('#testId')).toBeNull();
     });
 
-    test('duration', async () => {
+    it('duration', async () => {
       const duration = 2000;
       const openText = 'open';
       const { getByText } = render(
@@ -247,51 +262,7 @@ describe('Message', () => {
       await mockTimeout(() => expect(spy).toHaveBeenCalled(), duration + 100);
     });
 
-    test('attach[string]', async () => {
-      const openText = 'open';
-      const option: MessageInfoOptions = {
-        content: defaultMessage,
-        attach: '#testId',
-      };
-      const TestComponent = () => {
-        const handleOpen = () => MessagePlugin.info(option);
-
-        return (
-          <>
-            <div id="testId" />
-            <button onClick={handleOpen}>{openText}</button>
-          </>
-        );
-      };
-
-      const { getByText } = render(<TestComponent />);
-      fireEvent.click(getByText(openText));
-      await mockTimeout(() => expect(document.querySelector('#testId').querySelector('.t-message')).not.toBeNull());
-    });
-
-    test('attach[function]', async () => {
-      const openText = 'open';
-      const option: MessageInfoOptions = {
-        content: defaultMessage,
-        attach: () => document.querySelector('#testId'),
-      };
-      const TestComponent = () => {
-        const handleOpen = () => MessagePlugin.info(option);
-
-        return (
-          <>
-            <div id="testId" />
-            <button onClick={handleOpen}>{openText}</button>
-          </>
-        );
-      };
-
-      const { getByText } = render(<TestComponent />);
-      fireEvent.click(getByText(openText));
-      await mockTimeout(() => expect(document.querySelector('#testId').querySelector('.t-message')).not.toBeNull());
-    });
-
-    test('offset', async () => {
+    it('offset', async () => {
       const openText = 'open';
       const [offsetX, offsetY] = [-10, 20];
       const option: MessageInfoOptions = {
@@ -313,37 +284,7 @@ describe('Message', () => {
       await mockTimeout(() => expect(document.querySelector('.t-message')).toHaveStyle(expectStyle));
     });
 
-    test.each(['center', 'top', 'left', 'right', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'])(
-      'placement[%s]',
-      async (placement: MessagePlacementList) => {
-        const option: MessageInfoOptions = {
-          content: defaultMessage,
-          duration: 0,
-          placement,
-        };
-        const openText = `open${placement}`;
-        const TestComponent = () => {
-          const handleOpen = () => MessagePlugin.info(option);
-
-          return (
-            <>
-              <button onClick={handleOpen}>{openText}</button>
-            </>
-          );
-        };
-
-        const { getByText } = render(<TestComponent />);
-        fireEvent.click(getByText(openText));
-        await mockTimeout(() => expect(document.querySelector(`.t-message-placement--${placement}`)).not.toBeNull());
-        await mockTimeout(() =>
-          expect(
-            document.querySelector(`.t-message-placement--${placement}`).querySelector('.t-message'),
-          ).not.toBeNull(),
-        );
-      },
-    );
-
-    test('hover pause', async () => {
+    it('hover pause', async () => {
       const openText = 'open';
       const option: MessageInfoOptions = {
         content: defaultMessage,
@@ -381,6 +322,82 @@ describe('Message', () => {
         },
         { timeout: option.duration + 500 },
       );
+    });
+
+    it.each(['center', 'top', 'left', 'right', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'])(
+      'placement[%s]',
+      async (placement: MessagePlacementList) => {
+        const option: MessageInfoOptions = {
+          content: defaultMessage,
+          duration: 0,
+          placement,
+        };
+        const openText = `open${placement}`;
+        const TestComponent = () => {
+          const handleOpen = () => MessagePlugin.info(option);
+
+          return (
+            <>
+              <button onClick={handleOpen}>{openText}</button>
+            </>
+          );
+        };
+
+        const { getByText } = render(<TestComponent />);
+        fireEvent.click(getByText(openText));
+        await mockTimeout(() => expect(document.querySelector(`.t-message-placement--${placement}`)).not.toBeNull());
+        await mockTimeout(() =>
+          expect(
+            document.querySelector(`.t-message-placement--${placement}`).querySelector('.t-message'),
+          ).not.toBeNull(),
+        );
+      },
+    );
+
+    describe('attach', () => {
+      it('attach[string]', async () => {
+        const openText = 'open';
+        const option: MessageInfoOptions = {
+          content: defaultMessage,
+          attach: '#testId',
+        };
+        const TestComponent = () => {
+          const handleOpen = () => MessagePlugin.info(option);
+
+          return (
+            <>
+              <div id="testId" />
+              <button onClick={handleOpen}>{openText}</button>
+            </>
+          );
+        };
+
+        const { getByText } = render(<TestComponent />);
+        fireEvent.click(getByText(openText));
+        await mockTimeout(() => expect(document.querySelector('#testId').querySelector('.t-message')).not.toBeNull());
+      });
+
+      it('attach[function]', async () => {
+        const openText = 'open';
+        const option: MessageInfoOptions = {
+          content: defaultMessage,
+          attach: () => document.querySelector('#testId'),
+        };
+        const TestComponent = () => {
+          const handleOpen = () => MessagePlugin.info(option);
+
+          return (
+            <>
+              <div id="testId" />
+              <button onClick={handleOpen}>{openText}</button>
+            </>
+          );
+        };
+
+        const { getByText } = render(<TestComponent />);
+        fireEvent.click(getByText(openText));
+        await mockTimeout(() => expect(document.querySelector('#testId').querySelector('.t-message')).not.toBeNull());
+      });
     });
   });
 });

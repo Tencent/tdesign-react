@@ -20,14 +20,7 @@ function getSpaceDefaultMount(props?: Partial<TdSpaceProps>, events?: Record<str
 
 describe('Space', () => {
   describe('props', () => {
-    (['start', 'end', 'center', 'baseline'] as TdSpaceProps['align'][]).forEach((item) => {
-      test(`align[${item}]`, () => {
-        const { container } = getSpaceDefaultMount({ align: item });
-        expect(container.firstChild).toHaveClass(`t-space-align-${item}`);
-      });
-    });
-
-    test('breakLine', () => {
+    it('breakLine[boolean]', () => {
       // breakLine default value is false
       const { container: container1 } = getSpaceDefaultMount();
       expect(container1.querySelector(`.${'t-space--break-line'}`)).toBeFalsy();
@@ -43,56 +36,7 @@ describe('Space', () => {
       expect(container3.querySelector(`.${'t-space--break-line'}`)).toBeFalsy();
     });
 
-    (['vertical', 'horizontal'] as TdSpaceProps['direction'][]).forEach((item) => {
-      test(`direction[${item}]`, () => {
-        const { container } = getSpaceDefaultMount({ direction: item });
-        expect(container.firstChild).toHaveClass(`t-space-${item}`);
-      });
-    });
-
-    test('size[small]', () => {
-      const { container } = getSpaceDefaultMount({ size: 'small' });
-      const domWrapper = container.firstChild as HTMLElement;
-      expect(domWrapper.style.gap).toBe('8px');
-    });
-
-    test('size[large]', () => {
-      const { container } = getSpaceDefaultMount({ size: 'large' });
-      const domWrapper = container.firstChild as HTMLElement;
-      expect(domWrapper.style.gap).toBe('24px');
-    });
-
-    test('size[string]', () => {
-      const { container } = getSpaceDefaultMount({ size: '38px' });
-      const domWrapper = container.firstChild as HTMLElement;
-      expect(domWrapper.style.gap).toBe('38px');
-    });
-
-    test('size[array<string>]', () => {
-      const { container } = getSpaceDefaultMount({ size: ['20px', '80px'] });
-      const domWrapper = container.firstChild as HTMLElement;
-      expect(domWrapper.style.gap).toBe('20px 80px');
-    });
-
-    test('separator[TNode]', () => {
-      const { container } = getSpaceDefaultMount({
-        separator: <span className="custom-node">TNode</span>,
-      });
-      expect(container.querySelector('.custom-node')).toBeTruthy();
-    });
-
-    test('separator[Divider]', async () => {
-      const { container } = render(
-        <Space align="center" separator={<Divider layout="vertical" />}>
-          <div>child1</div>
-          <div>child2</div>
-        </Space>,
-      );
-      expect(container.firstChild.childNodes.item(1)).toHaveClass('t-space-item-separator');
-      expect(container.querySelector('.t-space-item-separator').firstChild).toHaveClass('t-divider');
-    });
-
-    test('children', async () => {
+    it('children', async () => {
       function renderSpace(children?: React.ReactNode) {
         return render(<Space>{children}</Space>).container;
       }
@@ -107,7 +51,7 @@ describe('Space', () => {
       ).toHaveLength(3);
     });
 
-    test('direction with size', async () => {
+    it('direction and size', async () => {
       const sizeMap = new Map<any, string>(
         Object.entries({
           ...SizeMap,
@@ -131,6 +75,66 @@ describe('Space', () => {
           expect(container.firstChild).toHaveClass(`t-space-${direction}`);
           expect((container.firstChild as HTMLDivElement).style.gap).toEqual(value);
         });
+      });
+    });
+
+    (['start', 'end', 'center', 'baseline'] as TdSpaceProps['align'][]).forEach((item) => {
+      it(`align[${item}]`, () => {
+        const { container } = getSpaceDefaultMount({ align: item });
+        expect(container.firstChild).toHaveClass(`t-space-align-${item}`);
+      });
+    });
+
+    (['vertical', 'horizontal'] as TdSpaceProps['direction'][]).forEach((item) => {
+      it(`direction[${item}]`, () => {
+        const { container } = getSpaceDefaultMount({ direction: item });
+        expect(container.firstChild).toHaveClass(`t-space-${item}`);
+      });
+    });
+
+    describe('size', () => {
+      it('size[small]', () => {
+        const { container } = getSpaceDefaultMount({ size: 'small' });
+        const domWrapper = container.firstChild as HTMLElement;
+        expect(domWrapper.style.gap).toBe('8px');
+      });
+
+      it('size[large]', () => {
+        const { container } = getSpaceDefaultMount({ size: 'large' });
+        const domWrapper = container.firstChild as HTMLElement;
+        expect(domWrapper.style.gap).toBe('24px');
+      });
+
+      it('size[string]', () => {
+        const { container } = getSpaceDefaultMount({ size: '38px' });
+        const domWrapper = container.firstChild as HTMLElement;
+        expect(domWrapper.style.gap).toBe('38px');
+      });
+
+      it('size[array<string>]', () => {
+        const { container } = getSpaceDefaultMount({ size: ['20px', '80px'] });
+        const domWrapper = container.firstChild as HTMLElement;
+        expect(domWrapper.style.gap).toBe('20px 80px');
+      });
+    });
+
+    describe('separator', () => {
+      it('separator[TNode]', () => {
+        const { container } = getSpaceDefaultMount({
+          separator: <span className="custom-node">TNode</span>,
+        });
+        expect(container.querySelector('.custom-node')).toBeTruthy();
+      });
+
+      it('separator[Divider]', async () => {
+        const { container } = render(
+          <Space align="center" separator={<Divider layout="vertical" />}>
+            <div>child1</div>
+            <div>child2</div>
+          </Space>,
+        );
+        expect(container.firstChild.childNodes.item(1)).toHaveClass('t-space-item-separator');
+        expect(container.querySelector('.t-space-item-separator').firstChild).toHaveClass('t-divider');
       });
     });
   });

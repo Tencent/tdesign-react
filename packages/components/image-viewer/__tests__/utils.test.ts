@@ -5,7 +5,7 @@
  * - formatImages
  * - downloadImage（含跨域 canvasDownload 路径）
  */
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { downloadImage, formatImages } from '@tdesign/common-js/image-viewer/utils';
 import { act } from '@tdesign/internal-tests';
 
@@ -13,18 +13,18 @@ import type { ImageInfo } from '../type';
 
 // ─── formatImages ────────────────────────────────────────────────────────
 describe('formatImages', () => {
-  test('images[invalid]', () => {
+  it('images[invalid]', () => {
     expect(formatImages(null as unknown as ImageInfo[])).toEqual([]);
     expect(formatImages(undefined as unknown as ImageInfo[])).toEqual([]);
     expect(formatImages('string' as unknown as ImageInfo[])).toEqual([]);
     expect(formatImages(123 as unknown as ImageInfo[])).toEqual([]);
   });
 
-  test('images[empty]', () => {
+  it('images[empty]', () => {
     expect(formatImages([])).toEqual([]);
   });
 
-  test('images[array<string>]', () => {
+  it('images[array<string>]', () => {
     const images = ['image1.jpg', 'image2.png'];
     const result = formatImages(images);
 
@@ -34,7 +34,7 @@ describe('formatImages', () => {
     ]);
   });
 
-  test('images[array<ImageInfo>]', () => {
+  it('images[array<ImageInfo>]', () => {
     const images = [{ mainImage: 'main1.jpg' }, { mainImage: 'main2.jpg', thumbnail: 'thumb2.jpg' }];
     const result = formatImages(images);
 
@@ -50,13 +50,13 @@ describe('formatImages', () => {
     });
   });
 
-  test('download', () => {
+  it('download', () => {
     const images = [{ mainImage: 'main.jpg', download: false }];
     const result = formatImages(images);
     expect(result[0].download).toBeFalsy();
   });
 
-  test('images[array<string | ImageInfo>]', () => {
+  it('images[array<string | ImageInfo>]', () => {
     const images = ['string-image.jpg', { mainImage: 'object-main.jpg', thumbnail: 'object-thumb.jpg' }];
     const result = formatImages(images);
 
@@ -74,7 +74,7 @@ describe('formatImages', () => {
     ]);
   });
 
-  test('images[array<File>]', () => {
+  it('images[array<File>]', () => {
     const file = new File(['test'], 'test.png', { type: 'image/png' });
     const result = formatImages([file]);
 
@@ -83,7 +83,7 @@ describe('formatImages', () => {
     expect(result[0].download).toBeTruthy();
   });
 
-  test('ImageInfo', () => {
+  it('ImageInfo', () => {
     const images = [
       {
         mainImage: 'main.jpg',
@@ -101,13 +101,13 @@ describe('formatImages', () => {
     });
   });
 
-  test('thumbnail', () => {
+  it('thumbnail', () => {
     const images = [{ mainImage: 'only-main.jpg' }];
     const result = formatImages(images);
     expect(result[0].thumbnail).toBe('only-main.jpg');
   });
 
-  test('large image list', () => {
+  it('large image list', () => {
     const images = Array.from({ length: 100 }, (_, i) => `image-${i}.jpg`);
     const result = formatImages(images);
     expect(result).toHaveLength(100);
@@ -138,7 +138,7 @@ describe('downloadImage', () => {
     vi.restoreAllMocks();
   });
 
-  test('source[File]', () => {
+  it('source[File]', () => {
     const mockClick = vi.fn();
     const mockRemove = vi.fn();
     const mockAnchor = {
@@ -161,7 +161,7 @@ describe('downloadImage', () => {
     expect(mockClick).toHaveBeenCalled();
   });
 
-  test('source supports same-origin URLs', () => {
+  it('source supports same-origin URLs', () => {
     const mockClick = vi.fn();
     const mockRemove = vi.fn();
     const mockAnchor = {
@@ -184,7 +184,7 @@ describe('downloadImage', () => {
     expect(mockClick).toHaveBeenCalled();
   });
 
-  test('filename strips the URL query', () => {
+  it('filename strips the URL query', () => {
     const mockClick = vi.fn();
     const mockRemove = vi.fn();
     const mockAnchor = {
@@ -204,7 +204,7 @@ describe('downloadImage', () => {
     expect(mockAnchor.download).toBe('image.png');
   });
 
-  test('filename strips the URL hash', () => {
+  it('filename strips the URL hash', () => {
     const mockClick = vi.fn();
     const mockRemove = vi.fn();
     const mockAnchor = {
@@ -224,7 +224,7 @@ describe('downloadImage', () => {
     expect(mockAnchor.download).toBe('image.jpg');
   });
 
-  test('source supports cross-origin URLs', () => {
+  it('source supports cross-origin URLs', () => {
     const crossOriginUrl = 'https://cross-origin.example.com/photo.jpg';
 
     const setAttribute = vi.fn();
@@ -252,7 +252,7 @@ describe('downloadImage', () => {
     expect(mockClick).not.toHaveBeenCalled();
   });
 
-  test('canvasDownload', () => {
+  it('canvasDownload', () => {
     const crossOriginUrl = 'https://cross-origin.example.com/photo.png';
 
     const mockCanvas = {
@@ -309,7 +309,7 @@ describe('downloadImage', () => {
     expect(mockCanvas.toBlob).toHaveBeenCalled();
   });
 
-  test('filename handles a missing basename', () => {
+  it('filename handles a missing basename', () => {
     const mockClick = vi.fn();
     const mockRemove = vi.fn();
     const mockAnchor = {
@@ -330,7 +330,7 @@ describe('downloadImage', () => {
     expect(mockClick).toHaveBeenCalled();
   });
 
-  test('filename extracts the nested path basename', () => {
+  it('filename extracts the nested path basename', () => {
     const mockClick = vi.fn();
     const mockRemove = vi.fn();
     const mockAnchor = {
@@ -350,7 +350,7 @@ describe('downloadImage', () => {
     expect(mockAnchor.download).toBe('deep-image.png');
   });
 
-  test('revokeObjectURL', () => {
+  it('revokeObjectURL', () => {
     const mockClick = vi.fn();
     const mockRemove = vi.fn();
     const mockAnchor = {
@@ -374,7 +374,7 @@ describe('downloadImage', () => {
     expect(mockRevokeObjectURL).toHaveBeenCalled();
   });
 
-  test('mimeType infers JPEG from the extension', () => {
+  it('mimeType infers JPEG from the extension', () => {
     const crossOriginUrl = 'https://other.com/photo.jpg';
 
     let onloadFn: (() => void) | null = null;
@@ -428,12 +428,12 @@ describe('downloadImage', () => {
 
 // ─── 快照测试 ────────────────────────────────────────────────────────────
 describe('formatImages snapshots', () => {
-  test('images[array<string>]', () => {
+  it('images[array<string>]', () => {
     const result = formatImages(['img1.jpg', 'img2.png', 'img3.gif']);
     expect(result).toMatchSnapshot('formatImages-string-array');
   });
 
-  test('images[array<ImageInfo>]', () => {
+  it('images[array<ImageInfo>]', () => {
     const result = formatImages([
       { mainImage: 'main1.jpg', thumbnail: 'thumb1.jpg', download: true },
       { mainImage: 'main2.jpg', download: false, isSvg: true },
@@ -441,12 +441,12 @@ describe('formatImages snapshots', () => {
     expect(result).toMatchSnapshot('formatImages-image-info-array');
   });
 
-  test('images[array<string | ImageInfo>]', () => {
+  it('images[array<string | ImageInfo>]', () => {
     const result = formatImages(['simple.jpg', { mainImage: 'complex.jpg', thumbnail: 'complex-thumb.jpg' }]);
     expect(result).toMatchSnapshot('formatImages-mixed-array');
   });
 
-  test('empty images skip downloading', () => {
+  it('empty images skip downloading', () => {
     expect(formatImages([])).toMatchSnapshot('formatImages-empty');
   });
 });

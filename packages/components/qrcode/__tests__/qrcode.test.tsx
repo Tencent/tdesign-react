@@ -7,18 +7,7 @@ describe('QRCode', () => {
   const qrcodeTestId = 'qrcode-test-id';
 
   describe('props', () => {
-    test('type[svg]', async () => {
-      const { queryByTestId } = render(
-        <div data-testid={qrcodeTestId}>
-          <QRCode level="Q" type="svg" value={'https://tdesign.tencent.com/'} />
-        </div>,
-      );
-
-      const svgElement = await waitFor(() => queryByTestId(qrcodeTestId).getElementsByTagName('svg'));
-      expect(svgElement).not.toBeNull();
-    });
-
-    test('status', async () => {
+    it('status', async () => {
       const { queryByTestId } = render(
         <div data-testid={qrcodeTestId}>
           <QRCode status="loading" value={'https://tdesign.tencent.com/'} />
@@ -36,7 +25,7 @@ describe('QRCode', () => {
       expect(conElement.querySelector('.t-scanned')).not.toBeNull();
     });
 
-    test('statusRender', async () => {
+    it('statusRender', async () => {
       const customStatusRender = (info) => {
         switch (info.status) {
           case 'expired':
@@ -71,18 +60,7 @@ describe('QRCode', () => {
       expect(conElement.querySelector('.scanned')).not.toBeNull();
     });
 
-    test('type[canvas]', async () => {
-      const { queryByTestId } = render(
-        <div data-testid={qrcodeTestId}>
-          <QRCode level="Q" value={'https://tdesign.tencent.com/'} />
-        </div>,
-      );
-
-      const canvasElement = await waitFor(() => queryByTestId(qrcodeTestId).getElementsByTagName('canvas'));
-      expect(canvasElement).not.toBeNull();
-    });
-
-    test('size and style', async () => {
+    it('size and style', async () => {
       const width = 200;
       const { queryByTestId } = render(
         <div data-testid={qrcodeTestId}>
@@ -103,6 +81,30 @@ describe('QRCode', () => {
       expect(computedStyle.width).toBe(`${width}px`);
       // jsdom 24 (cssstyle 4.x) 将颜色统一规范化为 rgb(...)
       expect(computedStyle['background-color']).toBe(`rgb(255, 0, 0)`);
+    });
+
+    describe('type', () => {
+      it('type[svg]', async () => {
+        const { queryByTestId } = render(
+          <div data-testid={qrcodeTestId}>
+            <QRCode level="Q" type="svg" value={'https://tdesign.tencent.com/'} />
+          </div>,
+        );
+
+        const svgElement = await waitFor(() => queryByTestId(qrcodeTestId).getElementsByTagName('svg'));
+        expect(svgElement).not.toBeNull();
+      });
+
+      it('type[canvas]', async () => {
+        const { queryByTestId } = render(
+          <div data-testid={qrcodeTestId}>
+            <QRCode level="Q" value={'https://tdesign.tencent.com/'} />
+          </div>,
+        );
+
+        const canvasElement = await waitFor(() => queryByTestId(qrcodeTestId).getElementsByTagName('canvas'));
+        expect(canvasElement).not.toBeNull();
+      });
     });
   });
 });

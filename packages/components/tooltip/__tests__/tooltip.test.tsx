@@ -25,7 +25,7 @@ describe('Tooltip', () => {
     );
 
     await fireEvent.mouseEnter(result.getByText(triggerElement));
-    await waitFor(() => result.queryByTestId(tooltipTestId));
+    await result.findByTestId(tooltipTestId);
 
     return {
       ...result,
@@ -37,26 +37,16 @@ describe('Tooltip', () => {
   }
 
   describe('props', () => {
-    (['primary', 'light'] as TdTooltipProps['theme'][]).forEach((theme) => {
-      test(`theme[${theme}]`, async () => {
-        await renderWithProps({ theme });
-        expect(getTooltip()).toHaveClass(`t-tooltip--${theme}`);
-      });
+    it('showArrow[boolean]', async () => {
+      const { unmount } = await renderWithProps({ showArrow: true });
+      expect(getTooltip().querySelector('.t-popup__content--arrow')).toBeInTheDocument();
+      unmount();
+
+      await renderWithProps({ showArrow: false });
+      expect(getTooltip().querySelector('.t-popup__content--arrow')).not.toBeInTheDocument();
     });
 
-    [true, false].forEach((showArrow) => {
-      test(`showArrow[${showArrow}]`, async () => {
-        await renderWithProps({ showArrow });
-        const arrow = getTooltip().querySelector('.t-popup__content--arrow');
-        if (showArrow) {
-          expect(arrow).not.toBeNull();
-        } else {
-          expect(arrow).toBeNull();
-        }
-      });
-    });
-
-    test('duration[number]', async () => {
+    it('duration[number]', async () => {
       const { ref } = await renderWithProps({
         duration: 1000,
       });
@@ -68,29 +58,36 @@ describe('Tooltip', () => {
       await mockTimeout(() => expect(getTooltip()).toBeFalsy(), 1500);
     });
 
-    (['bottom', 'left'] as TdTooltipProps['placement'][]).forEach((placement) => {
-      test(`placement[${placement}]`, async () => {
-        await renderWithProps({ placement });
-        expect(getTooltip().dataset.popperPlacement).toEqual(placement);
+    it('destroyOnClose[boolean]', async () => {
+      const destroyed = await renderWithProps({ destroyOnClose: true });
+      expect(getTooltip()).toBeInTheDocument();
+      destroyed.mouseLeave();
+      await waitFor(() => expect(screen.queryByTestId(tooltipTestId)).not.toBeInTheDocument());
+      destroyed.unmount();
+
+      const retained = await renderWithProps({ destroyOnClose: false });
+      expect(getTooltip()).toBeInTheDocument();
+      retained.mouseLeave();
+      await waitFor(() => expect(screen.getByTestId(tooltipTestId)).not.toBeVisible());
+    });
+
+    (['primary', 'light'] as TdTooltipProps['theme'][]).forEach((theme) => {
+      it(`theme[${theme}]`, async () => {
+        await renderWithProps({ theme });
+        expect(getTooltip()).toHaveClass(`t-tooltip--${theme}`);
       });
     });
 
-    [true, false].forEach((destroyOnClose) => {
-      test(`destroyOnClose[${destroyOnClose}]`, async () => {
-        const { mouseLeave } = await renderWithProps({ destroyOnClose });
-        expect(getTooltip()).toBeTruthy();
-        mouseLeave();
-        if (!destroyOnClose) {
-          expect(getTooltip()).toBeTruthy();
-          return;
-        }
-        await mockTimeout(() => expect(getTooltip()).toBeFalsy());
+    (['bottom', 'left'] as TdTooltipProps['placement'][]).forEach((placement) => {
+      it(`placement[${placement}]`, async () => {
+        await renderWithProps({ placement });
+        expect(getTooltip().dataset.popperPlacement).toEqual(placement);
       });
     });
   });
 
   describe('events', () => {
-    test('trigger[hover]', async () => {
+    it('hover - shows the tooltip', async () => {
       const { getByText, queryByTestId } = render(
         <Tooltip placement="top" destroyOnClose={false} content={<div data-testid={tooltipTestId}>{tooltipText}</div>}>
           {triggerElement}

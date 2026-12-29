@@ -35,7 +35,7 @@ describe('Menu', () => {
     );
 
   describe('props', () => {
-    test('defaultExpanded', () => {
+    it('defaultExpanded', () => {
       const { container, queryByText } = renderSubmenu({
         defaultExpanded: ['1'],
       });
@@ -45,7 +45,7 @@ describe('Menu', () => {
       expect(queryByText('二级菜单-1').parentElement.parentElement.parentElement.style.maxHeight).toBe('0');
     });
 
-    test('expanded', () => {
+    it('expanded', () => {
       const { container, queryByText } = renderSubmenu({ expanded: ['1'] });
       expect(container.firstChild).not.toHaveClass('t-is-collapsed');
       expect(container.querySelectorAll('.t-submenu.t-is-opened').length).toBe(1);
@@ -53,7 +53,7 @@ describe('Menu', () => {
       expect(queryByText('二级菜单-1').parentElement.parentElement.parentElement.style.maxHeight).toBe('0');
     });
 
-    test('SubMenu.icon[TNode]', async () => {
+    it('SubMenu.icon[TNode]', async () => {
       const { container, getByText } = render(
         <HeadMenu>
           <SubMenu value="sub-2" title="水果蔬菜" icon={<UserIcon />}>
@@ -68,7 +68,7 @@ describe('Menu', () => {
       expect(container.querySelector('.t-icon-user')).toBeInTheDocument();
     });
 
-    test('collapsed', async () => {
+    it('collapsed', async () => {
       const { container } = renderSubmenu({ collapsed: true });
       expect(container.firstChild).toHaveClass('t-is-collapsed');
       expect(container.querySelectorAll('.t-submenu.t-is-opened').length).toBe(0);
@@ -84,7 +84,7 @@ describe('Menu', () => {
   });
 
   describe('events', () => {
-    test('menuItem.onClick', () => {
+    it('menuItem.onClick', () => {
       const clickFn = vi.fn();
       const { getByText } = render(
         <Menu>
@@ -104,95 +104,7 @@ describe('Menu', () => {
   });
 
   describe('scenarios', () => {
-    test('head navigation handles item selection', () => {
-      const onItemClickFn = vi.fn();
-      const { container, queryByText } = render(
-        <HeadMenu>
-          <MenuItem value="0" onClick={onItemClickFn}>
-            <span>菜单1</span>
-          </MenuItem>
-        </HeadMenu>,
-      );
-      expect(container.querySelector('.t-menu--light')).toBeInTheDocument();
-      expect(queryByText('菜单1')).toBeInTheDocument();
-      fireEvent.click(queryByText('菜单1'));
-      expect(onItemClickFn).toHaveBeenCalledTimes(1);
-    });
-
-    test('nested head navigation handles submenu selection', async () => {
-      const onChangeFn = vi.fn();
-      const onExpandFn = vi.fn();
-      const { container, queryByText, getByText } = render(
-        <HeadMenu
-          theme="dark"
-          onChange={onChangeFn}
-          onExpand={onExpandFn}
-          operations={<div>我是operations</div>}
-          value="4"
-        >
-          <SubMenu value="sub-0" title="菜单1">
-            <MenuItem value="1">子菜单1</MenuItem>
-            <MenuItem value="2">子菜单2</MenuItem>
-          </SubMenu>
-          <SubMenu value="sub-1" title="菜单2">
-            <MenuItem value="3">子菜单3</MenuItem>
-            <MenuItem value="4" className="menu-item-class">
-              子菜单4
-            </MenuItem>
-          </SubMenu>
-        </HeadMenu>,
-      );
-      expect(container.querySelector('.t-menu--dark')).toBeInTheDocument();
-      expect(queryByText('我是operations')).toBeInTheDocument();
-      expect(queryByText('菜单1')).toBeInTheDocument();
-
-      expect(container.querySelector('.t-tabs__nav-item.menu-item-class')).toBeInTheDocument();
-
-      const element1 = await waitFor(() => container.querySelector('t-head-menu__submenu'));
-      expect(element1).toBeNull();
-      fireEvent.click(getByText('菜单2'));
-      fireEvent.click(getByText('子菜单3'));
-      expect(onChangeFn).toHaveBeenCalledTimes(2);
-    });
-
-    test('side navigation handles item selection', () => {
-      const clickFn = vi.fn();
-      const { container, queryByText, getByText } = render(
-        <Menu onChange={clickFn}>
-          <MenuItem value={'0'}>
-            <span>仪表盘</span>
-          </MenuItem>
-          <MenuItem value={'1'}>
-            <span>资源列表</span>
-          </MenuItem>
-        </Menu>,
-      );
-      expect(container.querySelector('.t-default-menu')).toBeInTheDocument();
-      expect(queryByText('仪表盘')).toBeInTheDocument();
-      fireEvent.click(getByText('资源列表'));
-      expect(clickFn).toHaveBeenCalledTimes(1);
-    });
-
-    test('expanded side navigation handles submenu expansion', () => {
-      const onExpandFn = vi.fn();
-      const onChangeFn = vi.fn();
-      const { queryByText, getByText } = render(
-        <Menu onExpand={onExpandFn} onChange={onChangeFn}>
-          <MenuItem value="0">仪表盘</MenuItem>
-          <SubMenu value="1" title={<span>资源列表</span>}>
-            <MenuItem value="1-1" disabled>
-              <span>菜单二</span>
-            </MenuItem>
-          </SubMenu>
-        </Menu>,
-      );
-      expect(queryByText('仪表盘')).toBeInTheDocument();
-      fireEvent.click(getByText('资源列表'));
-      expect(queryByText('菜单二')).toBeInTheDocument();
-      expect(onExpandFn).toHaveBeenCalledTimes(1);
-    });
-
-    test('grouped navigation handles item selection and expansion', () => {
+    it('grouped navigation handles item selection and expansion', () => {
       const clickFn = vi.fn();
       const { container, queryByText, getByText } = render(
         <Menu onChange={clickFn}>
@@ -215,6 +127,98 @@ describe('Menu', () => {
       expect(ulNode.style.maxHeight).toBe('0');
       fireEvent.click(getByText('列表项'));
       expect(ulNode.style.maxHeight).not.toBe('0');
+    });
+
+    describe('head navigation', () => {
+      it('head navigation handles item selection', () => {
+        const onItemClickFn = vi.fn();
+        const { container, queryByText } = render(
+          <HeadMenu>
+            <MenuItem value="0" onClick={onItemClickFn}>
+              <span>菜单1</span>
+            </MenuItem>
+          </HeadMenu>,
+        );
+        expect(container.querySelector('.t-menu--light')).toBeInTheDocument();
+        expect(queryByText('菜单1')).toBeInTheDocument();
+        fireEvent.click(queryByText('菜单1'));
+        expect(onItemClickFn).toHaveBeenCalledTimes(1);
+      });
+
+      it('nested head navigation handles submenu selection', async () => {
+        const onChangeFn = vi.fn();
+        const onExpandFn = vi.fn();
+        const { container, queryByText, getByText } = render(
+          <HeadMenu
+            theme="dark"
+            onChange={onChangeFn}
+            onExpand={onExpandFn}
+            operations={<div>我是operations</div>}
+            value="4"
+          >
+            <SubMenu value="sub-0" title="菜单1">
+              <MenuItem value="1">子菜单1</MenuItem>
+              <MenuItem value="2">子菜单2</MenuItem>
+            </SubMenu>
+            <SubMenu value="sub-1" title="菜单2">
+              <MenuItem value="3">子菜单3</MenuItem>
+              <MenuItem value="4" className="menu-item-class">
+                子菜单4
+              </MenuItem>
+            </SubMenu>
+          </HeadMenu>,
+        );
+        expect(container.querySelector('.t-menu--dark')).toBeInTheDocument();
+        expect(queryByText('我是operations')).toBeInTheDocument();
+        expect(queryByText('菜单1')).toBeInTheDocument();
+
+        expect(container.querySelector('.t-tabs__nav-item.menu-item-class')).toBeInTheDocument();
+
+        const element1 = await waitFor(() => container.querySelector('t-head-menu__submenu'));
+        expect(element1).toBeNull();
+        fireEvent.click(getByText('菜单2'));
+        fireEvent.click(getByText('子菜单3'));
+        expect(onChangeFn).toHaveBeenCalledTimes(2);
+      });
+    });
+
+    describe('side navigation', () => {
+      it('side navigation handles item selection', () => {
+        const clickFn = vi.fn();
+        const { container, queryByText, getByText } = render(
+          <Menu onChange={clickFn}>
+            <MenuItem value={'0'}>
+              <span>仪表盘</span>
+            </MenuItem>
+            <MenuItem value={'1'}>
+              <span>资源列表</span>
+            </MenuItem>
+          </Menu>,
+        );
+        expect(container.querySelector('.t-default-menu')).toBeInTheDocument();
+        expect(queryByText('仪表盘')).toBeInTheDocument();
+        fireEvent.click(getByText('资源列表'));
+        expect(clickFn).toHaveBeenCalledTimes(1);
+      });
+
+      it('expanded side navigation handles submenu expansion', () => {
+        const onExpandFn = vi.fn();
+        const onChangeFn = vi.fn();
+        const { queryByText, getByText } = render(
+          <Menu onExpand={onExpandFn} onChange={onChangeFn}>
+            <MenuItem value="0">仪表盘</MenuItem>
+            <SubMenu value="1" title={<span>资源列表</span>}>
+              <MenuItem value="1-1" disabled>
+                <span>菜单二</span>
+              </MenuItem>
+            </SubMenu>
+          </Menu>,
+        );
+        expect(queryByText('仪表盘')).toBeInTheDocument();
+        fireEvent.click(getByText('资源列表'));
+        expect(queryByText('菜单二')).toBeInTheDocument();
+        expect(onExpandFn).toHaveBeenCalledTimes(1);
+      });
     });
   });
 });

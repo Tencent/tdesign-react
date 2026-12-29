@@ -58,7 +58,10 @@ function getOptionSlotAutoCompleteMount(
 
 describe('AutoComplete', () => {
   describe('props', () => {
-    test('autofocus', () => {
+    const sizeClassNameList = ['t-size-s', { 't-size-m': false }, 't-size-l'];
+    const statusClassNameList = [{ 't-is-default': false }, 't-is-success', 't-is-warning', 't-is-error'];
+
+    it('autofocus[boolean]', () => {
       const { container: falseContainer } = render(<AutoComplete autofocus={false}></AutoComplete>);
       expect(falseContainer.querySelector('input').getAttribute('autofocus')).toBeNull();
 
@@ -66,7 +69,7 @@ describe('AutoComplete', () => {
       expect(trueContainer.querySelector('input').getAttribute('autofocus')).toBeDefined();
     });
 
-    test('clearable', async () => {
+    it('clearable', async () => {
       const { container } = getNormalAutoCompleteMount({
         value: 'Default Keyword',
         clearable: true,
@@ -76,7 +79,7 @@ describe('AutoComplete', () => {
       expect(container.querySelector('.t-input__suffix-clear')).toBeTruthy();
     });
 
-    test('disabled', () => {
+    it('disabled[boolean]', () => {
       // disabled default value is
       const wrapper1 = render(<AutoComplete></AutoComplete>);
       const container1 = wrapper1.container.querySelector('.t-input');
@@ -91,7 +94,7 @@ describe('AutoComplete', () => {
       expect(container3.querySelector(`.${'t-is-disabled'}`)).toBeFalsy();
     });
 
-    test('filter', () => {
+    it('filter[function]', () => {
       const { container } = getNormalAutoCompleteMount({
         filter: (_filterWords, option) =>
           typeof option === 'string' ? option.includes('Second') : Boolean(option.text?.includes('Second')),
@@ -101,17 +104,24 @@ describe('AutoComplete', () => {
       expect(tSelectOptionDom.length).toBe(1);
     });
 
-    test('filterable', () => {
-      const { container } = getNormalAutoCompleteMount({
+    it('filterable[boolean]', () => {
+      const filtered = getNormalAutoCompleteMount({
         value: 'First',
         filterable: true,
       });
-      fireEvent.focus(container.querySelector('input'));
-      const tSelectOptionDom = document.querySelectorAll('.t-select-option');
-      expect(tSelectOptionDom.length).toBe(1);
+      fireEvent.focus(filtered.container.querySelector('input'));
+      expect(document.querySelectorAll('.t-select-option')).toHaveLength(1);
+      filtered.unmount();
+
+      const unfiltered = getNormalAutoCompleteMount({
+        value: 'zzz-no-match',
+        filterable: false,
+      });
+      fireEvent.focus(unfiltered.container.querySelector('input'));
+      expect(document.querySelectorAll('.t-select-option')).toHaveLength(5);
     });
 
-    test('highlightKeyword', () => {
+    it('highlightKeyword[boolean]', () => {
       const { container: trueContainer, unmount: unmountTrue } = getNormalAutoCompleteMount({
         value: 'First',
         highlightKeyword: true,
@@ -130,98 +140,22 @@ describe('AutoComplete', () => {
       expect(document.querySelector('.t-is-highlight')).toBeFalsy();
     });
 
-    test('filterable[false]', () => {
-      const { container } = getNormalAutoCompleteMount({
-        value: 'zzz-no-match',
-        filterable: false,
-      });
-      fireEvent.focus(container.querySelector('input'));
-      expect(document.querySelectorAll('.t-select-option')).toHaveLength(5);
-    });
-
-    test('empty[TNode]', () => {
-      const { container } = getNormalAutoCompleteMount({
-        value: 'no-match-keyword',
-        filterable: true,
-        empty: <span className="empty-custom">empty list</span>,
-      });
-      fireEvent.focus(container.querySelector('input'));
-      expect(document.querySelector('.t-auto-complete__panel--empty .empty-custom')).toHaveTextContent('empty list');
-    });
-
-    test('empty', () => {
-      const { container } = getNormalAutoCompleteMount({
-        value: 'no-match-keyword',
-        filterable: true,
-      });
-      fireEvent.focus(container.querySelector('input'));
-      expect(document.querySelector('.t-auto-complete__panel--empty')).toBeTruthy();
-    });
-
-    test('options use label when text is omitted', () => {
-      const { container } = render(
-        <AutoComplete
-          value=""
-          options={[{ label: 'LabelOnlyKeyword' }]}
-          filterable={false}
-          popupProps={{ overlayClassName: 'label-only-options' }}
-        />,
-      );
-      fireEvent.focus(container.querySelector('input'));
-      expect(document.querySelector('.label-only-options .t-select-option')).toHaveAttribute(
-        'title',
-        'LabelOnlyKeyword',
-      );
-    });
-
-    test('options use text when label is omitted', () => {
-      const { container } = render(
-        <AutoComplete value="" options={[{ text: 'TextOnlyKeyword' }]} filterable={false} />,
-      );
-      fireEvent.focus(container.querySelector('input'));
-      expect(document.querySelector('.t-select-option[title="TextOnlyKeyword"]')).toBeTruthy();
-    });
-
-    test('readonly', () => {
-      const { container } = getNormalAutoCompleteMount({ readonly: true });
-      expect(container.querySelector('.t-input')).toHaveClass('t-is-readonly');
-    });
-
-    test('borderless', () => {
+    it('borderless', () => {
       const { container } = render(<AutoComplete borderless={true} />);
       expect(container.querySelector('.t-input')).toHaveClass('t-input--borderless');
     });
 
-    test('inputProps', () => {
+    it('inputProps.size[small]', () => {
       const { container } = render(<AutoComplete inputProps={{ size: 'small' }} />);
       expect(container.querySelector('.t-input')).toHaveClass('t-size-s');
     });
 
-    test('options', () => {
-      const { container: defaultContainer } = getNormalAutoCompleteMount();
-      fireEvent.focus(defaultContainer.querySelector('input'));
-      expect(document.querySelector('.custom-node')).toBeTruthy();
-      expect(document.querySelectorAll('.t-select-option').length).toBe(5);
-
-      const { container: emptyContainer } = render(
-        <AutoComplete popupProps={{ overlayClassName: 'empty-options-class-name' }}></AutoComplete>,
-      );
-      fireEvent.focus(emptyContainer.querySelector('input'));
-      expect(document.querySelectorAll('.empty-options-class-name .t-autocomplete__panel').length).toBe(0);
-
-      const { container: slotContainer } = getOptionSlotAutoCompleteMount({
-        popupProps: { overlayClassName: 'option-slot-class-name' },
-      });
-      fireEvent.focus(slotContainer.querySelector('input'));
-      expect(document.querySelector('.option-slot-class-name .custom-slot-option').textContent).toBe('First Keyword');
-    });
-
-    test('placeholder', () => {
+    it('placeholder[string]', () => {
       const { container } = render(<AutoComplete placeholder="type keyword to search"></AutoComplete>);
       expect(container.querySelector('input').getAttribute('placeholder')).toBe('type keyword to search');
     });
 
-    test('popupProps', () => {
+    it('popupProps[object]', () => {
       const { container: innerStyleContainer } = getNormalAutoCompleteMount({
         popupProps: { overlayInnerStyle: { maxHeight: 280 } },
       });
@@ -241,7 +175,7 @@ describe('AutoComplete', () => {
       expect(document.querySelector('.custom-inner-class-name')).toBeTruthy();
     });
 
-    test('readOnly', () => {
+    it('readOnly[boolean]', () => {
       // readonly default value is
       const wrapper1 = getNormalAutoCompleteMount();
       const container1 = wrapper1.container.querySelector('.t-input');
@@ -256,9 +190,57 @@ describe('AutoComplete', () => {
       expect(container3.querySelector(`.${'t-is-readonly'}`)).toBeFalsy();
     });
 
-    const sizeClassNameList = ['t-size-s', { 't-size-m': false }, 't-size-l'];
+    it('tips[string]', () => {
+      const { container } = render(<AutoComplete tips="this is a tip"></AutoComplete>);
+      expect(container.querySelector('.t-input__tips')).toBeTruthy();
+    });
+
+    it('value[string]', () => {
+      const { container } = render(<AutoComplete value="DefaultKeyword"></AutoComplete>);
+      const domWrapper = container.querySelector('input');
+      expect(domWrapper.value).toBe('DefaultKeyword');
+    });
+
+    it('children[TNode]', () => {
+      const { container } = render(
+        <AutoComplete>
+          <span className="custom-node">TNode</span>
+        </AutoComplete>,
+      );
+      expect(container.querySelector('.custom-node')).toBeTruthy();
+    });
+
+    it('panelBottomContent[TNode]', () => {
+      const { container } = render(
+        <AutoComplete panelBottomContent={<span className="custom-node">TNode</span>}></AutoComplete>,
+      );
+      fireEvent.focus(container.querySelector('input'));
+      const customNodeDom = document.querySelector('.custom-node');
+      expect(customNodeDom).toBeTruthy();
+      const tPopupDom = document.querySelector('.t-popup');
+      expect(tPopupDom).toBeTruthy();
+    });
+
+    it('panelTopContent[TNode]', () => {
+      const { container } = render(
+        <AutoComplete panelTopContent={<span className="custom-node">TNode</span>}></AutoComplete>,
+      );
+      fireEvent.focus(container.querySelector('input'));
+      const customNodeDom = document.querySelector('.custom-node');
+      expect(customNodeDom).toBeTruthy();
+      const tPopupDom = document.querySelector('.t-popup');
+      expect(tPopupDom).toBeTruthy();
+    });
+
+    it('triggerElement[TNode]', () => {
+      const { container } = render(
+        <AutoComplete triggerElement={<span className="custom-node">TNode</span>}></AutoComplete>,
+      );
+      expect(container.querySelector('.custom-node')).toBeTruthy();
+    });
+
     (['small', 'medium', 'large'] as const).forEach((item, index) => {
-      test(`size[${item}]`, () => {
+      it(`size[${item}]`, () => {
         const wrapper = getNormalAutoCompleteMount({ size: item });
         const container = wrapper.container.querySelector('.t-input');
         if (typeof sizeClassNameList[index] === 'string') {
@@ -270,9 +252,8 @@ describe('AutoComplete', () => {
       });
     });
 
-    const statusClassNameList = [{ 't-is-default': false }, 't-is-success', 't-is-warning', 't-is-error'];
     (['default', 'success', 'warning', 'error'] as const).forEach((item, index) => {
-      test(`status[${item}]`, () => {
+      it(`status[${item}]`, () => {
         const wrapper = getNormalAutoCompleteMount({ status: item });
         const container = wrapper.container.querySelector('.t-input');
         if (typeof statusClassNameList[index] === 'string') {
@@ -284,58 +265,75 @@ describe('AutoComplete', () => {
       });
     });
 
-    test('tips[string]', () => {
-      const { container } = render(<AutoComplete tips="this is a tip"></AutoComplete>);
-      expect(container.querySelector('.t-input__tips')).toBeTruthy();
+    describe('empty', () => {
+      it('empty[TNode]', () => {
+        const { container } = getNormalAutoCompleteMount({
+          value: 'no-match-keyword',
+          filterable: true,
+          empty: <span className="empty-custom">empty list</span>,
+        });
+        fireEvent.focus(container.querySelector('input'));
+        expect(document.querySelector('.t-auto-complete__panel--empty .empty-custom')).toHaveTextContent('empty list');
+      });
+
+      it('empty[undefined] - default content when no option matches', () => {
+        const { container } = getNormalAutoCompleteMount({
+          value: 'no-match-keyword',
+          filterable: true,
+        });
+        fireEvent.focus(container.querySelector('input'));
+        expect(document.querySelector('.t-auto-complete__panel--empty')).toBeTruthy();
+      });
     });
 
-    test('value[string]', () => {
-      const { container } = render(<AutoComplete value="DefaultKeyword"></AutoComplete>);
-      const domWrapper = container.querySelector('input');
-      expect(domWrapper.value).toBe('DefaultKeyword');
-    });
+    describe('options', () => {
+      it('options[array<object>] - label without text', () => {
+        const { container } = render(
+          <AutoComplete
+            value=""
+            options={[{ label: 'LabelOnlyKeyword' }]}
+            filterable={false}
+            popupProps={{ overlayClassName: 'label-only-options' }}
+          />,
+        );
+        fireEvent.focus(container.querySelector('input'));
+        expect(document.querySelector('.label-only-options .t-select-option')).toHaveAttribute(
+          'title',
+          'LabelOnlyKeyword',
+        );
+      });
 
-    test('children', () => {
-      const { container } = render(
-        <AutoComplete>
-          <span className="custom-node">TNode</span>
-        </AutoComplete>,
-      );
-      expect(container.querySelector('.custom-node')).toBeTruthy();
-    });
+      it('options[array<object>] - text without label', () => {
+        const { container } = render(
+          <AutoComplete value="" options={[{ text: 'TextOnlyKeyword' }]} filterable={false} />,
+        );
+        fireEvent.focus(container.querySelector('input'));
+        expect(document.querySelector('.t-select-option[title="TextOnlyKeyword"]')).toBeTruthy();
+      });
 
-    test('panelBottomContent', () => {
-      const { container } = render(
-        <AutoComplete panelBottomContent={<span className="custom-node">TNode</span>}></AutoComplete>,
-      );
-      fireEvent.focus(container.querySelector('input'));
-      const customNodeDom = document.querySelector('.custom-node');
-      expect(customNodeDom).toBeTruthy();
-      const tPopupDom = document.querySelector('.t-popup');
-      expect(tPopupDom).toBeTruthy();
-    });
+      it('options[array<AutoCompleteOption>/undefined] - custom content and omitted options', () => {
+        const { container: defaultContainer } = getNormalAutoCompleteMount();
+        fireEvent.focus(defaultContainer.querySelector('input'));
+        expect(document.querySelector('.custom-node')).toBeTruthy();
+        expect(document.querySelectorAll('.t-select-option').length).toBe(5);
 
-    test('panelTopContent', () => {
-      const { container } = render(
-        <AutoComplete panelTopContent={<span className="custom-node">TNode</span>}></AutoComplete>,
-      );
-      fireEvent.focus(container.querySelector('input'));
-      const customNodeDom = document.querySelector('.custom-node');
-      expect(customNodeDom).toBeTruthy();
-      const tPopupDom = document.querySelector('.t-popup');
-      expect(tPopupDom).toBeTruthy();
-    });
+        const { container: emptyContainer } = render(
+          <AutoComplete popupProps={{ overlayClassName: 'empty-options-class-name' }}></AutoComplete>,
+        );
+        fireEvent.focus(emptyContainer.querySelector('input'));
+        expect(document.querySelectorAll('.empty-options-class-name .t-autocomplete__panel').length).toBe(0);
 
-    test('triggerElement', () => {
-      const { container } = render(
-        <AutoComplete triggerElement={<span className="custom-node">TNode</span>}></AutoComplete>,
-      );
-      expect(container.querySelector('.custom-node')).toBeTruthy();
+        const { container: slotContainer } = getOptionSlotAutoCompleteMount({
+          popupProps: { overlayClassName: 'option-slot-class-name' },
+        });
+        fireEvent.focus(slotContainer.querySelector('input'));
+        expect(document.querySelector('.option-slot-class-name .custom-slot-option').textContent).toBe('First Keyword');
+      });
     });
   });
 
   describe('events', () => {
-    test('onChange', () => {
+    it('onChange', () => {
       const onChangeFn = vi.fn();
       const { container } = getNormalAutoCompleteMount({}, { onChange: onChangeFn });
       fireEvent.focus(container.querySelector('input'));
@@ -344,7 +342,7 @@ describe('AutoComplete', () => {
       expect(onChangeFn.mock.calls.at(-1)?.[0]).toBe('typed');
     });
 
-    test('onClear', async () => {
+    it('onClear', async () => {
       const onClearFn = vi.fn();
       const onChangeFn = vi.fn();
       const { container } = getNormalAutoCompleteMount(
@@ -363,7 +361,7 @@ describe('AutoComplete', () => {
       expect(onChangeFn.mock.calls[0][1].e.type).toBe('click');
     });
 
-    test('onFocus and onBlur', async () => {
+    it('onFocus and onBlur', async () => {
       const onFocusFn = vi.fn();
       const onBlurFn1 = vi.fn();
       const { container } = getNormalAutoCompleteMount({}, { onFocus: onFocusFn, onBlur: onBlurFn1 });
@@ -376,7 +374,7 @@ describe('AutoComplete', () => {
       expect(onBlurFn1.mock.calls[0][0].e.type).toBe('blur');
     });
 
-    test('onCompositionend', () => {
+    it('onCompositionend', () => {
       const onCompositionendFn = vi.fn();
       const { container } = render(<AutoComplete onCompositionend={onCompositionendFn}></AutoComplete>);
       fireEvent.compositionEnd(container.querySelector('input'));
@@ -384,7 +382,7 @@ describe('AutoComplete', () => {
       expect(onCompositionendFn.mock.calls[0][0].e.type).toBe('compositionend');
     });
 
-    test('onCompositionstart', () => {
+    it('onCompositionstart', () => {
       const onCompositionstartFn = vi.fn();
       const { container } = render(<AutoComplete onCompositionstart={onCompositionstartFn}></AutoComplete>);
       fireEvent.compositionStart(container.querySelector('input'));
@@ -392,7 +390,7 @@ describe('AutoComplete', () => {
       expect(onCompositionstartFn.mock.calls[0][0].e.type).toBe('compositionstart');
     });
 
-    test('onEnter', () => {
+    it('onEnter', () => {
       const onEnterFn1 = vi.fn();
       const { container } = getNormalAutoCompleteMount({}, { onEnter: onEnterFn1 });
       fireEvent.focus(container.querySelector('input'));
@@ -406,7 +404,7 @@ describe('AutoComplete', () => {
       expect(/Enter/i.test(onEnterFn1.mock.calls[0][0].e.key)).toBeTruthy();
     });
 
-    test('onFocus', () => {
+    it('onFocus', () => {
       const onFocusFn = vi.fn();
       const { container } = getNormalAutoCompleteMount({}, { onFocus: onFocusFn });
       fireEvent.focus(container.querySelector('input'));
@@ -416,7 +414,7 @@ describe('AutoComplete', () => {
     });
 
     describe('onSelect', () => {
-      test('click', () => {
+      it('click', () => {
         const onSelectFn1 = vi.fn();
         const { container } = getNormalAutoCompleteMount(
           { popupProps: { overlayClassName: 'select-event-class-name' } },
@@ -429,7 +427,7 @@ describe('AutoComplete', () => {
         expect(onSelectFn1.mock.calls[0][1].e.type).toBe('click');
       });
 
-      test('keyboard', async () => {
+      it('keyboard', async () => {
         const onSelectFn6 = vi.fn();
         const { container } = getNormalAutoCompleteMount({}, { onSelect: onSelectFn6 });
         fireEvent.focus(container.querySelector('input'));

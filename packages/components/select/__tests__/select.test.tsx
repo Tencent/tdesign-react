@@ -130,7 +130,7 @@ const createCollapsedItems =
 
 describe('Select', () => {
   describe('props', () => {
-    test('valueDisplay[string]', () => {
+    it('valueDisplay[string]', () => {
       const { container } = render(
         <Select value="china" valueDisplay="+86" options={[{ label: '中国', value: 'china' }]} />,
       );
@@ -138,7 +138,7 @@ describe('Select', () => {
       expect(container.querySelector('.t-input__inner')).toHaveValue(' ');
     });
 
-    test('options.label[TNode]', () => {
+    it('options.label[TNode]', () => {
       const { container } = render(
         <Select
           value="ai"
@@ -154,7 +154,7 @@ describe('Select', () => {
       expect(container.querySelector('.t-input__inner')).toHaveValue(' ');
     });
 
-    test('label[string]', async () => {
+    it('label[string]', async () => {
       const text = 'test-label';
       const { getByText } = await render(<Select options={[]} label={text} />);
 
@@ -163,7 +163,7 @@ describe('Select', () => {
       });
     });
 
-    test('prefixIcon[TNode]', async () => {
+    it('prefixIcon[TNode]', async () => {
       const text = 'test-prefixIcon';
       const { getByText } = await render(<Select options={[]} prefixIcon={<span>{text}</span>} />);
 
@@ -174,7 +174,7 @@ describe('Select', () => {
   });
 
   describe('scenarios', () => {
-    test('clicking the arrow inside a label toggles the popup once', async () => {
+    it('clicking the arrow inside a label toggles the popup once', async () => {
       const user = userEvent.setup();
       const onPopupVisibleChange = vi.fn();
       const { container } = render(
@@ -196,40 +196,7 @@ describe('Select', () => {
       expect(select).not.toHaveClass('t-select-input--popup-visible');
     });
 
-    test('collapsedItems with multiple and minCollapsedNum reveals hidden selections on hover', async () => {
-      const minCollapsedNum = 1;
-      const MultipleSelect = () => {
-        const selectAllValue = ['apple', 'banana', 'orange'];
-
-        return (
-          <Select
-            options={options}
-            multiple
-            minCollapsedNum={1}
-            value={selectAllValue}
-            collapsedItems={createCollapsedItems(minCollapsedNum)}
-          />
-        );
-      };
-      const { container } = render(<MultipleSelect />);
-
-      const tags = container.querySelectorAll('.t-tag');
-      expect(tags[0]).toHaveTextContent('Apple');
-      expect(tags[1]).toHaveTextContent('More(2)');
-
-      const selectPopups = document.querySelectorAll(popupSelector);
-      expect(selectPopups.length).toBe(0);
-
-      fireEvent.mouseEnter(tags[1]);
-      const collapsedPopups = document.querySelectorAll(popupSelector);
-      expect(collapsedPopups.length).toBe(1);
-      const collapsedTags = collapsedPopups[0].querySelectorAll('.t-tag');
-      expect(collapsedTags.length).toBe(2);
-      expect(collapsedTags[0]).toHaveTextContent('Banana');
-      expect(collapsedTags[1]).toHaveTextContent('Orange');
-    });
-
-    test('single selection updates value and closes popup', async () => {
+    it('single selection updates value and closes popup', async () => {
       const SingleSelect = () => {
         const [value, setValue] = useState('apple');
         const onChange = (nextValue) => {
@@ -267,547 +234,62 @@ describe('Select', () => {
       );
     });
 
-    test('multiple options render checkbox icons inside the checked box', () => {
-      render(
-        <Select multiple value={['apple', 'orange']}>
-          <Option label="Apple" value="apple" />
-          <Option label="Orange" value="orange" />
-          <Option label="Banana" value="banana" />
-        </Select>,
-      );
-
-      fireEvent.click(document.querySelector('.t-input'));
-
-      const options = Array.from(document.querySelectorAll('.t-select-option'));
-      expect(options.map((option) => option.textContent)).toEqual(['Apple', 'Orange', 'Banana']);
-      options.forEach((option) => {
-        expect(option.querySelector('.t-checkbox__input .t-icon')).not.toBeNull();
-      });
-
-      const checkedLabels = options
-        .filter((option) => option.querySelector('.t-checkbox.t-is-checked'))
-        .map((option) => option.textContent);
-      expect(checkedLabels).toEqual(['Apple', 'Orange']);
-      expect(options[2].querySelector('.t-checkbox.t-is-checked')).toBeNull();
-    });
-
-    test('multiple selection keeps popup open', async () => {
-      const MultipleSelect = () => {
-        const [value, setValue] = useState([{ label: 'Apple', value: 'apple' }]);
-        const onChange = (nextValue) => {
-          setValue(nextValue);
-        };
-        return (
-          <Select value={value} onChange={onChange} multiple valueType="object">
-            <Option key="apple" label="Apple" value="apple" />
-            <Option key="orange" label="Orange" value="orange" />
-            <Option key="banana" label="Banana" value="banana" />
-          </Select>
-        );
-      };
-
-      const { getByText } = render(<MultipleSelect />);
-      expect(document.querySelector(popupSelector)).toBeNull();
-
-      fireEvent.click(document.querySelector('.t-input'));
-
-      expect(document.querySelector(popupSelector)).not.toBeNull();
-      expect(document.querySelector(popupSelector)).toHaveStyle({
-        display: 'block',
-      });
-      expect(document.querySelector(popupSelector)).toHaveTextContent('Apple');
-      expect(document.querySelector(popupSelector)).toHaveTextContent('Orange');
-      expect(document.querySelector(popupSelector)).toHaveTextContent('Banana');
-
-      fireEvent.click(getByText('Banana'));
-      fireEvent.click(getByText('Orange'));
-
-      expect(document.querySelector(selectSelector)).toHaveTextContent('Apple');
-      expect(document.querySelector(selectSelector)).toHaveTextContent('Banana');
-      expect(document.querySelector(selectSelector)).toHaveTextContent('Orange');
-
-      expect(document.querySelector(selectSelector)).not.toBeNull();
-      expect(document.querySelector(selectSelector)).toHaveStyle({
-        display: 'block',
-      });
-    });
-
-    test('checkAll toggles enabled options', async () => {
-      const MultipleSelect = () => {
-        const [value, setValue] = useState(['apple']);
-        const onChange = (nextValue) => {
-          setValue(nextValue);
-        };
-        return (
-          <Select value={value} onChange={onChange} multiple>
-            <Option key="all" label="All" value="all" checkAll />
-            <Option key="apple" label="Apple" value="apple" disabled />
-            <Option key="orange" label="Orange" value="orange" />
-            <Option key="banana" label="Banana" value="banana" />
-          </Select>
-        );
-      };
-
-      const { getByText } = render(<MultipleSelect />);
-
-      fireEvent.click(document.querySelector('.t-input'));
-
-      const disabledApple = document.querySelector('.t-select-option.t-is-disabled');
-      expect(disabledApple).toHaveTextContent('Apple');
-
-      fireEvent.click(getByText('All'));
-      expect(document.querySelector(selectSelector)).toHaveTextContent('Apple');
-      expect(document.querySelector(selectSelector)).toHaveTextContent('Banana');
-      expect(document.querySelector(selectSelector)).toHaveTextContent('Orange');
-
-      fireEvent.click(getByText('All'));
-      expect(document.querySelector(selectSelector)).toHaveTextContent('Apple');
-      expect(document.querySelector(selectSelector)).not.toHaveTextContent('Banana');
-      expect(document.querySelector(selectSelector)).not.toHaveTextContent('Orange');
-    });
-
-    test('checkAll after filter change uses the current list and keeps selections outside the filter', () => {
-      const allOptions = [
-        { label: 'Apple iPhone (Series A)', value: 'A1' },
-        { label: 'Apple iPad (Series A)', value: 'A2' },
-        { label: 'Lenovo ThinkPad (Series B)', value: 'B1' },
-        { label: 'Lenovo Yoga (Series B)', value: 'B2' },
-      ];
+    it('reopen during close animation refreshes options', () => {
+      vi.useFakeTimers();
       const onChange = vi.fn();
+      const { getByRole, getByText, rerender, unmount } = render(
+        <Select filterable options={filterableOptions} onChange={onChange} />,
+      );
+      try {
+        const input = getByRole('textbox');
+        fireEvent.click(input);
+        act(() => vi.advanceTimersByTime(200));
+        fireEvent.change(input, { target: { value: '一' } });
+        fireEvent.click(getByText('选项一'));
+        const popup = document.querySelector('.t-popup');
+        expect(popup).not.toHaveTextContent('选项二');
 
-      const SearchCheckAllSelect = () => {
-        const [keyword, setKeyword] = useState('');
-        const [value, setValue] = useState([{ label: 'Apple iPhone (Series A)', value: 'A1' }]);
-        const filtered = keyword ? allOptions.filter((opt) => opt.label.includes(keyword)) : allOptions;
-        const displayOptions =
-          keyword && filtered.length > 1
-            ? [{ label: 'All', checkAll: true, value: '__CHECK_ALL__' }, ...filtered]
-            : filtered;
-
-        return (
-          <Select
-            multiple
-            filterable
-            valueType="object"
-            options={displayOptions}
-            value={value}
-            onSearch={setKeyword}
-            onChange={(nextValue, context) => {
-              onChange(nextValue, context);
-              setValue(nextValue as any[]);
-            }}
-          />
+        rerender(
+          <Select filterable options={[...filterableOptions, { label: '选项四', value: '4' }]} onChange={onChange} />,
         );
-      };
-
-      const { getByText } = render(<SearchCheckAllSelect />);
-      const input = document.querySelector('input');
-
-      fireEvent.click(input);
-      fireEvent.change(input, { target: { value: 'A' } });
-      const partialCheckAll = getByText('All').closest('.t-select-option');
-      expect(partialCheckAll.querySelector('.t-checkbox')).toHaveClass('t-is-indeterminate');
-      expect(partialCheckAll.querySelector('.t-checkbox')).not.toHaveClass('t-is-checked');
-
-      fireEvent.click(getByText('All'));
-
-      expect(onChange).toHaveBeenLastCalledWith(
-        expect.arrayContaining([expect.objectContaining({ value: 'A1' }), expect.objectContaining({ value: 'A2' })]),
-        expect.objectContaining({ trigger: 'check' }),
-      );
-      expect(onChange.mock.lastCall[0]).toHaveLength(2);
-
-      fireEvent.change(input, { target: { value: 'B' } });
-      const checkAllOption = getByText('All').closest('.t-select-option');
-      expect(checkAllOption.querySelector('.t-checkbox')).not.toHaveClass('t-is-checked');
-      expect(checkAllOption.querySelector('.t-checkbox')).not.toHaveClass('t-is-indeterminate');
-
-      fireEvent.click(getByText('All'));
-      expect(onChange).toHaveBeenLastCalledWith(
-        expect.arrayContaining([
-          expect.objectContaining({ value: 'A1' }),
-          expect.objectContaining({ value: 'A2' }),
-          expect.objectContaining({ value: 'B1' }),
-          expect.objectContaining({ value: 'B2' }),
-        ]),
-        expect.objectContaining({ trigger: 'check' }),
-      );
-      expect(onChange.mock.lastCall[0]).toHaveLength(4);
-
-      fireEvent.click(getByText('All'));
-      expect(onChange).toHaveBeenLastCalledWith(
-        expect.arrayContaining([expect.objectContaining({ value: 'A1' }), expect.objectContaining({ value: 'A2' })]),
-        expect.objectContaining({ trigger: 'uncheck' }),
-      );
-      expect(onChange.mock.lastCall[0]).toHaveLength(2);
+        expect(popup).not.toHaveTextContent('选项四');
+        fireEvent.click(input);
+        expect(input).toHaveValue('');
+        expect(popup).toHaveTextContent('选项二');
+        expect(popup).toHaveTextContent('选项四');
+        act(() => vi.advanceTimersByTime(200));
+        expect(popup).toHaveStyle({ display: 'block' });
+        expect(onChange).toHaveBeenCalledTimes(1);
+      } finally {
+        unmount();
+        vi.useRealTimers();
+      }
     });
 
-    test('checkAll honors keys.disabled and keeps those selections', () => {
-      const optionList = [
-        { text: 'All', checkAll: true, id: 'all' },
-        { text: 'Apple', id: 'apple', isDisabled: true },
-        { text: 'Banana', id: 'banana' },
-        { text: 'Orange', id: 'orange' },
-      ];
-      const onChange = vi.fn();
-
-      const KeysSelect = () => {
-        const [value, setValue] = useState(['apple']);
-        return (
-          <Select
-            multiple
-            keys={{ label: 'text', value: 'id', disabled: 'isDisabled' }}
-            options={optionList}
-            value={value}
-            onChange={(nextValue) => {
-              onChange(nextValue);
-              setValue(nextValue as string[]);
-            }}
-          />
-        );
-      };
-
-      const { getByText } = render(<KeysSelect />);
-      fireEvent.click(document.querySelector('input'));
-
-      expect(document.querySelector('.t-select-option.t-is-disabled')).toHaveTextContent('Apple');
-
-      fireEvent.click(getByText('All'));
-      expect(onChange).toHaveBeenLastCalledWith(expect.arrayContaining(['apple', 'banana', 'orange']));
-      expect(onChange.mock.lastCall[0]).toHaveLength(3);
-
-      fireEvent.click(getByText('All'));
-      expect(onChange).toHaveBeenLastCalledWith(['apple']);
-    });
-
-    test('OptionGroup selection updates value', async () => {
-      const OptionGroupSelect = () => {
-        const [value, setValue] = useState('apple');
-        const onChange = (nextValue) => {
-          setValue(nextValue);
-        };
-
-        return (
-          <Select value={value} onChange={onChange}>
-            <OptionGroup label="Fruit">
-              {options.map((item, index) => (
-                <Option label={item.label} value={item.value} key={index} />
-              ))}
-            </OptionGroup>
-          </Select>
-        );
-      };
-
-      const { getByText } = render(<OptionGroupSelect />);
-      expect(document.querySelector(popupSelector)).toBeNull();
-
-      fireEvent.click(document.querySelector('.t-input'));
-      expect(document.querySelector(popupSelector)).not.toBeNull();
-      expect(document.querySelector(popupSelector)).toHaveStyle({
+    it('controlled popupVisible refreshes filtered list', () => {
+      const onPopupVisibleChange = vi.fn();
+      const { getByRole, getByText } = render(
+        <Select filterable options={filterableOptions} popupVisible onPopupVisibleChange={onPopupVisibleChange} />,
+      );
+      const input = getByRole('textbox');
+      fireEvent.change(input, { target: { value: '一' } });
+      fireEvent.click(getByText('选项一'));
+      expect(onPopupVisibleChange).toHaveBeenLastCalledWith(false, expect.anything());
+      expect(document.querySelector('.t-popup')).toHaveStyle({
         display: 'block',
       });
-      expect(document.querySelector(popupSelector)).toHaveTextContent('Fruit');
-      expect(document.querySelector(popupSelector)).toHaveTextContent('Apple');
-      expect(document.querySelector(popupSelector)).toHaveTextContent('Orange');
-      expect(document.querySelector(popupSelector)).toHaveTextContent('Banana');
-
-      fireEvent.click(getByText('Banana'));
-      expect(document.querySelector('.t-input__inner')).toHaveValue('Banana');
-      await mockTimeout(() =>
-        expect(document.querySelector(popupSelector)).toHaveStyle({
-          display: 'none',
-        }),
-      );
+      expect(document.querySelector('.t-popup')).toHaveTextContent('选项二');
+      fireEvent.change(input, { target: { value: '三' } });
+      expect(document.querySelector('.t-popup')).toHaveTextContent('选项三');
+      expect(document.querySelector('.t-popup')).not.toHaveTextContent('选项二');
     });
 
-    test('OptionGroup with checkAll toggles enabled options', async () => {
-      const OptionGroupCheckAllSelect = () => {
-        const [value, setValue] = useState(['apple']);
-        const onChange = (nextValue) => {
-          setValue(nextValue);
-        };
-
-        return (
-          <Select value={value} onChange={onChange} multiple>
-            <Option key="all" label="All" value="all" checkAll />
-            <OptionGroup label="Fruit">
-              {options.map((item, index) => (
-                <Option label={item.label} value={item.value} disabled={item.disabled} key={index} />
-              ))}
-            </OptionGroup>
-          </Select>
-        );
-      };
-
-      const { getByText } = render(<OptionGroupCheckAllSelect />);
-      fireEvent.click(document.querySelector('.t-input'));
-
-      fireEvent.click(getByText('All'));
-      expect(document.querySelector(selectSelector)).toHaveTextContent('Apple');
-      expect(document.querySelector(selectSelector)).toHaveTextContent('Banana');
-      expect(document.querySelector(selectSelector)).toHaveTextContent('Orange');
-
-      fireEvent.click(getByText('All'));
-      expect(document.querySelector(selectSelector)).toHaveTextContent('Apple');
-      expect(document.querySelector(selectSelector)).not.toHaveTextContent('Banana');
-      expect(document.querySelector(selectSelector)).not.toHaveTextContent('Orange');
-    });
-
-    test('filterable selection narrows options', async () => {
-      const testId = 'test-id';
-      const FilterableSelect = () => {
-        const [value, setValue] = useState();
-        const onChange = (nextValue) => {
-          setValue(nextValue);
-        };
-
-        return (
-          <Select filterable value={value} onChange={onChange} placeholder={testId}>
-            {options.map((item, index) => (
-              <Option key={index} label={item.label} value={item.value} />
-            ))}
-          </Select>
-        );
-      };
-      const { getByPlaceholderText } = render(<FilterableSelect />);
-
-      expect(document.querySelector(popupSelector)).toBeNull();
-
-      fireEvent.click(getByPlaceholderText(testId));
-      fireEvent.change(getByPlaceholderText(testId), {
-        target: { value: 'an' },
-      });
-      expect(getByPlaceholderText(testId)).toHaveValue('an');
-      expect(document.querySelector(popupSelector)).toHaveStyle({
-        display: 'block',
-      });
-
-      fireEvent.change(getByPlaceholderText(testId), {
-        target: { value: 'test' },
-      });
-      expect(getByPlaceholderText(testId)).toHaveValue('test');
-      expect(document.querySelector(popupSelector)).toHaveTextContent('无数据');
-    });
-
-    test('filterable selection handles IME composition', async () => {
-      const testId = 'test-id-ime';
-      const onSelectedChange = vi.fn();
-      const imeInput = (input: HTMLInputElement, value: string) => {
-        fireEvent.compositionStart(input, { target: { value: input.value } });
-        fireEvent.change(input, { target: { value } });
-        fireEvent.compositionEnd(input, { target: { value } });
-      };
-      const cnOptions = [
-        { label: '苹果', value: 'apple' },
-        { label: '香蕉', value: 'banana' },
-        { label: '橙子', value: 'orange' },
-      ];
-
-      const FilterableSelect = () => {
-        const [value, setValue] = useState();
-        const onChange = (nextValue) => {
-          onSelectedChange(nextValue);
-          setValue(nextValue);
-        };
-
-        return (
-          <Select filterable value={value} onChange={onChange} placeholder={testId}>
-            {cnOptions.map((item, index) => (
-              <Option key={index} label={item.label} value={item.value} />
-            ))}
-          </Select>
-        );
-      };
-      const { getByPlaceholderText, getByText } = render(<FilterableSelect />);
-      const input = getByPlaceholderText(testId) as HTMLInputElement;
-
-      fireEvent.click(input);
-      imeInput(input, '苹');
-      expect(input).toHaveValue('苹');
-      expect(document.querySelector(popupSelector)).toHaveTextContent('苹果');
-      expect(document.querySelector(popupSelector)).not.toHaveTextContent('香蕉');
-      expect(document.querySelector(popupSelector)).not.toHaveTextContent('橙子');
-      expect(onSelectedChange).not.toHaveBeenCalled();
-
-      fireEvent.click(getByText('苹果'));
-      expect(input).toHaveValue('苹果');
-      expect(onSelectedChange).toHaveBeenCalledTimes(1);
-      expect(onSelectedChange).toHaveBeenLastCalledWith('apple');
-
-      fireEvent.click(input);
-      expect(input).toHaveValue('');
-      fireEvent.compositionStart(input, { target: { value: input.value } });
-      expect(input).toHaveValue('');
-      fireEvent.change(input, { target: { value: 'xiang' } });
-      expect(input).toHaveValue('xiang');
-      expect(document.querySelector(popupSelector)).toHaveTextContent('苹果');
-      expect(document.querySelector(popupSelector)).toHaveTextContent('香蕉');
-      expect(document.querySelector(popupSelector)).toHaveTextContent('橙子');
-      fireEvent.compositionEnd(input, { target: { value: '香' } });
-      expect(input).toHaveValue('香');
-      expect(document.querySelector(popupSelector)).toHaveTextContent('香蕉');
-      expect(document.querySelector(popupSelector)).not.toHaveTextContent('苹果');
-      expect(document.querySelector(popupSelector)).not.toHaveTextContent('橙子');
-      expect(onSelectedChange).toHaveBeenCalledTimes(1);
-      fireEvent.mouseDown(document.body);
-      expect(input).toHaveValue('苹果');
-      expect(onSelectedChange).toHaveBeenCalledTimes(1);
-    });
-
-    test('remote search refreshes options', async () => {
-      const user = userEvent.setup();
-      render(<RemoteSearchSelect />);
-
-      expect(document.querySelector(popupSelector)).toBeNull();
-      fireEvent.click(document.querySelector('input'));
-
-      fireEvent.change(document.querySelector('input'), {
-        target: { value: '123' },
-      });
-      expect(document.querySelector('input')).toHaveValue('123');
-      expect(document.querySelector(popupSelector)).toHaveStyle({
-        display: 'block',
-      });
-      await user.keyboard('{Enter}');
-      await mockTimeout(() => expect(document.querySelector(popupSelector)).toHaveTextContent('123_test1'), 100);
-      await mockTimeout(() => expect(document.querySelector(popupSelector)).toHaveTextContent('123_test2'), 100);
-      await mockTimeout(() => expect(document.querySelector(popupSelector)).toHaveTextContent('123_test3'), 100);
-
-      fireEvent.change(document.querySelector('input'), {
-        target: { value: '' },
-      });
-      expect(document.querySelector('input')).toHaveValue('');
-      expect(document.querySelector(popupSelector)).toHaveStyle({
-        display: 'block',
-      });
-      await user.keyboard('{Enter}');
-      await mockTimeout(() => expect(document.querySelector(popupSelector)).toHaveTextContent('Apple'), 100);
-      await mockTimeout(() => expect(document.querySelector(popupSelector)).toHaveTextContent('Orange'), 100);
-      await mockTimeout(() => expect(document.querySelector(popupSelector)).toHaveTextContent('Banana'), 100);
-    });
-
-    test('remote search supports multiple selection', async () => {
-      const { getByText, container } = render(<RemoteSearchSelect multiple />);
-
-      expect(document.querySelector(popupSelector)).toBeNull();
-
-      fireEvent.click(container.querySelector('input'));
-      expect(document.querySelector(popupSelector)).not.toBeNull();
-
-      fireEvent.change(container.querySelector('input'), {
-        target: { value: '123' },
-      });
-      expect(container.querySelector('input').value).toBe('123');
-
-      expect(document.querySelector(popupSelector)).toHaveTextContent('加载中');
-      await mockTimeout(() => expect(document.querySelector(popupSelector)).toHaveTextContent('123_test1'));
-
-      fireEvent.click(getByText('123_test1'));
-      await mockTimeout(() => expect(document.querySelector(selectSelector)).toHaveTextContent('123_test1'));
-
-      fireEvent.change(document.querySelector('input'), {
-        target: { value: '' },
-      });
-      fireEvent.click(getByText('123_test2'));
-      await mockTimeout(() => expect(document.querySelector(selectSelector)).toHaveTextContent('123_test1'));
-      await mockTimeout(() => expect(document.querySelector(selectSelector)).toHaveTextContent('123_test2'));
-    });
-
-    test('collapsedItems tracks multiple selection', async () => {
-      const minCollapsedNum = 1;
-      const MultipleSelect = () => {
-        const [value, setValue] = useState([]);
-        const onChange = (nextValue) => {
-          setValue(nextValue);
-        };
-        return (
-          <Select
-            options={options}
-            multiple
-            minCollapsedNum={1}
-            onChange={onChange}
-            value={value}
-            collapsedItems={createCollapsedItems(minCollapsedNum, 'collapsed-items-popup')}
-          />
-        );
-      };
-      const { getByText, container } = render(<MultipleSelect />);
-
-      const tags = container.querySelectorAll('.t-tag');
-      expect(tags.length).toBe(0);
-
-      expect(document.querySelectorAll(popupSelector).length).toBe(0);
-      fireEvent.click(document.querySelector('.t-input'));
-      fireEvent.click(getByText('Apple'));
-      const tags0 = container.querySelectorAll('.t-tag');
-      expect(tags0.length).toBe(0);
-
-      fireEvent.click(getByText('Banana'));
-      const tags1 = container.querySelectorAll('.t-tag');
-      expect(tags1.length).toBe(1);
-      expect(tags1[0]).toHaveTextContent('Banana');
-      fireEvent.click(document.querySelector('.t-input'));
-      expect(document.querySelectorAll(popupSelector).length).toBe(1);
-      await mockTimeout(() => {
-        expect(document.querySelector(popupSelector)).toHaveStyle({
-          display: 'none',
-        });
-      });
-
-      fireEvent.click(document.querySelector('.t-input'));
-      await mockTimeout(() => {
-        expect(document.querySelector(popupSelector)).toHaveStyle({
-          display: 'block',
-        });
-      });
-      fireEvent.click(getByText('Orange'));
-      const tags2 = container.querySelectorAll('.t-tag');
-      expect(tags2.length).toBe(2);
-      expect(tags2[0]).toHaveTextContent('Banana');
-      expect(tags2[1]).toHaveTextContent('More(1)');
-
-      fireEvent.click(document.querySelector('.t-input'));
-      await mockTimeout(() => {
-        expect(document.querySelectorAll(popupSelector).length).toBe(1);
-        expect(document.querySelector(popupSelector)).toHaveStyle({
-          display: 'none',
-        });
-      });
-
-      fireEvent.mouseEnter(tags2[1]);
-      expect(document.querySelectorAll(popupSelector).length).toBe(2);
-      const collapsedTags2 = document.querySelectorAll('.collapsed-items-popup .t-tag');
-      expect(collapsedTags2.length).toBe(1);
-      expect(collapsedTags2[0]).toHaveTextContent('Orange');
-
-      fireEvent.click(document.querySelector('.t-input'));
-      await mockTimeout(() => {
-        expect(document.querySelector(popupSelector)).toHaveStyle({
-          display: 'block',
-        });
-      });
-      const selectOptions = document.querySelectorAll('.t-select-option');
-      const orangeOption = Array.from(selectOptions).find((option) => option.textContent.includes('Orange'));
-      fireEvent.click(orangeOption);
-      const tags3 = container.querySelectorAll('.t-tag');
-      expect(tags3.length).toBe(1);
-      expect(tags3[0]).toHaveTextContent('Banana');
-
-      fireEvent.click(document.querySelector('.t-input'));
-      await mockTimeout(() => {
-        expect(document.querySelectorAll(popupSelector).length).toBe(1);
-        expect(document.querySelector(popupSelector)).toHaveStyle({
-          display: 'none',
-        });
-      });
-    });
-
-    test.each([
+    it.each([
       { source: 'options', destroyOnClose: false },
       { source: 'children', destroyOnClose: false },
       { source: 'options', destroyOnClose: true },
       { source: 'children', destroyOnClose: true },
-    ])('filtered list persists during close animation', ({ source, destroyOnClose }) => {
+    ])('keeps filtered $source while closing (destroyOnClose=$destroyOnClose)', ({ source, destroyOnClose }) => {
       vi.useFakeTimers();
       const onChange = vi.fn();
       const onInputChange = vi.fn();
@@ -868,112 +350,7 @@ describe('Select', () => {
       }
     });
 
-    test('reopen during close animation refreshes options', () => {
-      vi.useFakeTimers();
-      const onChange = vi.fn();
-      const { getByRole, getByText, rerender, unmount } = render(
-        <Select filterable options={filterableOptions} onChange={onChange} />,
-      );
-      try {
-        const input = getByRole('textbox');
-        fireEvent.click(input);
-        act(() => vi.advanceTimersByTime(200));
-        fireEvent.change(input, { target: { value: '一' } });
-        fireEvent.click(getByText('选项一'));
-        const popup = document.querySelector('.t-popup');
-        expect(popup).not.toHaveTextContent('选项二');
-
-        rerender(
-          <Select filterable options={[...filterableOptions, { label: '选项四', value: '4' }]} onChange={onChange} />,
-        );
-        expect(popup).not.toHaveTextContent('选项四');
-        fireEvent.click(input);
-        expect(input).toHaveValue('');
-        expect(popup).toHaveTextContent('选项二');
-        expect(popup).toHaveTextContent('选项四');
-        act(() => vi.advanceTimersByTime(200));
-        expect(popup).toHaveStyle({ display: 'block' });
-        expect(onChange).toHaveBeenCalledTimes(1);
-      } finally {
-        unmount();
-        vi.useRealTimers();
-      }
-    });
-
-    test('multiple filterable clearable clears the filter keyword', () => {
-      const onChange = vi.fn();
-      const onInputChange = vi.fn();
-      const { getByRole } = render(
-        <Select
-          multiple
-          filterable
-          clearable
-          defaultValue={['1']}
-          options={filterableOptions}
-          onChange={onChange}
-          onInputChange={onInputChange}
-        />,
-      );
-      const input = getByRole('textbox');
-      fireEvent.click(input);
-      fireEvent.change(input, { target: { value: '二' } });
-      expect(input).toHaveValue('二');
-
-      const popup = document.querySelector(popupSelector);
-      expect(popup).toHaveTextContent('选项二');
-      expect(popup).not.toHaveTextContent('选项一');
-      expect(document.querySelector('.t-tag')).toHaveTextContent('选项一');
-
-      fireEvent.mouseEnter(document.querySelector('.t-input'));
-      fireEvent.click(document.querySelector('.t-tag-input__suffix-clear'));
-
-      expect(input).toHaveValue('');
-      expect(document.querySelector('.t-tag')).toBeNull();
-      expect(popup).toHaveTextContent('选项一');
-      expect(popup).toHaveTextContent('选项二');
-      expect(popup).toHaveTextContent('选项三');
-      expect(onChange).toHaveBeenCalledWith([], expect.objectContaining({ trigger: 'clear' }));
-      expect(onInputChange).toHaveBeenCalledWith('', expect.objectContaining({ trigger: 'input' }));
-    });
-
-    test.each([false, true])('multiple filtering refreshes list after selection', (reserveKeyword) => {
-      const { getByRole, getByText } = render(
-        <Select multiple filterable options={filterableOptions} reserveKeyword={reserveKeyword} />,
-      );
-      const input = getByRole('textbox');
-      fireEvent.click(input);
-      fireEvent.change(input, { target: { value: '一' } });
-      fireEvent.click(getByText('选项一'));
-      const popup = document.querySelector('.t-popup');
-      expect(popup).toHaveStyle({ display: 'block' });
-      if (reserveKeyword) {
-        expect(input).toHaveValue('一');
-        expect(popup).not.toHaveTextContent('选项二');
-      } else {
-        expect(input).toHaveValue('');
-        expect(popup).toHaveTextContent('选项二');
-      }
-    });
-
-    test('controlled popupVisible refreshes filtered list', () => {
-      const onPopupVisibleChange = vi.fn();
-      const { getByRole, getByText } = render(
-        <Select filterable options={filterableOptions} popupVisible onPopupVisibleChange={onPopupVisibleChange} />,
-      );
-      const input = getByRole('textbox');
-      fireEvent.change(input, { target: { value: '一' } });
-      fireEvent.click(getByText('选项一'));
-      expect(onPopupVisibleChange).toHaveBeenLastCalledWith(false, expect.anything());
-      expect(document.querySelector('.t-popup')).toHaveStyle({
-        display: 'block',
-      });
-      expect(document.querySelector('.t-popup')).toHaveTextContent('选项二');
-      fireEvent.change(input, { target: { value: '三' } });
-      expect(document.querySelector('.t-popup')).toHaveTextContent('选项三');
-      expect(document.querySelector('.t-popup')).not.toHaveTextContent('选项二');
-    });
-
-    test.each([false, true])('selects by nested keys.value with the keyboard when multiple is %s', async (multiple) => {
+    it.each([false, true])('selects by nested keys.value with the keyboard when multiple is %s', async (multiple) => {
       const onChange = vi.fn();
       const user = userEvent.setup();
       const { getByRole } = render(
@@ -998,6 +375,641 @@ describe('Select', () => {
       );
     });
 
+    describe('collapsedItems', () => {
+      it('collapsedItems with multiple and minCollapsedNum reveals hidden selections on hover', async () => {
+        const minCollapsedNum = 1;
+        const MultipleSelect = () => {
+          const selectAllValue = ['apple', 'banana', 'orange'];
+
+          return (
+            <Select
+              options={options}
+              multiple
+              minCollapsedNum={1}
+              value={selectAllValue}
+              collapsedItems={createCollapsedItems(minCollapsedNum)}
+            />
+          );
+        };
+        const { container } = render(<MultipleSelect />);
+
+        const tags = container.querySelectorAll('.t-tag');
+        expect(tags[0]).toHaveTextContent('Apple');
+        expect(tags[1]).toHaveTextContent('More(2)');
+
+        const selectPopups = document.querySelectorAll(popupSelector);
+        expect(selectPopups.length).toBe(0);
+
+        fireEvent.mouseEnter(tags[1]);
+        const collapsedPopups = document.querySelectorAll(popupSelector);
+        expect(collapsedPopups.length).toBe(1);
+        const collapsedTags = collapsedPopups[0].querySelectorAll('.t-tag');
+        expect(collapsedTags.length).toBe(2);
+        expect(collapsedTags[0]).toHaveTextContent('Banana');
+        expect(collapsedTags[1]).toHaveTextContent('Orange');
+      });
+
+      it('collapsedItems tracks multiple selection', async () => {
+        const minCollapsedNum = 1;
+        const MultipleSelect = () => {
+          const [value, setValue] = useState([]);
+          const onChange = (nextValue) => {
+            setValue(nextValue);
+          };
+          return (
+            <Select
+              options={options}
+              multiple
+              minCollapsedNum={1}
+              onChange={onChange}
+              value={value}
+              collapsedItems={createCollapsedItems(minCollapsedNum, 'collapsed-items-popup')}
+            />
+          );
+        };
+        const { getByText, container } = render(<MultipleSelect />);
+
+        const tags = container.querySelectorAll('.t-tag');
+        expect(tags.length).toBe(0);
+
+        expect(document.querySelectorAll(popupSelector).length).toBe(0);
+        fireEvent.click(document.querySelector('.t-input'));
+        fireEvent.click(getByText('Apple'));
+        const tags0 = container.querySelectorAll('.t-tag');
+        expect(tags0.length).toBe(0);
+
+        fireEvent.click(getByText('Banana'));
+        const tags1 = container.querySelectorAll('.t-tag');
+        expect(tags1.length).toBe(1);
+        expect(tags1[0]).toHaveTextContent('Banana');
+        fireEvent.click(document.querySelector('.t-input'));
+        expect(document.querySelectorAll(popupSelector).length).toBe(1);
+        await mockTimeout(() => {
+          expect(document.querySelector(popupSelector)).toHaveStyle({
+            display: 'none',
+          });
+        });
+
+        fireEvent.click(document.querySelector('.t-input'));
+        await mockTimeout(() => {
+          expect(document.querySelector(popupSelector)).toHaveStyle({
+            display: 'block',
+          });
+        });
+        fireEvent.click(getByText('Orange'));
+        const tags2 = container.querySelectorAll('.t-tag');
+        expect(tags2.length).toBe(2);
+        expect(tags2[0]).toHaveTextContent('Banana');
+        expect(tags2[1]).toHaveTextContent('More(1)');
+
+        fireEvent.click(document.querySelector('.t-input'));
+        await mockTimeout(() => {
+          expect(document.querySelectorAll(popupSelector).length).toBe(1);
+          expect(document.querySelector(popupSelector)).toHaveStyle({
+            display: 'none',
+          });
+        });
+
+        fireEvent.mouseEnter(tags2[1]);
+        expect(document.querySelectorAll(popupSelector).length).toBe(2);
+        const collapsedTags2 = document.querySelectorAll('.collapsed-items-popup .t-tag');
+        expect(collapsedTags2.length).toBe(1);
+        expect(collapsedTags2[0]).toHaveTextContent('Orange');
+
+        fireEvent.click(document.querySelector('.t-input'));
+        await mockTimeout(() => {
+          expect(document.querySelector(popupSelector)).toHaveStyle({
+            display: 'block',
+          });
+        });
+        const selectOptions = document.querySelectorAll('.t-select-option');
+        const orangeOption = Array.from(selectOptions).find((option) => option.textContent.includes('Orange'));
+        fireEvent.click(orangeOption);
+        const tags3 = container.querySelectorAll('.t-tag');
+        expect(tags3.length).toBe(1);
+        expect(tags3[0]).toHaveTextContent('Banana');
+
+        fireEvent.click(document.querySelector('.t-input'));
+        await mockTimeout(() => {
+          expect(document.querySelectorAll(popupSelector).length).toBe(1);
+          expect(document.querySelector(popupSelector)).toHaveStyle({
+            display: 'none',
+          });
+        });
+      });
+    });
+
+    describe('checkAll', () => {
+      it('checkAll toggles enabled options', async () => {
+        const MultipleSelect = () => {
+          const [value, setValue] = useState(['apple']);
+          const onChange = (nextValue) => {
+            setValue(nextValue);
+          };
+          return (
+            <Select value={value} onChange={onChange} multiple>
+              <Option key="all" label="All" value="all" checkAll />
+              <Option key="apple" label="Apple" value="apple" disabled />
+              <Option key="orange" label="Orange" value="orange" />
+              <Option key="banana" label="Banana" value="banana" />
+            </Select>
+          );
+        };
+
+        const { getByText } = render(<MultipleSelect />);
+
+        fireEvent.click(document.querySelector('.t-input'));
+
+        const disabledApple = document.querySelector('.t-select-option.t-is-disabled');
+        expect(disabledApple).toHaveTextContent('Apple');
+
+        fireEvent.click(getByText('All'));
+        expect(document.querySelector(selectSelector)).toHaveTextContent('Apple');
+        expect(document.querySelector(selectSelector)).toHaveTextContent('Banana');
+        expect(document.querySelector(selectSelector)).toHaveTextContent('Orange');
+
+        fireEvent.click(getByText('All'));
+        expect(document.querySelector(selectSelector)).toHaveTextContent('Apple');
+        expect(document.querySelector(selectSelector)).not.toHaveTextContent('Banana');
+        expect(document.querySelector(selectSelector)).not.toHaveTextContent('Orange');
+      });
+
+      it('checkAll after filter change uses the current list and keeps selections outside the filter', () => {
+        const allOptions = [
+          { label: 'Apple iPhone (Series A)', value: 'A1' },
+          { label: 'Apple iPad (Series A)', value: 'A2' },
+          { label: 'Lenovo ThinkPad (Series B)', value: 'B1' },
+          { label: 'Lenovo Yoga (Series B)', value: 'B2' },
+        ];
+        const onChange = vi.fn();
+
+        const SearchCheckAllSelect = () => {
+          const [keyword, setKeyword] = useState('');
+          const [value, setValue] = useState([{ label: 'Apple iPhone (Series A)', value: 'A1' }]);
+          const filtered = keyword ? allOptions.filter((opt) => opt.label.includes(keyword)) : allOptions;
+          const displayOptions =
+            keyword && filtered.length > 1
+              ? [{ label: 'All', checkAll: true, value: '__CHECK_ALL__' }, ...filtered]
+              : filtered;
+
+          return (
+            <Select
+              multiple
+              filterable
+              valueType="object"
+              options={displayOptions}
+              value={value}
+              onSearch={setKeyword}
+              onChange={(nextValue, context) => {
+                onChange(nextValue, context);
+                setValue(nextValue as any[]);
+              }}
+            />
+          );
+        };
+
+        const { getByText } = render(<SearchCheckAllSelect />);
+        const input = document.querySelector('input');
+
+        fireEvent.click(input);
+        fireEvent.change(input, { target: { value: 'A' } });
+        const partialCheckAll = getByText('All').closest('.t-select-option');
+        expect(partialCheckAll.querySelector('.t-checkbox')).toHaveClass('t-is-indeterminate');
+        expect(partialCheckAll.querySelector('.t-checkbox')).not.toHaveClass('t-is-checked');
+
+        fireEvent.click(getByText('All'));
+
+        expect(onChange).toHaveBeenLastCalledWith(
+          expect.arrayContaining([expect.objectContaining({ value: 'A1' }), expect.objectContaining({ value: 'A2' })]),
+          expect.objectContaining({ trigger: 'check' }),
+        );
+        expect(onChange.mock.lastCall[0]).toHaveLength(2);
+
+        fireEvent.change(input, { target: { value: 'B' } });
+        const checkAllOption = getByText('All').closest('.t-select-option');
+        expect(checkAllOption.querySelector('.t-checkbox')).not.toHaveClass('t-is-checked');
+        expect(checkAllOption.querySelector('.t-checkbox')).not.toHaveClass('t-is-indeterminate');
+
+        fireEvent.click(getByText('All'));
+        expect(onChange).toHaveBeenLastCalledWith(
+          expect.arrayContaining([
+            expect.objectContaining({ value: 'A1' }),
+            expect.objectContaining({ value: 'A2' }),
+            expect.objectContaining({ value: 'B1' }),
+            expect.objectContaining({ value: 'B2' }),
+          ]),
+          expect.objectContaining({ trigger: 'check' }),
+        );
+        expect(onChange.mock.lastCall[0]).toHaveLength(4);
+
+        fireEvent.click(getByText('All'));
+        expect(onChange).toHaveBeenLastCalledWith(
+          expect.arrayContaining([expect.objectContaining({ value: 'A1' }), expect.objectContaining({ value: 'A2' })]),
+          expect.objectContaining({ trigger: 'uncheck' }),
+        );
+        expect(onChange.mock.lastCall[0]).toHaveLength(2);
+      });
+
+      it('checkAll honors keys.disabled and keeps those selections', () => {
+        const optionList = [
+          { text: 'All', checkAll: true, id: 'all' },
+          { text: 'Apple', id: 'apple', isDisabled: true },
+          { text: 'Banana', id: 'banana' },
+          { text: 'Orange', id: 'orange' },
+        ];
+        const onChange = vi.fn();
+
+        const KeysSelect = () => {
+          const [value, setValue] = useState(['apple']);
+          return (
+            <Select
+              multiple
+              keys={{ label: 'text', value: 'id', disabled: 'isDisabled' }}
+              options={optionList}
+              value={value}
+              onChange={(nextValue) => {
+                onChange(nextValue);
+                setValue(nextValue as string[]);
+              }}
+            />
+          );
+        };
+
+        const { getByText } = render(<KeysSelect />);
+        fireEvent.click(document.querySelector('input'));
+
+        expect(document.querySelector('.t-select-option.t-is-disabled')).toHaveTextContent('Apple');
+
+        fireEvent.click(getByText('All'));
+        expect(onChange).toHaveBeenLastCalledWith(expect.arrayContaining(['apple', 'banana', 'orange']));
+        expect(onChange.mock.lastCall[0]).toHaveLength(3);
+
+        fireEvent.click(getByText('All'));
+        expect(onChange).toHaveBeenLastCalledWith(['apple']);
+      });
+    });
+
+    describe('OptionGroup', () => {
+      it('OptionGroup selection updates value', async () => {
+        const OptionGroupSelect = () => {
+          const [value, setValue] = useState('apple');
+          const onChange = (nextValue) => {
+            setValue(nextValue);
+          };
+
+          return (
+            <Select value={value} onChange={onChange}>
+              <OptionGroup label="Fruit">
+                {options.map((item, index) => (
+                  <Option label={item.label} value={item.value} key={index} />
+                ))}
+              </OptionGroup>
+            </Select>
+          );
+        };
+
+        const { getByText } = render(<OptionGroupSelect />);
+        expect(document.querySelector(popupSelector)).toBeNull();
+
+        fireEvent.click(document.querySelector('.t-input'));
+        expect(document.querySelector(popupSelector)).not.toBeNull();
+        expect(document.querySelector(popupSelector)).toHaveStyle({
+          display: 'block',
+        });
+        expect(document.querySelector(popupSelector)).toHaveTextContent('Fruit');
+        expect(document.querySelector(popupSelector)).toHaveTextContent('Apple');
+        expect(document.querySelector(popupSelector)).toHaveTextContent('Orange');
+        expect(document.querySelector(popupSelector)).toHaveTextContent('Banana');
+
+        fireEvent.click(getByText('Banana'));
+        expect(document.querySelector('.t-input__inner')).toHaveValue('Banana');
+        await mockTimeout(() =>
+          expect(document.querySelector(popupSelector)).toHaveStyle({
+            display: 'none',
+          }),
+        );
+      });
+
+      it('OptionGroup with checkAll toggles enabled options', async () => {
+        const OptionGroupCheckAllSelect = () => {
+          const [value, setValue] = useState(['apple']);
+          const onChange = (nextValue) => {
+            setValue(nextValue);
+          };
+
+          return (
+            <Select value={value} onChange={onChange} multiple>
+              <Option key="all" label="All" value="all" checkAll />
+              <OptionGroup label="Fruit">
+                {options.map((item, index) => (
+                  <Option label={item.label} value={item.value} disabled={item.disabled} key={index} />
+                ))}
+              </OptionGroup>
+            </Select>
+          );
+        };
+
+        const { getByText } = render(<OptionGroupCheckAllSelect />);
+        fireEvent.click(document.querySelector('.t-input'));
+
+        fireEvent.click(getByText('All'));
+        expect(document.querySelector(selectSelector)).toHaveTextContent('Apple');
+        expect(document.querySelector(selectSelector)).toHaveTextContent('Banana');
+        expect(document.querySelector(selectSelector)).toHaveTextContent('Orange');
+
+        fireEvent.click(getByText('All'));
+        expect(document.querySelector(selectSelector)).toHaveTextContent('Apple');
+        expect(document.querySelector(selectSelector)).not.toHaveTextContent('Banana');
+        expect(document.querySelector(selectSelector)).not.toHaveTextContent('Orange');
+      });
+    });
+
+    describe('filterable', () => {
+      it('filterable selection narrows options', async () => {
+        const testId = 'test-id';
+        const FilterableSelect = () => {
+          const [value, setValue] = useState();
+          const onChange = (nextValue) => {
+            setValue(nextValue);
+          };
+
+          return (
+            <Select filterable value={value} onChange={onChange} placeholder={testId}>
+              {options.map((item, index) => (
+                <Option key={index} label={item.label} value={item.value} />
+              ))}
+            </Select>
+          );
+        };
+        const { getByPlaceholderText } = render(<FilterableSelect />);
+
+        expect(document.querySelector(popupSelector)).toBeNull();
+
+        fireEvent.click(getByPlaceholderText(testId));
+        fireEvent.change(getByPlaceholderText(testId), {
+          target: { value: 'an' },
+        });
+        expect(getByPlaceholderText(testId)).toHaveValue('an');
+        expect(document.querySelector(popupSelector)).toHaveStyle({
+          display: 'block',
+        });
+
+        fireEvent.change(getByPlaceholderText(testId), {
+          target: { value: 'test' },
+        });
+        expect(getByPlaceholderText(testId)).toHaveValue('test');
+        expect(document.querySelector(popupSelector)).toHaveTextContent('无数据');
+      });
+
+      it('filterable selection handles IME composition', async () => {
+        const testId = 'test-id-ime';
+        const onSelectedChange = vi.fn();
+        const imeInput = (input: HTMLInputElement, value: string) => {
+          fireEvent.compositionStart(input, { target: { value: input.value } });
+          fireEvent.change(input, { target: { value } });
+          fireEvent.compositionEnd(input, { target: { value } });
+        };
+        const cnOptions = [
+          { label: '苹果', value: 'apple' },
+          { label: '香蕉', value: 'banana' },
+          { label: '橙子', value: 'orange' },
+        ];
+
+        const FilterableSelect = () => {
+          const [value, setValue] = useState();
+          const onChange = (nextValue) => {
+            onSelectedChange(nextValue);
+            setValue(nextValue);
+          };
+
+          return (
+            <Select filterable value={value} onChange={onChange} placeholder={testId}>
+              {cnOptions.map((item, index) => (
+                <Option key={index} label={item.label} value={item.value} />
+              ))}
+            </Select>
+          );
+        };
+        const { getByPlaceholderText, getByText } = render(<FilterableSelect />);
+        const input = getByPlaceholderText(testId) as HTMLInputElement;
+
+        fireEvent.click(input);
+        imeInput(input, '苹');
+        expect(input).toHaveValue('苹');
+        expect(document.querySelector(popupSelector)).toHaveTextContent('苹果');
+        expect(document.querySelector(popupSelector)).not.toHaveTextContent('香蕉');
+        expect(document.querySelector(popupSelector)).not.toHaveTextContent('橙子');
+        expect(onSelectedChange).not.toHaveBeenCalled();
+
+        fireEvent.click(getByText('苹果'));
+        expect(input).toHaveValue('苹果');
+        expect(onSelectedChange).toHaveBeenCalledTimes(1);
+        expect(onSelectedChange).toHaveBeenLastCalledWith('apple');
+
+        fireEvent.click(input);
+        expect(input).toHaveValue('');
+        fireEvent.compositionStart(input, { target: { value: input.value } });
+        expect(input).toHaveValue('');
+        fireEvent.change(input, { target: { value: 'xiang' } });
+        expect(input).toHaveValue('xiang');
+        expect(document.querySelector(popupSelector)).toHaveTextContent('苹果');
+        expect(document.querySelector(popupSelector)).toHaveTextContent('香蕉');
+        expect(document.querySelector(popupSelector)).toHaveTextContent('橙子');
+        fireEvent.compositionEnd(input, { target: { value: '香' } });
+        expect(input).toHaveValue('香');
+        expect(document.querySelector(popupSelector)).toHaveTextContent('香蕉');
+        expect(document.querySelector(popupSelector)).not.toHaveTextContent('苹果');
+        expect(document.querySelector(popupSelector)).not.toHaveTextContent('橙子');
+        expect(onSelectedChange).toHaveBeenCalledTimes(1);
+        fireEvent.mouseDown(document.body);
+        expect(input).toHaveValue('苹果');
+        expect(onSelectedChange).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('remote search', () => {
+      it('remote search refreshes options', async () => {
+        const user = userEvent.setup();
+        render(<RemoteSearchSelect />);
+
+        expect(document.querySelector(popupSelector)).toBeNull();
+        fireEvent.click(document.querySelector('input'));
+
+        fireEvent.change(document.querySelector('input'), {
+          target: { value: '123' },
+        });
+        expect(document.querySelector('input')).toHaveValue('123');
+        expect(document.querySelector(popupSelector)).toHaveStyle({
+          display: 'block',
+        });
+        await user.keyboard('{Enter}');
+        await mockTimeout(() => expect(document.querySelector(popupSelector)).toHaveTextContent('123_test1'), 100);
+        await mockTimeout(() => expect(document.querySelector(popupSelector)).toHaveTextContent('123_test2'), 100);
+        await mockTimeout(() => expect(document.querySelector(popupSelector)).toHaveTextContent('123_test3'), 100);
+
+        fireEvent.change(document.querySelector('input'), {
+          target: { value: '' },
+        });
+        expect(document.querySelector('input')).toHaveValue('');
+        expect(document.querySelector(popupSelector)).toHaveStyle({
+          display: 'block',
+        });
+        await user.keyboard('{Enter}');
+        await mockTimeout(() => expect(document.querySelector(popupSelector)).toHaveTextContent('Apple'), 100);
+        await mockTimeout(() => expect(document.querySelector(popupSelector)).toHaveTextContent('Orange'), 100);
+        await mockTimeout(() => expect(document.querySelector(popupSelector)).toHaveTextContent('Banana'), 100);
+      });
+
+      it('remote search supports multiple selection', async () => {
+        const { getByText, container } = render(<RemoteSearchSelect multiple />);
+
+        expect(document.querySelector(popupSelector)).toBeNull();
+
+        fireEvent.click(container.querySelector('input'));
+        expect(document.querySelector(popupSelector)).not.toBeNull();
+
+        fireEvent.change(container.querySelector('input'), {
+          target: { value: '123' },
+        });
+        expect(container.querySelector('input').value).toBe('123');
+
+        expect(document.querySelector(popupSelector)).toHaveTextContent('加载中');
+        await mockTimeout(() => expect(document.querySelector(popupSelector)).toHaveTextContent('123_test1'));
+
+        fireEvent.click(getByText('123_test1'));
+        await mockTimeout(() => expect(document.querySelector(selectSelector)).toHaveTextContent('123_test1'));
+
+        fireEvent.change(document.querySelector('input'), {
+          target: { value: '' },
+        });
+        fireEvent.click(getByText('123_test2'));
+        await mockTimeout(() => expect(document.querySelector(selectSelector)).toHaveTextContent('123_test1'));
+        await mockTimeout(() => expect(document.querySelector(selectSelector)).toHaveTextContent('123_test2'));
+      });
+    });
+
+    describe('multiple', () => {
+      it('multiple options render checkbox icons inside the checked box', () => {
+        render(
+          <Select multiple value={['apple', 'orange']}>
+            <Option label="Apple" value="apple" />
+            <Option label="Orange" value="orange" />
+            <Option label="Banana" value="banana" />
+          </Select>,
+        );
+
+        fireEvent.click(document.querySelector('.t-input'));
+
+        const options = Array.from(document.querySelectorAll('.t-select-option'));
+        expect(options.map((option) => option.textContent)).toEqual(['Apple', 'Orange', 'Banana']);
+        options.forEach((option) => {
+          expect(option.querySelector('.t-checkbox__input .t-icon')).not.toBeNull();
+        });
+
+        const checkedLabels = options
+          .filter((option) => option.querySelector('.t-checkbox.t-is-checked'))
+          .map((option) => option.textContent);
+        expect(checkedLabels).toEqual(['Apple', 'Orange']);
+        expect(options[2].querySelector('.t-checkbox.t-is-checked')).toBeNull();
+      });
+
+      it('multiple selection keeps popup open', async () => {
+        const MultipleSelect = () => {
+          const [value, setValue] = useState([{ label: 'Apple', value: 'apple' }]);
+          const onChange = (nextValue) => {
+            setValue(nextValue);
+          };
+          return (
+            <Select value={value} onChange={onChange} multiple valueType="object">
+              <Option key="apple" label="Apple" value="apple" />
+              <Option key="orange" label="Orange" value="orange" />
+              <Option key="banana" label="Banana" value="banana" />
+            </Select>
+          );
+        };
+
+        const { getByText } = render(<MultipleSelect />);
+        expect(document.querySelector(popupSelector)).toBeNull();
+
+        fireEvent.click(document.querySelector('.t-input'));
+
+        expect(document.querySelector(popupSelector)).not.toBeNull();
+        expect(document.querySelector(popupSelector)).toHaveStyle({
+          display: 'block',
+        });
+        expect(document.querySelector(popupSelector)).toHaveTextContent('Apple');
+        expect(document.querySelector(popupSelector)).toHaveTextContent('Orange');
+        expect(document.querySelector(popupSelector)).toHaveTextContent('Banana');
+
+        fireEvent.click(getByText('Banana'));
+        fireEvent.click(getByText('Orange'));
+
+        expect(document.querySelector(selectSelector)).toHaveTextContent('Apple');
+        expect(document.querySelector(selectSelector)).toHaveTextContent('Banana');
+        expect(document.querySelector(selectSelector)).toHaveTextContent('Orange');
+
+        expect(document.querySelector(selectSelector)).not.toBeNull();
+        expect(document.querySelector(selectSelector)).toHaveStyle({
+          display: 'block',
+        });
+      });
+
+      it('multiple filterable clearable clears the filter keyword', () => {
+        const onChange = vi.fn();
+        const onInputChange = vi.fn();
+        const { getByRole } = render(
+          <Select
+            multiple
+            filterable
+            clearable
+            defaultValue={['1']}
+            options={filterableOptions}
+            onChange={onChange}
+            onInputChange={onInputChange}
+          />,
+        );
+        const input = getByRole('textbox');
+        fireEvent.click(input);
+        fireEvent.change(input, { target: { value: '二' } });
+        expect(input).toHaveValue('二');
+
+        const popup = document.querySelector(popupSelector);
+        expect(popup).toHaveTextContent('选项二');
+        expect(popup).not.toHaveTextContent('选项一');
+        expect(document.querySelector('.t-tag')).toHaveTextContent('选项一');
+
+        fireEvent.mouseEnter(document.querySelector('.t-input'));
+        fireEvent.click(document.querySelector('.t-tag-input__suffix-clear'));
+
+        expect(input).toHaveValue('');
+        expect(document.querySelector('.t-tag')).toBeNull();
+        expect(popup).toHaveTextContent('选项一');
+        expect(popup).toHaveTextContent('选项二');
+        expect(popup).toHaveTextContent('选项三');
+        expect(onChange).toHaveBeenCalledWith([], expect.objectContaining({ trigger: 'clear' }));
+        expect(onInputChange).toHaveBeenCalledWith('', expect.objectContaining({ trigger: 'input' }));
+      });
+
+      it.each([false, true])('multiple selection refreshes filters with reserveKeyword=%s', (reserveKeyword) => {
+        const { getByRole, getByText } = render(
+          <Select multiple filterable options={filterableOptions} reserveKeyword={reserveKeyword} />,
+        );
+        const input = getByRole('textbox');
+        fireEvent.click(input);
+        fireEvent.change(input, { target: { value: '一' } });
+        fireEvent.click(getByText('选项一'));
+        const popup = document.querySelector('.t-popup');
+        expect(popup).toHaveStyle({ display: 'block' });
+        if (reserveKeyword) {
+          expect(input).toHaveValue('一');
+          expect(popup).not.toHaveTextContent('选项二');
+        } else {
+          expect(input).toHaveValue('');
+          expect(popup).toHaveTextContent('选项二');
+        }
+      });
+    });
+
     describe('disabled popup interaction', () => {
       const keyboardOptions = [
         { label: 'First', value: 'first' },
@@ -1006,33 +1018,24 @@ describe('Select', () => {
         { label: 'Last', value: 'last' },
       ];
 
-      test.each([
-        { field: 'disabled', options: keyboardOptions },
-        {
-          field: 'nested keys.disabled',
-          keys: { disabled: 'meta.disabled' },
-          options: keyboardOptions.map(({ disabled, ...option }) => ({ ...option, meta: { disabled } })),
-        },
-      ])(
-        'skips consecutive options disabled by $field when navigating with the keyboard',
-        async ({ keys, options }) => {
-          const onChange = vi.fn();
-          const user = userEvent.setup();
-          const { getByRole } = render(
-            <Select defaultPopupVisible keys={keys} options={options} onChange={onChange} />,
-          );
+      const selectableOptions = [
+        { label: 'Apple', value: 'apple' },
+        { label: 'Orange', value: 'orange' },
+      ];
 
-          act(() => getByRole('textbox').focus());
-          await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
-          expect(onChange).toHaveBeenLastCalledWith('last', expect.objectContaining({ trigger: 'check' }));
-        },
-      );
+      const clickOption = (label: string) => {
+        fireEvent.click([...document.querySelectorAll('.t-select-option')].find((item) => item.textContent === label));
+      };
 
-      test('ignores Enter when the active option becomes disabled', async () => {
+      it('ignores Enter when the active option becomes disabled', async () => {
         const onChange = vi.fn();
         const user = userEvent.setup();
         const option = { label: 'First', value: 'first' };
-        const props = { defaultPopupVisible: true, keys: { disabled: 'meta.disabled' }, onChange };
+        const props = {
+          defaultPopupVisible: true,
+          keys: { disabled: 'meta.disabled' },
+          onChange,
+        };
         const { getByRole, rerender } = render(<Select {...props} options={[option]} />);
 
         act(() => getByRole('textbox').focus());
@@ -1043,15 +1046,7 @@ describe('Select', () => {
         expect(onChange).not.toHaveBeenCalled();
       });
 
-      const selectableOptions = [
-        { label: 'Apple', value: 'apple' },
-        { label: 'Orange', value: 'orange' },
-      ];
-      const clickOption = (label: string) => {
-        fireEvent.click([...document.querySelectorAll('.t-select-option')].find((item) => item.textContent === label));
-      };
-
-      test('dynamic disabled closes the open popup', async () => {
+      it('dynamic disabled closes the open popup', async () => {
         const onChange = vi.fn();
         const props: SelectProps = {
           options: selectableOptions,
@@ -1071,7 +1066,7 @@ describe('Select', () => {
         expect(onChange).not.toHaveBeenCalled();
       });
 
-      test('controlled popupVisible still allows single selection while disabled', async () => {
+      it('controlled popupVisible still allows single selection while disabled', async () => {
         const onChange = vi.fn();
         const { getByText } = render(
           <Select options={selectableOptions} defaultValue="apple" disabled popupVisible onChange={onChange} />,
@@ -1085,7 +1080,7 @@ describe('Select', () => {
         });
       });
 
-      test('controlled popupVisible still allows check all while disabled', async () => {
+      it('controlled popupVisible still allows check all while disabled', async () => {
         const onChange = vi.fn();
         const { getByText } = render(
           <Select
@@ -1102,6 +1097,31 @@ describe('Select', () => {
         clickOption('All');
         expect(onChange).toHaveBeenCalledWith(['apple', 'orange'], expect.anything());
       });
+
+      it.each([
+        { field: 'disabled', options: keyboardOptions },
+        {
+          field: 'nested keys.disabled',
+          keys: { disabled: 'meta.disabled' },
+          options: keyboardOptions.map(({ disabled, ...option }) => ({
+            ...option,
+            meta: { disabled },
+          })),
+        },
+      ])(
+        'skips consecutive options disabled by $field when navigating with the keyboard',
+        async ({ keys, options }) => {
+          const onChange = vi.fn();
+          const user = userEvent.setup();
+          const { getByRole } = render(
+            <Select defaultPopupVisible keys={keys} options={options} onChange={onChange} />,
+          );
+
+          act(() => getByRole('textbox').focus());
+          await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+          expect(onChange).toHaveBeenLastCalledWith('last', expect.objectContaining({ trigger: 'check' }));
+        },
+      );
     });
   });
 });

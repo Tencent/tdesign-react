@@ -12,7 +12,7 @@ describe('Breadcrumb', () => {
   const childTestID = 'breadcrumbChild';
 
   describe('props', () => {
-    test('options[array<TdBreadcrumbItemProps>]', () => {
+    it('options[array<TdBreadcrumbItemProps>]', () => {
       const contentShouldNotBeExist = 'hello';
       const options = [{ content: '页面1' }, { content: '页面2' }, { content: '页面3' }];
       const el = (
@@ -31,7 +31,7 @@ describe('Breadcrumb', () => {
       });
     });
 
-    test('separator[TNode]', () => {
+    it('separator[TNode]', () => {
       const el = (
         <Breadcrumb data-testid={rootTestID}>
           <BreadcrumbItem separator={<span role="separator"> xxx </span>} data-testid={childTestID} />
@@ -47,7 +47,7 @@ describe('Breadcrumb', () => {
   });
 
   describe('events', () => {
-    test('onClick', () => {
+    it('onClick', () => {
       const mockFn = vi.fn();
       const el = (
         <Breadcrumb>
@@ -67,7 +67,7 @@ describe('Breadcrumb', () => {
 
   describe('scenarios', () => {
     describe('ellipsis', () => {
-      test('maxItems with children preserves boundary items', () => {
+      it('maxItems with children preserves boundary items', () => {
         const options = [
           { content: '页面1' },
           { content: '页面2' },
@@ -97,7 +97,7 @@ describe('Breadcrumb', () => {
         expect(root.childNodes[3]).toHaveTextContent('页面8');
       });
 
-      test('maxItems with options preserves boundary items', () => {
+      it('maxItems with options preserves boundary items', () => {
         const options = [
           { content: '页面1' },
           { content: '页面2' },
@@ -129,7 +129,7 @@ describe('Breadcrumb', () => {
         expect(root.childNodes[3]).toHaveTextContent('页面8');
       });
 
-      test('string value renders custom collapse content', () => {
+      it('string value renders custom collapse content', () => {
         const options = [
           { content: '页面1' },
           { content: '页面2' },
@@ -160,7 +160,7 @@ describe('Breadcrumb', () => {
         expect(root.childNodes[2]).toHaveTextContent('...');
       });
 
-      test('function value renders collapsed item content', () => {
+      it('function value renders collapsed item content', () => {
         const options = [
           { content: '页面1' },
           { content: '页面2' },

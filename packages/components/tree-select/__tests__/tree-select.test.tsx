@@ -42,7 +42,21 @@ function getTreeSelectMultipleMount(props: Record<string, any> = {}, events: Rec
 
 describe('TreeSelect', () => {
   describe('props', () => {
-    test('autofocus[boolean]', () => {
+    const sizeClassNameList = ['t-size-s', { 't-size-m': false }, 't-size-l'];
+
+    const statusClassNameList = [{ 't-is-default': false }, 't-is-success', 't-is-warning', 't-is-error'];
+
+    const collapsedItemsData = [
+      { label: 'tdesign-vue', value: 1 },
+      { label: 'tdesign-react', value: 2 },
+      { label: 'tdesign-miniprogram', value: 3 },
+      { label: 'tdesign-angular', value: '5' },
+      { label: 'tdesign-mobile-vue', value: '6' },
+    ];
+
+    const valueDisplayData = [{ label: 'tdesign-vue', value: 1 }];
+
+    it('autofocus[boolean]', () => {
       const { container: falseContainer } = render(<TreeSelect autofocus={false}></TreeSelect>);
       expect(falseContainer.querySelector('input').getAttribute('autofocus')).toBeNull();
 
@@ -50,7 +64,7 @@ describe('TreeSelect', () => {
       expect(trueContainer.querySelector('input').getAttribute('autofocus')).toBeDefined();
     });
 
-    test('borderless[boolean]', () => {
+    it('borderless[boolean]', () => {
       const { container: container1 } = render(<TreeSelect></TreeSelect>);
       expect(container1.querySelector(`.${'t-select-input--borderless'}`)).toBeFalsy();
 
@@ -61,7 +75,7 @@ describe('TreeSelect', () => {
       expect(container3.querySelector(`.${'t-select-input--borderless'}`)).toBeFalsy();
     });
 
-    test('clearable', async () => {
+    it('clearable', async () => {
       const { container: emptyContainer } = render(<TreeSelect clearable={true}></TreeSelect>);
       fireEvent.mouseEnter(emptyContainer.querySelector('.t-input'));
       await mockDelay();
@@ -84,13 +98,13 @@ describe('TreeSelect', () => {
       expect(multipleContainer.querySelector('.t-tag-input__suffix-clear')).toBeTruthy();
     });
 
-    test('data[array<DataOption>]', () => {
+    it('data[array<DataOption>]', () => {
       const { container } = render(<TreeSelect data={[]}></TreeSelect>);
       fireEvent.click(container.querySelector('.t-input'));
       expect(document.querySelector('.t-select__empty')).toBeTruthy();
     });
 
-    test('disabled[boolean]', async () => {
+    it('disabled[boolean]', async () => {
       const wrapper1 = render(<TreeSelect></TreeSelect>);
       expect(wrapper1.container.querySelector('.t-input').querySelector(`.${'t-is-disabled'}`)).toBeFalsy();
 
@@ -124,12 +138,12 @@ describe('TreeSelect', () => {
       expect(disabledMultipleClear.querySelector('.t-tag-input__suffix-clear')).toBeFalsy();
     });
 
-    test('inputProps.name[string]', () => {
+    it('inputProps.name[string]', () => {
       const { container } = render(<TreeSelect inputProps={{ name: 'tree-select-input-name' }}></TreeSelect>);
       expect(container.querySelector('input').getAttribute('name')).toBe('tree-select-input-name');
     });
 
-    test('inputValue[string]', () => {
+    it('inputValue[string]', () => {
       const onInputChangeFn1 = vi.fn();
       const { container: uncontrolledContainer } = getTreeSelectMultipleMount(
         { filterable: true },
@@ -156,7 +170,7 @@ describe('TreeSelect', () => {
       expect(onInputChangeFn.mock.calls[0][1].trigger).toBe('input');
     });
 
-    test('loading[boolean]', () => {
+    it('loading[boolean]', () => {
       const { container } = render(<TreeSelect></TreeSelect>);
       expect(container.querySelector('.t-loading')).toBeFalsy();
 
@@ -167,7 +181,7 @@ describe('TreeSelect', () => {
       expect(container2.querySelector('.t-loading')).toBeTruthy();
     });
 
-    test('loadingText[TNode]', async () => {
+    it('loadingText[TNode]', async () => {
       const { container: defaultTextContainer } = render(<TreeSelect loading={true}></TreeSelect>);
       fireEvent.click(defaultTextContainer.querySelector('.t-input'));
       expect(document.querySelector('.t-select__loading-tips')).toBeTruthy();
@@ -180,7 +194,7 @@ describe('TreeSelect', () => {
       expect(document.querySelector('.t-select__loading-tips')).toBeTruthy();
     });
 
-    test('max[number]', async () => {
+    it('max[number]', async () => {
       const onChangeFn1 = vi.fn();
       const { container } = getTreeSelectMultipleMount({ max: 2, value: [1, '4'] }, { onChange: onChangeFn1 });
       fireEvent.click(container.querySelector('.t-input'));
@@ -189,20 +203,20 @@ describe('TreeSelect', () => {
       expect(onChangeFn1).not.toHaveBeenCalled();
     });
 
-    test('minCollapsedNum[number]', () => {
+    it('minCollapsedNum[number]', () => {
       const { container } = getTreeSelectMultipleMount({ minCollapsedNum: 2 });
       expect(container.querySelectorAll('.t-tag').length).toBe(3);
       expect(container.querySelector('.t-tag:last-child').textContent).toBe('+3');
     });
 
-    test('placeholder[string]', () => {
+    it('placeholder[string]', () => {
       const wrapper = render(<TreeSelect placeholder={'this is tree select placeholder'}></TreeSelect>);
       expect(wrapper.container.querySelector('input').getAttribute('placeholder')).toBe(
         'this is tree select placeholder',
       );
     });
 
-    test('popupProps.overlayClassName[string]', () => {
+    it('popupProps.overlayClassName[string]', () => {
       const { container } = render(
         <TreeSelect popupProps={{ overlayClassName: 'custom-popup-class-name' }}></TreeSelect>,
       );
@@ -210,7 +224,7 @@ describe('TreeSelect', () => {
       expect(document.querySelector('.t-popup')).toHaveClass('custom-popup-class-name');
     });
 
-    test('popupVisible[boolean]', () => {
+    it('popupVisible[boolean]', () => {
       const { container: container1 } = render(<TreeSelect></TreeSelect>);
       expect(container1.querySelector(`.${'t-select-input--popup-visible'}`)).toBeFalsy();
 
@@ -221,7 +235,7 @@ describe('TreeSelect', () => {
       expect(container3.querySelector(`.${'t-select-input--popup-visible'}`)).toBeFalsy();
     });
 
-    test('readOnly', () => {
+    it('readOnly', () => {
       const onPopupVisibleChangeFn = vi.fn();
       const { container } = render(
         <TreeSelect readOnly={true} onPopupVisibleChange={onPopupVisibleChangeFn}></TreeSelect>,
@@ -230,9 +244,45 @@ describe('TreeSelect', () => {
       expect(onPopupVisibleChangeFn).not.toHaveBeenCalled();
     });
 
-    const sizeClassNameList = ['t-size-s', { 't-size-m': false }, 't-size-l'];
+    it('tagProps.theme[warning]', () => {
+      const { container } = getTreeSelectMultipleMount({
+        tagProps: { theme: 'warning' },
+      });
+      expect(container.querySelectorAll('.t-tag--warning').length).toBe(5);
+    });
+
+    it('tips[string]', () => {
+      const { container } = render(<TreeSelect tips={'this is a tip'}></TreeSelect>);
+      expect(container.querySelectorAll('.t-input__tips').length).toBe(1);
+    });
+
+    it('value[string]', () => {
+      const { container } = render(<TreeSelect value={'tdesign-vue'}></TreeSelect>);
+      expect(container.querySelector('input').value).toBe('tdesign-vue');
+    });
+
+    it('valueType[object]', () => {
+      const { container } = getTreeSelectDefaultMount({
+        valueType: 'object',
+        multiple: true,
+        value: [{ label: 'tdesign-vue', value: 1 }],
+      });
+      expect(container.querySelectorAll('.t-tag').length).toBe(1);
+    });
+
+    it('empty[TNode]', () => {
+      const { container } = render(<TreeSelect empty={<span className="custom-node">TNode</span>}></TreeSelect>);
+      fireEvent.click(container.querySelector('.t-input'));
+      expect(document.querySelector('.custom-node')).toBeTruthy();
+    });
+
+    it('prefixIcon[TNode]', () => {
+      const { container } = render(<TreeSelect prefixIcon={<span className="custom-node">TNode</span>}></TreeSelect>);
+      expect(container.querySelector('.custom-node')).toBeTruthy();
+    });
+
     (['small', 'medium', 'large'] as const).forEach((item, index) => {
-      test(`size[${item}]`, () => {
+      it(`size[${item}]`, () => {
         const wrapper = render(<TreeSelect size={item}></TreeSelect>);
         const container = wrapper.container.querySelector('.t-input');
         if (typeof sizeClassNameList[index] === 'string') {
@@ -244,9 +294,8 @@ describe('TreeSelect', () => {
       });
     });
 
-    const statusClassNameList = [{ 't-is-default': false }, 't-is-success', 't-is-warning', 't-is-error'];
     (['default', 'success', 'warning', 'error'] as const).forEach((item, index) => {
-      test(`status[${item}]`, () => {
+      it(`status[${item}]`, () => {
         const wrapper = render(<TreeSelect status={item}></TreeSelect>);
         const container = wrapper.container.querySelector('.t-input');
         if (typeof statusClassNameList[index] === 'string') {
@@ -258,101 +307,58 @@ describe('TreeSelect', () => {
       });
     });
 
-    test('tagProps.theme[warning]', () => {
-      const { container } = getTreeSelectMultipleMount({
-        tagProps: { theme: 'warning' },
+    describe('collapsedItems', () => {
+      it('collapsedItems[TNode]', () => {
+        const { container } = getTreeSelectMultipleMount({
+          collapsedItems: <span className="custom-node">TNode</span>,
+          minCollapsedNum: 2,
+          value: [1, 3, '5'],
+          data: collapsedItemsData,
+        });
+        expect(container.querySelector('.custom-node')).toBeTruthy();
       });
-      expect(container.querySelectorAll('.t-tag--warning').length).toBe(5);
-    });
 
-    test('tips[string]', () => {
-      const { container } = render(<TreeSelect tips={'this is a tip'}></TreeSelect>);
-      expect(container.querySelectorAll('.t-input__tips').length).toBe(1);
-    });
-
-    test('value[string]', () => {
-      const { container } = render(<TreeSelect value={'tdesign-vue'}></TreeSelect>);
-      expect(container.querySelector('input').value).toBe('tdesign-vue');
-    });
-
-    test('valueType[object]', () => {
-      const { container } = getTreeSelectDefaultMount({
-        valueType: 'object',
-        multiple: true,
-        value: [{ label: 'tdesign-vue', value: 1 }],
+      it('collapsedItems[function]', () => {
+        const fn = vi.fn();
+        getTreeSelectMultipleMount({
+          collapsedItems: fn,
+          minCollapsedNum: 2,
+          value: [1, 3, '5'],
+          data: collapsedItemsData,
+        });
+        expect(fn).toHaveBeenCalled();
+        expect(fn.mock.calls[0][0].count).toBe(1);
+        expect(fn.mock.calls[0][0].value).toEqual(['tdesign-vue', 'tdesign-miniprogram', 'tdesign-angular']);
+        expect(fn.mock.calls[0][0].collapsedSelectedItems).toEqual(['tdesign-angular']);
       });
-      expect(container.querySelectorAll('.t-tag').length).toBe(1);
     });
 
-    const collapsedItemsData = [
-      { label: 'tdesign-vue', value: 1 },
-      { label: 'tdesign-react', value: 2 },
-      { label: 'tdesign-miniprogram', value: 3 },
-      { label: 'tdesign-angular', value: '5' },
-      { label: 'tdesign-mobile-vue', value: '6' },
-    ];
-
-    test('collapsedItems[TNode]', () => {
-      const { container } = getTreeSelectMultipleMount({
-        collapsedItems: <span className="custom-node">TNode</span>,
-        minCollapsedNum: 2,
-        value: [1, 3, '5'],
-        data: collapsedItemsData,
+    describe('valueDisplay', () => {
+      it('valueDisplay[TNode]', () => {
+        const { container } = getTreeSelectMultipleMount({
+          valueDisplay: <span className="custom-node">TNode</span>,
+          value: 1,
+          data: valueDisplayData,
+        });
+        expect(container.querySelector('.custom-node')).toBeTruthy();
       });
-      expect(container.querySelector('.custom-node')).toBeTruthy();
-    });
 
-    test('collapsedItems[function]', () => {
-      const fn = vi.fn();
-      getTreeSelectMultipleMount({
-        collapsedItems: fn,
-        minCollapsedNum: 2,
-        value: [1, 3, '5'],
-        data: collapsedItemsData,
+      it('valueDisplay[function]', () => {
+        const fn = vi.fn();
+        getTreeSelectMultipleMount({
+          valueDisplay: fn,
+          value: 1,
+          data: valueDisplayData,
+        });
+        expect(fn).toHaveBeenCalled();
+        expect(fn.mock.calls[0][0].value).toEqual([{ label: 'tdesign-vue', value: 1 }]);
+        expect(fn.mock.calls[0][0].onClose).toBeTruthy();
       });
-      expect(fn).toHaveBeenCalled();
-      expect(fn.mock.calls[0][0].count).toBe(1);
-      expect(fn.mock.calls[0][0].value).toEqual(['tdesign-vue', 'tdesign-miniprogram', 'tdesign-angular']);
-      expect(fn.mock.calls[0][0].collapsedSelectedItems).toEqual(['tdesign-angular']);
-    });
-
-    test('empty[TNode]', () => {
-      const { container } = render(<TreeSelect empty={<span className="custom-node">TNode</span>}></TreeSelect>);
-      fireEvent.click(container.querySelector('.t-input'));
-      expect(document.querySelector('.custom-node')).toBeTruthy();
-    });
-
-    test('prefixIcon[TNode]', () => {
-      const { container } = render(<TreeSelect prefixIcon={<span className="custom-node">TNode</span>}></TreeSelect>);
-      expect(container.querySelector('.custom-node')).toBeTruthy();
-    });
-
-    const valueDisplayData = [{ label: 'tdesign-vue', value: 1 }];
-
-    test('valueDisplay[TNode]', () => {
-      const { container } = getTreeSelectMultipleMount({
-        valueDisplay: <span className="custom-node">TNode</span>,
-        value: 1,
-        data: valueDisplayData,
-      });
-      expect(container.querySelector('.custom-node')).toBeTruthy();
-    });
-
-    test('valueDisplay[function]', () => {
-      const fn = vi.fn();
-      getTreeSelectMultipleMount({
-        valueDisplay: fn,
-        value: 1,
-        data: valueDisplayData,
-      });
-      expect(fn).toHaveBeenCalled();
-      expect(fn.mock.calls[0][0].value).toEqual([{ label: 'tdesign-vue', value: 1 }]);
-      expect(fn.mock.calls[0][0].onClose).toBeTruthy();
     });
   });
 
   describe('scenarios', () => {
-    test('filter supports custom, searchable, multiple, and controlled modes', async () => {
+    it('filter supports custom, searchable, multiple and controlled modes', async () => {
       const customFilterMount = getTreeSelectMultipleMount({
         filter: (filterWord, node) => !filterWord || node.data.label === filterWord,
       });
@@ -411,7 +417,7 @@ describe('TreeSelect', () => {
   });
 
   describe('events', () => {
-    test('onChange returns object values', async () => {
+    it('onChange - object values', async () => {
       const checkValue = async (value: number | bigint) => {
         const onChange = vi.fn();
         const { container, unmount } = render(
@@ -428,7 +434,7 @@ describe('TreeSelect', () => {
       await checkValue(42n);
     });
 
-    test('blur', async () => {
+    it('blur', async () => {
       const onFocusFn = vi.fn();
       const onBlurFn1 = vi.fn();
       const { container: singleContainer } = getTreeSelectDefaultMount(
@@ -460,7 +466,7 @@ describe('TreeSelect', () => {
       expect(onBlurMultipleFn.mock.calls[0][0].value).toEqual([1]);
     });
 
-    test('change', async () => {
+    it('change', async () => {
       const onChangeSingle = vi.fn();
       const { container: singleContainer } = getTreeSelectDefaultMount(
         { treeProps: { expandAll: true } },
@@ -511,7 +517,7 @@ describe('TreeSelect', () => {
       expect(onChangeMultiple.mock.calls[0][1].node.label).toBe('tdesign-vue');
     });
 
-    test('clear', async () => {
+    it('clear', async () => {
       const onClearFn1 = vi.fn();
       const onChangeFn1 = vi.fn();
       const onPopupVisibleChangeFn1 = vi.fn();
@@ -559,7 +565,7 @@ describe('TreeSelect', () => {
       expect(onPopupVisibleChangeFn1.mock.calls[0][1].trigger).toBe('clear');
     });
 
-    test('focus', () => {
+    it('focus', () => {
       const onFocusFn = vi.fn();
       const { container: primitiveContainer } = getTreeSelectMultipleMount(
         { filterable: true, value: [1] },
@@ -581,7 +587,7 @@ describe('TreeSelect', () => {
       expect(onFocusFn.mock.calls[0][0].e.type).toBe('focus');
     });
 
-    test('popupVisibleChange', async () => {
+    it('popupVisibleChange', async () => {
       const onPopupVisibleChangeFn = vi.fn();
       const { container } = getTreeSelectMultipleMount(
         { inputValue: 'tdesign' },
@@ -593,7 +599,7 @@ describe('TreeSelect', () => {
       expect(onPopupVisibleChangeFn.mock.calls[0][0]).toBe(true);
     });
 
-    test('remove', () => {
+    it('remove', () => {
       const onRemoveFn = vi.fn();
       const { container: tagRemoveContainer } = getTreeSelectMultipleMount({}, { onRemove: onRemoveFn });
       fireEvent.click(tagRemoveContainer.querySelector('.t-tag__icon-close'));
@@ -629,7 +635,7 @@ describe('TreeSelect', () => {
       expect(onRemoveFn1.mock.calls[0][0].e.type).toBe('keydown');
     });
 
-    test('search', () => {
+    it('search', () => {
       const onSearchSingleInput = vi.fn();
       const { container: singleInputContainer } = getTreeSelectDefaultMount(
         { filterable: true },

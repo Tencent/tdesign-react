@@ -7,6 +7,21 @@ describe('SubMenu', () => {
   const { SubMenu, MenuItem } = Menu;
 
   describe('scenarios', () => {
+    it('does not impose an estimated height on popup content', async () => {
+      const { getByText } = render(
+        <Menu collapsed>
+          <SubMenu title="Popup" value="popup" popupProps={{ visible: true }}>
+            <MenuItem value="tall" style={{ height: 90 }}>
+              Popup item
+            </MenuItem>
+          </SubMenu>
+        </Menu>,
+      );
+      await waitFor(() => {
+        expect(getByText('Popup item').closest<HTMLElement>('.t-menu__popup-wrapper').style.maxHeight).toBe('none');
+      });
+    });
+
     describe('inline height transitions', () => {
       beforeEach(() => {
         vi.useFakeTimers();
@@ -35,7 +50,7 @@ describe('SubMenu', () => {
         </Menu>
       );
 
-      test('shows initially expanded content without a height animation', () => {
+      it('shows initially expanded content without a height animation', () => {
         const scrollHeight = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(270);
         const { container } = render(renderMenu(['parent', 'child']));
         container.querySelectorAll<HTMLElement>('.t-menu__sub').forEach((list) => {
@@ -45,7 +60,7 @@ describe('SubMenu', () => {
         expect(scrollHeight).not.toHaveBeenCalled();
       });
 
-      test('measures the expanded height and hides it only after collapsing', () => {
+      it('measures the expanded height and hides it only after collapsing', () => {
         vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(270);
         const { container, rerender } = render(renderMenu());
         const list = container.querySelector<HTMLElement>('.t-menu__sub');
@@ -68,21 +83,6 @@ describe('SubMenu', () => {
           vi.advanceTimersByTime(300);
         });
         expect(list.style.maxHeight).toBe('0');
-      });
-    });
-
-    test('does not impose an estimated height on popup content', async () => {
-      const { getByText } = render(
-        <Menu collapsed>
-          <SubMenu title="Popup" value="popup" popupProps={{ visible: true }}>
-            <MenuItem value="tall" style={{ height: 90 }}>
-              Popup item
-            </MenuItem>
-          </SubMenu>
-        </Menu>,
-      );
-      await waitFor(() => {
-        expect(getByText('Popup item').closest<HTMLElement>('.t-menu__popup-wrapper').style.maxHeight).toBe('none');
       });
     });
   });

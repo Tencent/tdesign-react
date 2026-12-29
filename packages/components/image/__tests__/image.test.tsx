@@ -3,6 +3,7 @@ import {
   fireEvent,
   mockDelay,
   mockIntersectionObserver,
+  normalizeIconMaskIds,
   render,
   simulateImageEvent,
   vi,
@@ -25,35 +26,6 @@ function getOverlayImageMount(props?: Partial<TdImageProps>) {
 
 describe('Image', () => {
   describe('props', () => {
-    test('alt', () => {
-      const wrapper = render(<Image alt="text image load failed" src="https://www.error.img.com" />);
-      const container = wrapper.container.querySelector('img');
-      expect(container.getAttribute('alt')).toBe('text image load failed');
-    });
-
-    ['contain', 'cover', 'fill', 'none', 'scale-down'].forEach((item) => {
-      test(`fit[${item}]`, () => {
-        const wrapper = render(<Image fit={item as TdImageProps['fit']} />);
-        const container = wrapper.container.querySelector('.t-image');
-        expect(container).toHaveClass(`t-image--fit-${item}`);
-        expect(container).toMatchSnapshot();
-      });
-    });
-
-    test('gallery', () => {
-      const { container: container1 } = render(<Image />);
-      expect(container1.querySelector('.t-image__wrapper--gallery')).toBeFalsy();
-      const { container: container2 } = render(<Image gallery={true} />);
-      expect(container2.firstChild).toHaveClass('t-image__wrapper--gallery');
-      const { container: container3 } = render(<Image gallery={false} />);
-      expect(container3.querySelector('.t-image__wrapper--gallery')).toBeFalsy();
-    });
-
-    test('gallery shadow', () => {
-      const { container } = render(<Image gallery={true} />);
-      expect(container.querySelector('.t-image__gallery-shadow')).toBeTruthy();
-    });
-
     const positionClassNameMap = {
       top: 't-image--position-top',
       bottom: 't-image--position-bottom',
@@ -61,23 +33,14 @@ describe('Image', () => {
       right: 't-image--position-right',
       center: 't-image--position-center',
     };
-    Object.entries(positionClassNameMap).forEach(([enumValue, expectedClassName]) => {
-      test(`position[${enumValue}]`, () => {
-        const wrapper = render(<Image position={enumValue as TdImageProps['position']} />);
-        const container = wrapper.container.querySelector('.t-image');
-        expect(container).toHaveClass(expectedClassName);
-      });
+
+    it('alt', () => {
+      const wrapper = render(<Image alt="text image load failed" src="https://www.error.img.com" />);
+      const container = wrapper.container.querySelector('img');
+      expect(container.getAttribute('alt')).toBe('text image load failed');
     });
 
-    ['circle', 'round', 'square'].forEach((item) => {
-      test(`shape[${item}]`, () => {
-        const wrapper = render(<Image shape={item as TdImageProps['shape']} />);
-        const container = wrapper.container.querySelector('.t-image__wrapper');
-        expect(container).toHaveClass(`t-image__wrapper--shape-${item}`);
-      });
-    });
-
-    test('srcset', () => {
+    it('srcset', () => {
       const { container } = render(
         <Image
           srcset={{
@@ -92,7 +55,7 @@ describe('Image', () => {
       expect(domWrapper1.getAttribute('srcset')).toBe('https://tdesign.gtimg.com/img/tdesign-image.webp');
     });
 
-    test('error content', () => {
+    it('error - content', () => {
       const { container } = render(
         <Image error={<span className="custom-node">TNode</span>} src="https://this.is.an.error.img.com" />,
       );
@@ -101,26 +64,28 @@ describe('Image', () => {
       expect(container.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('loading', () => {
+    it('loading', () => {
       const { container } = render(<Image loading={<span className="custom-node">TNode</span>} />);
       expect(container.querySelector('.custom-node')).toBeTruthy();
       expect(container).toMatchSnapshot();
     });
 
-    test('overlayContent', () => {
+    it('overlayContent', () => {
       const { container } = render(<Image overlayContent={<span className="custom-node">TNode</span>} />);
       expect(container.querySelector('.custom-node')).toBeTruthy();
       expect(container.querySelector('.t-image__overlay-content')).toBeTruthy();
+      normalizeIconMaskIds(container);
       expect(container).toMatchSnapshot();
     });
 
-    test('placeholder', () => {
+    it('placeholder', () => {
       const { container } = render(<Image placeholder={<span className="custom-node">TNode</span>} />);
       expect(container.querySelector('.custom-node')).toBeTruthy();
+      normalizeIconMaskIds(container);
       expect(container).toMatchSnapshot();
     });
 
-    test('overlayTrigger[hover]', async () => {
+    it('overlayTrigger[hover]', async () => {
       const { container } = getOverlayImageMount({
         overlayTrigger: 'hover',
         src: 'https://tdesign.gtimg.com/demo/demo-image-1.png',
@@ -134,7 +99,7 @@ describe('Image', () => {
       expect(container.querySelector('.t-image__overlay-content--hidden')).toBeTruthy();
     });
 
-    test('lazy', () => {
+    it('lazy[boolean]', () => {
       (document.body as HTMLElement & { height?: number }).height = 250;
       const win = window as Window & { observeCallbackhasCalled?: boolean };
       win.observeCallbackhasCalled = false;
@@ -176,10 +141,51 @@ describe('Image', () => {
       expect(spaceElement.firstElementChild?.querySelector('img')).not.toBeNull();
       expect(spaceElement.lastElementChild?.querySelector('img')).toBeNull();
     });
+
+    ['contain', 'cover', 'fill', 'none', 'scale-down'].forEach((item) => {
+      it(`fit[${item}]`, () => {
+        const wrapper = render(<Image fit={item as TdImageProps['fit']} />);
+        const container = wrapper.container.querySelector('.t-image');
+        expect(container).toHaveClass(`t-image--fit-${item}`);
+        expect(container).toMatchSnapshot();
+      });
+    });
+
+    Object.entries(positionClassNameMap).forEach(([enumValue, expectedClassName]) => {
+      it(`position[${enumValue}]`, () => {
+        const wrapper = render(<Image position={enumValue as TdImageProps['position']} />);
+        const container = wrapper.container.querySelector('.t-image');
+        expect(container).toHaveClass(expectedClassName);
+      });
+    });
+
+    ['circle', 'round', 'square'].forEach((item) => {
+      it(`shape[${item}]`, () => {
+        const wrapper = render(<Image shape={item as TdImageProps['shape']} />);
+        const container = wrapper.container.querySelector('.t-image__wrapper');
+        expect(container).toHaveClass(`t-image__wrapper--shape-${item}`);
+      });
+    });
+
+    describe('gallery', () => {
+      it('gallery[boolean]', () => {
+        const { container: container1 } = render(<Image />);
+        expect(container1.querySelector('.t-image__wrapper--gallery')).toBeFalsy();
+        const { container: container2 } = render(<Image gallery={true} />);
+        expect(container2.firstChild).toHaveClass('t-image__wrapper--gallery');
+        const { container: container3 } = render(<Image gallery={false} />);
+        expect(container3.querySelector('.t-image__wrapper--gallery')).toBeFalsy();
+      });
+
+      it('shadow', () => {
+        const { container } = render(<Image gallery={true} />);
+        expect(container.querySelector('.t-image__gallery-shadow')).toBeTruthy();
+      });
+    });
   });
 
   describe('events', () => {
-    test('error event', () => {
+    it('error', () => {
       const onErrorFn = vi.fn();
       const { container } = render(<Image src="https://load-failed-img.png" onError={onErrorFn} />);
       const imgDom = container.querySelector('img');
@@ -190,7 +196,7 @@ describe('Image', () => {
       expect(onErrorFn.mock.calls[0][0].e.type).toBe('error');
     });
 
-    test('load', () => {
+    it('load', () => {
       const onLoadFn1 = vi.fn();
       const { container } = render(<Image src="https://tdesign.gtimg.com/demo/demo-image-1.png" onLoad={onLoadFn1} />);
 

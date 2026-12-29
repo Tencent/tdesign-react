@@ -39,7 +39,7 @@ exports[`Input > props > align[right] 1`] = `
 </div>
 `;
 
-exports[`Input > props > label[TNode] 1`] = `
+exports[`Input > props > label > label[TNode] 1`] = `
 <div>
   <div
     class="t-input__wrap"

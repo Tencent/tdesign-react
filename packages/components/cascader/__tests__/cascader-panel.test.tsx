@@ -67,7 +67,7 @@ const options2 = [
 
 describe('CascaderPanel', () => {
   describe('props', () => {
-    test('trigger[hover]', () => {
+    it('trigger[hover]', () => {
       const { container, getByText } = render(<CascaderPanel options={options} trigger="hover" />);
       expect(container.querySelectorAll('.t-cascader__menu').length).toBe(1);
       fireEvent.mouseEnter(getByText('选项一'));
@@ -77,7 +77,7 @@ describe('CascaderPanel', () => {
   });
 
   describe('scenarios', () => {
-    test('multiple coordinates parent and child selection states', () => {
+    it('multiple coordinates parent and child selection states', () => {
       const { getByText, getByTitle } = render(<CascaderPanel options={options} multiple />);
       fireEvent.click(getByText('选项一'));
       expect(getByTitle('子选项一')).not.toHaveClass('t-is-checked');
@@ -91,80 +91,7 @@ describe('CascaderPanel', () => {
       expect(getByTitle('子选项二')).toHaveClass('t-is-checked');
     });
 
-    test('columnHeader and columnFooter coordinate filtering across columns', () => {
-      const columnHeader = ({ panelIndex, filteredOptions, onFilter }) => (
-        <div data-testid={`header-${panelIndex}`}>
-          <input
-            aria-label={`filter-${panelIndex}`}
-            onChange={(event) => onFilter((event.target as HTMLInputElement).value)}
-          />
-          <span>{filteredOptions.length}</span>
-        </div>
-      );
-      const columnFooter = ({ panelIndex, options, filteredOptions }) => (
-        <div data-testid={`footer-${panelIndex}`}>{`${filteredOptions.length}/${options.length}`}</div>
-      );
-      const { container, getByLabelText, getByTestId, getByText, queryByText } = render(
-        <CascaderPanel options={options} columnHeader={columnHeader} columnFooter={columnFooter} trigger="click" />,
-      );
-
-      expect(getByTestId('footer-0')).toHaveTextContent('2/2');
-      fireEvent.change(getByLabelText('filter-0'), { target: { value: '二' } });
-      expect(queryByText('选项一')).not.toBeInTheDocument();
-      expect(getByTestId('footer-0')).toHaveTextContent('1/2');
-
-      fireEvent.click(getByText('选项二'));
-      expect(container.querySelectorAll('.t-cascader__menu')).toHaveLength(2);
-      expect(getByTestId('footer-1')).toHaveTextContent('2/2');
-
-      fireEvent.change(getByLabelText('filter-1'), { target: { value: '二' } });
-      expect(getByTestId('footer-0')).toHaveTextContent('1/2');
-      expect(getByTestId('footer-1')).toHaveTextContent('1/2');
-    });
-
-    test('columnHeader onFilter predicate filters options', () => {
-      const { getByText, queryByText } = render(
-        <CascaderPanel
-          options={options}
-          columnHeader={({ onFilter }) => (
-            <button onClick={() => onFilter((option) => option.value === '1')}>filter</button>
-          )}
-        />,
-      );
-
-      fireEvent.click(getByText('filter'));
-      expect(getByText('选项一')).toBeInTheDocument();
-      expect(queryByText('选项二')).not.toBeInTheDocument();
-    });
-
-    test('columnHeader onFilter query resets child columns', () => {
-      const { container, getByLabelText, getByText, queryByText } = render(
-        <CascaderPanel
-          options={options2}
-          trigger="click"
-          columnHeader={({ panelIndex, onFilter }) =>
-            panelIndex === 0 ? (
-              <input aria-label="filter-0" onChange={(event) => onFilter((event.target as HTMLInputElement).value)} />
-            ) : null
-          }
-        />,
-      );
-
-      fireEvent.change(getByLabelText('filter-0'), { target: { value: '一' } });
-      fireEvent.click(getByText('选项一'));
-      expect(getByText('子选项一一')).toBeInTheDocument();
-      expect(container.querySelectorAll('.t-cascader__menu')).toHaveLength(2);
-
-      fireEvent.change(getByLabelText('filter-0'), { target: { value: '二' } });
-
-      expect(queryByText('选项一')).not.toBeInTheDocument();
-      expect(getByText('选项二')).toBeInTheDocument();
-      expect(queryByText('子选项一一')).not.toBeInTheDocument();
-      expect(queryByText('子选项一二')).not.toBeInTheDocument();
-      expect(container.querySelectorAll('.t-cascader__menu')).toHaveLength(1);
-    });
-
-    test('max with multiple updates disabled selection state', async () => {
+    it('max with multiple updates disabled selection state', async () => {
       const btnText = 'set max 1';
       const TestComponent = () => {
         const [max, setMax] = useState(3);
@@ -195,7 +122,7 @@ describe('CascaderPanel', () => {
       expect(getByTitle('选项二')).toHaveClass('t-is-disabled');
     });
 
-    test('value and multiple update the controlled panel', () => {
+    it('value and multiple update the controlled panel', () => {
       const btnText = 'change';
       const TestComponent = () => {
         const [value, setValue] = useState();
@@ -225,6 +152,89 @@ describe('CascaderPanel', () => {
       expect(container.querySelector('input')).toBeNull();
       fireEvent.click(getByText(btnText));
       expect(container.querySelector('input')).toBeInTheDocument();
+    });
+
+    describe('columnHeader', () => {
+      it('columnHeader and columnFooter coordinate filtering across columns', () => {
+        const columnHeader = ({ panelIndex, filteredOptions, onFilter }) => (
+          <div data-testid={`header-${panelIndex}`}>
+            <input
+              aria-label={`filter-${panelIndex}`}
+              onChange={(event) => onFilter((event.target as HTMLInputElement).value)}
+            />
+            <span>{filteredOptions.length}</span>
+          </div>
+        );
+        const columnFooter = ({ panelIndex, options, filteredOptions }) => (
+          <div data-testid={`footer-${panelIndex}`}>{`${filteredOptions.length}/${options.length}`}</div>
+        );
+        const { container, getByLabelText, getByTestId, getByText, queryByText } = render(
+          <CascaderPanel options={options} columnHeader={columnHeader} columnFooter={columnFooter} trigger="click" />,
+        );
+
+        expect(getByTestId('footer-0')).toHaveTextContent('2/2');
+        fireEvent.change(getByLabelText('filter-0'), {
+          target: { value: '二' },
+        });
+        expect(queryByText('选项一')).not.toBeInTheDocument();
+        expect(getByTestId('footer-0')).toHaveTextContent('1/2');
+
+        fireEvent.click(getByText('选项二'));
+        expect(container.querySelectorAll('.t-cascader__menu')).toHaveLength(2);
+        expect(getByTestId('footer-1')).toHaveTextContent('2/2');
+
+        fireEvent.change(getByLabelText('filter-1'), {
+          target: { value: '二' },
+        });
+        expect(getByTestId('footer-0')).toHaveTextContent('1/2');
+        expect(getByTestId('footer-1')).toHaveTextContent('1/2');
+      });
+
+      it('columnHeader onFilter predicate filters options', () => {
+        const { getByText, queryByText } = render(
+          <CascaderPanel
+            options={options}
+            columnHeader={({ onFilter }) => (
+              <button onClick={() => onFilter((option) => option.value === '1')}>filter</button>
+            )}
+          />,
+        );
+
+        fireEvent.click(getByText('filter'));
+        expect(getByText('选项一')).toBeInTheDocument();
+        expect(queryByText('选项二')).not.toBeInTheDocument();
+      });
+
+      it('columnHeader onFilter query resets child columns', () => {
+        const { container, getByLabelText, getByText, queryByText } = render(
+          <CascaderPanel
+            options={options2}
+            trigger="click"
+            columnHeader={({ panelIndex, onFilter }) =>
+              panelIndex === 0 ? (
+                <input aria-label="filter-0" onChange={(event) => onFilter((event.target as HTMLInputElement).value)} />
+              ) : null
+            }
+          />,
+        );
+
+        fireEvent.change(getByLabelText('filter-0'), {
+          target: { value: '一' },
+        });
+        fireEvent.click(getByText('选项一'));
+        expect(getByText('子选项一一')).toBeInTheDocument();
+        expect(container.querySelectorAll('.t-cascader__menu')).toHaveLength(2);
+
+        fireEvent.change(getByLabelText('filter-0'), {
+          target: { value: '二' },
+        });
+
+        expect(queryByText('选项一')).not.toBeInTheDocument();
+        expect(getByText('选项二')).toBeInTheDocument();
+        expect(queryByText('子选项一一')).not.toBeInTheDocument();
+        expect(queryByText('子选项一二')).not.toBeInTheDocument();
+        expect(container.querySelectorAll('.t-cascader__menu')).toHaveLength(1);
+      });
     });
   });
 });
