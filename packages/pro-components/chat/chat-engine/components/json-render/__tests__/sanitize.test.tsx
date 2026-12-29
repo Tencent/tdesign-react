@@ -12,8 +12,7 @@
  */
 
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render } from '@testing-library/react';
+import { describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-tests';
 
 import { JsonRenderButton } from '../catalog/atomic/button';
 import { DataProvider } from '../contexts/data';
@@ -74,73 +73,82 @@ describe('sanitizeProps', () => {
 /* ------------------------------------------------------------------ */
 /* JsonRenderButton onClick 类型防御                                     */
 /* ------------------------------------------------------------------ */
-describe('json-render Button handler safety', () => {
-  const renderButton = (props: Record<string, unknown>) =>
-    render(
-      <DataProvider>
-        <JsonRenderButton element={{ id: 'btn', type: 'Button', props } as any} onAction={vi.fn()} />
-      </DataProvider>,
-    );
+describe('JsonRenderButton', () => {
+  describe('events', () => {
+    const renderButton = (props: Record<string, unknown>) =>
+      render(
+        <DataProvider>
+          <JsonRenderButton element={{ id: 'btn', type: 'Button', props } as any} onAction={vi.fn()} />
+        </DataProvider>,
+      );
 
-  it('does not throw when onClick is a non-function string', () => {
-    const { getByRole } = renderButton({ label: 'Submit', onClick: 'submit' });
-    // 触发 click，不应抛错（typeof === 'function' 二次校验）
-    expect(() => fireEvent.click(getByRole('button'))).not.toThrow();
-  });
+    describe('onClick', () => {
+      it('ignores non-function strings', () => {
+        const { getByRole } = renderButton({
+          label: 'Submit',
+          onClick: 'submit',
+        });
+        // 触发 click，不应抛错（typeof === 'function' 二次校验）
+        expect(() => fireEvent.click(getByRole('button'))).not.toThrow();
+      });
 
-  it('invokes a valid function onClick', () => {
-    const onClick = vi.fn();
-    const { getByRole } = renderButton({ label: 'Submit', onClick });
-    fireEvent.click(getByRole('button'));
-    expect(onClick).toHaveBeenCalledTimes(1);
+      it('invokes the supplied function once', () => {
+        const onClick = vi.fn();
+        const { getByRole } = renderButton({ label: 'Submit', onClick });
+        fireEvent.click(getByRole('button'));
+        expect(onClick).toHaveBeenCalledTimes(1);
+      });
+    });
   });
 });
 
 /* ------------------------------------------------------------------ */
 /* withA2UIBinding：非函数触发事件的 handler 类型防御                     */
 /* ------------------------------------------------------------------ */
-describe('withA2UIBinding handler safety', () => {
-  it('does not invoke a non-function custom action trigger', () => {
-    // 定义一个内部通过 props.trigger 触发的原始组件
-    const Wrapped: React.FC<{ trigger?: unknown }> = ({ trigger }) => (
-      <button
-        type="button"
-        onClick={() => {
-          // 如果 trigger 不是函数，withA2UIBinding 内部应已丢弃，此处直接调用应该不会抛错
-          if (typeof trigger === 'function') (trigger as () => void)();
-        }}
-      >
-        Trigger
-      </button>
-    );
+describe('withA2UIBinding', () => {
+  describe('events', () => {
+    it('onAction - skips a non-function trigger', () => {
+      // 定义一个内部通过 props.trigger 触发的原始组件
+      const Wrapped: React.FC<{ trigger?: unknown }> = ({ trigger }) => (
+        <button
+          type="button"
+          onClick={() => {
+            // 如果 trigger 不是函数，withA2UIBinding 内部应已丢弃，此处直接调用应该不会抛错
+            if (typeof trigger === 'function') (trigger as () => void)();
+          }}
+        >
+          Trigger
+        </button>
+      );
 
-    const Bound = withA2UIBinding<{ trigger?: unknown }>(Wrapped as any, {
-      supportsAction: true,
-      actionTrigger: 'trigger',
-    });
+      const Bound = withA2UIBinding<{ trigger?: unknown }>(Wrapped as any, {
+        supportsAction: true,
+        actionTrigger: 'trigger',
+      });
 
-    const onAction = vi.fn();
-    const { getByRole } = render(
-      <DataProvider>
-        <Bound
-          {...({
-            element: {
-              id: 'x',
-              type: 'Custom',
-              props: {
-                trigger: 'not-a-function',
-                action: { action: 'submit' },
+      const onAction = vi.fn();
+      const { getByRole } = render(
+        <DataProvider>
+          <Bound
+            {...({
+              element: {
+                id: 'x',
+                type: 'Custom',
+                props: {
+                  trigger: 'not-a-function',
+                  action: { action: 'submit' },
+                },
               },
-            },
-            onAction,
-          } as unknown as ComponentRenderProps)}
-        />
-      </DataProvider>,
-    );
+              onAction,
+            } as unknown as ComponentRenderProps)}
+          />
+        </DataProvider>,
+      );
 
-    expect(() => fireEvent.click(getByRole('button'))).not.toThrow();
-    // action 仍然应触发（因为 supportsAction=true）
-    expect(onAction).toHaveBeenCalledTimes(1);
-    expect(onAction.mock.calls[0][0]).toMatchObject({ action: 'submit' });
+      expect(() => fireEvent.click(getByRole('button'))).not.toThrow();
+      // action 仍然应触发（因为 supportsAction=true）
+      expect(onAction).toHaveBeenCalledTimes(1);
+      expect(onAction.mock.calls[0][0]).toMatchObject({ action: 'submit' });
+    });
   });
 });
