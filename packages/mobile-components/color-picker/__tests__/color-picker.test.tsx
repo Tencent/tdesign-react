@@ -1,6 +1,16 @@
 import React from 'react';
 import { Color, getColorObject } from '@tdesign/common-js/color-picker/index';
-import { act, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-tests';
+import {
+  act,
+  beforeEach,
+  describe,
+  expect,
+  fireEvent,
+  it,
+  mockElementSizes,
+  render,
+  vi,
+} from '@tdesign/internal-tests';
 
 import ColorPicker from '../index';
 
@@ -39,15 +49,11 @@ const makeTouch = (
   el.dispatchEvent(event);
 };
 
-const mockBoundingClientRect = (info) => {
-  window.HTMLElement.prototype.getBoundingClientRect = () => info;
-};
-
 const renderColorPicker = (props: ColorPickerProps) => render(<ColorPicker {...props} />);
 
 describe('ColorPicker', () => {
   describe('props', () => {
-    it(': multiple', () => {
+    it('type[base/multiple]', () => {
       const testCurrentProp = (type: TypeEnum, target: number) => {
         const { container } = renderColorPicker({ type });
         const dom = container.querySelectorAll(`${name}__saturation`);
@@ -58,7 +64,7 @@ describe('ColorPicker', () => {
       testCurrentProp('multiple', 1);
     });
 
-    it(': enableAlpha', () => {
+    it('enableAlpha[boolean]', () => {
       const testEnableAlpha = (enableAlpha: boolean) => {
         const { container } = renderColorPicker({
           enableAlpha,
@@ -71,7 +77,7 @@ describe('ColorPicker', () => {
       testEnableAlpha(true);
     });
 
-    it(': swatchColors', () => {
+    it('swatchColors', () => {
       const testSwatchColors = (swatchColors: Array<string> | null, target: number) => {
         const { container } = renderColorPicker({ swatchColors });
         const dom = container.querySelectorAll(`${name}__swatches-item`);
@@ -83,7 +89,7 @@ describe('ColorPicker', () => {
       testSwatchColors(['red', 'blur'], 2);
     });
 
-    it(': format', () => {
+    it('format[RGB/HEX/HEX8] - unsupported format fallback', () => {
       const testFormat = (format: string, target: string) => {
         const { container } = renderColorPicker({
           format: format as ColorPickerProps['format'],
@@ -100,23 +106,8 @@ describe('ColorPicker', () => {
   });
 
   describe('events', () => {
-    it(': preset change', async () => {
-      const onChange = vi.fn();
-      const { container } = renderColorPicker({ onChange });
-      const swatch = container.querySelector(`${name}__swatches-item`);
-
-      fireEvent.click(swatch);
-      const result = 'rgb(236, 242, 254)';
-
-      expect(onChange).toHaveBeenCalledTimes(1);
-      expect(onChange).toHaveBeenLastCalledWith(result, {
-        trigger: 'preset',
-        color: getColorObject(new Color(result)),
-      });
-    });
-
-    it(': saturation change', async () => {
-      const testSaturation = async (fixed = false) => {
+    it('onPaletteBarChange - saturation', () => {
+      const testSaturation = (fixed: boolean) => {
         const onPaletteBarChange = vi.fn();
         const { container } = renderColorPicker({
           onPaletteBarChange,
@@ -124,13 +115,6 @@ describe('ColorPicker', () => {
           fixed,
         });
         const el = container.querySelector('.t-color-picker__saturation');
-
-        mockBoundingClientRect({
-          left: 0,
-          top: 0,
-          width: 300,
-          height: 50,
-        });
 
         act(() => {
           makeTouch(el, 'touchstart');
@@ -151,64 +135,76 @@ describe('ColorPicker', () => {
         });
       };
 
-      await testSaturation();
-      await testSaturation(true);
+      testSaturation(false);
+
+      const restore = mockElementSizes([{ selector: `${name}__saturation`, width: 300, height: 50 }]);
+      try {
+        testSaturation(true);
+      } finally {
+        restore();
+      }
     });
 
-    it(': hue slider change', async () => {
-      const onChange = vi.fn();
-      const { container } = renderColorPicker({ onChange, type: 'multiple' });
-      const el = container.querySelector('.t-color-picker__slider');
+    describe('onChange', () => {
+      beforeEach(() => mockElementSizes([{ selector: `${name}__slider`, width: 300, height: 50 }]));
 
-      mockBoundingClientRect({
-        left: 0,
-        top: 0,
-        width: 300,
-        height: 50,
+      it('preset', async () => {
+        const onChange = vi.fn();
+        const { container } = renderColorPicker({ onChange });
+        const swatch = container.querySelector(`${name}__swatches-item`);
+
+        fireEvent.click(swatch);
+        const result = 'rgb(236, 242, 254)';
+
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(onChange).toHaveBeenLastCalledWith(result, {
+          trigger: 'preset',
+          color: getColorObject(new Color(result)),
+        });
       });
 
-      act(() => {
-        makeTouch(el, 'touchstart', { pageY: 0, pageX: 0, clientY: 30 });
-        makeTouch(el, 'touchmove', { pageY: 0, pageX: 30, clientY: 30 });
-        makeTouch(el, 'touchend', { pageY: 30, pageX: 40, clientY: 30 });
+      it('hue slider', async () => {
+        const onChange = vi.fn();
+        const { container } = renderColorPicker({ onChange, type: 'multiple' });
+        const el = container.querySelector('.t-color-picker__slider');
+
+        act(() => {
+          makeTouch(el, 'touchstart', { pageY: 0, pageX: 0, clientY: 30 });
+          makeTouch(el, 'touchmove', { pageY: 0, pageX: 30, clientY: 30 });
+          makeTouch(el, 'touchend', { pageY: 30, pageX: 40, clientY: 30 });
+        });
+
+        expect(onChange).toHaveBeenCalledTimes(2);
+        const result = 'rgb(151, 91, 0)';
+        expect(onChange).toHaveBeenLastCalledWith(result, {
+          trigger: 'palette-hue-bar',
+          color: getColorObject(new Color(result)),
+        });
       });
 
-      expect(onChange).toHaveBeenCalledTimes(2);
-      const result = 'rgb(151, 91, 0)';
-      expect(onChange).toHaveBeenLastCalledWith(result, {
-        trigger: 'palette-hue-bar',
-        color: getColorObject(new Color(result)),
-      });
-    });
+      it('alpha slider', async () => {
+        const onChange = vi.fn();
+        const { container } = renderColorPicker({
+          onChange,
+          type: 'multiple',
+          enableAlpha: true,
+        });
+        const el = container.querySelector('.t-color-picker__slider-wrapper--alpha-type .t-color-picker__slider');
 
-    it(': alpha slider change', async () => {
-      const onChange = vi.fn();
-      const { container } = renderColorPicker({
-        onChange,
-        type: 'multiple',
-        enableAlpha: true,
-      });
-      const el = container.querySelector('.t-color-picker__slider-wrapper--alpha-type .t-color-picker__slider');
+        act(() => {
+          makeTouch(el, 'touchstart', { pageY: 0, pageX: 0, clientY: 30 });
+          makeTouch(el, 'touchmove', { pageY: 0, pageX: 40, clientY: 30 });
+          makeTouch(el, 'touchend', { pageY: 30, pageX: 40, clientY: 30 });
+        });
 
-      mockBoundingClientRect({
-        left: 0,
-        top: 0,
-        width: 300,
-        height: 50,
-      });
-      act(() => {
-        makeTouch(el, 'touchstart', { pageY: 0, pageX: 0, clientY: 30 });
-        makeTouch(el, 'touchmove', { pageY: 0, pageX: 40, clientY: 30 });
-        makeTouch(el, 'touchend', { pageY: 30, pageX: 40, clientY: 30 });
-      });
-
-      expect(onChange).toHaveBeenCalledTimes(2);
-      const result = 'rgb(0, 31, 151)';
-      const color = new Color(result);
-      color.alpha = 0.13;
-      expect(onChange).toHaveBeenLastCalledWith(result, {
-        trigger: 'palette-alpha-bar',
-        color: getColorObject(color),
+        expect(onChange).toHaveBeenCalledTimes(2);
+        const result = 'rgb(0, 31, 151)';
+        const color = new Color(result);
+        color.alpha = 0.13;
+        expect(onChange).toHaveBeenLastCalledWith(result, {
+          trigger: 'palette-alpha-bar',
+          color: getColorObject(color),
+        });
       });
     });
   });

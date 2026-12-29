@@ -9,7 +9,7 @@ import type { SkeletonProps } from '../index';
 
 describe('Skeleton', () => {
   describe('props', () => {
-    it(':theme', async () => {
+    it('theme[avatar/image/text/paragraph]', async () => {
       const themes = ['avatar', 'image', 'text', 'paragraph'] as const;
       const themeRowAndCol = {
         avatar: [1, 1],
@@ -30,7 +30,7 @@ describe('Skeleton', () => {
       themes.forEach(checkThemes);
     });
 
-    it(':rowCol', async () => {
+    it('rowCol', async () => {
       const customRowCols = {
         first: {
           rowCols: [{ size: '48px', type: 'circle' }],
@@ -82,7 +82,7 @@ describe('Skeleton', () => {
       Object.keys(customRowCols).forEach(checkRowCols);
     });
 
-    it(':animation', async () => {
+    it('animation[gradient/flashed]', async () => {
       const animations = [
         {
           title: '渐变加载效果',
@@ -106,7 +106,7 @@ describe('Skeleton', () => {
       animations.forEach(checkAnimation);
     });
 
-    it(':delay', async () => {
+    it('delay', async () => {
       vi.useFakeTimers();
 
       const { container, rerender, getByTestId } = render(
@@ -159,7 +159,7 @@ describe('Skeleton', () => {
       vi.useRealTimers();
     });
 
-    it(': other sense', () => {
+    it('theme and rowCol - null falls back to defaults', () => {
       // 无主题无rowCol时，使用默认值兜底
       const { container } = render(<Skeleton theme={null} rowCol={null} />);
 

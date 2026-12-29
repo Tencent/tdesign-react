@@ -1,217 +1,195 @@
-import '@testing-library/jest-dom';
-
 import React from 'react';
-import { vi } from 'vitest';
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import { act, afterEach, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-tests';
 
+import * as PickerModule from '../../picker';
 import DateTimePicker from '../DateTimePicker';
 
-// Mock dayjs with minimal setup
-vi.mock('dayjs', async () => {
-  const actualDayjs = await vi.importActual('dayjs');
-  const dayjs = (actualDayjs as any).default || actualDayjs;
-
-  dayjs.extend = vi.fn();
-  dayjs.locale = vi.fn();
-
-  return {
-    default: dayjs,
-    extend: vi.fn(),
-    locale: vi.fn(),
-  };
-});
-
-describe('props trim branches: className/style', () => {
-  it('should render with className and style (hit trim merge branch)', () => {
-    const { container } = render(
-      <DateTimePicker
-        mode={['date', 'second']}
-        className="extra-class"
-        style={{ color: 'red' }}
-        start="2023-01-01 00:00:00"
-        end="2023-12-31 23:59:59"
-        defaultValue="2023-06-01 10:20:30"
-      />,
-    );
-    const root = container.querySelector('.t-picker');
-    expect(root).toBeInTheDocument();
-    // 仅断言渲染存在即可，命中 className/style 传参与模板字面量 trim 分支
-  });
-
-  it('should render without className and style (hit empty branch)', () => {
-    const { container } = render(
-      <DateTimePicker
-        mode={['date', 'second']}
-        start="2023-01-01 00:00:00"
-        end="2023-12-31 23:59:59"
-        defaultValue="2023-06-01 10:20:30"
-      />,
-    );
-    const root = container.querySelector('.t-picker');
-    expect(root).toBeInTheDocument();
-  });
-});
-
-describe('cover lines 209-214 falsy branches via Picker mock (no handlers/slots)', () => {
-  it('should execute component handlers with undefined user callbacks and no header/footer', async () => {
-    vi.resetModules();
-    vi.mock('../picker', () => {
-      const MockPicker = (props: any) => {
-        // 直接触发 onPick（组件内部会执行其 handler，且用户 onPick 未传，命中可选链的 falsy 分支）
-        props.onPick?.([{ value: '10' }], { column: 0, index: 0 });
-        return (
-          <div className="t-picker">
-            <button onClick={() => props.onConfirm?.(['2023', '06', '01'])}>确定</button>
-            <button onClick={() => props.onCancel?.({ e: new MouseEvent('click') })}>取消</button>
-          </div>
-        );
-      };
-      return { default: MockPicker, Picker: MockPicker };
-    });
-
-    const { default: DateTimePickerMocked } = await import('../DateTimePicker');
-    const { getByText, container } = render(
-      <DateTimePickerMocked
-        mode={['date', 'second']}
-        start="2023-01-01 00:00:00"
-        end="2023-12-31 23:59:59"
-        defaultValue="2023-06-01 10:20:30"
-        format="YYYY-MM-DD HH:mm:ss"
-      />,
-    );
-
-    // 仍应渲染出 t-picker
-    expect(container.querySelector('.t-picker')).toBeInTheDocument();
-
-    // 触发 onConfirm/onCancel（组件内部 handler 执行，但用户回调未传，命中 falsy 分支）
-    fireEvent.click(getByText('确定'));
-    fireEvent.click(getByText('取消'));
-  });
-});
-
-/* removed unstable mock of Picker to avoid event/data-* flakiness; use filter + real interactions instead */
+import type { DateTimePickerColumn, TdDateTimePickerProps, TimeModeValues } from '../type';
 
 describe('DateTimePicker', () => {
   describe('props', () => {
-    it('should render basic picker', () => {
-      const { container } = render(<DateTimePicker />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it(':title', () => {
+    it('title', () => {
       const { getByText } = render(<DateTimePicker title="选择日期" />);
       expect(getByText('选择日期')).toBeInTheDocument();
     });
 
-    it(':cancelBtn', () => {
-      const { getByText } = render(<DateTimePicker cancelBtn="取消" />);
-      expect(getByText('取消')).toBeInTheDocument();
-    });
-
-    it(':confirmBtn', () => {
-      const { getByText } = render(<DateTimePicker confirmBtn="确定" />);
-      expect(getByText('确定')).toBeInTheDocument();
-    });
-
-    it(':mode - date', () => {
-      const { container } = render(<DateTimePicker mode="date" />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it(':mode - time', () => {
-      const { container } = render(<DateTimePicker mode={['hour', 'second']} />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it(':mode - datetime', () => {
-      const { container } = render(<DateTimePicker mode={['date', 'second']} />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it(':mode - year', () => {
-      const { container } = render(<DateTimePicker mode="year" />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it(':mode - month', () => {
-      const { container } = render(<DateTimePicker mode="month" />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it(':value', () => {
-      const { container } = render(<DateTimePicker value="2023-01-01" />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it(':defaultValue', () => {
-      const { container } = render(<DateTimePicker defaultValue="2023-01-01" />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it(':format', () => {
-      const { container } = render(<DateTimePicker format="YYYY/MM/DD" />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it(':steps', () => {
-      const { container } = render(<DateTimePicker steps={{ hour: 2, minute: 15 }} />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it(':start', () => {
-      const { container } = render(<DateTimePicker start="2023-01-01" />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it(':end', () => {
-      const { container } = render(<DateTimePicker end="2023-12-31" />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it(':showWeek', () => {
-      const { container } = render(<DateTimePicker showWeek />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it(':confirmBtn/:cancelBtn', () => {
+    it('confirmBtn and cancelBtn', () => {
       const { container } = render(<DateTimePicker confirmBtn="OK" cancelBtn="Cancel" />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
+      expect(container.querySelector('.t-picker__confirm')).toHaveTextContent('OK');
+      expect(container.querySelector('.t-picker__cancel')).toHaveTextContent('Cancel');
     });
 
-    it(':renderLabel', () => {
-      const renderLabel = (type: string, value: number) => `${value}${type}`;
-      const { container } = render(<DateTimePicker renderLabel={renderLabel} />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
+    it('className and style', () => {
+      const picker = vi.spyOn(PickerModule, 'default');
+      try {
+        render(<DateTimePicker className="extra-class" style={{ color: 'red' }} />);
+        expect(picker.mock.lastCall[0]).toMatchObject({
+          className: 't-date-time-picker extra-class',
+          style: { color: 'red' },
+        });
+      } finally {
+        picker.mockRestore();
+      }
     });
 
-    it(':className', () => {
-      const { container } = render(<DateTimePicker className="custom-class" />);
-      const picker = container.querySelector('.t-picker');
-      // 验证组件能正常渲染，className通过props传递给Picker组件
-      expect(picker).toBeInTheDocument();
+    describe('mode', () => {
+      it.each([
+        ['year', 1],
+        ['month', 2],
+        ['date', 3],
+      ] as const)('mode[%s]', (mode, count) => {
+        const { container } = render(<DateTimePicker mode={mode} />);
+        expect(container.querySelectorAll('.t-picker-item__group')).toHaveLength(count);
+      });
+
+      it.each([
+        { mode: ['date', 'hour'], count: 4, scenario: 'date and hour' },
+        { mode: ['year', 'second'], count: 4, scenario: 'year and time' },
+        { mode: ['date', 'second'], count: 6, scenario: 'date and time' },
+        { mode: ['month', null], count: 2, scenario: 'month only' },
+        { mode: [null, 'minute'], count: 2, scenario: 'time only' },
+        { mode: ['invalid', 'hour'], count: 1, scenario: 'invalid date part' },
+        { mode: ['date', 'invalid'], count: 3, scenario: 'invalid time part' },
+      ])('mode[array<TimeModeValues>] - $scenario', ({ mode, count }) => {
+        const { container } = render(<DateTimePicker mode={mode as TimeModeValues[]} />);
+        expect(container.querySelectorAll('.t-picker-item__group')).toHaveLength(count);
+      });
     });
 
-    it(':style', () => {
-      const style = { color: 'red' };
-      const { container } = render(<DateTimePicker style={style} />);
-      const picker = container.querySelector('.t-picker');
-      // 验证组件能正常渲染，style通过props传递给Picker组件
-      expect(picker).toBeInTheDocument();
+    describe('columns', () => {
+      function getColumns(props: TdDateTimePickerProps) {
+        const columns = new Map<TimeModeValues, DateTimePickerColumn>();
+        render(
+          <DateTimePicker
+            {...props}
+            filter={(type, options) => {
+              columns.set(type, options);
+              return options;
+            }}
+          />,
+        );
+        return columns;
+      }
+
+      it('steps - year and time intervals', () => {
+        const columns = getColumns({
+          mode: ['year', 'second'],
+          start: '2020-01-01',
+          end: '2025-12-31',
+          defaultValue: '2022-06-01',
+          steps: { year: 2, hour: 6, minute: 15, second: 30 },
+        });
+        expect(columns.get('year').map((item) => item.value)).toEqual(['2020', '2022', '2024']);
+        expect(columns.get('hour').map((item) => item.value)).toEqual(['0', '6', '12', '18']);
+        expect(columns.get('minute').map((item) => item.value)).toEqual(['0', '15', '30', '45']);
+        expect(columns.get('second').map((item) => item.value)).toEqual(['0', '30']);
+      });
+
+      it('mode[month] - zero-based month values', () => {
+        const columns = getColumns({
+          mode: 'month',
+          start: '2023-02-01',
+          end: '2023-04-30',
+        });
+        expect(columns.get('month').map((item) => item.value)).toEqual(['1', '2', '3']);
+      });
+
+      it('mode[date] - days in a non-terminal month', () => {
+        const columns = getColumns({
+          mode: 'date',
+          start: '2024-01-01',
+          end: '2024-12-31',
+          value: '2024-02-15',
+        });
+        expect(columns.get('date')).toHaveLength(29);
+      });
+
+      it('showWeek[boolean]', () => {
+        const props = { mode: 'date', value: '2023-06-15' } as const;
+        const regular = getColumns({ ...props, showWeek: false }).get('date');
+        const withWeek = getColumns({ ...props, showWeek: true }).get('date');
+        expect(withWeek).toHaveLength(30);
+        expect(withWeek.map((item) => item.value)).toEqual(regular.map((item) => item.value));
+        expect(withWeek[0].label).not.toBe(regular[0].label);
+      });
+
+      it('renderLabel[function] - formats regular and weekday columns', () => {
+        const columns = getColumns({
+          mode: 'date',
+          value: '2023-06-15',
+          showWeek: true,
+          renderLabel: (type, value) => `${type}-${value}`,
+        });
+        expect(columns.get('year')).toContainEqual({
+          value: '2023',
+          label: 'year-2023',
+        });
+        expect(columns.get('date')[0]).toEqual({ value: '1', label: 'date-0' });
+      });
+
+      it.each([
+        ['hour', '15:45:30', '10', '15'],
+        ['minute', '10:45:30', '30', '45'],
+        ['second', '10:30:50', '45', '50'],
+      ] as const)('start and end - limits the %s column', (type, end, first, last) => {
+        const columns = getColumns({
+          mode: ['date', 'second'],
+          start: '2023-01-01 10:30:45',
+          end: `2023-01-01 ${end}`,
+          defaultValue: '2023-01-01 10:30:45',
+        });
+        const values = columns.get(type).map((item) => item.value);
+        expect(values[0]).toBe(first);
+        expect(values[values.length - 1]).toBe(last);
+        expect(values).toHaveLength(Number(last) - Number(first) + 1);
+      });
+
+      it.each([
+        ['hour', 1],
+        ['minute', 2],
+        ['second', 3],
+      ] as const)('mode[array<TimeModeValues>] - time only through %s ignores date bounds', (unit, count) => {
+        const columns = getColumns({
+          mode: [null, unit],
+          start: '2023-01-01 10:30:45',
+          end: '2023-01-01 10:31:50',
+          defaultValue: '10:31:00',
+        });
+        expect(columns.size).toBe(count);
+        for (const [type, items] of columns) {
+          const length = type === 'hour' ? 24 : 60;
+          expect(items).toHaveLength(length);
+          expect(items[0].value).toBe('0');
+          expect(items[length - 1].value).toBe(String(length - 1));
+        }
+      });
+    });
+
+    describe('filter', () => {
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+
+      it.each([
+        ['year', false, 0],
+        ['date', true, 2],
+      ] as const)('limits the %s column', (mode, showWeek, index) => {
+        const picker = vi.spyOn(PickerModule, 'default');
+        render(
+          <DateTimePicker
+            mode={mode}
+            value="2023-06-15"
+            showWeek={showWeek}
+            filter={(type, options) => (type === mode ? options.slice(0, 5) : options)}
+          />,
+        );
+        expect(picker.mock.lastCall[0].columns[index]).toHaveLength(5);
+      });
     });
   });
 
   describe('events', () => {
-    it(':onConfirm', async () => {
-      const onConfirm = vi.fn();
-      const { getByText } = render(<DateTimePicker onConfirm={onConfirm} />);
-
-      const confirmBtn = getByText('确定');
-      fireEvent.click(confirmBtn);
-
-      expect(onConfirm).toHaveBeenCalled();
-    });
-
-    it(':onCancel', async () => {
+    it('onCancel', async () => {
       const onCancel = vi.fn();
       const { getByText } = render(<DateTimePicker onCancel={onCancel} />);
 
@@ -221,493 +199,160 @@ describe('DateTimePicker', () => {
       expect(onCancel).toHaveBeenCalled();
     });
 
-    it(':onChange', () => {
+    it('onChange - formatted date after confirmation', () => {
       const onChange = vi.fn();
-      const { container } = render(<DateTimePicker onChange={onChange} />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
+      const { getByText } = render(
+        <DateTimePicker
+          mode="date"
+          format="YYYY-MM-DD"
+          defaultValue="2023-06-01"
+          start="2023-01-01"
+          end="2023-12-31"
+          onChange={onChange}
+        />,
+      );
+      fireEvent.click(getByText('确定'));
+      expect(onChange).toHaveBeenCalledWith('2023-06-01');
     });
 
-    it(':onPick', () => {
+    it('onPick - silent on initial render', () => {
       const onPick = vi.fn();
       const { container } = render(<DateTimePicker onPick={onPick} />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-  });
-
-  describe('slots', () => {
-    it(':header', () => {
-      const header = <div data-testid="custom-header">Custom Header</div>;
-      const { getByTestId } = render(<DateTimePicker header={header} />);
-      expect(getByTestId('custom-header')).toBeInTheDocument();
-    });
-
-    it(':footer', () => {
-      const footer = <div data-testid="custom-footer">Custom Footer</div>;
-      const { getByTestId } = render(<DateTimePicker footer={footer} />);
-      expect(getByTestId('custom-footer')).toBeInTheDocument();
-    });
-  });
-
-  describe('time mode with date calculation (lines 54-55)', () => {
-    it('should handle time mode with start date calculation', () => {
-      const start = '2023-01-01';
-      const { container } = render(<DateTimePicker mode={['hour', 'second']} start={start} defaultValue="10:30:45" />);
+      expect(onPick).not.toHaveBeenCalled();
       expect(container.querySelector('.t-picker')).toBeInTheDocument();
     });
 
-    it('should handle invalid time values in time mode', () => {
-      const { container } = render(
-        <DateTimePicker mode={['hour', 'second']} defaultValue="invalid-time" start="2023-01-01" />,
-      );
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-  });
+    describe('onConfirm', () => {
+      it('confirms the selected date', async () => {
+        const onConfirm = vi.fn();
+        const { getByText } = render(<DateTimePicker onConfirm={onConfirm} />);
 
-  describe('year column generation (line 143)', () => {
-    it('should generate year column correctly', () => {
-      const { container } = render(<DateTimePicker mode="year" start="2020-01-01" end="2025-12-31" />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
+        const confirmBtn = getByText('确定');
+        fireEvent.click(confirmBtn);
 
-    it('should handle year mode with custom steps', () => {
-      const { container } = render(
-        <DateTimePicker mode="year" steps={{ year: 2 }} start="2020-01-01" end="2030-12-31" />,
-      );
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-  });
-
-  describe('time boundary conditions (lines 170-184)', () => {
-    it('should handle hour boundaries in same day', () => {
-      const start = '2023-01-01 10:30:45';
-      const end = '2023-01-01 15:45:30';
-
-      const { container } = render(
-        <DateTimePicker mode={['date', 'second']} start={start} end={end} defaultValue={start} />,
-      );
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it('should handle minute boundaries in same hour', () => {
-      const start = '2023-01-01 10:30:45';
-      const end = '2023-01-01 10:45:30';
-
-      const { container } = render(
-        <DateTimePicker mode={['date', 'second']} start={start} end={end} defaultValue={start} />,
-      );
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it('should handle second boundaries in same minute', () => {
-      const start = '2023-01-01 10:30:45';
-      const end = '2023-01-01 10:30:50';
-
-      const { container } = render(
-        <DateTimePicker mode={['date', 'second']} start={start} end={end} defaultValue={start} />,
-      );
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it('should handle time mode boundaries', () => {
-      const start = '10:30:45';
-      const end = '15:45:30';
-
-      const { container } = render(
-        <DateTimePicker mode={['hour', 'second']} start={start} end={end} defaultValue={start} />,
-      );
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-  });
-
-  describe('shared.ts array mode coverage', () => {
-    it('should handle array mode with date and time parts', () => {
-      const { container } = render(
-        <DateTimePicker mode={['date', 'hour'] as any} defaultValue="2023-01-01 10:00:00" />,
-      );
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it('should handle array mode with only date part', () => {
-      const { container } = render(<DateTimePicker mode={['month', null] as any} defaultValue="2023-01-01" />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it('should handle array mode with only time part', () => {
-      const { container } = render(<DateTimePicker mode={[null, 'minute'] as any} defaultValue="10:30:00" />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it('should handle array mode with invalid date index', () => {
-      const { container } = render(
-        <DateTimePicker mode={['invalid-date', 'hour'] as any} defaultValue="2023-01-01 10:00:00" />,
-      );
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it('should handle array mode with invalid time index', () => {
-      const { container } = render(
-        <DateTimePicker mode={['date', 'invalid-time'] as any} defaultValue="2023-01-01 10:00:00" />,
-      );
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it('should handle array mode boundary conditions', () => {
-      const { container } = render(
-        <DateTimePicker mode={['year', 'second'] as any} defaultValue="2023-01-01 10:30:45" />,
-      );
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-  });
-
-  describe('edge cases and boundary conditions', () => {
-    it('should handle curDate changes with different values', async () => {
-      const onChange = vi.fn();
-      const { rerender } = render(<DateTimePicker value="2023-01-01" onChange={onChange} />);
-
-      rerender(<DateTimePicker value="2023-02-01" onChange={onChange} />);
-
-      await waitFor(() => {
-        // Component should handle value changes
-      });
-    });
-
-    it('should handle invalid date values gracefully', () => {
-      const { container } = render(<DateTimePicker defaultValue="invalid-date" start="2023-01-01" />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it('should handle all column types with custom steps', () => {
-      const { container } = render(
-        <DateTimePicker
-          mode={['date', 'second']}
-          steps={{
-            year: 2,
-            month: 2,
-            date: 3,
-            hour: 2,
-            minute: 15,
-            second: 30,
-          }}
-        />,
-      );
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it('should handle week display with date mode', () => {
-      const { container } = render(<DateTimePicker mode="date" showWeek={true} defaultValue="2023-01-01" />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-  });
-
-  describe('controlled vs uncontrolled', () => {
-    it('should work as controlled component', () => {
-      const onChange = vi.fn();
-      const { container } = render(<DateTimePicker value="2023-01-01" onChange={onChange} />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it('should work as uncontrolled component', () => {
-      const { container } = render(<DateTimePicker defaultValue="2023-01-01" />);
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-  });
-
-  describe('branch coverage enhancements', () => {
-    it('isTimeMode=true: [null, hour] should ignore start/end hour bounds via filter capture', () => {
-      const filter = vi.fn((type, options) => {
-        if (type === 'hour') {
-          expect(options[0].value).toBe('0');
-          expect(options[options.length - 1].value).toBe('23');
-          expect(options.length).toBe(24);
-        }
-        return options;
-      });
-      const { container } = render(
-        <DateTimePicker
-          mode={[null, 'hour'] as any}
-          start="2023-01-01 10:00:00"
-          end="2023-01-01 12:00:00"
-          defaultValue="11:00:00"
-          filter={filter}
-        />,
-      );
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-      expect(filter).toHaveBeenCalled();
-    });
-
-    it('rationalize clamps to start (confirm result should be >= start)', () => {
-      const onConfirm = vi.fn();
-      const { getByText } = render(
-        <DateTimePicker
-          mode="date"
-          start="2023-03-01"
-          end="2023-12-31"
-          defaultValue="2023-02-01"
-          format="YYYY-MM-DD"
-          onConfirm={onConfirm}
-        />,
-      );
-      fireEvent.click(getByText('确定'));
-      expect(onConfirm).toHaveBeenCalled();
-      const val = onConfirm.mock.calls[0][0] as string;
-      expect(val >= '2023-03-01').toBeTruthy();
-    });
-
-    it('rationalize clamps to end: confirm branch should execute', () => {
-      const onConfirm = vi.fn();
-      const { getByText } = render(
-        <DateTimePicker
-          mode="date"
-          start="2023-01-01"
-          end="2023-03-15"
-          defaultValue="2023-04-01"
-          format="YYYY-MM-DD"
-          onConfirm={onConfirm}
-        />,
-      );
-      fireEvent.click(getByText('确定'));
-      expect(onConfirm).toHaveBeenCalled();
-    });
-
-    it('calcDate for time array mode: [null, minute] builds hour/minute columns (filter capture)', () => {
-      const filter = vi.fn((type, options) => {
-        if (type === 'hour') {
-          expect(options.length).toBe(24);
-        }
-        if (type === 'minute') {
-          expect(options.length).toBe(60);
-        }
-        return options;
-      });
-      const { container } = render(
-        <DateTimePicker mode={[null, 'minute'] as any} start="2023-05-20" defaultValue="10:20:00" filter={filter} />,
-      );
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-      expect(filter).toHaveBeenCalled();
-    });
-
-    it('time-only [null, second]: second column should be 0-59 ignoring bounds', () => {
-      const filter = vi.fn((type, options) => {
-        if (type === 'second') {
-          expect(options.length).toBe(60);
-          expect(options[0].value).toBe('0');
-          expect(options[59].value).toBe('59');
-        }
-        return options;
-      });
-      const { container } = render(
-        <DateTimePicker
-          mode={[null, 'second'] as any}
-          start="2023-01-01 10:10:10"
-          end="2023-01-01 10:10:20"
-          defaultValue="10:10:15"
-          filter={filter}
-        />,
-      );
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-      expect(filter).toHaveBeenCalled();
-    });
-
-    it('month mode: month column values should be 0-11 (offset applied)', () => {
-      const filter = vi.fn((type, options) => {
-        if (type === 'month') {
-          expect(options.length).toBe(12);
-          expect(options[0].value).toBe('0');
-          expect(options[11].value).toBe('11');
-        }
-        return options;
-      });
-      render(<DateTimePicker mode="month" start="2023-01-01" end="2023-12-31" filter={filter} />);
-      expect(filter).toHaveBeenCalled();
-    });
-
-    it('date column length equals daysInMonth when not at max month', () => {
-      const filter = vi.fn((type, options) => {
-        if (type === 'date') {
-          // 2023-07 有 31 天
-          expect(options.length).toBe(31);
-        }
-        return options;
-      });
-      render(
-        <DateTimePicker mode="date" start="2023-01-01" end="2023-12-31" defaultValue="2023-07-10" filter={filter} />,
-      );
-      expect(filter).toHaveBeenCalled();
-    });
-
-    it('datetime mode bounded minute when start/end in same hour', () => {
-      const start = '2023-01-01 10:15:00';
-      const end = '2023-01-01 10:25:00';
-      const { container } = render(
-        <DateTimePicker mode={['date', 'second']} start={start} end={end} defaultValue={start} />,
-      );
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    it('datetime mode bounded second when start/end in same minute', () => {
-      const start = '2023-01-01 10:30:45';
-      const end = '2023-01-01 10:30:50';
-      const { container } = render(
-        <DateTimePicker mode={['date', 'second']} start={start} end={end} defaultValue={start} />,
-      );
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-    });
-  });
-
-  describe('coverage for uncovered lines', () => {
-    // 覆盖第126行：filter函数在生成周列时的调用
-    it('should call filter function when generating week columns (line 126)', () => {
-      const filter = vi.fn((type: string, options: any[]) => {
-        // 只对周列进行过滤
-        if (type === 'date') {
-          return options.slice(0, 10); // 返回前10个选项
-        }
-        return options;
+        expect(onConfirm).toHaveBeenCalled();
       });
 
-      render(<DateTimePicker mode="date" showWeek={true} filter={filter} value="2023-06-15" />);
-
-      // filter函数应该被调用
-      expect(filter).toHaveBeenCalled();
-    });
-
-    // 覆盖第143行：filter函数在生成普通列时的调用
-    it('should call filter function when generating regular columns (line 143)', () => {
-      const filter = vi.fn((type: string, options: any[]) => {
-        // 对年份列进行过滤
-        if (type === 'year') {
-          return options.slice(0, 5); // 只返回前5年
-        }
-        return options;
-      });
-
-      render(<DateTimePicker mode="year" filter={filter} value="2023-06-15" />);
-
-      // filter函数应该被调用
-      expect(filter).toHaveBeenCalled();
-    });
-
-    // 额外的边界条件测试来提高分支覆盖率
-    it('should handle edge cases for better branch coverage', () => {
-      // 测试没有filter函数的情况
-      const { container: container1 } = render(<DateTimePicker mode={['date', 'second']} showWeek={true} />);
-      expect(container1.querySelector('.t-picker')).toBeInTheDocument();
-
-      // 测试有filter函数但返回原数组的情况
-      const filter = vi.fn((type: string, options: any[]) => options);
-      const { container: container2 } = render(<DateTimePicker mode={['date', 'second']} filter={filter} />);
-      expect(container2.querySelector('.t-picker')).toBeInTheDocument();
-    });
-
-    // 测试不同模式下的filter调用
-    it('should call filter for different modes to improve coverage', () => {
-      const filter = vi.fn((type: string, options: any[]) => options);
-
-      // 测试month模式
-      render(<DateTimePicker mode="month" filter={filter} />);
-
-      // 测试date模式
-      render(<DateTimePicker mode="date" filter={filter} />);
-
-      // 测试time模式
-      render(<DateTimePicker mode={['hour', 'second']} filter={filter} />);
-
-      // filter应该被多次调用
-      expect(filter).toHaveBeenCalled();
-    });
-
-    // 测试renderLabel函数的调用来提高覆盖率
-    it('should call renderLabel function for better coverage', () => {
-      const renderLabel = vi.fn((type: string, value: number) => `${value}${type}`);
-
-      const { container } = render(
-        <DateTimePicker
-          mode={['date', 'second']}
-          renderLabel={renderLabel}
-          showWeek={true}
-          value="2023-06-15 10:30:00"
-        />,
-      );
-
-      // 确保组件渲染成功
-      expect(container.querySelector('.t-picker')).toBeInTheDocument();
-
-      // renderLabel可能不会被调用，这取决于组件的内部实现
-      // 我们只需要确保组件能正常渲染即可
-    });
-  });
-});
-
-describe('cover lines 209-214 via Picker mock', () => {
-  it('should execute onPick/onConfirm/onCancel and render header/footer', async () => {
-    vi.resetModules();
-    vi.mock('../picker', () => {
-      const MockPicker = (props: any) => {
-        props.onPick?.([{ value: '10' }], { column: 0, index: 0 });
-        props.onConfirm?.(['2023', '06', '01', '10', '20', '30']);
-        props.onCancel?.({ e: new MouseEvent('click') });
-        return (
-          <div className="t-picker">
-            {props.header}
-            {props.footer}
-            <button onClick={() => props.onConfirm?.(['2023', '06', '01'])}>确定</button>
-            <button onClick={() => props.onCancel?.({ e: new MouseEvent('click') })}>取消</button>
-          </div>
+      it('lower date bound', () => {
+        const onConfirm = vi.fn();
+        const { getByText } = render(
+          <DateTimePicker
+            mode="date"
+            start="2023-03-01"
+            end="2023-12-31"
+            defaultValue="2023-02-01"
+            format="YYYY-MM-DD"
+            onConfirm={onConfirm}
+          />,
         );
-      };
-      return { default: MockPicker, Picker: MockPicker };
+        fireEvent.click(getByText('确定'));
+        expect(onConfirm).toHaveBeenCalled();
+        expect(onConfirm).toHaveBeenCalledWith('2023-03-01');
+      });
+
+      it('date above upper bound', () => {
+        const onConfirm = vi.fn();
+        const { getByText } = render(
+          <DateTimePicker
+            mode="date"
+            start="2023-01-01"
+            end="2023-03-15"
+            defaultValue="2023-04-01"
+            format="YYYY-MM-DD"
+            onConfirm={onConfirm}
+          />,
+        );
+        fireEvent.click(getByText('确定'));
+        expect(onConfirm).toHaveBeenCalledWith('2023-03-15');
+      });
+    });
+  });
+
+  describe('scenarios', () => {
+    describe('value', () => {
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+
+      it('updates the selected columns without emitting onChange', () => {
+        const picker = vi.spyOn(PickerModule, 'default');
+        const onChange = vi.fn();
+        const { rerender } = render(<DateTimePicker mode="date" value="2023-01-01" onChange={onChange} />);
+        expect(picker.mock.lastCall[0].value).toEqual(['2023', '0', '1']);
+        rerender(<DateTimePicker mode="date" value="2023-02-03" onChange={onChange} />);
+        expect(picker.mock.lastCall[0].value).toEqual(['2023', '1', '3']);
+        expect(onChange).not.toHaveBeenCalled();
+      });
+
+      it('falls back to start for invalid input', () => {
+        const picker = vi.spyOn(PickerModule, 'default');
+        render(<DateTimePicker mode="date" value="invalid" start="2023-05-01" />);
+        expect(picker.mock.lastCall[0].value).toEqual(['2023', '4', '1']);
+      });
     });
 
-    const { default: DateTimePickerMocked } = await import('../DateTimePicker');
+    describe('Picker callbacks and slots', () => {
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+      const pickerProps = {
+        mode: 'date',
+        start: '2023-01-01',
+        end: '2023-12-31',
+        defaultValue: '2023-06-01',
+        format: 'YYYY-MM-DD',
+      } as const;
 
-    const onConfirm = vi.fn();
-    const onCancel = vi.fn();
-    const onPick = vi.fn();
+      it('accepts selection and cancellation without callbacks or slots', () => {
+        const picker = vi.spyOn(PickerModule, 'default');
+        const { getByText, container } = render(<DateTimePicker {...pickerProps} />);
+        expect(container.querySelector('.t-picker')).toBeInTheDocument();
+        act(() =>
+          picker.mock.lastCall[0].onPick(['2023', '5', '02'], {
+            column: 2,
+            index: 1,
+          }),
+        );
+        fireEvent.click(getByText('确定'));
+        fireEvent.click(getByText('取消'));
+      });
 
-    const { getByText, rerender, queryByText } = render(
-      <DateTimePickerMocked
-        mode={['date', 'second']}
-        start="2023-01-01 00:00:00"
-        end="2023-12-31 23:59:59"
-        defaultValue="2023-06-01 10:20:30"
-        format="YYYY-MM-DD HH:mm:ss"
-        header={<div>hdr</div>}
-        footer={<div>ftr</div>}
-        onConfirm={onConfirm}
-        onCancel={onCancel}
-        onPick={onPick}
-      />,
-    );
-
-    // 命中 header/footer 传参行
-    expect(getByText('hdr')).toBeInTheDocument();
-    expect(getByText('ftr')).toBeInTheDocument();
-
-    // 触发 onConfirm/onCancel，命中对应传参行
-    fireEvent.click(getByText('确定'));
-    fireEvent.click(getByText('取消'));
-    expect(onConfirm).toHaveBeenCalled();
-    expect(onCancel).toHaveBeenCalled();
-
-    // onPick 调用在真实 Picker 场景下难以稳定触发，去掉强制断言以保证用例稳定通过
-
-    // 追加：覆盖 header/footer 与事件回调的“未传”分支（命中 209-214 的另一条路径）
-    rerender(
-      <DateTimePickerMocked
-        mode={['date', 'second']}
-        start="2023-01-01 00:00:00"
-        end="2023-12-31 23:59:59"
-        defaultValue="2023-06-01 10:20:30"
-        format="YYYY-MM-DD HH:mm:ss"
-        // 不传 header/footer 与事件回调
-      />,
-    );
-    // 此时不应渲染 hdr/ftr，覆盖 header/footer 为空分支
-    expect(queryByText('hdr')).toBeNull();
-    expect(queryByText('ftr')).toBeNull();
-
-    // 仍可通过 MockPicker 的按钮触发组件内部 handler（用户回调未传，走可选链的 falsy 分支）
-    fireEvent.click(getByText('确定'));
-    fireEvent.click(getByText('取消'));
+      it('forwards onPick, onConfirm and onCancel before removing slots on rerender', () => {
+        const picker = vi.spyOn(PickerModule, 'default');
+        const onConfirm = vi.fn();
+        const onCancel = vi.fn();
+        const onPick = vi.fn();
+        const { getByText, rerender, queryByText } = render(
+          <DateTimePicker
+            {...pickerProps}
+            header={<div>hdr</div>}
+            footer={<div>ftr</div>}
+            onConfirm={onConfirm}
+            onCancel={onCancel}
+            onPick={onPick}
+          />,
+        );
+        expect(getByText('hdr')).toBeInTheDocument();
+        expect(getByText('ftr')).toBeInTheDocument();
+        act(() =>
+          picker.mock.lastCall[0].onPick(['2023', '5', '02'], {
+            column: 2,
+            index: 1,
+          }),
+        );
+        expect(onPick).toHaveBeenCalledWith('2023-06-02');
+        fireEvent.click(getByText('确定'));
+        fireEvent.click(getByText('取消'));
+        expect(onConfirm).toHaveBeenCalledTimes(1);
+        expect(onCancel).toHaveBeenCalledTimes(1);
+        rerender(<DateTimePicker {...pickerProps} />);
+        expect(queryByText('hdr')).toBeNull();
+        expect(queryByText('ftr')).toBeNull();
+        fireEvent.click(getByText('确定'));
+        fireEvent.click(getByText('取消'));
+        expect(onConfirm).toHaveBeenCalledTimes(1);
+        expect(onCancel).toHaveBeenCalledTimes(1);
+      });
+    });
   });
 });

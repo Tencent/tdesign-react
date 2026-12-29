@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, afterEach, beforeEach, describe, expect, fireEvent, render, test, vi } from '@tdesign/internal-tests';
+import { act, afterEach, beforeEach, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-tests';
 
 import Loading from '../index';
 import { LoadingPlugin } from '../plugin';
@@ -17,52 +17,51 @@ describe('Loading', () => {
 
   describe('props', () => {
     // loading为true显示加载组件
-    test(':loading true', async () => {
-      const { container } = render(<Loading loading={true}></Loading>);
-      expect(container.querySelector('.t-loading')).toBeTruthy();
+    it('loading[boolean]', () => {
+      const { container, rerender } = render(<Loading loading />);
+      expect(container.querySelector('.t-loading')).toBeInTheDocument();
+
+      rerender(<Loading loading={false} />);
+      expect(container.querySelector('.t-loading')).not.toBeInTheDocument();
     });
-    // loading为false不显示加载组件
-    test(':loading false', async () => {
-      const { container } = render(<Loading loading={false}></Loading>);
-      expect(container.querySelector('.t-loading')).toBeNull();
-    });
-    test(':className', async () => {
+
+    it('className', async () => {
       const { container } = render(<Loading loading={true} className="t-custom-loading"></Loading>);
       expect(container.querySelector('.t-custom-loading')).toBeTruthy();
     });
 
-    test(':style', async () => {
+    it('style', async () => {
       const { container } = render(<Loading loading={true} style={{ color: 'red' }}></Loading>);
       expect(container.querySelector('.t-loading').getAttribute('style')).toContain('color: red;');
     });
 
-    test(':inheritColor', async () => {
+    it('inheritColor', async () => {
       const { container } = render(<Loading loading={true} inheritColor></Loading>);
       expect(container.querySelector('.t-loading').getAttribute('style')).toContain('color: inherit;');
     });
 
-    test(':indicator', async () => {
+    it('indicator', async () => {
       const { container } = render(<Loading loading={true} indicator={<div>indicator</div>}></Loading>);
       expect(container.querySelector('.t-loading').querySelector('div')).toBeTruthy();
       expect(container.querySelector('.t-loading').querySelector('.t-loading__gradient-conic')).toBeNull();
     });
 
-    test(':text', async () => {
+    it('text', async () => {
       const { container } = render(<Loading loading={true} text="加载中"></Loading>);
       expect(container.querySelector('.t-loading').querySelector('.t-loading__text').innerHTML).toBe('加载中');
     });
 
-    test(':size', async () => {
+    it('size[string]', async () => {
       const { container } = render(<Loading loading={true} size="36px"></Loading>);
       expect(container.querySelector('.t-loading').getAttribute('style')).toBe('font-size: 36px;');
     });
 
-    test(':layout', async () => {
+    it('layout[vertical]', async () => {
       const { container } = render(<Loading loading={true} layout="vertical"></Loading>);
       expect(container.querySelector('.t-loading--vertical')).toBeTruthy();
     });
 
-    test(':reverse', async () => {
+    it('reverse', async () => {
       const { container } = render(<Loading loading={true} theme="circular" reverse={true} />);
       const gradientElement = container.querySelector('.t-loading__gradient');
 
@@ -70,7 +69,7 @@ describe('Loading', () => {
       expect(gradientElement.getAttribute('style')).toContain('animation-direction: reverse');
     });
 
-    test(':pause', async () => {
+    it('pause', async () => {
       const { container } = render(<Loading loading={true} theme="circular" pause={true} />);
       const gradientElement = container.querySelector('.t-loading__gradient');
 
@@ -78,7 +77,7 @@ describe('Loading', () => {
       expect(gradientElement.getAttribute('style')).toContain('animation: none');
     });
 
-    test(':delay', async () => {
+    it('delay', async () => {
       const { container, rerender } = render(<Loading loading={true} delay={1000} />);
 
       // 初始状态下，.t-loading 节点存在但内容为空
@@ -98,7 +97,7 @@ describe('Loading', () => {
       expect(loadingElement.innerHTML).not.toBe(''); // 内容不为空
     });
 
-    test(':attach', async () => {
+    it('attach', async () => {
       const { container } = render(
         <div>
           <Loading loading={true} attach={() => document.querySelector('#loading-attach')} />
@@ -111,7 +110,7 @@ describe('Loading', () => {
       expect(attachNode.querySelector('.t-loading')).toBeTruthy();
     });
 
-    test(':content', async () => {
+    it('content', async () => {
       const { container } = render(
         <Loading loading={true} content={<div className="custom-content">Custom Content</div>} />,
       );
@@ -121,14 +120,14 @@ describe('Loading', () => {
       expect(container.querySelector('.custom-content').textContent).toBe('Custom Content');
     });
 
-    test(':fullscreen and preventScrollThrough', async () => {
+    it('fullscreen and preventScrollThrough', async () => {
       const { container } = render(<Loading loading={true} fullscreen preventScrollThrough></Loading>);
       expect(container.querySelector('.t-loading--fullscreen')).toBeTruthy();
       const classNames = document.body.className;
       expect(classNames).toBe('t-loading--lock');
     });
 
-    test(':theme', async () => {
+    it('theme[circular/spinner/dots]', async () => {
       const themes = ['circular', 'spinner', 'dots'];
       const checkThemes = (theme: LoadingProps['theme']) => {
         const { container } = render(<Loading loading={true} theme={theme} />);
@@ -151,8 +150,8 @@ describe('Loading', () => {
     });
   });
 
-  describe('plugin', () => {
-    test(':loading plugin works', async () => {
+  describe('instanceFunctions', () => {
+    it('attach mounts the loading indicator in the selected container', async () => {
       const { container } = render(
         <div>
           <div className="trigger" onClick={() => LoadingPlugin({ attach: '#loading-attach-string' })}>
@@ -166,7 +165,7 @@ describe('Loading', () => {
       expect(container.querySelector('.t-loading')).toBeTruthy();
     });
 
-    test(':hide()', async () => {
+    it('hide()', async () => {
       let loadInstance = null;
       const handleAttach = () => {
         loadInstance = LoadingPlugin({
@@ -194,7 +193,7 @@ describe('Loading', () => {
       expect(container.querySelector('#loading-attach .t-loading')).toBeNull();
     });
 
-    test(':options is false', async () => {
+    it('options is false', async () => {
       const instance = LoadingPlugin(false);
 
       // options 为 false 时，hide() 返回 null

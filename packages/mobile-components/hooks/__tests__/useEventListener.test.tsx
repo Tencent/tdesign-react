@@ -5,7 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import useEventListener from '../useEventListener';
 
 describe('useEventListener', () => {
-  it(': 绑定原生监听并回调', () => {
+  it('绑定原生监听并回调', () => {
     const handler = vi.fn();
     const Probe = () => {
       const ref = useRef<HTMLDivElement>(null);
@@ -18,7 +18,7 @@ describe('useEventListener', () => {
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
-  it(': handler 始终持有最新闭包，无需重新绑定', () => {
+  it('handler 始终持有最新闭包，无需重新绑定', () => {
     const handler = vi.fn((label: string) => label);
 
     const Probe = ({ label }: { label: string }) => {
@@ -40,7 +40,7 @@ describe('useEventListener', () => {
     addSpy.mockRestore();
   });
 
-  it(': enabled 为 false 时不绑定，恢复后重新绑定', () => {
+  it('enabled 为 false 时不绑定，恢复后重新绑定', () => {
     const handler = vi.fn();
     const Probe = ({ enabled }: { enabled: boolean }) => {
       const ref = useRef<HTMLDivElement>(null);
@@ -57,7 +57,7 @@ describe('useEventListener', () => {
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
-  it(': 目标元素延迟挂载时自动绑定', () => {
+  it('目标元素延迟挂载时自动绑定', () => {
     const handler = vi.fn();
     const Probe = ({ show }: { show: boolean }) => {
       const ref = useRef<HTMLDivElement>(null);
@@ -71,7 +71,7 @@ describe('useEventListener', () => {
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
-  it(': 卸载时移除监听', () => {
+  it('卸载时移除监听', () => {
     const handler = vi.fn();
     const Probe = () => {
       const ref = useRef<HTMLDivElement>(null);
@@ -86,7 +86,7 @@ describe('useEventListener', () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it(': touchmove 以 passive: false 监听时可 preventDefault', () => {
+  it('touchmove 以 passive: false 监听时可 preventDefault', () => {
     const Probe = () => {
       const ref = useRef<HTMLDivElement>(null);
       useEventListener(
@@ -108,7 +108,7 @@ describe('useEventListener', () => {
     expect(fireEvent.touchMove(target)).toBe(false);
   });
 
-  it(': 状态更新后 preventDefault 仍然生效（最新闭包）', () => {
+  it('状态更新后 preventDefault 仍然生效（最新闭包）', () => {
     const Probe = () => {
       const ref = useRef<HTMLDivElement>(null);
       const [dragging, setDragging] = useState(false);

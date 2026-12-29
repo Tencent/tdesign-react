@@ -5,7 +5,7 @@ import Divider from '../Divider';
 
 describe('Divider', () => {
   describe('props', () => {
-    it(':align', () => {
+    it('align[left/right/center]', () => {
       const aligns = ['left', 'right', 'center'] as const;
 
       function checkAlign(align: (typeof aligns)[number]) {
@@ -16,7 +16,7 @@ describe('Divider', () => {
       aligns.forEach(checkAlign);
     });
 
-    it(':layout', () => {
+    it('layout[horizontal/vertical]', () => {
       const layouts = ['horizontal', 'vertical'] as const;
 
       function checkLayout(layout: (typeof layouts)[number]) {
@@ -27,19 +27,7 @@ describe('Divider', () => {
       layouts.forEach(checkLayout);
     });
 
-    it(':content', () => {
-      // Test content as a function
-      const { container: container1 } = render(<Divider content={() => <span className="custom-node">TNode</span>} />);
-      expect(container1.querySelector('.custom-node')).toBeTruthy();
-      expect(container1).toMatchSnapshot();
-
-      // Test content as a string
-      const { container: container2 } = render(<Divider content="TDesign" />);
-      expect(container2.textContent).toBe('TDesign');
-      expect(container2).toMatchSnapshot();
-    });
-
-    it(':dashed', () => {
+    it('dashed[boolean]', () => {
       // Test default value (false)
       const { container: container1 } = render(<Divider />);
       expect(container1.firstChild).not.toHaveClass('t-divider--dashed');
@@ -52,42 +40,14 @@ describe('Divider', () => {
       const { container: container3 } = render(<Divider dashed={false} />);
       expect(container3.firstChild).not.toHaveClass('t-divider--dashed');
     });
-  });
 
-  describe('slot', () => {
-    it(':default', () => {
-      const { container } = render(<Divider>TDesign</Divider>);
-      expect(container).toMatchSnapshot();
-    });
-
-    it(':content', () => {
-      const testSlotContentId = 'divider-content-test-slot-id';
-      const { container } = render(
-        <Divider>
-          <span className="custom-node" data-testid={testSlotContentId}>
-            TNode
-          </span>
-        </Divider>,
-      );
-      expect(container.querySelector('.custom-node')).toBeTruthy();
-      expect(container.querySelector(`[data-testid="${testSlotContentId}"]`)).toBeTruthy();
-      expect(container).toMatchSnapshot();
-    });
-  });
-
-  it('content prop and default slot exist meanwhile', () => {
-    const { container } = render(<Divider content="prop content">TDesign</Divider>);
-    expect(container.textContent).toBe('prop content');
-  });
-
-  describe('vertical divider', () => {
-    it('applies dashed class on vertical divider', () => {
+    it('dashed and layout[vertical]', () => {
       const { container } = render(<Divider layout="vertical" dashed={true} />);
       expect(container.firstChild).toHaveClass('t-divider--dashed');
       expect(container).toMatchSnapshot();
     });
 
-    it('applies align class on vertical divider', () => {
+    it('align and layout[vertical]', () => {
       const { container } = render(
         <Divider layout="vertical" align="left">
           text
@@ -95,6 +55,48 @@ describe('Divider', () => {
       );
       expect(container.firstChild).toHaveClass('t-divider--left');
       expect(container).toMatchSnapshot();
+    });
+
+    describe('content', () => {
+      it('content[function/string]', () => {
+        // Test content as a function
+        const { container: container1 } = render(
+          <Divider content={() => <span className="custom-node">TNode</span>} />,
+        );
+        expect(container1.querySelector('.custom-node')).toBeTruthy();
+        expect(container1).toMatchSnapshot();
+
+        // Test content as a string
+        const { container: container2 } = render(<Divider content="TDesign" />);
+        expect(container2.textContent).toBe('TDesign');
+        expect(container2).toMatchSnapshot();
+      });
+
+      it('takes precedence over children', () => {
+        const { container } = render(<Divider content="prop content">TDesign</Divider>);
+        expect(container.textContent).toBe('prop content');
+      });
+    });
+
+    describe('children', () => {
+      it('children[string]', () => {
+        const { container } = render(<Divider>TDesign</Divider>);
+        expect(container).toMatchSnapshot();
+      });
+
+      it('children[TNode]', () => {
+        const testSlotContentId = 'divider-content-test-slot-id';
+        const { container } = render(
+          <Divider>
+            <span className="custom-node" data-testid={testSlotContentId}>
+              TNode
+            </span>
+          </Divider>,
+        );
+        expect(container.querySelector('.custom-node')).toBeTruthy();
+        expect(container.querySelector(`[data-testid="${testSlotContentId}"]`)).toBeTruthy();
+        expect(container).toMatchSnapshot();
+      });
     });
   });
 });

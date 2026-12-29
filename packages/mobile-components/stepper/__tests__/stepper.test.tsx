@@ -1,70 +1,62 @@
 import React from 'react';
-import { describe, expect, test, vi } from '@tdesign/internal-tests';
+import { describe, expect, it, vi } from '@tdesign/internal-tests';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { Stepper } from '../index';
 
 const prefix = 't';
-const baseClass = `.${prefix}-stepper`;
+const stepperClass = `${prefix}-stepper`;
+const baseClass = `.${stepperClass}`;
 
-describe('stepper', () => {
+describe('Stepper', () => {
   describe('props', () => {
-    test(': className', async () => {
+    it('className', async () => {
       const { container } = render(<Stepper className="t-custom-stepper"></Stepper>);
       expect(container.querySelector('.t-custom-stepper')).toBeTruthy();
     });
 
-    test(':style', async () => {
+    it('style', async () => {
       const { container } = render(<Stepper style={{ color: 'red' }}></Stepper>);
       expect(container.querySelector(baseClass).getAttribute('style')).toContain('color: red;');
     });
 
-    test(': disableInput', () => {
+    it('disableInput', () => {
       const { container } = render(<Stepper disableInput></Stepper>);
       const $stepperItem = container.querySelector('.t-stepper__input') as HTMLElement;
-      expect($stepperItem.classList.contains(`${baseClass}--disabled`));
+      expect($stepperItem).toBeDisabled();
     });
 
-    test(': disabled', () => {
+    it('disabled', () => {
       const { container } = render(<Stepper disabled></Stepper>);
       const $stepperItem = container.querySelector('.t-stepper__input') as HTMLElement;
-      expect($stepperItem.classList.contains(`${baseClass}--disabled`));
+      expect($stepperItem).toBeDisabled();
     });
 
-    test(': inputWidth', () => {
+    it('inputWidth', () => {
       const { container } = render(<Stepper inputWidth={100}></Stepper>);
       const $stepperItem = container.querySelector('.t-stepper__input') as HTMLElement;
       expect($stepperItem.style.width).toBe('100px');
     });
 
-    test(': integer', () => {
+    it('integer[false]', () => {
       const { container } = render(<Stepper integer={false} value={0.5}></Stepper>);
       const $stepperItem = container.querySelector('.t-stepper__input') as HTMLElement;
       expect($stepperItem.getAttribute('value')).toBe('0.5');
     });
 
-    test(': max', () => {
+    it('max', () => {
       const { container } = render(<Stepper max={10} value={10}></Stepper>);
       const $stepperItem = container.querySelector('.t-stepper__plus') as HTMLElement;
-      expect($stepperItem.classList.contains(`${baseClass}--filled-disabled`));
+      expect($stepperItem).toHaveClass(`${stepperClass}--normal-disabled`);
     });
 
-    test(': min', () => {
+    it('min', () => {
       const { container } = render(<Stepper min={1} value={1}></Stepper>);
       const $stepperItem = container.querySelector(`${baseClass}__minus`) as HTMLElement;
-      expect($stepperItem.classList.contains(`${baseClass}--filled-disabled`));
+      expect($stepperItem).toHaveClass(`${stepperClass}--normal-disabled`);
     });
 
-    test(': size', () => {
-      const size = ['small', 'medium', 'large'] as ('small' | 'medium' | 'large')[];
-      size.forEach((s) => {
-        const { container } = render(<Stepper size={s}></Stepper>);
-        const $stepperItem = container.querySelector(`${baseClass}`) as HTMLElement;
-        expect($stepperItem.classList.contains(`${baseClass}--${s}`));
-      });
-    });
-
-    test(': step', () => {
+    it('step', () => {
       const { container } = render(<Stepper theme="filled" defaultValue={0.5} integer={false} step={0.5}></Stepper>);
       const $stepperPlus = container.querySelector('.t-stepper__plus') as HTMLElement;
       const $stepperItem = container.querySelector('.t-stepper__input') as HTMLElement;
@@ -72,30 +64,33 @@ describe('stepper', () => {
       expect($stepperItem.getAttribute('value')).toBe('1.0');
     });
 
-    test(': theme', () => {
-      const theme = ['normal', 'filled', 'outline'] as ('normal' | 'filled' | 'outline')[];
-      theme.forEach((t) => {
-        const { container } = render(<Stepper theme={t}></Stepper>);
-        const $stepperItem = container.querySelector(`${baseClass}`) as HTMLElement;
-        expect($stepperItem.classList.contains(`${baseClass}--${t}`));
-      });
-    });
-
-    test(': value', () => {
+    it('value', () => {
       const { container } = render(<Stepper value={10}></Stepper>);
       const $stepperItem = container.querySelector(`${baseClass}__input`) as HTMLElement;
       expect($stepperItem.getAttribute('value')).toBe('10');
     });
 
-    test(': defaultValue', () => {
+    it('defaultValue', () => {
       const { container } = render(<Stepper defaultValue={10}></Stepper>);
       const $stepperItem = container.querySelector(`${baseClass}__input`) as HTMLElement;
       expect($stepperItem.getAttribute('value')).toBe('10');
     });
+
+    it.each(['small', 'medium', 'large'] as const)('size[%s]', (size) => {
+      const { container } = render(<Stepper size={size} />);
+      expect(container.querySelector(baseClass)).toHaveClass(`${stepperClass}--${size}`);
+    });
+
+    it.each(['normal', 'filled', 'outline'] as const)('theme[%s]', (theme) => {
+      const { container } = render(<Stepper theme={theme} />);
+      expect(container.querySelector(`${baseClass}__input`)).toHaveClass(`${stepperClass}__input--${theme}`);
+      expect(container.querySelector(`${baseClass}__plus`)).toHaveClass(`${stepperClass}__plus--${theme}`);
+      expect(container.querySelector(`${baseClass}__minus`)).toHaveClass(`${stepperClass}__minus--${theme}`);
+    });
   });
 
-  describe('event', () => {
-    test(': blur', async () => {
+  describe('events', () => {
+    it('blur', async () => {
       const onChange = vi.fn();
       const onBlur = vi.fn();
       const { container } = render(<Stepper defaultValue={99} onBlur={onBlur} onChange={onChange} />);
@@ -104,77 +99,81 @@ describe('stepper', () => {
       expect(onBlur).toHaveBeenCalled();
     });
 
-    test(': change minus', async () => {
-      const onChange = vi.fn();
-      const { container } = render(<Stepper defaultValue={99} onChange={onChange} />);
-      const $minusBtn = container.querySelector(`${baseClass}__minus`) as HTMLElement;
-      fireEvent.click($minusBtn);
-      expect(onChange).toHaveBeenCalled();
-    });
-
-    test(': change input valid', async () => {
-      const onChange = vi.fn();
-      render(<Stepper defaultValue={10} onChange={onChange} />);
-
-      const input = screen.getByRole('textbox');
-      fireEvent.change(input, { target: { value: '20' } });
-      expect(onChange).toHaveBeenCalled();
-    });
-
-    test(': change input invalid', async () => {
-      const onChange = vi.fn();
-      render(<Stepper defaultValue={10} onChange={onChange} />);
-      const input = screen.getByRole('textbox');
-      fireEvent.change(input, { target: { value: 'not number' } });
-      expect(onChange).not.toHaveBeenCalled();
-    });
-
-    test(': change blur valid', async () => {
-      const onChange = vi.fn();
-      render(<Stepper defaultValue={10} onChange={onChange} />);
-      const input = screen.getByRole('textbox');
-      fireEvent.blur(input, { target: { value: '20' } });
-      expect(onChange).toHaveBeenCalled();
-    });
-
-    test(': change blur invalid', async () => {
-      const onChange = vi.fn();
-      render(<Stepper defaultValue={10} onChange={onChange} />);
-      const input = screen.getByRole('textbox');
-      fireEvent.blur(input, { target: { value: 'not number' } });
-      expect(onChange).not.toHaveBeenCalled();
-    });
-
-    test(': overlimit plus', async () => {
-      const onOverlimit = vi.fn();
-      const { container } = render(<Stepper defaultValue={10} max={10} onOverlimit={onOverlimit} />);
-      const $plusBtn = container.querySelector(`${baseClass}__plus`) as HTMLElement;
-      fireEvent.click($plusBtn);
-      expect(onOverlimit).toHaveBeenCalledWith('plus');
-    });
-
-    test(': overlimit minus', async () => {
-      const onOverlimit = vi.fn();
-      const { container } = render(<Stepper defaultValue={10} min={10} onOverlimit={onOverlimit} />);
-      const $plusBtn = container.querySelector(`${baseClass}__minus`) as HTMLElement;
-      fireEvent.click($plusBtn);
-      expect(onOverlimit).toHaveBeenCalledWith('minus');
-    });
-
-    test(': overlimit disabled', async () => {
-      const onOverlimit = vi.fn();
-      const { container } = render(<Stepper defaultValue={10} disabled onOverlimit={onOverlimit} />);
-      const $plusBtn = container.querySelector(`${baseClass}__plus`) as HTMLElement;
-      fireEvent.click($plusBtn);
-      expect(onOverlimit).toHaveBeenCalledWith('plus');
-    });
-
-    test(': focus', async () => {
+    it('focus', async () => {
       const onFocus = vi.fn();
       const { container } = render(<Stepper defaultValue={10} max={10} onFocus={onFocus} />);
       const $input = container.querySelector(`${baseClass}__input`) as HTMLElement;
       fireEvent.focus($input);
       expect(onFocus).toHaveBeenCalled();
+    });
+
+    describe('onChange', () => {
+      it('decrement', async () => {
+        const onChange = vi.fn();
+        const { container } = render(<Stepper defaultValue={99} onChange={onChange} />);
+        const $minusBtn = container.querySelector(`${baseClass}__minus`) as HTMLElement;
+        fireEvent.click($minusBtn);
+        expect(onChange).toHaveBeenCalled();
+      });
+
+      it('valid input', async () => {
+        const onChange = vi.fn();
+        render(<Stepper defaultValue={10} onChange={onChange} />);
+
+        const input = screen.getByRole('textbox');
+        fireEvent.change(input, { target: { value: '20' } });
+        expect(onChange).toHaveBeenCalled();
+      });
+
+      it('invalid input', async () => {
+        const onChange = vi.fn();
+        render(<Stepper defaultValue={10} onChange={onChange} />);
+        const input = screen.getByRole('textbox');
+        fireEvent.change(input, { target: { value: 'not number' } });
+        expect(onChange).not.toHaveBeenCalled();
+      });
+
+      it('valid input on blur', async () => {
+        const onChange = vi.fn();
+        render(<Stepper defaultValue={10} onChange={onChange} />);
+        const input = screen.getByRole('textbox');
+        fireEvent.blur(input, { target: { value: '20' } });
+        expect(onChange).toHaveBeenCalled();
+      });
+
+      it('invalid input on blur', async () => {
+        const onChange = vi.fn();
+        render(<Stepper defaultValue={10} onChange={onChange} />);
+        const input = screen.getByRole('textbox');
+        fireEvent.blur(input, { target: { value: 'not number' } });
+        expect(onChange).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('onOverlimit', () => {
+      it('increment', async () => {
+        const onOverlimit = vi.fn();
+        const { container } = render(<Stepper defaultValue={10} max={10} onOverlimit={onOverlimit} />);
+        const $plusBtn = container.querySelector(`${baseClass}__plus`) as HTMLElement;
+        fireEvent.click($plusBtn);
+        expect(onOverlimit).toHaveBeenCalledWith('plus');
+      });
+
+      it('decrement', async () => {
+        const onOverlimit = vi.fn();
+        const { container } = render(<Stepper defaultValue={10} min={10} onOverlimit={onOverlimit} />);
+        const $plusBtn = container.querySelector(`${baseClass}__minus`) as HTMLElement;
+        fireEvent.click($plusBtn);
+        expect(onOverlimit).toHaveBeenCalledWith('minus');
+      });
+
+      it('disabled', async () => {
+        const onOverlimit = vi.fn();
+        const { container } = render(<Stepper defaultValue={10} disabled onOverlimit={onOverlimit} />);
+        const $plusBtn = container.querySelector(`${baseClass}__plus`) as HTMLElement;
+        fireEvent.click($plusBtn);
+        expect(onOverlimit).toHaveBeenCalledWith('plus');
+      });
     });
   });
 });

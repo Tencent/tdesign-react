@@ -96,25 +96,25 @@ describe('Fab', () => {
   };
 
   describe('props', () => {
-    it(': buttonProps', () => {
+    it('buttonProps', () => {
       const { container } = render(<Fab buttonProps={{ theme: 'danger', size: 'medium', disabled: true }} />);
       const buttonElement = container.querySelector(`.${prefix}-button`);
       expect(buttonElement?.classList.contains(`${prefix}-button--danger`)).toBeTruthy();
       expect(buttonElement?.classList.contains(`${prefix}-button--disabled`)).toBeTruthy();
     });
 
-    it(': icon', () => {
+    it('icon', () => {
       const { container } = render(<Fab icon={<AddIcon />} />);
       const iconElement = container.querySelector('.t-icon-add');
       expect(iconElement).toBeTruthy();
     });
 
-    it(': text', () => {
+    it('text', () => {
       const { queryByText } = render(<Fab text="添加" />);
       expect(queryByText('添加')).toBeTruthy();
     });
 
-    it(': yBounds', () => {
+    it('yBounds', () => {
       const yBounds = [48, 48];
       const { container } = render(<Fab yBounds={yBounds} />);
       const fabElement = container.querySelector(name) as HTMLElement;
@@ -123,7 +123,7 @@ describe('Fab', () => {
       expect(fabElement.style.bottom).toBe('32px');
     });
 
-    it(': xBounds', async () => {
+    it('xBounds', async () => {
       const xBounds = [100, 16];
       const { container } = render(<Fab draggable="horizontal" xBounds={xBounds} />);
       const fabElement = container.querySelector(name) as HTMLElement;
@@ -147,7 +147,7 @@ describe('Fab', () => {
       expect(rightVal).toBeLessThanOrEqual(375 - 48 - 100);
     });
 
-    it(': draggable', async () => {
+    it('draggable', async () => {
       const onDragEnd = vi.fn();
       // draggable=true
       const { container, rerender } = render(<Fab draggable onDragEnd={onDragEnd} />);
@@ -242,10 +242,20 @@ describe('Fab', () => {
         expect(fabElementWithStyle.style.right).not.toBe('16px');
       });
     });
+
+    it('children - custom content', () => {
+      const { container } = render(
+        <Fab>
+          <div className="custom-content">Custom Content</div>
+        </Fab>,
+      );
+      const buttonElement = container.querySelector(`.${prefix}-fab__button`);
+      expect(buttonElement).toBeFalsy();
+    });
   });
 
   describe('events', () => {
-    it(': onClick', async () => {
+    it('onClick', async () => {
       const onClick = vi.fn();
       const { container } = render(<Fab onClick={onClick} icon={<AddIcon />} />);
       const fabElement = container.querySelector(name) as HTMLElement;
@@ -257,7 +267,7 @@ describe('Fab', () => {
       });
     });
 
-    it(': onDragStart', async () => {
+    it('onDragStart', async () => {
       const onDragStart = vi.fn();
       const { container } = render(<Fab draggable onDragStart={onDragStart} />);
 
@@ -275,7 +285,7 @@ describe('Fab', () => {
       });
     });
 
-    it(': onDragEnd', async () => {
+    it('onDragEnd', async () => {
       const onDragEnd = vi.fn();
       const { container } = render(<Fab draggable onDragEnd={onDragEnd} />);
       const fabElement = container.querySelector(name) as HTMLElement;
@@ -300,123 +310,115 @@ describe('Fab', () => {
         expect(onDragEnd).toHaveBeenCalledTimes(1);
       });
     });
-
-    it(': magnet - left', async () => {
-      const { container } = render(<Fab draggable="horizontal" magnet="left" />);
-
-      act(() => {
-        const touchStart = createTouchEvent('touchstart', [{ clientX: 200, clientY: 100 }]);
-        (container.querySelector(name) as HTMLElement).dispatchEvent(touchStart);
-      });
-
-      act(() => {
-        const touchMove = createTouchEvent('touchmove', [{ clientX: 100, clientY: 100 }]);
-        (container.querySelector(name) as HTMLElement).dispatchEvent(touchMove);
-      });
-
-      act(() => {
-        const touchEnd = createTouchEvent('touchend', [], [{ clientX: 100, clientY: 100 }]);
-        (container.querySelector(name) as HTMLElement).dispatchEvent(touchEnd);
-      });
-
-      await waitFor(() => {
-        const fabElement = container.querySelector(name) as HTMLElement;
-        const rightVal = parseFloat(fabElement.style.right);
-        expect(rightVal).toBeGreaterThan(16);
-      });
-    });
-
-    it(': magnet - right', async () => {
-      const { container } = render(<Fab draggable="horizontal" magnet="right" />);
-
-      act(() => {
-        const touchStart = createTouchEvent('touchstart', [{ clientX: 200, clientY: 100 }]);
-        (container.querySelector(name) as HTMLElement).dispatchEvent(touchStart);
-      });
-
-      act(() => {
-        const touchMove = createTouchEvent('touchmove', [{ clientX: 100, clientY: 100 }]);
-        (container.querySelector(name) as HTMLElement).dispatchEvent(touchMove);
-      });
-
-      act(() => {
-        const touchEnd = createTouchEvent('touchend', [], [{ clientX: 100, clientY: 100 }]);
-        (container.querySelector(name) as HTMLElement).dispatchEvent(touchEnd);
-      });
-
-      await waitFor(() => {
-        const fabElement = container.querySelector(name) as HTMLElement;
-        const rightVal = parseFloat(fabElement.style.right);
-        expect(rightVal).toBeLessThanOrEqual(16);
-      });
-    });
-
-    it(': magnet - true (auto)', async () => {
-      const { container } = render(<Fab draggable="horizontal" magnet={true} />);
-
-      act(() => {
-        const touchStart = createTouchEvent('touchstart', [{ clientX: 200, clientY: 100 }]);
-        (container.querySelector(name) as HTMLElement).dispatchEvent(touchStart);
-      });
-
-      act(() => {
-        const touchMove = createTouchEvent('touchmove', [{ clientX: 100, clientY: 100 }]);
-        (container.querySelector(name) as HTMLElement).dispatchEvent(touchMove);
-      });
-
-      act(() => {
-        const touchEnd = createTouchEvent('touchend', [], [{ clientX: 100, clientY: 100 }]);
-        (container.querySelector(name) as HTMLElement).dispatchEvent(touchEnd);
-      });
-
-      await waitFor(() => {
-        const fabElement = container.querySelector(name) as HTMLElement;
-        const rightVal = parseFloat(fabElement.style.right);
-        expect(rightVal).toBeLessThanOrEqual(16);
-      });
-    });
-
-    it(': magnet animation class', async () => {
-      const { container } = render(<Fab draggable="horizontal" magnet={true} />);
-      const fabElement = container.querySelector(name) as HTMLElement;
-
-      expect(fabElement.classList.contains(`${prefix}-fab--animation`)).toBeTruthy();
-
-      act(() => {
-        const touchStart = createTouchEvent('touchstart', [{ clientX: 200, clientY: 100 }]);
-        fabElement.dispatchEvent(touchStart);
-      });
-
-      act(() => {
-        const touchMove = createTouchEvent('touchmove', [{ clientX: 100, clientY: 100 }]);
-        fabElement.dispatchEvent(touchMove);
-      });
-
-      await waitFor(() => {
-        const updatedFab = container.querySelector(name) as HTMLElement;
-        expect(updatedFab.classList.contains(`${prefix}-fab--animation`)).toBeFalsy();
-      });
-      act(() => {
-        const touchEnd = createTouchEvent('touchend', [], [{ clientX: 100, clientY: 100 }]);
-        fabElement.dispatchEvent(touchEnd);
-      });
-
-      await waitFor(() => {
-        const updatedFab = container.querySelector(name) as HTMLElement;
-        expect(updatedFab.classList.contains(`${prefix}-fab--animation`)).toBeTruthy();
-      });
-    });
   });
 
-  describe('slots', () => {
-    it(': custom', () => {
-      const { container } = render(
-        <Fab>
-          <div className="custom-content">Custom Content</div>
-        </Fab>,
-      );
-      const buttonElement = container.querySelector(`.${prefix}-fab__button`);
-      expect(buttonElement).toBeFalsy();
+  describe('scenarios', () => {
+    describe('magnet', () => {
+      it('magnet - left', async () => {
+        const { container } = render(<Fab draggable="horizontal" magnet="left" />);
+
+        act(() => {
+          const touchStart = createTouchEvent('touchstart', [{ clientX: 200, clientY: 100 }]);
+          (container.querySelector(name) as HTMLElement).dispatchEvent(touchStart);
+        });
+
+        act(() => {
+          const touchMove = createTouchEvent('touchmove', [{ clientX: 100, clientY: 100 }]);
+          (container.querySelector(name) as HTMLElement).dispatchEvent(touchMove);
+        });
+
+        act(() => {
+          const touchEnd = createTouchEvent('touchend', [], [{ clientX: 100, clientY: 100 }]);
+          (container.querySelector(name) as HTMLElement).dispatchEvent(touchEnd);
+        });
+
+        await waitFor(() => {
+          const fabElement = container.querySelector(name) as HTMLElement;
+          const rightVal = parseFloat(fabElement.style.right);
+          expect(rightVal).toBeGreaterThan(16);
+        });
+      });
+
+      it('magnet - right', async () => {
+        const { container } = render(<Fab draggable="horizontal" magnet="right" />);
+
+        act(() => {
+          const touchStart = createTouchEvent('touchstart', [{ clientX: 200, clientY: 100 }]);
+          (container.querySelector(name) as HTMLElement).dispatchEvent(touchStart);
+        });
+
+        act(() => {
+          const touchMove = createTouchEvent('touchmove', [{ clientX: 100, clientY: 100 }]);
+          (container.querySelector(name) as HTMLElement).dispatchEvent(touchMove);
+        });
+
+        act(() => {
+          const touchEnd = createTouchEvent('touchend', [], [{ clientX: 100, clientY: 100 }]);
+          (container.querySelector(name) as HTMLElement).dispatchEvent(touchEnd);
+        });
+
+        await waitFor(() => {
+          const fabElement = container.querySelector(name) as HTMLElement;
+          const rightVal = parseFloat(fabElement.style.right);
+          expect(rightVal).toBeLessThanOrEqual(16);
+        });
+      });
+
+      it('magnet - true (auto)', async () => {
+        const { container } = render(<Fab draggable="horizontal" magnet={true} />);
+
+        act(() => {
+          const touchStart = createTouchEvent('touchstart', [{ clientX: 200, clientY: 100 }]);
+          (container.querySelector(name) as HTMLElement).dispatchEvent(touchStart);
+        });
+
+        act(() => {
+          const touchMove = createTouchEvent('touchmove', [{ clientX: 100, clientY: 100 }]);
+          (container.querySelector(name) as HTMLElement).dispatchEvent(touchMove);
+        });
+
+        act(() => {
+          const touchEnd = createTouchEvent('touchend', [], [{ clientX: 100, clientY: 100 }]);
+          (container.querySelector(name) as HTMLElement).dispatchEvent(touchEnd);
+        });
+
+        await waitFor(() => {
+          const fabElement = container.querySelector(name) as HTMLElement;
+          const rightVal = parseFloat(fabElement.style.right);
+          expect(rightVal).toBeLessThanOrEqual(16);
+        });
+      });
+
+      it('magnet animation class', async () => {
+        const { container } = render(<Fab draggable="horizontal" magnet={true} />);
+        const fabElement = container.querySelector(name) as HTMLElement;
+
+        expect(fabElement.classList.contains(`${prefix}-fab--animation`)).toBeTruthy();
+
+        act(() => {
+          const touchStart = createTouchEvent('touchstart', [{ clientX: 200, clientY: 100 }]);
+          fabElement.dispatchEvent(touchStart);
+        });
+
+        act(() => {
+          const touchMove = createTouchEvent('touchmove', [{ clientX: 100, clientY: 100 }]);
+          fabElement.dispatchEvent(touchMove);
+        });
+
+        await waitFor(() => {
+          const updatedFab = container.querySelector(name) as HTMLElement;
+          expect(updatedFab.classList.contains(`${prefix}-fab--animation`)).toBeFalsy();
+        });
+        act(() => {
+          const touchEnd = createTouchEvent('touchend', [], [{ clientX: 100, clientY: 100 }]);
+          fabElement.dispatchEvent(touchEnd);
+        });
+
+        await waitFor(() => {
+          const updatedFab = container.querySelector(name) as HTMLElement;
+          expect(updatedFab.classList.contains(`${prefix}-fab--animation`)).toBeTruthy();
+        });
+      });
     });
   });
 });

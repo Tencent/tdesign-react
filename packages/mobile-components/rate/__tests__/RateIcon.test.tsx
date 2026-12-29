@@ -6,22 +6,22 @@ import { RateIcon } from '../RateIcon';
 
 describe('RateIcon', () => {
   describe('props', () => {
-    it('should render default star icon', () => {
-      const { container } = render(
-        <RateIcon size={24} icon={[]} color="" isCurrent={false} isSelected={false} isHalf={false} />,
-      );
-      expect(container.querySelector('.t-rate__icon')).toBeInTheDocument();
+    it('isSelected[boolean]', () => {
+      const props = {
+        size: 24,
+        icon: [],
+        color: '',
+        isCurrent: false,
+        isHalf: false,
+      };
+      const { container, rerender } = render(<RateIcon {...props} isSelected />);
+      expect(container.querySelector('.t-rate__icon')).toHaveClass('t-rate__icon--selected');
+
+      rerender(<RateIcon {...props} isSelected={false} />);
+      expect(container.querySelector('.t-rate__icon')).toHaveClass('t-rate__icon--unselected');
     });
 
-    it(':isSelected', () => {
-      const { container } = render(
-        <RateIcon size={24} icon={[]} color="" isCurrent={false} isSelected={true} isHalf={false} />,
-      );
-      const icon = container.querySelector('.t-rate__icon');
-      expect(icon).toHaveClass('t-rate__icon--selected');
-    });
-
-    it(':isCurrent', () => {
+    it('isCurrent', () => {
       const { container } = render(
         <RateIcon size={24} icon={[]} color="" isCurrent={true} isSelected={false} isHalf={false} />,
       );
@@ -29,147 +29,29 @@ describe('RateIcon', () => {
       expect(icon).toHaveClass('t-rate__icon--current');
     });
 
-    it(':isHalf', () => {
+    it('isHalf', () => {
       const { container } = render(
         <RateIcon size={24} icon={[]} color="" isCurrent={false} isSelected={true} isHalf={true} />,
       );
       expect(container.querySelector('.t-rate__icon-left')).toBeInTheDocument();
     });
 
-    it(':color', () => {
-      const { container } = render(
-        <RateIcon size={24} icon={[]} color="#ff0000" isCurrent={false} isSelected={true} isHalf={false} />,
-      );
-      const icon = container.querySelector('.t-rate__icon');
-      expect(icon).toHaveStyle('--td-rate-selected-color: #ff0000');
+    it('isHalf and isSelected[boolean]', () => {
+      const props = {
+        size: 24,
+        icon: [],
+        color: '',
+        isCurrent: false,
+        isHalf: true,
+      };
+      const { container, rerender } = render(<RateIcon {...props} isSelected />);
+      expect(container.querySelector('.t-rate__icon-left')).toHaveClass('t-rate__icon-left--selected');
+
+      rerender(<RateIcon {...props} isSelected={false} />);
+      expect(container.querySelector('.t-rate__icon-left')).toHaveClass('t-rate__icon-left--unselected');
     });
 
-    it(':size', () => {
-      const { container } = render(
-        <RateIcon size={32} icon={[]} color="" isCurrent={false} isSelected={false} isHalf={false} />,
-      );
-      const icon = container.querySelector('.t-rate__icon');
-      expect(icon).toHaveStyle('font-size: 32px');
-    });
-
-    it(':icon with custom function', () => {
-      const CustomIcon = () => <span>★</span>;
-      const { container } = render(
-        <RateIcon size={24} icon={[CustomIcon]} color="" isCurrent={false} isSelected={false} isHalf={false} />,
-      );
-      expect(container.querySelector('.t-rate__icon')).toBeInTheDocument();
-    });
-
-    it(':icon with custom element', () => {
-      const customIcon = <span>☆</span>;
-      const { container } = render(
-        <RateIcon size={24} icon={[customIcon]} color="" isCurrent={false} isSelected={false} isHalf={false} />,
-      );
-      expect(container.querySelector('.t-rate__icon')).toBeInTheDocument();
-    });
-
-    it(':color with array', () => {
-      const { container } = render(
-        <RateIcon
-          size={24}
-          icon={[]}
-          color={['#ff0000', '#000000']}
-          isCurrent={false}
-          isSelected={true}
-          isHalf={false}
-        />,
-      );
-      const icon = container.querySelector('.t-rate__icon');
-      expect(icon).toHaveStyle('--td-rate-selected-color: #ff0000');
-      expect(icon).toHaveStyle('--td-rate-unselected-color: #000000');
-    });
-
-    it('should handle unselected state correctly', () => {
-      const { container } = render(
-        <RateIcon size={24} icon={[]} color="" isCurrent={false} isSelected={false} isHalf={false} />,
-      );
-      const icon = container.querySelector('.t-rate__icon');
-      expect(icon).toHaveClass('t-rate__icon--unselected');
-    });
-
-    it('should handle half selected state correctly', () => {
-      const { container } = render(
-        <RateIcon size={24} icon={[]} color="" isCurrent={false} isSelected={true} isHalf={true} />,
-      );
-      const leftIcon = container.querySelector('.t-rate__icon-left');
-      expect(leftIcon).toHaveClass('t-rate__icon-left--selected');
-    });
-
-    it('should handle half unselected state correctly', () => {
-      const { container } = render(
-        <RateIcon size={24} icon={[]} color="" isCurrent={false} isSelected={false} isHalf={true} />,
-      );
-      const leftIcon = container.querySelector('.t-rate__icon-left');
-      expect(leftIcon).toHaveClass('t-rate__icon-left--unselected');
-    });
-
-    it('should handle undefined color values', () => {
-      const { container } = render(
-        <RateIcon size={24} icon={[]} color={undefined} isCurrent={false} isSelected={true} isHalf={false} />,
-      );
-      const icon = container.querySelector('.t-rate__icon');
-      expect(icon).toBeInTheDocument();
-    });
-
-    it('should handle empty color array', () => {
-      const { container } = render(
-        <RateIcon size={24} icon={[]} color={[]} isCurrent={false} isSelected={true} isHalf={false} />,
-      );
-      const icon = container.querySelector('.t-rate__icon');
-      expect(icon).toBeInTheDocument();
-    });
-
-    it('should handle single color in array', () => {
-      const { container } = render(
-        <RateIcon size={24} icon={[]} color={['#ff0000']} isCurrent={false} isSelected={true} isHalf={false} />,
-      );
-      const icon = container.querySelector('.t-rate__icon');
-      expect(icon).toHaveStyle('--td-rate-selected-color: #ff0000');
-    });
-
-    it('should handle undefined icon values', () => {
-      const { container } = render(
-        <RateIcon size={24} icon={undefined} color="" isCurrent={false} isSelected={false} isHalf={false} />,
-      );
-      expect(container.querySelector('.t-rate__icon')).toBeInTheDocument();
-    });
-
-    it('should handle null icon values', () => {
-      const { container } = render(
-        <RateIcon size={24} icon={[null, null]} color="" isCurrent={false} isSelected={false} isHalf={false} />,
-      );
-      expect(container.querySelector('.t-rate__icon')).toBeInTheDocument();
-    });
-
-    it('should handle string icon values', () => {
-      const { container } = render(
-        <RateIcon size={24} icon={['★', '☆']} color="" isCurrent={false} isSelected={false} isHalf={false} />,
-      );
-      expect(container.querySelector('.t-rate__icon')).toBeInTheDocument();
-    });
-
-    it(':size with zero value', () => {
-      const { container } = render(
-        <RateIcon size={0} icon={[]} color="" isCurrent={false} isSelected={false} isHalf={false} />,
-      );
-      const icon = container.querySelector('.t-rate__icon');
-      expect(icon).toHaveStyle('font-size: 0px');
-    });
-
-    it(':size with negative value', () => {
-      const { container } = render(
-        <RateIcon size={-10} icon={[]} color="" isCurrent={false} isSelected={false} isHalf={false} />,
-      );
-      const icon = container.querySelector('.t-rate__icon');
-      expect(icon).toHaveStyle('font-size: -10px');
-    });
-
-    it('should handle current and selected together', () => {
+    it('isCurrent and isSelected', () => {
       const { container } = render(
         <RateIcon size={24} icon={[]} color="" isCurrent={true} isSelected={true} isHalf={false} />,
       );
@@ -178,7 +60,7 @@ describe('RateIcon', () => {
       expect(icon).toHaveClass('t-rate__icon--selected');
     });
 
-    it('should handle current and half together', () => {
+    it('isCurrent and isHalf', () => {
       const { container } = render(
         <RateIcon size={24} icon={[]} color="" isCurrent={true} isSelected={true} isHalf={true} />,
       );
@@ -186,42 +68,135 @@ describe('RateIcon', () => {
       expect(icon).toHaveClass('t-rate__icon--current');
       expect(container.querySelector('.t-rate__icon-left')).toBeInTheDocument();
     });
-  });
 
-  describe('event', () => {
-    it(':click left side', () => {
-      const handleClick = vi.fn();
-      const { container } = render(
-        <RateIcon
-          size={24}
-          icon={[]}
-          color=""
-          isCurrent={false}
-          isSelected={false}
-          isHalf={false}
-          onClick={handleClick}
-        />,
-      );
+    describe('icon', () => {
+      it('default star', () => {
+        const { container } = render(
+          <RateIcon size={24} icon={[]} color="" isCurrent={false} isSelected={false} isHalf={false} />,
+        );
+        expect(container.querySelector('.t-rate__icon')).toBeInTheDocument();
+      });
 
-      const icon = container.querySelector('.t-rate__icon') as Element;
-      const rect = {
-        x: 100,
-        width: 24,
-        height: 24,
-        y: 100,
-        top: 100,
-        bottom: 124,
-        left: 100,
-        right: 124,
-        toJSON: () => {},
-      };
-      vi.spyOn(icon, 'getBoundingClientRect').mockReturnValue(rect as DOMRect);
+      it('icon[function]', () => {
+        const CustomIcon = () => <span>★</span>;
+        const { container } = render(
+          <RateIcon size={24} icon={[CustomIcon]} color="" isCurrent={false} isSelected={false} isHalf={false} />,
+        );
+        expect(container.querySelector('.t-rate__icon')).toBeInTheDocument();
+      });
 
-      fireEvent.click(icon, { clientX: 105 });
-      expect(handleClick).toHaveBeenCalledWith('left', expect.any(Object));
+      it('icon[TNode]', () => {
+        const customIcon = <span>☆</span>;
+        const { container } = render(
+          <RateIcon size={24} icon={[customIcon]} color="" isCurrent={false} isSelected={false} isHalf={false} />,
+        );
+        expect(container.querySelector('.t-rate__icon')).toBeInTheDocument();
+      });
+
+      it('icon[undefined]', () => {
+        const { container } = render(
+          <RateIcon size={24} icon={undefined} color="" isCurrent={false} isSelected={false} isHalf={false} />,
+        );
+        expect(container.querySelector('.t-rate__icon')).toBeInTheDocument();
+      });
+
+      it('icon[null]', () => {
+        const { container } = render(
+          <RateIcon size={24} icon={[null, null]} color="" isCurrent={false} isSelected={false} isHalf={false} />,
+        );
+        expect(container.querySelector('.t-rate__icon')).toBeInTheDocument();
+      });
+
+      it('icon[string]', () => {
+        const { container } = render(
+          <RateIcon size={24} icon={['★', '☆']} color="" isCurrent={false} isSelected={false} isHalf={false} />,
+        );
+        expect(container.querySelector('.t-rate__icon')).toBeInTheDocument();
+      });
     });
 
-    it(':click right side', () => {
+    describe('color', () => {
+      it('single color', () => {
+        const { container } = render(
+          <RateIcon size={24} icon={[]} color="#ff0000" isCurrent={false} isSelected={true} isHalf={false} />,
+        );
+        const icon = container.querySelector('.t-rate__icon');
+        expect(icon).toHaveStyle('--td-rate-selected-color: #ff0000');
+      });
+
+      it('color[array<string>]', () => {
+        const { container } = render(
+          <RateIcon
+            size={24}
+            icon={[]}
+            color={['#ff0000', '#000000']}
+            isCurrent={false}
+            isSelected={true}
+            isHalf={false}
+          />,
+        );
+        const icon = container.querySelector('.t-rate__icon');
+        expect(icon).toHaveStyle('--td-rate-selected-color: #ff0000');
+        expect(icon).toHaveStyle('--td-rate-unselected-color: #000000');
+      });
+
+      it('color[undefined]', () => {
+        const { container } = render(
+          <RateIcon size={24} icon={[]} color={undefined} isCurrent={false} isSelected={true} isHalf={false} />,
+        );
+        const icon = container.querySelector('.t-rate__icon');
+        expect(icon).toBeInTheDocument();
+      });
+
+      it('empty array', () => {
+        const { container } = render(
+          <RateIcon size={24} icon={[]} color={[]} isCurrent={false} isSelected={true} isHalf={false} />,
+        );
+        const icon = container.querySelector('.t-rate__icon');
+        expect(icon).toBeInTheDocument();
+      });
+
+      it('single item', () => {
+        const { container } = render(
+          <RateIcon size={24} icon={[]} color={['#ff0000']} isCurrent={false} isSelected={true} isHalf={false} />,
+        );
+        const icon = container.querySelector('.t-rate__icon');
+        expect(icon).toHaveStyle('--td-rate-selected-color: #ff0000');
+      });
+    });
+
+    describe('size', () => {
+      it('positive value', () => {
+        const { container } = render(
+          <RateIcon size={32} icon={[]} color="" isCurrent={false} isSelected={false} isHalf={false} />,
+        );
+        const icon = container.querySelector('.t-rate__icon');
+        expect(icon).toHaveStyle('font-size: 32px');
+      });
+
+      it('zero', () => {
+        const { container } = render(
+          <RateIcon size={0} icon={[]} color="" isCurrent={false} isSelected={false} isHalf={false} />,
+        );
+        const icon = container.querySelector('.t-rate__icon');
+        expect(icon).toHaveStyle('font-size: 0px');
+      });
+
+      it('negative', () => {
+        const { container } = render(
+          <RateIcon size={-10} icon={[]} color="" isCurrent={false} isSelected={false} isHalf={false} />,
+        );
+        const icon = container.querySelector('.t-rate__icon');
+        expect(icon).toHaveStyle('font-size: -10px');
+      });
+    });
+  });
+
+  describe('events', () => {
+    it.each([
+      { side: 'left', clientX: 105 },
+      { side: 'right', clientX: 115 },
+    ])('onClick - $side side', ({ side, clientX }) => {
       const handleClick = vi.fn();
       const { container } = render(
         <RateIcon
@@ -247,10 +222,14 @@ describe('RateIcon', () => {
         right: 124,
         toJSON: () => {},
       };
-      vi.spyOn(icon, 'getBoundingClientRect').mockReturnValue(rect as DOMRect);
+      const bounds = vi.spyOn(icon, 'getBoundingClientRect').mockReturnValue(rect as DOMRect);
 
-      fireEvent.click(icon, { clientX: 115 });
-      expect(handleClick).toHaveBeenCalledWith('right', expect.any(Object));
+      try {
+        fireEvent.click(icon, { clientX });
+        expect(handleClick).toHaveBeenCalledWith(side, expect.any(Object));
+      } finally {
+        bounds.mockRestore();
+      }
     });
   });
 });

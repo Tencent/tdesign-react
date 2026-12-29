@@ -1,5 +1,5 @@
 import React from 'react';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render } from '@tdesign/internal-tests';
 
 import Popup from '../Popup';
@@ -12,30 +12,25 @@ describe('Popup', () => {
   afterEach(() => {
     vi.useRealTimers();
   });
-  // 受控：可见
+
   describe('props', () => {
-    test(':visible true', async () => {
-      render(<Popup visible={true} />);
-      const el = document.querySelector('.t-popup');
-      expect(el).toBeTruthy();
-      expect(el).not.toHaveStyle({ display: 'none' });
+    it('visible[boolean]', () => {
+      const { rerender } = render(<Popup visible={false} />);
+      expect(document.querySelector('.t-popup')).toHaveStyle({
+        display: 'none',
+      });
+
+      rerender(<Popup visible />);
+      expect(document.querySelector('.t-popup')).toBeVisible();
     });
 
-    // 受控：不可见
-    test(':visible false', async () => {
-      render(<Popup visible={false} />);
-      const el = document.querySelector('.t-popup');
-      expect(el).toBeTruthy();
-      expect(el).toHaveStyle({ display: 'none' });
-    });
-    // 非受控：可见
-    test(':defaultVisible', async () => {
-      render(<Popup defaultVisible={true} />);
-      expect(document.querySelector('.t-popup')).toBeTruthy();
+    it('defaultVisible', () => {
+      render(<Popup defaultVisible />);
+      expect(document.querySelector('.t-popup')).toBeVisible();
     });
 
     // duration
-    test(':duration', async () => {
+    it('duration', async () => {
       const { rerender } = render(<Popup visible={false} duration={500} placement="center" />);
 
       const el = document.querySelector('.t-popup');
@@ -69,64 +64,30 @@ describe('Popup', () => {
       expect(el1.classList.contains('fade-zoom-enter-active')).toBeFalsy();
     });
 
-    // 放置位置：top
-    test(':placement top', async () => {
-      render(<Popup visible={true} placement="top" />);
-      expect(document.querySelector('.t-popup--top')).toBeTruthy();
-    });
-
-    // 放置位置：center
-    test(':placement center', async () => {
-      render(<Popup visible={true} placement="center" />);
-      expect(document.querySelector('.t-popup--center')).toBeTruthy();
-    });
-
-    // 放置位置：bottom
-    test(':placement bottom', async () => {
-      render(<Popup visible={true} placement="bottom" />);
-      expect(document.querySelector('.t-popup--bottom')).toBeTruthy();
-    });
-
-    // 放置位置：left
-    test(':placement left', async () => {
-      render(<Popup visible={true} placement="left" />);
-      expect(document.querySelector('.t-popup--left')).toBeTruthy();
-    });
-
-    // 放置位置：right
-    test(':placement right', async () => {
-      render(<Popup visible={true} placement="right" />);
-      expect(document.querySelector('.t-popup--right')).toBeTruthy();
-    });
-
     // zIndex
-    test(':zIndex', async () => {
+    it('zIndex', async () => {
       render(<Popup visible={true} zIndex={9999} />);
       const popup = document.querySelector('.t-popup');
       expect(popup).toBeTruthy();
       expect((popup as HTMLElement).style.zIndex).toBe('9999');
     });
 
-    // showOverlay: true
-    test(':showOverlay true', async () => {
-      render(<Popup visible={true} showOverlay={true} />);
-      expect(document.querySelector('.t-overlay')).toBeTruthy();
-    });
+    it('showOverlay[boolean]', () => {
+      const { rerender } = render(<Popup visible showOverlay={false} />);
+      expect(document.querySelector('.t-overlay')).not.toBeInTheDocument();
 
-    // showOverlay: false
-    test(':showOverlay false', async () => {
-      render(<Popup visible={true} showOverlay={false} />);
-      expect(document.querySelector('.t-overlay')).toBeFalsy();
+      rerender(<Popup visible showOverlay />);
+      expect(document.querySelector('.t-overlay')).toBeInTheDocument();
     });
 
     // closeBtn
-    test(':closeBtn', async () => {
+    it('closeBtn', async () => {
       render(<Popup visible={true} closeBtn={<span className="close-button">Button</span>} />);
       expect(document.querySelector('.close-button')).toBeTruthy();
     });
 
     // attach
-    test(':attach', async () => {
+    it('attach', async () => {
       const { container } = render(
         <div>
           <Popup visible={true} attach={() => document.querySelector('#popup-attach')} />
@@ -138,7 +99,7 @@ describe('Popup', () => {
     });
 
     // destroyOnClose
-    test(':destroyOnClose', async () => {
+    it('destroyOnClose', async () => {
       const { rerender } = render(<Popup visible={true} destroyOnClose={true} duration={100} />);
 
       expect(document.querySelector('.t-popup')).not.toBeNull();
@@ -150,14 +111,14 @@ describe('Popup', () => {
       expect(document.querySelector('.t-popup')).toBeNull();
     });
 
-    test(':preventScrollThrough', async () => {
+    it('preventScrollThrough', async () => {
       render(<Popup visible={true} showOverlay={true} preventScrollThrough={true} />);
 
       const classNames = document.body.className;
       expect(classNames).toBe('t-overlay--lock t-popup--lock');
     });
 
-    test(':overlayProps backgroundColor', () => {
+    it('overlayProps - background color', () => {
       const backgroundColor = 'rgba(0, 0, 0, 0.5)';
 
       render(
@@ -171,65 +132,15 @@ describe('Popup', () => {
       const overlay = document.querySelector('.t-overlay');
       expect(overlay).toHaveStyle(`background-color: ${backgroundColor}`);
     });
+
+    it.each(['top', 'center', 'bottom', 'left', 'right'] as const)('placement[%s]', (placement) => {
+      render(<Popup visible placement={placement} />);
+      expect(document.querySelector(`.t-popup--${placement}`)).toBeInTheDocument();
+    });
   });
 
-  describe('interaction', () => {
-    test('close on overlay click (uncontrolled)', async () => {
-      const onClose = vi.fn();
-      const onVisibleChange = vi.fn();
-      render(
-        <Popup
-          defaultVisible={true}
-          showOverlay
-          closeOnOverlayClick
-          onClose={onClose}
-          onVisibleChange={onVisibleChange}
-        />,
-      );
-      const overlay = document.querySelector('.t-overlay');
-      fireEvent.click(overlay);
-      vi.advanceTimersByTime(0);
-      expect(onClose).toHaveBeenCalledTimes(1);
-      expect(onVisibleChange).toHaveBeenCalledWith(false, 'overlay');
-      const popup = document.querySelector('.t-popup');
-      expect(popup.classList.contains('slide-top-leave-active')).toBe(true);
-    });
-
-    test('close on close button click (uncontrolled)', async () => {
-      const onClose = vi.fn();
-      const onVisibleChange = vi.fn();
-      render(<Popup defaultVisible={true} closeBtn onClose={onClose} onVisibleChange={onVisibleChange} />);
-      const closeBtn = document.querySelector('.t-popup__close');
-      fireEvent.click(closeBtn);
-      vi.advanceTimersByTime(0);
-      expect(onClose).toHaveBeenCalledTimes(1);
-      expect(onVisibleChange).toHaveBeenCalledWith(false, 'close-btn');
-      const popup = document.querySelector('.t-popup');
-      expect(popup.classList.contains('slide-top-leave-active')).toBe(true);
-    });
-
-    test('overlay click does nothing when closeOnOverlayClick=false', async () => {
-      const onClose = vi.fn();
-      const onVisibleChange = vi.fn();
-      render(
-        <Popup
-          defaultVisible={true}
-          showOverlay
-          closeOnOverlayClick={false}
-          onClose={onClose}
-          onVisibleChange={onVisibleChange}
-        />,
-      );
-      const overlay = document.querySelector('.t-overlay');
-      fireEvent.click(overlay);
-      vi.advanceTimersByTime(0);
-      expect(onClose).not.toHaveBeenCalled();
-      expect(onVisibleChange).not.toHaveBeenCalled();
-      const popup = document.querySelector('.t-popup');
-      expect(popup.className).not.toContain('leave-active');
-    });
-
-    test('lifecycle callbacks in controlled mode', async () => {
+  describe('events', () => {
+    it('onOpen, onOpened, onClose and onClosed - controlled mode', async () => {
       const onOpen = vi.fn();
       const onOpened = vi.fn();
       const onClose = vi.fn();
@@ -277,6 +188,65 @@ describe('Popup', () => {
       });
       expect(onClosed).toHaveBeenCalledTimes(1);
       expect(onVisibleChange).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('scenarios', () => {
+    it('close on close button click (uncontrolled)', async () => {
+      const onClose = vi.fn();
+      const onVisibleChange = vi.fn();
+      render(<Popup defaultVisible={true} closeBtn onClose={onClose} onVisibleChange={onVisibleChange} />);
+      const closeBtn = document.querySelector('.t-popup__close');
+      fireEvent.click(closeBtn);
+      vi.advanceTimersByTime(0);
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(onVisibleChange).toHaveBeenCalledWith(false, 'close-btn');
+      const popup = document.querySelector('.t-popup');
+      expect(popup.classList.contains('slide-top-leave-active')).toBe(true);
+    });
+
+    describe('closeOnOverlayClick', () => {
+      it('closes the uncontrolled popup on an overlay click', async () => {
+        const onClose = vi.fn();
+        const onVisibleChange = vi.fn();
+        render(
+          <Popup
+            defaultVisible={true}
+            showOverlay
+            closeOnOverlayClick
+            onClose={onClose}
+            onVisibleChange={onVisibleChange}
+          />,
+        );
+        const overlay = document.querySelector('.t-overlay');
+        fireEvent.click(overlay);
+        vi.advanceTimersByTime(0);
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(onVisibleChange).toHaveBeenCalledWith(false, 'overlay');
+        const popup = document.querySelector('.t-popup');
+        expect(popup.classList.contains('slide-top-leave-active')).toBe(true);
+      });
+
+      it('ignores overlay clicks when disabled', async () => {
+        const onClose = vi.fn();
+        const onVisibleChange = vi.fn();
+        render(
+          <Popup
+            defaultVisible={true}
+            showOverlay
+            closeOnOverlayClick={false}
+            onClose={onClose}
+            onVisibleChange={onVisibleChange}
+          />,
+        );
+        const overlay = document.querySelector('.t-overlay');
+        fireEvent.click(overlay);
+        vi.advanceTimersByTime(0);
+        expect(onClose).not.toHaveBeenCalled();
+        expect(onVisibleChange).not.toHaveBeenCalled();
+        const popup = document.querySelector('.t-popup');
+        expect(popup.className).not.toContain('leave-active');
+      });
     });
   });
 });

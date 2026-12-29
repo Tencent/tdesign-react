@@ -90,7 +90,7 @@ function flushPromises() {
 
 describe('useUpload', () => {
   describe('basic functionality', () => {
-    it(': initializes with default values', () => {
+    it('initializes with default values', () => {
       const props: TdUploadProps = {};
       const { result } = renderHook(() => useUpload(props));
 
@@ -101,14 +101,14 @@ describe('useUpload', () => {
       expect(result.current.disabled).toBeUndefined();
     });
 
-    it(': handles disabled state', () => {
+    it('handles disabled state', () => {
       const props: TdUploadProps = { disabled: true };
       const { result } = renderHook(() => useUpload(props));
 
       expect(result.current.disabled).toBe(true);
     });
 
-    it(': initializes with defaultFiles', () => {
+    it('initializes with defaultFiles', () => {
       const defaultFiles: UploadFile[] = [
         {
           name: 'test.png',
@@ -124,7 +124,7 @@ describe('useUpload', () => {
   });
 
   describe('file operations', () => {
-    it(': handles file change', async () => {
+    it('handles file change', async () => {
       const onSelectChange = vi.fn();
       const props: TdUploadProps = { onSelectChange };
       const { result } = renderHook(() => useUpload(props));
@@ -141,7 +141,7 @@ describe('useUpload', () => {
       );
     });
 
-    it(': does not handle file change when disabled', async () => {
+    it('does not handle file change when disabled', async () => {
       const onSelectChange = vi.fn();
       const props: TdUploadProps = { disabled: true, onSelectChange };
       const { result } = renderHook(() => useUpload(props));
@@ -155,7 +155,7 @@ describe('useUpload', () => {
       expect(onSelectChange).not.toHaveBeenCalled();
     });
 
-    it(': handles file upload', async () => {
+    it('handles file upload', async () => {
       const onSuccess = vi.fn();
       const props: TdUploadProps = {
         autoUpload: true,
@@ -173,7 +173,7 @@ describe('useUpload', () => {
       expect(onSuccess).toHaveBeenCalled();
     });
 
-    it(': handles file removal', () => {
+    it('handles file removal', () => {
       const onRemove = vi.fn();
       const files: UploadFile[] = [
         {
@@ -204,7 +204,7 @@ describe('useUpload', () => {
       );
     });
 
-    it(': handles upload cancellation', () => {
+    it('handles upload cancellation', () => {
       const props: TdUploadProps = { autoUpload: true };
       const { result } = renderHook(() => useUpload(props));
 
@@ -217,7 +217,7 @@ describe('useUpload', () => {
   });
 
   describe('validation', () => {
-    it(': validates file size limit', async () => {
+    it('validates file size limit', async () => {
       const { validateFile } = await import('@tdesign/common-js/upload/main');
       vi.mocked(validateFile).mockResolvedValueOnce({
         files: [],
@@ -245,7 +245,7 @@ describe('useUpload', () => {
       expect(validateFile).toHaveBeenCalled();
     });
 
-    it(': validates max file count', async () => {
+    it('validates max file count', async () => {
       const { validateFile } = await import('@tdesign/common-js/upload/main');
       vi.mocked(validateFile).mockResolvedValueOnce({
         files: [],
@@ -269,7 +269,7 @@ describe('useUpload', () => {
       expect(onValidate).toHaveBeenCalledWith(expect.objectContaining({ type: 'FILES_OVER_LENGTH_LIMIT' }));
     });
 
-    it(': handles duplicate file names', async () => {
+    it('handles duplicate file names', async () => {
       const { validateFile } = await import('@tdesign/common-js/upload/main');
       vi.mocked(validateFile).mockResolvedValueOnce({
         files: [],
@@ -295,7 +295,7 @@ describe('useUpload', () => {
   });
 
   describe('upload modes', () => {
-    it(': handles auto upload mode', async () => {
+    it('handles auto upload mode', async () => {
       const onSuccess = vi.fn();
       const props: TdUploadProps = {
         autoUpload: true,
@@ -316,7 +316,7 @@ describe('useUpload', () => {
       expect(onSuccess).toHaveBeenCalled();
     });
 
-    it(': handles manual upload mode', async () => {
+    it('handles manual upload mode', async () => {
       const onChange = vi.fn();
       const props: TdUploadProps = {
         autoUpload: false,
@@ -335,7 +335,7 @@ describe('useUpload', () => {
       expect(onChange).toHaveBeenCalled();
     });
 
-    it(': triggers onProgress callback during upload', async () => {
+    it('triggers onProgress callback during upload', async () => {
       const onProgress = vi.fn();
       const onSuccess = vi.fn();
       const props: TdUploadProps = {
@@ -358,7 +358,7 @@ describe('useUpload', () => {
       expect(onSuccess).toHaveBeenCalled();
     });
 
-    it(': auto upload triggers setUploadValue with trigger=add on success', async () => {
+    it('auto upload triggers setUploadValue with trigger=add on success', async () => {
       const onChange = vi.fn();
       const onSuccess = vi.fn();
       const props: TdUploadProps = {
@@ -381,7 +381,7 @@ describe('useUpload', () => {
   });
 
   describe('progress handling', () => {
-    it(': uploadFilePercent function is defined and callable', () => {
+    it('uploadFilePercent function is defined and callable', () => {
       const props: TdUploadProps = { autoUpload: true };
       const { result } = renderHook(() => useUpload(props));
 
@@ -402,7 +402,7 @@ describe('useUpload', () => {
   });
 
   describe('utility functions', () => {
-    it(': isImageFile correctly identifies image files', () => {
+    it('isImageFile correctly identifies image files', () => {
       const props: TdUploadProps = {};
       const { result } = renderHook(() => useUpload(props));
 
@@ -421,7 +421,7 @@ describe('useUpload', () => {
       expect(result.current.isImageFile(nonImageFile)).toBe(false);
     });
 
-    it(': isImageFile with url-based detection', () => {
+    it('isImageFile with url-based detection', () => {
       const props: TdUploadProps = {};
       const { result } = renderHook(() => useUpload(props));
 
@@ -440,7 +440,7 @@ describe('useUpload', () => {
       expect(result.current.isImageFile(fileWithNonImgUrl)).toBe(false);
     });
 
-    it(': inputRef is defined', () => {
+    it('inputRef is defined', () => {
       const props: TdUploadProps = {};
       const { result } = renderHook(() => useUpload(props));
 
@@ -449,7 +449,7 @@ describe('useUpload', () => {
   });
 
   describe('file removal scenarios', () => {
-    it(': onInnerRemove in single file mode clears all', () => {
+    it('onInnerRemove in single file mode clears all', () => {
       const onChange = vi.fn();
       const onRemove = vi.fn();
       const files: UploadFile[] = [
@@ -481,7 +481,7 @@ describe('useUpload', () => {
       expect(onRemove).toHaveBeenCalled();
     });
 
-    it(': onInnerRemove in multiple + non-autoUpload mode', () => {
+    it('onInnerRemove in multiple + non-autoUpload mode', () => {
       const onChange = vi.fn();
       const files: UploadFile[] = [
         { name: 'a.png', url: 'https://example.com/a.png', status: 'success' },
@@ -508,7 +508,7 @@ describe('useUpload', () => {
       expect(onChange).toHaveBeenCalled();
     });
 
-    it(': onInnerRemove in multiple + autoUpload mode for uploaded file', () => {
+    it('onInnerRemove in multiple + autoUpload mode for uploaded file', () => {
       const onChange = vi.fn();
       const files: UploadFile[] = [
         { name: 'a.png', url: 'https://example.com/a.png', status: 'success' },
@@ -535,7 +535,7 @@ describe('useUpload', () => {
       expect(onChange).toHaveBeenCalled();
     });
 
-    it(': onInnerRemove in multiple + autoUpload mode for toUploadFiles item', async () => {
+    it('onInnerRemove in multiple + autoUpload mode for toUploadFiles item', async () => {
       const onChange = vi.fn();
       const files: UploadFile[] = [
         {
@@ -576,7 +576,7 @@ describe('useUpload', () => {
   });
 
   describe('cancelUpload scenarios', () => {
-    it(': cancelUpload in non-autoUpload mode resets file status', () => {
+    it('cancelUpload in non-autoUpload mode resets file status', () => {
       const onChange = vi.fn();
       const files: UploadFile[] = [{ name: 'a.png', url: 'https://example.com/a.png', status: 'progress' }];
       const props: TdUploadProps = { files, autoUpload: false, onChange };
@@ -592,7 +592,7 @@ describe('useUpload', () => {
       );
     });
 
-    it(': cancelUpload in non-autoUpload mode with context.file triggers onInnerRemove', () => {
+    it('cancelUpload in non-autoUpload mode with context.file triggers onInnerRemove', () => {
       const onChange = vi.fn();
       const onRemove = vi.fn();
       const file: UploadFile = {
@@ -616,7 +616,7 @@ describe('useUpload', () => {
       expect(onRemove).toHaveBeenCalled();
     });
 
-    it(': cancelUpload in autoUpload mode sets toUploadFiles status to waiting', async () => {
+    it('cancelUpload in autoUpload mode sets toUploadFiles status to waiting', async () => {
       const onProgress = vi.fn();
       const onSuccess = vi.fn();
       const props: TdUploadProps = {
@@ -642,7 +642,7 @@ describe('useUpload', () => {
       expect(result.current.isUploading).toBe(false);
     });
 
-    it(': cancelUpload preserves success files in non-autoUpload mode', () => {
+    it('cancelUpload preserves success files in non-autoUpload mode', () => {
       const onChange = vi.fn();
       const files: UploadFile[] = [
         {
@@ -671,7 +671,7 @@ describe('useUpload', () => {
   });
 
   describe('upload failure', () => {
-    it(': handles upload failure with failedFiles', async () => {
+    it('handles upload failure with failedFiles', async () => {
       const { upload } = await import('@tdesign/common-js/upload/main');
       vi.mocked(upload).mockImplementationOnce((opts: any) => {
         const { toUploadFiles, onResponseError } = opts;
@@ -705,7 +705,7 @@ describe('useUpload', () => {
       expect(onFail).toHaveBeenCalled();
     });
 
-    it(': handles onResponseError in single mode (non-multiple)', async () => {
+    it('handles onResponseError in single mode (non-multiple)', async () => {
       const { upload } = await import('@tdesign/common-js/upload/main');
       vi.mocked(upload).mockImplementationOnce((opts: any) => {
         const { toUploadFiles, onResponseError } = opts;
@@ -741,7 +741,7 @@ describe('useUpload', () => {
       expect(onFail).toHaveBeenCalled();
     });
 
-    it(': handles onResponseError with empty/null data', async () => {
+    it('handles onResponseError with empty/null data', async () => {
       const { upload } = await import('@tdesign/common-js/upload/main');
       vi.mocked(upload).mockImplementationOnce((opts: any) => {
         const { onResponseError } = opts;
@@ -775,7 +775,7 @@ describe('useUpload', () => {
       expect(onFail).toHaveBeenCalled();
     });
 
-    it(': uploadFiles does nothing when empty array given', async () => {
+    it('uploadFiles does nothing when empty array given', async () => {
       const onSuccess = vi.fn();
       const props: TdUploadProps = {
         autoUpload: true,
@@ -792,7 +792,7 @@ describe('useUpload', () => {
       expect(onSuccess).not.toHaveBeenCalled();
     });
 
-    it(': uploadFiles in non-autoUpload mode uses notUploadedFiles', async () => {
+    it('uploadFiles in non-autoUpload mode uses notUploadedFiles', async () => {
       const { upload } = await import('@tdesign/common-js/upload/main');
       vi.mocked(upload).mockImplementationOnce((opts: any) => {
         const { toUploadFiles } = opts;
@@ -837,7 +837,7 @@ describe('useUpload', () => {
   });
 
   describe('BEFORE_ALL_FILES_UPLOAD validation', () => {
-    it(': triggers onValidate with BEFORE_ALL_FILES_UPLOAD type', async () => {
+    it('triggers onValidate with BEFORE_ALL_FILES_UPLOAD type', async () => {
       const { validateFile } = await import('@tdesign/common-js/upload/main');
       vi.mocked(validateFile).mockResolvedValueOnce({
         files: [],
@@ -859,7 +859,7 @@ describe('useUpload', () => {
   });
 
   describe('sizeLimitErrors handling', () => {
-    it(': triggers FILE_OVER_SIZE_LIMIT when size limit exceeded', async () => {
+    it('triggers FILE_OVER_SIZE_LIMIT when size limit exceeded', async () => {
       const { validateFile, getFilesAndErrors } = await import('@tdesign/common-js/upload/main');
       vi.mocked(validateFile).mockResolvedValueOnce({
         files: [createFile('big.png')],
@@ -891,7 +891,7 @@ describe('useUpload', () => {
       expect(onValidate).toHaveBeenCalledWith(expect.objectContaining({ type: 'FILE_OVER_SIZE_LIMIT' }));
     });
 
-    it(': triggers CUSTOM_BEFORE_UPLOAD when beforeUpload rejects', async () => {
+    it('triggers CUSTOM_BEFORE_UPLOAD when beforeUpload rejects', async () => {
       const { validateFile, getFilesAndErrors } = await import('@tdesign/common-js/upload/main');
       vi.mocked(validateFile).mockResolvedValueOnce({
         files: [createFile('test.png')],
@@ -915,7 +915,7 @@ describe('useUpload', () => {
       expect(onValidate).toHaveBeenCalledWith(expect.objectContaining({ type: 'CUSTOM_BEFORE_UPLOAD' }));
     });
 
-    it(': uses sizeLimit object with message for error display', async () => {
+    it('uses sizeLimit object with message for error display', async () => {
       const { validateFile, getFilesAndErrors } = await import('@tdesign/common-js/upload/main');
       vi.mocked(validateFile).mockResolvedValueOnce({
         files: [createFile('big.png')],
@@ -958,7 +958,7 @@ describe('useUpload', () => {
       expect(onValidate).toHaveBeenCalledWith(expect.objectContaining({ type: 'FILE_OVER_SIZE_LIMIT' }));
     });
 
-    it(': uses sizeLimit object without message falls back to default', async () => {
+    it('uses sizeLimit object without message falls back to default', async () => {
       const { validateFile, getFilesAndErrors } = await import('@tdesign/common-js/upload/main');
       vi.mocked(validateFile).mockResolvedValueOnce({
         files: [createFile('big.png')],
@@ -993,7 +993,7 @@ describe('useUpload', () => {
       expect(onValidate).toHaveBeenCalledWith(expect.objectContaining({ type: 'FILE_OVER_SIZE_LIMIT' }));
     });
 
-    it(': uses sizeLimit object with function message', async () => {
+    it('uses sizeLimit object with function message', async () => {
       const { validateFile, getFilesAndErrors } = await import('@tdesign/common-js/upload/main');
       vi.mocked(validateFile).mockResolvedValueOnce({
         files: [createFile('big.png')],
@@ -1036,7 +1036,7 @@ describe('useUpload', () => {
       expect(onValidate).toHaveBeenCalledWith(expect.objectContaining({ type: 'FILE_OVER_SIZE_LIMIT' }));
     });
 
-    it(': handles non-string non-function message pattern in t()', async () => {
+    it('handles non-string non-function message pattern in t()', async () => {
       const { validateFile, getFilesAndErrors } = await import('@tdesign/common-js/upload/main');
       vi.mocked(validateFile).mockResolvedValueOnce({
         files: [createFile('big.png')],
@@ -1077,7 +1077,7 @@ describe('useUpload', () => {
   });
 
   describe('multiple file with manual upload', () => {
-    it(': handleNotAutoUpload concatenates files in multiple mode', async () => {
+    it('handleNotAutoUpload concatenates files in multiple mode', async () => {
       const onChange = vi.fn();
       const files: UploadFile[] = [
         {
@@ -1104,7 +1104,7 @@ describe('useUpload', () => {
   });
 
   describe('lengthOverLimit with remaining files', () => {
-    it(': continues upload when lengthOverLimit but files exist', async () => {
+    it('continues upload when lengthOverLimit but files exist', async () => {
       const { validateFile } = await import('@tdesign/common-js/upload/main');
       vi.mocked(validateFile).mockResolvedValueOnce({
         files: [{ name: 'ok.png', raw: createFile('ok.png'), status: 'waiting' }],
@@ -1140,7 +1140,7 @@ describe('useUpload', () => {
   });
 
   describe('useEffect cleanup', () => {
-    it(': releases object URLs on unmount', async () => {
+    it('releases object URLs on unmount', async () => {
       const props: TdUploadProps = { autoUpload: false };
       const { result, unmount } = renderHook(() => useUpload(props));
 
@@ -1162,7 +1162,7 @@ describe('useUpload', () => {
   });
 
   describe('validateFile without fileValidateList array', () => {
-    it(': skips processing when fileValidateList is not an array', async () => {
+    it('skips processing when fileValidateList is not an array', async () => {
       const { validateFile } = await import('@tdesign/common-js/upload/main');
       vi.mocked(validateFile).mockResolvedValueOnce({
         files: [],
@@ -1187,7 +1187,7 @@ describe('useUpload', () => {
   });
 
   describe('cancelUpload with active xhr', () => {
-    it(': aborts active xhr requests during cancelUpload', async () => {
+    it('aborts active xhr requests during cancelUpload', async () => {
       const abortFn = vi.fn();
       const { upload } = await import('@tdesign/common-js/upload/main');
       // Override upload mock to set xhrReq that won't resolve immediately
@@ -1224,7 +1224,7 @@ describe('useUpload', () => {
   });
 
   describe('handleNotAutoUpload edge cases', () => {
-    it(': does nothing when resulting files list is empty', async () => {
+    it('does nothing when resulting files list is empty', async () => {
       const { validateFile, getFilesAndErrors } = await import('@tdesign/common-js/upload/main');
       vi.mocked(validateFile).mockResolvedValueOnce({
         files: [],

@@ -22,30 +22,30 @@ import {
 
 describe('shared utils', () => {
   describe('addClass', () => {
-    it('should add class to element', () => {
+    it('adds class to element', () => {
       const element = document.createElement('div');
       addClass(element, 'test-class');
       expect(element.className).toBe('test-class');
     });
 
-    it('should add multiple classes', () => {
+    it('adds multiple classes', () => {
       const element = document.createElement('div');
       addClass(element, 'class1 class2');
       expect(element.className).toBe('class1 class2');
     });
 
-    it('should not add duplicate classes', () => {
+    it('does not add duplicate classes', () => {
       const element = document.createElement('div');
       element.className = 'existing';
       addClass(element, 'existing new');
       expect(element.className).toBe('existing new');
     });
 
-    it('should handle null element', () => {
+    it('handles null element', () => {
       expect(() => addClass(null, 'test')).not.toThrow();
     });
 
-    it('should skip empty class names with classList', () => {
+    it('skips empty class names with classList', () => {
       const element = document.createElement('div');
       addClass(element, 'class1  class2');
       expect(element.classList.contains('class1')).toBe(true);
@@ -53,7 +53,7 @@ describe('shared utils', () => {
       expect(element.classList.length).toBe(2);
     });
 
-    it('should handle leading/trailing spaces', () => {
+    it('handles leading/trailing spaces', () => {
       const element = document.createElement('div');
       addClass(element, ' class1 class2 ');
       expect(element.classList.contains('class1')).toBe(true);
@@ -62,25 +62,25 @@ describe('shared utils', () => {
   });
 
   describe('removeClass', () => {
-    it('should remove class from element', () => {
+    it('removes class from element', () => {
       const element = document.createElement('div');
       element.className = 'test-class other';
       removeClass(element, 'test-class');
       expect(element.className).toBe('other');
     });
 
-    it('should remove multiple classes', () => {
+    it('removes multiple classes', () => {
       const element = document.createElement('div');
       element.className = 'class1 class2 class3';
       removeClass(element, 'class1 class3');
       expect(element.className).toBe('class2');
     });
 
-    it('should handle null element', () => {
+    it('handles null element', () => {
       expect(() => removeClass(null, 'test')).not.toThrow();
     });
 
-    it('should skip empty class names with classList', () => {
+    it('skips empty class names with classList', () => {
       const element = document.createElement('div');
       element.className = 'class1 class2 class3';
       removeClass(element, 'class1  class3');
@@ -89,7 +89,7 @@ describe('shared utils', () => {
       expect(element.classList.contains('class3')).toBe(false);
     });
 
-    it('should handle leading/trailing spaces', () => {
+    it('handles leading/trailing spaces', () => {
       const element = document.createElement('div');
       element.className = 'class1 class2 class3';
       removeClass(element, ' class1 class3 ');
@@ -100,30 +100,30 @@ describe('shared utils', () => {
   });
 
   describe('hasClass', () => {
-    it('should return true if element has class', () => {
+    it('returns true if element has class', () => {
       const element = document.createElement('div');
       element.className = 'test-class other';
       expect(hasClass(element, 'test-class')).toBe(true);
     });
 
-    it('should return false if element does not have class', () => {
+    it('returns false if element does not have class', () => {
       const element = document.createElement('div');
       element.className = 'other-class';
       expect(hasClass(element, 'test-class')).toBe(false);
     });
 
-    it('should return false for null element', () => {
+    it('returns false for null element', () => {
       expect(hasClass(null, 'test')).toBe(false);
     });
 
-    it('should throw error if class contains space', () => {
+    it('throws error if class contains space', () => {
       const element = document.createElement('div');
       expect(() => hasClass(element, 'test class')).toThrow('className should not contain space.');
     });
   });
 
   describe('elementInViewport', () => {
-    it('should return true if element is in viewport', () => {
+    it('returns true if element is in viewport', () => {
       const element = document.createElement('div');
       document.body.appendChild(element);
       element.getBoundingClientRect = vi.fn().mockReturnValue({
@@ -136,7 +136,7 @@ describe('shared utils', () => {
       document.body.removeChild(element);
     });
 
-    it('should return false if element is not in viewport', () => {
+    it('returns false if element is not in viewport', () => {
       const element = document.createElement('div');
       document.body.appendChild(element);
       element.getBoundingClientRect = vi.fn().mockReturnValue({
@@ -149,7 +149,7 @@ describe('shared utils', () => {
       document.body.removeChild(element);
     });
 
-    it('should check against parent element', () => {
+    it('checks against parent element', () => {
       const parent = document.createElement('div');
       const child = document.createElement('div');
       parent.appendChild(child);
@@ -174,7 +174,7 @@ describe('shared utils', () => {
   });
 
   describe('getWindowScroll', () => {
-    it('should return window scroll position', () => {
+    it('returns window scroll position', () => {
       Object.defineProperty(window, 'pageYOffset', {
         value: 100,
         writable: true,
@@ -206,7 +206,7 @@ describe('shared utils', () => {
   });
 
   describe('getWindowSize', () => {
-    it('should return window size', () => {
+    it('returns window size', () => {
       Object.defineProperty(window, 'innerWidth', {
         value: 1024,
         writable: true,
@@ -220,7 +220,7 @@ describe('shared utils', () => {
       expect(result).toEqual({ width: 1024, height: 768 });
     });
 
-    it('should fallback to document element', () => {
+    it('falls back to document element', () => {
       Object.defineProperty(window, 'innerWidth', {
         value: undefined,
         writable: true,
@@ -244,7 +244,7 @@ describe('shared utils', () => {
   });
 
   describe('stopPropagation', () => {
-    it('should call stopPropagation on event', () => {
+    it('calls stopPropagation on event', () => {
       const event = { stopPropagation: vi.fn() } as any;
       stopPropagation(event);
       expect(event.stopPropagation).toHaveBeenCalled();
@@ -252,7 +252,7 @@ describe('shared utils', () => {
   });
 
   describe('preventDefault', () => {
-    it('should call preventDefault on cancellable event', () => {
+    it('calls preventDefault on cancellable event', () => {
       const event = {
         preventDefault: vi.fn(),
         cancelable: true,
@@ -262,7 +262,7 @@ describe('shared utils', () => {
       expect(event.preventDefault).toHaveBeenCalled();
     });
 
-    it('should not call preventDefault on non-cancellable event', () => {
+    it('does not call preventDefault on non-cancellable event', () => {
       const event = {
         preventDefault: vi.fn(),
         cancelable: false,
@@ -272,7 +272,7 @@ describe('shared utils', () => {
       expect(event.preventDefault).not.toHaveBeenCalled();
     });
 
-    it('should call stopPropagation when isStopPropagation is true', () => {
+    it('calls stopPropagation when isStopPropagation is true', () => {
       const event = {
         preventDefault: vi.fn(),
         cancelable: true,
@@ -284,7 +284,7 @@ describe('shared utils', () => {
   });
 
   describe('getSSRAttach', () => {
-    it('should return body in snap environment', async () => {
+    it('returns body in snap environment', async () => {
       const originalEnv = process.env.TEST_TARGET;
       process.env.TEST_TARGET = 'snap';
 
@@ -298,7 +298,7 @@ describe('shared utils', () => {
   });
 
   describe('trim function', () => {
-    it('should handle empty class names in removeClass', () => {
+    it('handles empty class names in removeClass', () => {
       const element = document.createElement('div');
       element.className = 'class1  class2';
       removeClass(element, 'class1');
@@ -307,12 +307,12 @@ describe('shared utils', () => {
   });
 
   describe('hasClass edge cases', () => {
-    it('should return false when element has no className', () => {
+    it('returns false when element has no className', () => {
       const element = document.createElement('div');
       expect(hasClass(element, 'test')).toBe(false);
     });
 
-    it('should return false when cls is empty', () => {
+    it('returns false when cls is empty', () => {
       const element = document.createElement('div');
       element.className = 'test';
       expect(hasClass(element, '')).toBe(false);
@@ -320,7 +320,7 @@ describe('shared utils', () => {
   });
 
   describe('addClass without classList support', () => {
-    it('should add class when classList is not available', () => {
+    it('adds class when classList is not available', () => {
       const element = document.createElement('div');
       const originalClassList = element.classList;
       Object.defineProperty(element, 'classList', {
@@ -337,7 +337,7 @@ describe('shared utils', () => {
       });
     });
 
-    it('should skip empty class names without classList', () => {
+    it('skips empty class names without classList', () => {
       const element = document.createElement('div');
       const originalClassList = element.classList;
       Object.defineProperty(element, 'classList', {
@@ -357,7 +357,7 @@ describe('shared utils', () => {
   });
 
   describe('removeClass without classList support', () => {
-    it('should remove class when classList is not available', () => {
+    it('removes class when classList is not available', () => {
       const element = document.createElement('div');
       element.className = 'test-class other';
       const originalClassList = element.classList;
@@ -375,7 +375,7 @@ describe('shared utils', () => {
       });
     });
 
-    it('should skip empty class names without classList', () => {
+    it('skips empty class names without classList', () => {
       const element = document.createElement('div');
       element.className = 'test-class other';
       const originalClassList = element.classList;
@@ -395,7 +395,7 @@ describe('shared utils', () => {
   });
 
   describe('hasClass without classList support', () => {
-    it('should check class when classList is not available', () => {
+    it('checks class when classList is not available', () => {
       const element = document.createElement('div');
       element.className = 'test-class other';
       const originalClassList = element.classList;
@@ -414,7 +414,7 @@ describe('shared utils', () => {
   });
 
   describe('preventDefault edge cases', () => {
-    it('should handle event without cancelable property', () => {
+    it('handles event without cancelable property', () => {
       const event = {
         preventDefault: vi.fn(),
         stopPropagation: vi.fn(),
@@ -445,13 +445,13 @@ describe('dom utils', () => {
   });
 
   describe('getElmCssPropValue', () => {
-    it('should return css property value', () => {
+    it('returns css property value', () => {
       const element = document.createElement('div');
       const value = getElmCssPropValue(element, 'position');
       expect(value).toBe('static');
     });
 
-    it('should return empty string when defaultView is not available', () => {
+    it('returns empty string when defaultView is not available', () => {
       const originalDefaultView = document.defaultView;
       Object.defineProperty(document, 'defaultView', {
         value: null,
@@ -468,7 +468,7 @@ describe('dom utils', () => {
       });
     });
 
-    it('should return value without toLowerCase when propValue has no toLowerCase method', () => {
+    it('returns value without toLowerCase when propValue has no toLowerCase method', () => {
       Object.defineProperty(window, 'getComputedStyle', {
         value: vi.fn().mockReturnValue({
           getPropertyValue: vi.fn().mockReturnValue(123),
@@ -482,12 +482,12 @@ describe('dom utils', () => {
   });
 
   describe('isFixed', () => {
-    it('should return false for element with no parent', () => {
+    it('returns false for element with no parent', () => {
       const element = document.createElement('html');
       expect(isFixed(element)).toBe(false);
     });
 
-    it('should return false when parent is HTML', () => {
+    it('returns false when parent is HTML', () => {
       const element = document.createElement('div');
       const html = document.documentElement;
       html.appendChild(element);
@@ -495,7 +495,7 @@ describe('dom utils', () => {
       html.removeChild(element);
     });
 
-    it('should return true for fixed position element', () => {
+    it('returns true for fixed position element', () => {
       Object.defineProperty(window, 'getComputedStyle', {
         value: vi.fn().mockReturnValue({
           getPropertyValue: vi.fn().mockReturnValue('fixed'),
@@ -510,7 +510,7 @@ describe('dom utils', () => {
       document.body.removeChild(parent);
     });
 
-    it('should recursively check parent elements', () => {
+    it('recursively checks parent elements', () => {
       const grandparent = document.createElement('div');
       const parent = document.createElement('div');
       const element = document.createElement('div');
@@ -535,7 +535,7 @@ describe('dom utils', () => {
   });
 
   describe('getRelativePosition', () => {
-    it('should return position relative to body', () => {
+    it('returns position relative to body', () => {
       const element = document.createElement('div');
       document.body.appendChild(element);
       element.getBoundingClientRect = vi.fn().mockReturnValue({
@@ -576,7 +576,7 @@ describe('dom utils', () => {
       document.body.removeChild(element);
     });
 
-    it('should return position relative to custom parent with relative position', () => {
+    it('returns position relative to custom parent with relative position', () => {
       const parent = document.createElement('div');
       const element = document.createElement('div');
       parent.appendChild(element);
@@ -603,7 +603,7 @@ describe('dom utils', () => {
       document.body.removeChild(parent);
     });
 
-    it('should return position relative to custom parent with sticky position', () => {
+    it('returns position relative to custom parent with sticky position', () => {
       const parent = document.createElement('div');
       const element = document.createElement('div');
       parent.appendChild(element);
@@ -630,7 +630,7 @@ describe('dom utils', () => {
       document.body.removeChild(parent);
     });
 
-    it('should return fixed position for fixed elements', () => {
+    it('returns fixed position for fixed elements', () => {
       const element = document.createElement('div');
       document.body.appendChild(element);
 
@@ -651,7 +651,7 @@ describe('dom utils', () => {
       document.body.removeChild(element);
     });
 
-    it('should add scroll offset for non-fixed elements', () => {
+    it('adds scroll offset for non-fixed elements', () => {
       const element = document.createElement('div');
       document.body.appendChild(element);
 
@@ -695,7 +695,7 @@ describe('dom utils', () => {
   });
 
   describe('getTargetElm', () => {
-    it('should return element by string selector', () => {
+    it('returns element by string selector', () => {
       const element = document.createElement('div');
       element.id = 'test-element';
       document.body.appendChild(element);
@@ -705,7 +705,7 @@ describe('dom utils', () => {
       document.body.removeChild(element);
     });
 
-    it('should return element from function', () => {
+    it('returns element from function', () => {
       const element = document.createElement('div');
       element.id = 'test-element-fn';
       document.body.appendChild(element);
@@ -715,21 +715,21 @@ describe('dom utils', () => {
       document.body.removeChild(element);
     });
 
-    it('should throw error for invalid element type', () => {
+    it('throws error for invalid element type', () => {
       expect(() => getTargetElm(123 as any)).toThrow('elm should be string or function');
     });
 
-    it('should return document.body when element not found in test environment', () => {
+    it('returns document.body when element not found in test environment', () => {
       const result = getTargetElm('#non-existent-element');
       expect(result).toBe(document.body);
     });
 
-    it('should return document.body when elm is null or undefined', () => {
+    it('returns document.body when elm is null or undefined', () => {
       const result = getTargetElm(null as any);
       expect(result).toBe(document.body);
     });
 
-    it('should throw error when element not found in non-test environment', () => {
+    it('throws error when element not found in non-test environment', () => {
       const originalEnv = process.env.NODE_ENV;
       process.env.NODE_ENV = 'production';
 
@@ -740,7 +740,7 @@ describe('dom utils', () => {
   });
 
   describe('getScrollParent', () => {
-    it('should return document.body for fixed position element', () => {
+    it('returns document.body for fixed position element', () => {
       const element = document.createElement('div');
       document.body.appendChild(element);
 
@@ -759,7 +759,7 @@ describe('dom utils', () => {
       document.body.removeChild(element);
     });
 
-    it('should find scrollable parent with overflow auto', () => {
+    it('finds scrollable parent with overflow auto', () => {
       const scrollParent = document.createElement('div');
       const element = document.createElement('div');
       scrollParent.appendChild(element);
@@ -790,7 +790,7 @@ describe('dom utils', () => {
       document.body.removeChild(scrollParent);
     });
 
-    it('should find scrollable parent with overflow scroll', () => {
+    it('finds scrollable parent with overflow scroll', () => {
       const scrollParent = document.createElement('div');
       const element = document.createElement('div');
       scrollParent.appendChild(element);
@@ -821,7 +821,7 @@ describe('dom utils', () => {
       document.body.removeChild(scrollParent);
     });
 
-    it('should skip static parent for absolute positioned element', () => {
+    it('skips static parent for absolute positioned element', () => {
       const staticParent = document.createElement('div');
       const scrollParent = document.createElement('div');
       const element = document.createElement('div');
@@ -870,7 +870,7 @@ describe('dom utils', () => {
       document.body.removeChild(staticParent);
     });
 
-    it('should return document.body when no scrollable parent found', () => {
+    it('returns document.body when no scrollable parent found', () => {
       const parent = document.createElement('div');
       const element = document.createElement('div');
       parent.appendChild(element);
@@ -893,7 +893,7 @@ describe('dom utils', () => {
   });
 
   describe('scrollToParentVisibleArea', () => {
-    it('should return early if parent is document.body', () => {
+    it('returns early if parent is document.body', () => {
       const element = document.createElement('div');
       document.body.appendChild(element);
 
@@ -913,7 +913,7 @@ describe('dom utils', () => {
       document.body.removeChild(element);
     });
 
-    it('should return early if element is already in viewport', () => {
+    it('returns early if element is already in viewport', () => {
       const parent = document.createElement('div');
       const element = document.createElement('div');
       parent.appendChild(element);
@@ -958,7 +958,7 @@ describe('dom utils', () => {
       document.body.removeChild(parent);
     });
 
-    it('should scroll parent when element is not in viewport', () => {
+    it('scrolls parent when element is not in viewport', () => {
       const parent = document.createElement('div');
       const element = document.createElement('div');
       parent.appendChild(element);
@@ -1010,7 +1010,7 @@ describe('dom utils', () => {
   });
 
   describe('scrollToElm', () => {
-    it('should not scroll if element is already in viewport', () => {
+    it('does not scroll if element is already in viewport', () => {
       const element = document.createElement('div');
       document.body.appendChild(element);
 
@@ -1037,7 +1037,7 @@ describe('dom utils', () => {
       document.body.removeChild(element);
     });
 
-    it('should scroll to center element when not in viewport', () => {
+    it('scrolls to center element when not in viewport', () => {
       const element = document.createElement('div');
       document.body.appendChild(element);
 

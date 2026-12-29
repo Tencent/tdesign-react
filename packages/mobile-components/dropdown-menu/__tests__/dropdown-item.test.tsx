@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 
 import DropdownItem from '../DropdownItem';
 import DropdownMenu from '../DropdownMenu';
@@ -13,8 +13,8 @@ describe('DropdownItem', () => {
     vi.clearAllMocks();
   });
 
-  describe('render / props', () => {
-    it('returns empty style when menuItemRef is null', async () => {
+  describe('props', () => {
+    it('style - missing menu item ref', async () => {
       const { container } = render(
         <DropdownMenuContext.Provider
           value={{
@@ -36,82 +36,7 @@ describe('DropdownItem', () => {
       });
     });
 
-    it('renders popup when active and handles direction up/down in style', async () => {
-      const onChangeActivedId = vi.fn();
-
-      const { container, getByText } = render(
-        <DropdownMenuContext.Provider
-          value={{
-            activedId: 'fixed-id',
-            direction: 'up',
-            onChangeActivedId,
-            showOverlay: true,
-            zIndex: 99,
-            closeOnClickOverlay: true,
-          }}
-        >
-          <DropdownItem options={[{ value: 'a', label: 'A', disabled: false }]} multiple={false} />
-        </DropdownMenuContext.Provider>,
-      );
-
-      expect(getByText('A')).toBeTruthy();
-
-      await waitFor(() => {
-        const item = container.querySelector('[class*="dropdown-item"]');
-        expect(item).toBeTruthy();
-      });
-    });
-
-    it('calculates style when menuItemRef has bounding rect and direction up', async () => {
-      const onChangeActivedId = vi.fn();
-
-      const { container, rerender } = render(
-        <DropdownMenuContext.Provider
-          value={{
-            activedId: '',
-            direction: 'up',
-            onChangeActivedId,
-            showOverlay: true,
-            zIndex: 77,
-            closeOnClickOverlay: true,
-          }}
-        >
-          <DropdownItem options={[{ value: 'x', label: 'X', disabled: false }]} />
-        </DropdownMenuContext.Provider>,
-      );
-
-      const menuTrigger = container.querySelector('.t-dropdown-menu__item') as HTMLElement | null;
-      if (menuTrigger) {
-        menuTrigger.getBoundingClientRect = () => ({ top: 10, bottom: 50 }) as DOMRect;
-      }
-
-      rerender(
-        <DropdownMenuContext.Provider
-          value={{
-            activedId: 'fixed-id',
-            direction: 'up',
-            onChangeActivedId,
-            showOverlay: true,
-            zIndex: 77,
-            closeOnClickOverlay: true,
-          }}
-        >
-          <DropdownItem options={[{ value: 'x', label: 'X', disabled: false }]} />
-        </DropdownMenuContext.Provider>,
-      );
-
-      await waitFor(() => {
-        const wrapper = container.querySelector('.t-dropdown-item') as HTMLElement | null;
-        expect(wrapper).toBeTruthy();
-        if (wrapper) {
-          const { bottom } = wrapper.style;
-          const { top } = wrapper.style;
-          expect(bottom || top).toBeTruthy();
-        }
-      });
-    });
-
-    it('supports custom keys mapping for options', () => {
+    it('keys - custom option fields', () => {
       const onChangeActivedId = vi.fn();
       const { getByText } = render(
         <DropdownMenuContext.Provider
@@ -134,7 +59,7 @@ describe('DropdownItem', () => {
       expect(getByText('one')).toBeTruthy();
     });
 
-    it('renders children and footer when provided', () => {
+    it('children and footer', () => {
       const onChangeActivedId = vi.fn();
       const { getByText } = render(
         <DropdownMenuContext.Provider
@@ -156,7 +81,7 @@ describe('DropdownItem', () => {
       expect(getByText('custom-body')).toBeTruthy();
     });
 
-    it('renders custom footer when footer prop provided', () => {
+    it('footer - custom content', () => {
       const onChangeActivedId = vi.fn();
       const { getByText } = render(
         <DropdownMenuContext.Provider
@@ -179,10 +104,110 @@ describe('DropdownItem', () => {
 
       expect(getByText('my-footer')).toBeTruthy();
     });
+
+    it('keepLabelActive[boolean]', () => {
+      // keepLabelActive 仅在 multiple = true 且有选中项时生效，保持标题高亮（含菜单收起态）
+      const options = [
+        { value: 'option_1', label: '选项一', disabled: false },
+        { value: 'option_2', label: '选项二', disabled: false },
+      ];
+      const { container } = render(
+        <DropdownMenu>
+          <DropdownItem label="保持高亮" multiple keepLabelActive options={options} value={['option_1']} />
+          <DropdownItem label="不保持高亮" multiple keepLabelActive={false} options={options} value={['option_1']} />
+          <DropdownItem label="无选中项" multiple keepLabelActive options={options} value={[]} />
+        </DropdownMenu>,
+      );
+
+      const menuLabels = container.querySelectorAll('.t-dropdown-menu__item');
+      // multiple + keepLabelActive + 有选中项 → 收起态保持高亮
+      expect(menuLabels[0].classList.contains('t-dropdown-menu__item--active')).toBe(true);
+      // keepLabelActive = false → 收起态不高亮
+      expect(menuLabels[1].classList.contains('t-dropdown-menu__item--active')).toBe(false);
+      // keepLabelActive = true 但无选中项 → 不高亮
+      expect(menuLabels[2].classList.contains('t-dropdown-menu__item--active')).toBe(false);
+    });
+
+    describe('direction', () => {
+      it('active popup style', async () => {
+        const onChangeActivedId = vi.fn();
+
+        const { container, getByText } = render(
+          <DropdownMenuContext.Provider
+            value={{
+              activedId: 'fixed-id',
+              direction: 'up',
+              onChangeActivedId,
+              showOverlay: true,
+              zIndex: 99,
+              closeOnClickOverlay: true,
+            }}
+          >
+            <DropdownItem options={[{ value: 'a', label: 'A', disabled: false }]} multiple={false} />
+          </DropdownMenuContext.Provider>,
+        );
+
+        expect(getByText('A')).toBeTruthy();
+
+        await waitFor(() => {
+          const item = container.querySelector('[class*="dropdown-item"]');
+          expect(item).toBeTruthy();
+        });
+      });
+
+      it('direction[up] - menu item bounds', async () => {
+        const onChangeActivedId = vi.fn();
+
+        const { container, rerender } = render(
+          <DropdownMenuContext.Provider
+            value={{
+              activedId: '',
+              direction: 'up',
+              onChangeActivedId,
+              showOverlay: true,
+              zIndex: 77,
+              closeOnClickOverlay: true,
+            }}
+          >
+            <DropdownItem options={[{ value: 'x', label: 'X', disabled: false }]} />
+          </DropdownMenuContext.Provider>,
+        );
+
+        const menuTrigger = container.querySelector('.t-dropdown-menu__item') as HTMLElement | null;
+        if (menuTrigger) {
+          menuTrigger.getBoundingClientRect = () => ({ top: 10, bottom: 50 }) as DOMRect;
+        }
+
+        rerender(
+          <DropdownMenuContext.Provider
+            value={{
+              activedId: 'fixed-id',
+              direction: 'up',
+              onChangeActivedId,
+              showOverlay: true,
+              zIndex: 77,
+              closeOnClickOverlay: true,
+            }}
+          >
+            <DropdownItem options={[{ value: 'x', label: 'X', disabled: false }]} />
+          </DropdownMenuContext.Provider>,
+        );
+
+        await waitFor(() => {
+          const wrapper = container.querySelector('.t-dropdown-item') as HTMLElement | null;
+          expect(wrapper).toBeTruthy();
+          if (wrapper) {
+            const { bottom } = wrapper.style;
+            const { top } = wrapper.style;
+            expect(bottom || top).toBeTruthy();
+          }
+        });
+      });
+    });
   });
 
-  describe('events / behavior', () => {
-    it('resetSelect confirmSelect', async () => {
+  describe('events', () => {
+    it('onReset and onConfirm', async () => {
       // 重置：以当前选中值回调 onReset
       // 确定：以当前选中值回调 onConfirm
       const onReset = vi.fn();
@@ -220,6 +245,38 @@ describe('DropdownItem', () => {
       expect(onConfirm).toHaveBeenCalledTimes(1);
     });
 
+    it('onChangeActivedId - outside click closes the active item', async () => {
+      const onChangeActivedId = vi.fn();
+      render(
+        <DropdownMenuContext.Provider
+          value={{
+            activedId: 'fixed-id',
+            direction: 'down',
+            onChangeActivedId,
+            showOverlay: true,
+            zIndex: 1,
+            closeOnClickOverlay: true,
+          }}
+        >
+          <DropdownItem options={[{ value: '1', label: 'one', disabled: false }]} />
+        </DropdownMenuContext.Provider>,
+      );
+
+      const overlay = document.querySelector('.t-overlay') as HTMLElement | null;
+      if (overlay) {
+        fireEvent.click(overlay);
+        fireEvent.mouseDown(overlay);
+      } else {
+        fireEvent.mouseDown(document.body);
+      }
+
+      await waitFor(() => {
+        expect(onChangeActivedId).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('scenarios', () => {
     it('multiple mode: buttons disabled when modalValue empty then enabled after change', async () => {
       const onChangeActivedId = vi.fn();
       const { getByText, container } = render(
@@ -275,59 +332,71 @@ describe('DropdownItem', () => {
       expect(onChangeActivedId).not.toHaveBeenCalled();
     });
 
-    it('calls onChangeActivedId when clicking outside while active and closeOnClickOverlay true', async () => {
-      const onChangeActivedId = vi.fn();
-      render(
-        <DropdownMenuContext.Provider
-          value={{
-            activedId: 'fixed-id',
-            direction: 'down',
-            onChangeActivedId,
-            showOverlay: true,
-            zIndex: 1,
-            closeOnClickOverlay: true,
-          }}
-        >
-          <DropdownItem options={[{ value: '1', label: 'one', disabled: false }]} />
-        </DropdownMenuContext.Provider>,
-      );
-
-      const overlay = document.querySelector('.t-overlay') as HTMLElement | null;
-      if (overlay) {
-        fireEvent.click(overlay);
-        fireEvent.mouseDown(overlay);
-      } else {
-        fireEvent.mouseDown(document.body);
-      }
-
-      await waitFor(() => {
-        expect(onChangeActivedId).toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('keepLabelActive', () => {
-    it('keepLabelActive', () => {
-      // keepLabelActive 仅在 multiple = true 且有选中项时生效，保持标题高亮（含菜单收起态）
-      const options = [
-        { value: 'option_1', label: '选项一', disabled: false },
-        { value: 'option_2', label: '选项二', disabled: false },
+    describe('closeOnClickOverlay', () => {
+      const productOptions = [
+        { value: 'all', label: '全部产品', disabled: false },
+        { value: 'new', label: '最新产品', disabled: false },
+        { value: 'hot', label: '最火产品', disabled: false },
+        { value: 'disabled', label: '禁用选项', disabled: true },
       ];
-      const { container } = render(
-        <DropdownMenu>
-          <DropdownItem label="保持高亮" multiple keepLabelActive options={options} value={['option_1']} />
-          <DropdownItem label="不保持高亮" multiple keepLabelActive={false} options={options} value={['option_1']} />
-          <DropdownItem label="无选中项" multiple keepLabelActive options={options} value={[]} />
-        </DropdownMenu>,
-      );
 
-      const menuLabels = container.querySelectorAll('.t-dropdown-menu__item');
-      // multiple + keepLabelActive + 有选中项 → 收起态保持高亮
-      expect(menuLabels[0].classList.contains('t-dropdown-menu__item--active')).toBe(true);
-      // keepLabelActive = false → 收起态不高亮
-      expect(menuLabels[1].classList.contains('t-dropdown-menu__item--active')).toBe(false);
-      // keepLabelActive = true 但无选中项 → 不高亮
-      expect(menuLabels[2].classList.contains('t-dropdown-menu__item--active')).toBe(false);
+      it('closes when closeOnClickOverlay is true', () => {
+        const { getByText } = render(
+          <DropdownMenu closeOnClickOverlay>
+            <DropdownItem label="外部关闭" options={productOptions} />
+          </DropdownMenu>,
+        );
+
+        const title = getByText('外部关闭');
+        const item = title.parentElement as HTMLElement;
+
+        // open
+        fireEvent.click(title);
+        expect(item.classList.contains('t-dropdown-menu__item--active')).toBe(true);
+
+        // click outside -> should close
+        act(() => {
+          document.body.click();
+        });
+
+        expect(item.classList.contains('t-dropdown-menu__item--active')).toBe(false);
+      });
+
+      it('does not close when closeOnClickOverlay is false', () => {
+        const { getByText } = render(
+          <DropdownMenu closeOnClickOverlay={false}>
+            <DropdownItem label="不关闭" options={productOptions} />
+          </DropdownMenu>,
+        );
+
+        const title = getByText('不关闭');
+        const item = title.parentElement as HTMLElement;
+
+        // open
+        fireEvent.click(title);
+        expect(item.classList.contains('t-dropdown-menu__item--active')).toBe(true);
+
+        // click outside -> should NOT close because closeOnClickOverlay is false
+        act(() => {
+          document.body.click();
+        });
+
+        expect(item.classList.contains('t-dropdown-menu__item--active')).toBe(true);
+      });
+
+      it('also respects simple option set and toggles active state', () => {
+        const { getByText } = render(
+          <DropdownMenu>
+            <DropdownItem label="simple" options={productOptions} />
+          </DropdownMenu>,
+        );
+        const title = getByText('simple');
+        const item = title.parentElement as HTMLElement;
+        fireEvent.click(title);
+        expect(item.classList.contains('t-dropdown-menu__item--active')).toBe(true);
+        fireEvent.click(title);
+        expect(item.classList.contains('t-dropdown-menu__item--active')).toBe(false);
+      });
     });
   });
 });

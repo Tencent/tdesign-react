@@ -45,126 +45,134 @@ describe('Radio', () => {
       expect(radioInput).toHaveAttribute('name', 'injected-group');
     });
 
-    it('label[string]', () => {
-      const { container } = render(<Radio label="radio" />);
-      expect(container.querySelector(name).textContent).toBe('radio');
-    });
-
-    it('label[function]', () => {
-      const { container } = render(<Radio label={() => 'radio'} />);
-      expect(container.querySelector(name).textContent).toBe('radio');
-    });
-
-    it('children[string]', () => {
-      const { container } = render(<Radio>radio</Radio>);
-      expect(container.querySelector(name).textContent).toBe('radio');
-    });
-
-    it('children[function]', () => {
-      const { container } = render(<Radio>{() => 'radio'}</Radio>);
-      expect(container.querySelector(name).textContent).toBe('radio');
-    });
-
-    it('content[string]', () => {
-      const { container } = render(<Radio content="radio"></Radio>);
-      expect(container.querySelector(`${name}__description`).textContent).toBe('radio');
-
-      const { container: containerDisabled } = render(<Radio content="radio" disabled></Radio>);
-      expect(containerDisabled.querySelector(`${name}__description--disabled`).textContent).toBe('radio');
-    });
-
-    it('content[function]', () => {
-      const { container } = render(<Radio content={() => 'radio'}></Radio>);
-      expect(container.querySelector(`${name}__description`).textContent).toBe('radio');
-    });
-
-    it('disabled[boolean]', () => {
+    it('disabled', () => {
       const { container } = render(<Radio disabled />);
       expect(container.querySelector(`${name}__icon--disabled`)).toBeTruthy();
     });
 
-    it('icon[string]', () => {
-      const testCases: TIconStringTestCases = [
-        {
-          description: 'circle (unchecked)',
-          props: { icon: 'circle' },
-          selector: `${name}__icon-circle`,
-        },
-        {
-          description: 'circle (checked)',
-          props: { icon: 'circle', defaultChecked: true },
-          selector: '.t-icon-check-1',
-        },
-        {
-          description: 'line (unchecked)',
-          props: { icon: 'line' },
-          selector: `${name}__icon-line`,
-        },
-        {
-          description: 'line (checked)',
-          props: { icon: 'line', defaultChecked: true },
-          selector: `${name}__icon--left .t-icon-check`,
-        },
-        {
-          description: 'dot (unchecked)',
-          props: { icon: 'dot' },
-          selector: `${name}__icon-dot`,
-        },
-        {
-          description: 'dot (checked)',
-          props: { icon: 'dot', defaultChecked: true },
-          selector: `${name}__icon--left ${name}__icon-dot`,
-        },
-        {
-          description: 'dot (checked and disabled)',
-          props: { icon: 'dot', defaultChecked: true, disabled: true },
-          selector: `${name}__icon--left ${name}__icon-dot--disabled`,
-        },
-        {
-          description: 'none (unchecked)',
-          props: { icon: 'none' },
-          checkIsEmpty: true,
-        },
-        {
-          description: 'none (checked)',
-          props: { icon: 'none', defaultChecked: true },
-          checkIsEmpty: true,
-        },
-      ];
-
-      testCases.forEach(({ props, selector, checkIsEmpty }) => {
-        const { container } = render(<Radio {...props} />);
-
-        if (checkIsEmpty) {
-          const targetEl = container.querySelector(`${name}__icon--left`);
-          expect(targetEl).toBeInTheDocument();
-          expect(targetEl.childNodes).toHaveLength(0);
-          expect(targetEl.textContent.trim()).toBe('');
-        } else {
-          expect(container.querySelector(selector)).toBeTruthy();
-        }
+    describe('label', () => {
+      it('label[string]', () => {
+        const { container } = render(<Radio label="radio" />);
+        expect(container.querySelector(name).textContent).toBe('radio');
       });
 
-      const disabledIconArray = ['dot', 'circle'] as const;
-      disabledIconArray.forEach((iconItem) => {
-        const { container: containerDisabled } = render(<Radio icon={iconItem} disabled />);
-        expect(containerDisabled.querySelector(`${name}__icon-${iconItem}--disabled`)).toBeTruthy();
+      it('label[function]', () => {
+        const { container } = render(<Radio label={() => 'radio'} />);
+        expect(container.querySelector(name).textContent).toBe('radio');
       });
     });
 
-    it('icon[TElementArray]', () => {
-      const iconArraySingle = [<CheckCircleIcon key="checked" />];
-      const { container: containerSingle } = render(<Radio icon={iconArraySingle} />);
-      const targetEl = containerSingle.querySelector(`${name}__icon--left`);
-      expect(targetEl.childNodes).toHaveLength(0);
+    describe('children', () => {
+      it('children[string]', () => {
+        const { container } = render(<Radio>radio</Radio>);
+        expect(container.querySelector(name).textContent).toBe('radio');
+      });
 
-      // plural
-      const iconArray = [<CheckCircleIcon key="checked" />, <CircleIcon key="unchecked" />];
-      const { container } = render(<Radio icon={iconArray} />);
-      expect(container.querySelector('.t-icon-circle')).toBeTruthy();
+      it('children[function]', () => {
+        const { container } = render(<Radio>{() => 'radio'}</Radio>);
+        expect(container.querySelector(name).textContent).toBe('radio');
+      });
+    });
 
-      const { container: containerDefaultChecked } = render(<Radio icon={iconArray} defaultChecked />);
-      expect(containerDefaultChecked.querySelector('.t-icon-check-circle')).toBeTruthy();
+    describe('content', () => {
+      it('content[string]', () => {
+        const { container } = render(<Radio content="radio"></Radio>);
+        expect(container.querySelector(`${name}__description`).textContent).toBe('radio');
+
+        const { container: containerDisabled } = render(<Radio content="radio" disabled></Radio>);
+        expect(containerDisabled.querySelector(`${name}__description--disabled`).textContent).toBe('radio');
+      });
+
+      it('content[function]', () => {
+        const { container } = render(<Radio content={() => 'radio'}></Radio>);
+        expect(container.querySelector(`${name}__description`).textContent).toBe('radio');
+      });
+    });
+
+    describe('icon', () => {
+      it('icon[dot/circle]', () => {
+        const testCases: TIconStringTestCases = [
+          {
+            description: 'circle (unchecked)',
+            props: { icon: 'circle' },
+            selector: `${name}__icon-circle`,
+          },
+          {
+            description: 'circle (checked)',
+            props: { icon: 'circle', defaultChecked: true },
+            selector: '.t-icon-check-1',
+          },
+          {
+            description: 'line (unchecked)',
+            props: { icon: 'line' },
+            selector: `${name}__icon-line`,
+          },
+          {
+            description: 'line (checked)',
+            props: { icon: 'line', defaultChecked: true },
+            selector: `${name}__icon--left .t-icon-check`,
+          },
+          {
+            description: 'dot (unchecked)',
+            props: { icon: 'dot' },
+            selector: `${name}__icon-dot`,
+          },
+          {
+            description: 'dot (checked)',
+            props: { icon: 'dot', defaultChecked: true },
+            selector: `${name}__icon--left ${name}__icon-dot`,
+          },
+          {
+            description: 'dot (checked and disabled)',
+            props: { icon: 'dot', defaultChecked: true, disabled: true },
+            selector: `${name}__icon--left ${name}__icon-dot--disabled`,
+          },
+          {
+            description: 'none (unchecked)',
+            props: { icon: 'none' },
+            checkIsEmpty: true,
+          },
+          {
+            description: 'none (checked)',
+            props: { icon: 'none', defaultChecked: true },
+            checkIsEmpty: true,
+          },
+        ];
+
+        testCases.forEach(({ props, selector, checkIsEmpty }) => {
+          const { container } = render(<Radio {...props} />);
+
+          if (checkIsEmpty) {
+            const targetEl = container.querySelector(`${name}__icon--left`);
+            expect(targetEl).toBeInTheDocument();
+            expect(targetEl.childNodes).toHaveLength(0);
+            expect(targetEl.textContent.trim()).toBe('');
+          } else {
+            expect(container.querySelector(selector)).toBeTruthy();
+          }
+        });
+
+        const disabledIconArray = ['dot', 'circle'] as const;
+        disabledIconArray.forEach((iconItem) => {
+          const { container: containerDisabled } = render(<Radio icon={iconItem} disabled />);
+          expect(containerDisabled.querySelector(`${name}__icon-${iconItem}--disabled`)).toBeTruthy();
+        });
+      });
+
+      it('icon[array<TElement>]', () => {
+        const iconArraySingle = [<CheckCircleIcon key="checked" />];
+        const { container: containerSingle } = render(<Radio icon={iconArraySingle} />);
+        const targetEl = containerSingle.querySelector(`${name}__icon--left`);
+        expect(targetEl.childNodes).toHaveLength(0);
+
+        // plural
+        const iconArray = [<CheckCircleIcon key="checked" />, <CircleIcon key="unchecked" />];
+        const { container } = render(<Radio icon={iconArray} />);
+        expect(container.querySelector('.t-icon-circle')).toBeTruthy();
+
+        const { container: containerDefaultChecked } = render(<Radio icon={iconArray} defaultChecked />);
+        expect(containerDefaultChecked.querySelector('.t-icon-check-circle')).toBeTruthy();
+      });
     });
   });
 
@@ -251,7 +259,7 @@ describe('RadioGroup', () => {
       expect(targetElTitle.textContent.trim()).toBe('radio');
     });
 
-    it('direction', () => {
+    it('direction[horizontal/vertical]', () => {
       const options = [1, 2];
 
       // 默认 vertical，group 与子组件均带 vertical 修饰类

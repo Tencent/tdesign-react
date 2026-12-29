@@ -4,12 +4,12 @@ import { getIndex, getNewestUidFactory, removeProperty, removePropertyAtArray, u
 
 describe('Upload utils', () => {
   describe('urlCreator', () => {
-    it(': returns URL creator function', () => {
+    it('returns URL creator function', () => {
       const creator = urlCreator();
       expect(typeof creator).toBe('function');
     });
 
-    it(': returns webkitURL when available', () => {
+    it('returns webkitURL when available', () => {
       const mockWebkitURL = { createObjectURL: () => 'webkit-url' };
       Object.defineProperty(window, 'webkitURL', {
         value: mockWebkitURL,
@@ -20,7 +20,7 @@ describe('Upload utils', () => {
       expect(creator).toBe(mockWebkitURL);
     });
 
-    it(': returns URL when webkitURL not available', () => {
+    it('returns URL when webkitURL not available', () => {
       const mockURL = { createObjectURL: () => 'standard-url' };
       Object.defineProperty(window, 'webkitURL', {
         value: undefined,
@@ -37,7 +37,7 @@ describe('Upload utils', () => {
   });
 
   describe('removeProperty', () => {
-    it(': removes specified property from object', () => {
+    it('removes specified property from object', () => {
       const obj = { a: 1, b: 2, c: 3 };
       const result = removeProperty(obj, 'b');
 
@@ -45,14 +45,14 @@ describe('Upload utils', () => {
       expect(result).not.toBe(obj);
     });
 
-    it(': handles non-existent property', () => {
+    it('handles non-existent property', () => {
       const obj = { a: 1, b: 2 };
       const result = removeProperty(obj, 'nonexistent');
 
       expect(result).toEqual({ a: 1, b: 2 });
     });
 
-    it(': handles undefined property value', () => {
+    it('handles undefined property value', () => {
       const obj = { a: 1, b: undefined };
       const result = removeProperty(obj, 'b');
 
@@ -60,7 +60,7 @@ describe('Upload utils', () => {
       expect(Object.prototype.hasOwnProperty.call(result, 'b')).toBe(true);
     });
 
-    it(': preserves original object', () => {
+    it('preserves original object', () => {
       const obj = { a: 1, b: 2 };
       const result = removeProperty(obj, 'b');
 
@@ -70,7 +70,7 @@ describe('Upload utils', () => {
   });
 
   describe('removePropertyAtArray', () => {
-    it(': removes property from all objects in array', () => {
+    it('removes property from all objects in array', () => {
       const arr = [
         { a: 1, b: 2 },
         { a: 3, b: 4 },
@@ -81,14 +81,14 @@ describe('Upload utils', () => {
       expect(result).toEqual([{ a: 1 }, { a: 3 }, { a: 5 }]);
     });
 
-    it(': handles empty array', () => {
+    it('handles empty array', () => {
       const arr: any[] = [];
       const result = removePropertyAtArray(arr, 'b');
 
       expect(result).toEqual([]);
     });
 
-    it(': returns new array instance', () => {
+    it('returns new array instance', () => {
       const arr = [{ a: 1, b: 2 }];
       const result = removePropertyAtArray(arr, 'b');
 
@@ -96,7 +96,7 @@ describe('Upload utils', () => {
       expect(result[0]).not.toBe(arr[0]);
     });
 
-    it(': preserves original array', () => {
+    it('preserves original array', () => {
       const arr = [{ a: 1, b: 2 }];
       const result = removePropertyAtArray(arr, 'b');
 
@@ -106,7 +106,7 @@ describe('Upload utils', () => {
   });
 
   describe('getIndex', () => {
-    it(': returns function that generates incremental index', () => {
+    it('returns function that generates incremental index', () => {
       const indexGenerator = getIndex();
 
       expect(typeof indexGenerator).toBe('function');
@@ -115,7 +115,7 @@ describe('Upload utils', () => {
       expect(indexGenerator()).toBe(2);
     });
 
-    it(': creates independent index generators', () => {
+    it('creates independent index generators', () => {
       const gen1 = getIndex();
       const gen2 = getIndex();
 
@@ -125,7 +125,7 @@ describe('Upload utils', () => {
       expect(gen2()).toBe(1);
     });
 
-    it(': maintains state between calls', () => {
+    it('maintains state between calls', () => {
       const indexGenerator = getIndex();
 
       indexGenerator(); // 0
@@ -136,7 +136,7 @@ describe('Upload utils', () => {
   });
 
   describe('getNewestUidFactory', () => {
-    it(': returns function that generates unique IDs', () => {
+    it('returns function that generates unique IDs', () => {
       const uidFactory = getNewestUidFactory();
 
       expect(typeof uidFactory).toBe('function');
@@ -149,14 +149,14 @@ describe('Upload utils', () => {
       expect(uid1).not.toBe(uid2);
     });
 
-    it(': generates IDs with correct format', () => {
+    it('generates IDs with correct format', () => {
       const uidFactory = getNewestUidFactory();
       const uid = uidFactory();
 
       expect(uid).toMatch(/^td__upload__\d+_\d+__$/);
     });
 
-    it(': includes timestamp in ID', () => {
+    it('includes timestamp in ID', () => {
       const beforeTime = Date.now();
       const uidFactory = getNewestUidFactory();
       const uid = uidFactory();
@@ -172,7 +172,7 @@ describe('Upload utils', () => {
       }
     });
 
-    it(': generates incremental index in ID', () => {
+    it('generates incremental index in ID', () => {
       const uidFactory = getNewestUidFactory();
 
       const uid1 = uidFactory();
@@ -191,7 +191,7 @@ describe('Upload utils', () => {
       }
     });
 
-    it(': creates independent UID factories', () => {
+    it('creates independent UID factories', () => {
       const factory1 = getNewestUidFactory();
       const factory2 = getNewestUidFactory();
 
