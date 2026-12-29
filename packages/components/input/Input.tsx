@@ -125,12 +125,13 @@ const Input = forwardRefWithStatics(
     });
 
     const { classPrefix, input: inputConfig } = useConfig();
+
     const composingRef = useRef(false);
     const inputPreRef = useRef<HTMLSpanElement>(null);
-    const inputRef: React.RefObject<HTMLInputElement> = useRef(null);
+    const inputRef = useRef<HTMLInputElement>(null);
     const measuredWidth = useRef(0);
     const widthFrame = useRef<number | null>(null);
-    const wrapperRef: React.RefObject<HTMLDivElement> = useRef(null);
+    const wrapperRef = useRef<HTMLDivElement>(null);
 
     const [isHover, toggleIsHover] = useState(false);
     const [isFocused, toggleIsFocused] = useState(false);
