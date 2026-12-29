@@ -10,16 +10,25 @@ const name = `.${prefix}-side-bar-item`;
 
 describe('SideBarItem', () => {
   describe('props', () => {
-    it(': value', () => {
+    it('value[string/number]', () => {
       const { container } = render(
-        <SideBar>
+        <SideBar value={1}>
           <SideBarItem value={1} label="选项1" />
         </SideBar>,
       );
       expect(container.querySelector(name)).toBeTruthy();
+      expect(container.querySelector('.t-side-bar-item--active')).toHaveTextContent('选项1');
+
+      const { container: stringContainer } = render(
+        <SideBar value="option-a">
+          <SideBarItem value="option-a" label="选项A" />
+        </SideBar>,
+      );
+      expect(stringContainer.querySelector(name)).toBeTruthy();
+      expect(stringContainer.querySelector('.t-side-bar-item--active')).toHaveTextContent('选项A');
     });
 
-    it(': label', () => {
+    it('label[string]', () => {
       const { queryByText } = render(
         <SideBar>
           <SideBarItem value={1} label="测试标签" />
@@ -28,7 +37,7 @@ describe('SideBarItem', () => {
       expect(queryByText('测试标签')).toBeInTheDocument();
     });
 
-    it(': icon', () => {
+    it('icon[TElement]', () => {
       const { container } = render(
         <SideBar>
           <SideBarItem value={1} label="选项1" icon={<AppIcon />} />
@@ -38,7 +47,7 @@ describe('SideBarItem', () => {
       expect(container.querySelector('.t-icon-app')).toBeTruthy();
     });
 
-    it(': disabled', () => {
+    it('disabled[boolean]', () => {
       const { container } = render(
         <SideBar>
           <SideBarItem value={1} label="选项1" disabled />
@@ -47,7 +56,7 @@ describe('SideBarItem', () => {
       expect(container.querySelector(`${name}--disabled`)).toBeTruthy();
     });
 
-    it(': badgeProps with count', () => {
+    it('badgeProps[BadgeProps] - count', () => {
       const { container } = render(
         <SideBar>
           <SideBarItem value={1} label="选项1" badgeProps={{ count: 5 }} />
@@ -56,7 +65,7 @@ describe('SideBarItem', () => {
       expect(container.querySelector('.t-badge')).toBeTruthy();
     });
 
-    it(': badgeProps with dot', () => {
+    it('badgeProps[BadgeProps] - dot', () => {
       const { container } = render(
         <SideBar>
           <SideBarItem value={1} label="选项1" badgeProps={{ dot: true }} />
@@ -65,7 +74,7 @@ describe('SideBarItem', () => {
       expect(container.querySelector('.t-badge')).toBeTruthy();
     });
 
-    it(': active state', () => {
+    it('value[string/number] and label[string] - active state', () => {
       const { container } = render(
         <SideBar value={1}>
           <SideBarItem value={1} label="选项1" />
@@ -80,7 +89,7 @@ describe('SideBarItem', () => {
   });
 
   describe('events', () => {
-    it(': onClick', () => {
+    it('onClick', () => {
       const handleClick = vi.fn();
       const { container } = render(
         <SideBar onClick={handleClick}>
@@ -94,7 +103,7 @@ describe('SideBarItem', () => {
       expect(handleClick).toHaveBeenCalledWith(1, '选项1');
     });
 
-    it(': onClick disabled', () => {
+    it('onClick - disabled', () => {
       const handleClick = vi.fn();
       const { container } = render(
         <SideBar onClick={handleClick}>
@@ -108,7 +117,7 @@ describe('SideBarItem', () => {
       expect(handleClick).not.toHaveBeenCalled();
     });
 
-    it(': onChange when clicked', () => {
+    it('onChange - clicked', () => {
       const handleChange = vi.fn();
       const { container } = render(
         <SideBar onChange={handleChange}>
@@ -124,8 +133,8 @@ describe('SideBarItem', () => {
     });
   });
 
-  describe('integration', () => {
-    it(': multiple items with different states', () => {
+  describe('scenarios', () => {
+    it('multiple items with different states', () => {
       const { container } = render(
         <SideBar value={2}>
           <SideBarItem value={1} label="选项1" icon={<AppIcon />} />
@@ -148,7 +157,7 @@ describe('SideBarItem', () => {
       expect(items[2].classList.contains(`${prefix}-side-bar-item--disabled`)).toBeTruthy();
     });
 
-    it(': context relation lifecycle', () => {
+    it('context relation lifecycle', () => {
       const { rerender } = render(
         <SideBar>
           <SideBarItem value={1} label="选项1" />

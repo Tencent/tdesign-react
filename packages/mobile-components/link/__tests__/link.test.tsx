@@ -97,7 +97,7 @@ describe('Link', () => {
       expect(onClick).toHaveBeenCalledTimes(1);
     });
 
-    it('onClick is disabled', () => {
+    it('onClick - is disabled', () => {
       const onClick = vi.fn();
       const { container } = render(<Link disabled onClick={onClick} />);
       fireEvent.click(container.firstChild);

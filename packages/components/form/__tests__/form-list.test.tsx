@@ -59,7 +59,7 @@ const BasicForm = (props: FormProps & { operation }) => {
 
 describe('FormList', () => {
   describe('instanceFunctions', () => {
-    test('FormList basic API', async () => {
+    it('FormList basic API', async () => {
       const onValuesChangeFn = vi.fn();
       let latestFormValues = {};
 
@@ -267,7 +267,7 @@ describe('FormList', () => {
   });
 
   describe('scenarios', () => {
-    test('submit reports the first invalid field before an invalid list', async () => {
+    it('submit reports the first invalid field before an invalid list', async () => {
       const form = React.createRef<FormInstanceFunctions>();
       const onSubmit = vi.fn();
       render(
@@ -288,7 +288,7 @@ describe('FormList', () => {
       expect(onSubmit.mock.lastCall[0].firstError).toBe('Title required');
     });
 
-    test('remounting only the Input still reports a length correction', () => {
+    it('remounting only the Input still reports a length correction', () => {
       const onValuesChange = vi.fn();
       const view = (limit: number) => (
         <Form onValuesChange={onValuesChange}>
@@ -308,7 +308,7 @@ describe('FormList', () => {
       expect(onValuesChange).toHaveBeenCalledWith({ rows: ['abc'] }, { rows: ['abc'] });
     });
 
-    test.each([false, true])('mount and manual add keep the Select default (StrictMode: %s)', (strict) => {
+    it.each([false, true])('mount and manual add keep the Select default (StrictMode: %s)', (strict) => {
       const form = React.createRef<FormInstanceFunctions>();
       const onValuesChange = vi.fn();
       const variable = { Name: '', Type: 'string' };
@@ -351,7 +351,7 @@ describe('FormList', () => {
       expect(getAllByDisplayValue('String')).toHaveLength(2);
     });
 
-    test('add on mount preserves nested defaults and reports the full list', () => {
+    it('add on mount preserves nested defaults and reports the full list', () => {
       const onValuesChange = vi.fn();
 
       function AddOnMount({ add }: Pick<FormListFieldOperation, 'add'>) {
@@ -387,7 +387,7 @@ describe('FormList', () => {
       });
     });
 
-    test('setFieldsValue preserves the value backfilled by a new row', () => {
+    it('setFieldsValue preserves the value backfilled by a new row', () => {
       const form = React.createRef<FormInstanceFunctions>();
       const onValuesChange = vi.fn();
 
@@ -419,7 +419,7 @@ describe('FormList', () => {
       expect(onValuesChange).toHaveBeenLastCalledWith({ rows: ['score'] }, { rows: ['score'] });
     });
 
-    test('switching output types backfills each replacement row from its own argument', () => {
+    it('switching output types backfills each replacement row from its own argument', () => {
       const args = ['response2', 'score', 'is_pass'];
       const form = React.createRef<FormInstanceFunctions>();
       type Context = { Type: string; Column: { Name?: string } };
@@ -458,7 +458,7 @@ describe('FormList', () => {
       }
     });
 
-    test('a replaced row stays editable after Suspense resumes', () => {
+    it('a replaced row stays editable after Suspense resumes', () => {
       const form = React.createRef<FormInstanceFunctions>();
       const pending = new Promise<never>(() => {
         // 保持加载状态，直到下次渲染
@@ -497,7 +497,7 @@ describe('FormList', () => {
       expect(form.current.getFieldValue('rows')).toEqual(['edited']);
     });
 
-    test('FormList reset to initial data', async () => {
+    it('FormList reset to initial data', async () => {
       const TestView = () => {
         const [form] = Form.useForm();
 
@@ -557,7 +557,7 @@ describe('FormList', () => {
       expect((getByPlaceholderText('area-input-1') as HTMLInputElement).value).toBe('beijing');
     });
 
-    test('FormList setFields not trigger onValueChange', async () => {
+    it('FormList setFields not trigger onValueChange', async () => {
       const fn = vi.fn();
 
       const TestView = () => {
@@ -600,7 +600,7 @@ describe('FormList', () => {
       expect(fn).toHaveBeenCalledTimes(1);
     });
 
-    test('FormList with nested objects', async () => {
+    it('FormList with nested objects', async () => {
       const TestView = () => {
         const [form] = Form.useForm();
 
@@ -997,7 +997,7 @@ describe('FormList', () => {
       expect(queryByText('用户名必填')).not.toBeTruthy();
     });
 
-    test('FormList with nested arrays', async () => {
+    it('FormList with nested arrays', async () => {
       const INIT_DATA = {
         vector: ['v1', 'v2', 'v3'],
         matrix: [['m11', 'm12'], ['m21', 'm22', 'm23'], ['m31']],
@@ -1174,7 +1174,7 @@ describe('FormList', () => {
       expect(getFormValues()).toEqual(INIT_DATA);
     });
 
-    test('FormList with shouldUpdate', async () => {
+    it('FormList with shouldUpdate', async () => {
       const TestView = () => {
         const [form] = Form.useForm();
 
@@ -1431,7 +1431,7 @@ describe('FormList', () => {
       expect(container.querySelector('[placeholder="route-abtest-0-3"]')).toBeFalsy();
     });
 
-    test('nested Form inside FormList keeps values when outer list rerenders', () => {
+    it('nested Form inside FormList keeps values when outer list rerenders', () => {
       const readInner = vi.fn();
       const InnerFields = () => {
         const [innerForm] = Form.useForm();

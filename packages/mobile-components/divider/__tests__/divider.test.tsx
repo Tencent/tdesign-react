@@ -5,7 +5,7 @@ import Divider from '../Divider';
 
 describe('Divider', () => {
   describe('props', () => {
-    it(':align', () => {
+    it('align[left/right/center]', () => {
       const aligns = ['left', 'right', 'center'] as const;
 
       function checkAlign(align: (typeof aligns)[number]) {
@@ -16,7 +16,7 @@ describe('Divider', () => {
       aligns.forEach(checkAlign);
     });
 
-    it(':layout', () => {
+    it('layout[horizontal/vertical]', () => {
       const layouts = ['horizontal', 'vertical'] as const;
 
       function checkLayout(layout: (typeof layouts)[number]) {
@@ -27,7 +27,7 @@ describe('Divider', () => {
       layouts.forEach(checkLayout);
     });
 
-    it(':content', () => {
+    it('content[TNode]', () => {
       // Test content as a function
       const { container: container1 } = render(<Divider content={() => <span className="custom-node">TNode</span>} />);
       expect(container1.querySelector('.custom-node')).toBeTruthy();
@@ -39,7 +39,7 @@ describe('Divider', () => {
       expect(container2).toMatchSnapshot();
     });
 
-    it(':dashed', () => {
+    it('dashed[boolean]', () => {
       // Test default value (false)
       const { container: container1 } = render(<Divider />);
       expect(container1.firstChild).not.toHaveClass('t-divider--dashed');
@@ -52,15 +52,13 @@ describe('Divider', () => {
       const { container: container3 } = render(<Divider dashed={false} />);
       expect(container3.firstChild).not.toHaveClass('t-divider--dashed');
     });
-  });
 
-  describe('slot', () => {
-    it(':default', () => {
+    it('children[TNode]', () => {
       const { container } = render(<Divider>TDesign</Divider>);
       expect(container).toMatchSnapshot();
     });
 
-    it(':content', () => {
+    it('content[TNode] - default slot', () => {
       const testSlotContentId = 'divider-content-test-slot-id';
       const { container } = render(
         <Divider>
@@ -75,12 +73,12 @@ describe('Divider', () => {
     });
   });
 
-  it('content prop and default slot exist meanwhile', () => {
-    const { container } = render(<Divider content="prop content">TDesign</Divider>);
-    expect(container.textContent).toBe('prop content');
-  });
+  describe('scenarios', () => {
+    it('content prop and default slot exist meanwhile', () => {
+      const { container } = render(<Divider content="prop content">TDesign</Divider>);
+      expect(container.textContent).toBe('prop content');
+    });
 
-  describe('vertical divider', () => {
     it('applies dashed class on vertical divider', () => {
       const { container } = render(<Divider layout="vertical" dashed={true} />);
       expect(container.firstChild).toHaveClass('t-divider--dashed');

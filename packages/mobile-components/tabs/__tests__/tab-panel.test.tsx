@@ -17,7 +17,7 @@ describe('TabPanel', () => {
   });
 
   describe('props', () => {
-    it(': value', () => {
+    it('value[TabValue]', () => {
       const { container } = render(
         <Tabs defaultValue="tab1">
           <TabPanel label="Tab 1" value="tab1">
@@ -35,7 +35,7 @@ describe('TabPanel', () => {
       expect(panels[1]).toHaveStyle({ display: 'none' });
     });
 
-    it(': label', () => {
+    it('label[TNode]', () => {
       const { queryByText } = render(
         <Tabs defaultValue="1">
           <TabPanel label="自定义标签" value="1">
@@ -47,7 +47,7 @@ describe('TabPanel', () => {
       expect(queryByText('自定义标签')).toBeInTheDocument();
     });
 
-    it(': children', () => {
+    it('children[ReactNode]', () => {
       const { queryByText } = render(
         <Tabs defaultValue="1">
           <TabPanel label="Tab 1" value="1">
@@ -59,7 +59,7 @@ describe('TabPanel', () => {
       expect(queryByText('子元素内容')).toBeInTheDocument();
     });
 
-    it(': disabled', () => {
+    it('disabled[boolean]', () => {
       const onChange = vi.fn();
       const { container } = render(
         <Tabs defaultValue="1" onChange={onChange}>
@@ -78,7 +78,7 @@ describe('TabPanel', () => {
       fireEvent.click(tab2);
       expect(onChange).not.toHaveBeenCalled();
     });
-    it(': lazy', async () => {
+    it('lazy[boolean]', async () => {
       const { container, queryByText } = render(
         <Tabs defaultValue="1">
           <TabPanel label="Tab 1" value="1">
@@ -103,7 +103,7 @@ describe('TabPanel', () => {
       expect(queryByText('Content 2')).toBeInTheDocument();
     });
 
-    it(': destroyOnHide', async () => {
+    it('destroyOnHide[boolean]', async () => {
       const { container, queryByText } = render(
         <Tabs defaultValue="1">
           <TabPanel label="Tab 1" value="1" destroyOnHide>
@@ -130,7 +130,7 @@ describe('TabPanel', () => {
       expect(queryByText('Content 1')).not.toBeInTheDocument();
     });
 
-    it(': badgeProps', () => {
+    it('badgeProps[object]', () => {
       const { container } = render(
         <Tabs defaultValue="1">
           <TabPanel label="Tab 1" value="1" badgeProps={{ count: 5 }}>

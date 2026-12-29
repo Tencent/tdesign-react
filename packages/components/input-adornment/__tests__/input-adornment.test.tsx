@@ -17,21 +17,21 @@ function mountInputAdornment(props: InputAdornmentProps = {}) {
 
 describe('InputAdornment', () => {
   describe('props', () => {
-    test('append[string]', () => {
+    it('append[string]', () => {
       const { container } = mountInputAdornment({ append: '.com' });
       const append = container.querySelector('.t-input-adornment__append');
       expect(append).toBeTruthy();
       expect(append?.querySelector('.t-input-adornment__text')).toHaveTextContent('.com');
     });
 
-    test('append[TNode]', () => {
+    it('append[TNode]', () => {
       const { container } = mountInputAdornment({
         append: <span className="custom-append">suffix</span>,
       });
       expect(container.querySelector('.t-input-adornment__append .custom-append')).toBeTruthy();
     });
 
-    test('prepend[string]', () => {
+    it('prepend[string]', () => {
       const { container } = mountInputAdornment({ prepend: 'http://' });
       const prepend = container.querySelector('.t-input-adornment__prepend');
       expect(prepend).toBeTruthy();
@@ -39,12 +39,12 @@ describe('InputAdornment', () => {
       expect(container.querySelector('.t-input')).toBeTruthy();
     });
 
-    test('prepend[number]', () => {
+    it('prepend[number]', () => {
       const { container } = mountInputAdornment({ prepend: 8080 });
       expect(container.querySelector('.t-input-adornment__prepend .t-input-adornment__text')).toHaveTextContent('8080');
     });
 
-    test('prepend[TNode]', () => {
+    it('prepend[TNode]', () => {
       const { container } = mountInputAdornment({
         prepend: <span className="custom-prepend">prefix</span>,
       });
@@ -53,7 +53,7 @@ describe('InputAdornment', () => {
       expect(prepend?.querySelector('.t-input-adornment__text')).toBeFalsy();
     });
 
-    test('prepend[function]', () => {
+    it('prepend[function]', () => {
       const fn = vi.fn(() => <b className="fn-prepend">fn</b>);
       const { container } = mountInputAdornment({
         prepend: fn as unknown as TNode,
@@ -62,7 +62,7 @@ describe('InputAdornment', () => {
       expect(container.querySelector('.t-input-adornment__prepend .fn-prepend')).toBeTruthy();
     });
 
-    test('prepend and append', () => {
+    it('prepend[TNode] and append[TNode]', () => {
       const { container } = mountInputAdornment({
         prepend: 'http://',
         append: '.com',
@@ -72,7 +72,7 @@ describe('InputAdornment', () => {
       expect(container.querySelectorAll('.t-input-adornment__text')).toHaveLength(2);
     });
 
-    test('children', () => {
+    it('children[ReactNode]', () => {
       const { container } = render(
         <InputAdornment prepend="http://">
           <Input />
@@ -84,7 +84,7 @@ describe('InputAdornment', () => {
   });
 
   describe('events', () => {
-    test('onChange merges with child onChange', () => {
+    it('onChange - merges with child onChange', () => {
       const adornmentOnChange = vi.fn();
       const inputOnChange = vi.fn();
       const { container } = render(

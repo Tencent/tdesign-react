@@ -4,8 +4,8 @@ import { describe, expect, fireEvent, it, render, screen, vi } from '@tdesign/in
 import Cell from '../Cell';
 
 describe('Cell', () => {
-  describe('slots', () => {
-    it(': default', () => {
+  describe('props', () => {
+    it('title[TNode] and description[TNode] - default', () => {
       const { getByText } = render(
         <Cell title="Test Title" description="Test Description">
           Test Children
@@ -16,10 +16,8 @@ describe('Cell', () => {
       expect(getByText('Test Description')).toBeInTheDocument();
       expect(getByText('Test Children')).toBeInTheDocument();
     });
-  });
 
-  describe('props', () => {
-    it(': leftIcon and image', () => {
+    it('leftIcon[TElement] and image[TNode]', () => {
       const { getByTestId } = render(
         <Cell
           leftIcon={<div data-testid="left-icon">Left Icon</div>}
@@ -33,19 +31,19 @@ describe('Cell', () => {
       expect(screen.getByText('Test Children')).toBeInTheDocument();
     });
 
-    it(': image', () => {
+    it('image[TNode]', () => {
       const { container } = render(<Cell image="https://tdesign.gtimg.com/mobile/demos/avatar1.png"></Cell>);
 
       expect(container.querySelector('.t-cell__left-image')).toBeInTheDocument();
     });
 
-    it(': rightIcon', () => {
+    it('rightIcon[TElement]', () => {
       const { getByTestId } = render(<Cell rightIcon={<div data-testid="right-icon">Right Icon</div>} />);
 
       expect(getByTestId('right-icon')).toBeInTheDocument();
     });
 
-    it(': required', () => {
+    it('required[boolean]', () => {
       const { container, rerender } = render(<Cell title="Required Field" />);
 
       expect(container.querySelector('.t-cell--required')).not.toBeInTheDocument();
@@ -55,7 +53,7 @@ describe('Cell', () => {
       expect(container.querySelector('.t-cell--required')).toHaveTextContent('*');
     });
 
-    it(': arrow', () => {
+    it('arrow[boolean]', () => {
       const { container, rerender } = render(<Cell />);
 
       const rightIcon = container.querySelector('.t-cell__right-icon');
@@ -68,7 +66,7 @@ describe('Cell', () => {
       expect(container.querySelector('.t-cell__right-icon > svg')).toBeInTheDocument();
     });
 
-    it(': arrow and rightIcon', () => {
+    it('arrow[boolean] and rightIcon[TElement]', () => {
       const { container } = render(<Cell arrow rightIcon={<div data-testid="custom-right-icon">Custom Icon</div>} />);
 
       const rightIcon = container.querySelector('.t-cell__right-icon');
@@ -78,7 +76,7 @@ describe('Cell', () => {
       expect(container.querySelector('[data-testid="custom-right-icon"]')).not.toBeInTheDocument();
     });
 
-    it(': note', () => {
+    it('note[TNode]', () => {
       const { container, getByText } = render(<Cell note="Test Note" />);
 
       const noteElement = container.querySelector('.t-cell__note');
@@ -86,7 +84,7 @@ describe('Cell', () => {
       expect(getByText('Test Note')).toBeInTheDocument();
     });
 
-    it(': renders note instead of children when both note and children are provided', () => {
+    it('note[TNode] and children[ReactNode] - renders note instead of children when both note and children are provided', () => {
       const { container, getByText, queryByText } = render(<Cell note="Test Note">Test Children Content</Cell>);
 
       const noteElement = container.querySelector('.t-cell__note');
@@ -95,7 +93,7 @@ describe('Cell', () => {
       expect(queryByText('Test Children Content')).not.toBeInTheDocument();
     });
 
-    it(': onClick', () => {
+    it('onClick[function]', () => {
       const handleClick = vi.fn();
       const { container } = render(<Cell onClick={handleClick} />);
 

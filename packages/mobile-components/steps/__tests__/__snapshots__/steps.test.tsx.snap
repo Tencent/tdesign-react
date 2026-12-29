@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`StepItem > slot > should render children as content 1`] = `
+exports[`StepItem > props > children[TNode] and content[TNode] - should render children as content 1`] = `
 <div
   class="t-steps t-steps--horizontal t-steps--positive"
 >

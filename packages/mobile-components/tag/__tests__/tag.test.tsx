@@ -10,19 +10,19 @@ const baseClass = `.${prefix}-tag`;
 
 describe('tag', () => {
   describe('props', () => {
-    it(': content', () => {
+    it('content[TNode]', () => {
       const { container } = render(<Tag content="tag" />);
       const $tagItem = container.querySelector(baseClass) as HTMLElement;
       expect($tagItem.textContent).toBe('tag');
     });
 
-    it(': children', () => {
+    it('children[TNode]', () => {
       const { container } = render(<Tag>tag</Tag>);
       const $tagItem = container.querySelector(baseClass) as HTMLElement;
       expect($tagItem.textContent).toBe('tag');
     });
 
-    it(': shape', () => {
+    it('shape[square/round/mark]', () => {
       const shape = ['square', 'round', 'mark'] as ('square' | 'round' | 'mark')[];
       shape.forEach((s) => {
         const { container } = render(<Tag shape={s} />);
@@ -37,7 +37,7 @@ describe('tag', () => {
       });
     });
 
-    it(': theme', () => {
+    it('theme[default/primary/warning/danger/success]', () => {
       const theme = ['default', 'primary', 'warning', 'danger', 'success'] as (
         'default' | 'primary' | 'warning' | 'danger' | 'success'
       )[];
@@ -48,8 +48,10 @@ describe('tag', () => {
       });
     });
 
-    it(': variant', () => {
-      const variant = ['light', 'dark'] as ('light' | 'dark')[];
+    it('variant[dark/light/outline/light-outline]', () => {
+      const variant = ['dark', 'light', 'outline', 'light-outline'] as (
+        'dark' | 'light' | 'outline' | 'light-outline'
+      )[];
       variant.forEach((v) => {
         const { container } = render(<Tag variant={v} />);
         const $tagItem = container.querySelector(baseClass) as HTMLElement;
@@ -57,7 +59,7 @@ describe('tag', () => {
       });
     });
 
-    it(': size', () => {
+    it('size[small/medium/large/extra-large]', () => {
       const size = ['small', 'medium', 'large', 'extra-large'] as ('small' | 'medium' | 'large' | 'extra-large')[];
       size.forEach((s) => {
         const { container } = render(<Tag size={s} />);
@@ -74,39 +76,43 @@ describe('tag', () => {
       });
     });
 
-    it(': closable', () => {
+    it('closable[boolean]', () => {
       const { container } = render(<Tag closable />);
       const $tagItem = container.querySelector(baseClass) as HTMLElement;
       expect($tagItem.classList.contains(`${baseClass}__icon-close`));
     });
 
-    it(': disabled', () => {
+    it('disabled[boolean]', () => {
       const { container } = render(<Tag disabled />);
       const $tagItem = container.querySelector(baseClass) as HTMLElement;
       expect($tagItem.classList.contains(`${baseClass}--disabled`));
     });
 
-    it(': icon', () => {
+    it('icon[TElement]', () => {
       const { container } = render(<Tag icon={<AppIcon />} />);
       const $icon = container.querySelector(`${baseClass}__icon`) as HTMLElement;
       expect($icon).toBeTruthy();
     });
 
-    it(': maxWidth', () => {
+    it('maxWidth[string/number]', () => {
       const { container } = render(<Tag maxWidth={100} />);
       const $tagItem = container.querySelector(baseClass) as HTMLElement;
       expect($tagItem.style.maxWidth).toBe('100px');
+
+      const { container: stringContainer } = render(<Tag maxWidth="50%" />);
+      const $stringTagItem = stringContainer.querySelector(baseClass) as HTMLElement;
+      expect($stringTagItem.style.maxWidth).toBe('50%');
     });
 
-    it(': defaultChecked', () => {
+    it('defaultChecked[boolean]', () => {
       const { container } = render(<TagCheck defaultChecked />);
       const $tagItem = container.querySelector(baseClass) as HTMLElement;
       expect($tagItem.classList.contains(`${baseClass}--checked`));
     });
   });
 
-  describe('event', () => {
-    it(': click', async () => {
+  describe('events', () => {
+    it('onClick', async () => {
       const handleClick = vi.fn();
       const { container } = render(<Tag onClick={handleClick} />);
       const tag = container.querySelector(`${baseClass}`);
@@ -114,7 +120,7 @@ describe('tag', () => {
       expect(handleClick).toHaveBeenCalled();
     });
 
-    it(': click disabled', async () => {
+    it('onClick - disabled', async () => {
       const handleClick = vi.fn();
       const { container } = render(<Tag onClick={handleClick} disabled />);
       const tag = container.querySelector(`${baseClass}`);
@@ -122,7 +128,7 @@ describe('tag', () => {
       expect(handleClick).not.toHaveBeenCalled();
     });
 
-    it(': close', async () => {
+    it('onClose', async () => {
       const handleClose = vi.fn();
       const { container } = render(<Tag onClose={handleClose} closable />);
       const closeBtn = container.querySelector(`${baseClass}__icon-close`);
@@ -130,7 +136,7 @@ describe('tag', () => {
       expect(handleClose).toHaveBeenCalled();
     });
 
-    it(': close disabled', async () => {
+    it('onClose - disabled', async () => {
       const handleClose = vi.fn();
       const { container } = render(<Tag onClose={handleClose} disabled closable />);
       const closeBtn = container.querySelector(`${baseClass}__icon-close`);
@@ -142,19 +148,19 @@ describe('tag', () => {
 
 describe('TagCheck', () => {
   describe('props', () => {
-    it(': content', () => {
+    it('content[TNode]', () => {
       const { container } = render(<TagCheck content="tag" />);
       const $tagItem = container.querySelector(baseClass) as HTMLElement;
       expect($tagItem.textContent).toBe('tag');
     });
 
-    it(': children', () => {
+    it('children[TNode]', () => {
       const { container } = render(<TagCheck>tag</TagCheck>);
       const $tagItem = container.querySelector(baseClass) as HTMLElement;
       expect($tagItem.textContent).toBe('tag');
     });
 
-    it(': checked', () => {
+    it('checked[boolean]', () => {
       const { container, rerender } = render(<TagCheck defaultChecked content={['已选中态', '未选中态']}></TagCheck>);
       const $tagItem = container.querySelector(baseClass) as HTMLElement;
       expect($tagItem.classList.contains(`${baseClass}--checked`));
@@ -163,31 +169,31 @@ describe('TagCheck', () => {
       expect(container.querySelector(`${baseClass}__text`).innerHTML).toBe('未选中态');
     });
 
-    it(': closable', () => {
+    it('closable[boolean]', () => {
       const { container } = render(<TagCheck closable />);
       const $tagItem = container.querySelector(baseClass) as HTMLElement;
       expect($tagItem.classList.contains(`${baseClass}__icon-close`));
     });
 
-    it(': disabled', () => {
+    it('disabled[boolean]', () => {
       const { container } = render(<TagCheck disabled />);
       const $tagItem = container.querySelector(baseClass) as HTMLElement;
       expect($tagItem.classList.contains(`${baseClass}--disabled`));
     });
 
-    it(': icon', () => {
+    it('icon[TElement]', () => {
       const { container } = render(<TagCheck icon={<AppIcon />} />);
       const $tagItem = container.querySelector(baseClass) as HTMLElement;
       expect($tagItem.classList.contains(`${baseClass}__icon-check`));
     });
 
-    it(' defaultChecked', () => {
+    it('defaultChecked[boolean]', () => {
       const { container } = render(<TagCheck defaultChecked />);
       const $tagItem = container.querySelector(baseClass) as HTMLElement;
       expect($tagItem.classList.contains(`${baseClass}--checked`));
     });
 
-    it(': shape', () => {
+    it('shape[square/round/mark]', () => {
       const shape = ['square', 'round', 'mark'] as ('square' | 'round' | 'mark')[];
       shape.forEach((item) => {
         const { container } = render(<TagCheck shape={item} />);
@@ -202,7 +208,7 @@ describe('TagCheck', () => {
       });
     });
 
-    it(': size', () => {
+    it('size[small/medium/large]', () => {
       const size = ['small', 'medium', 'large'] as ('small' | 'medium' | 'large')[];
       size.forEach((item) => {
         const { container } = render(<TagCheck size={item} />);
@@ -215,7 +221,7 @@ describe('TagCheck', () => {
       });
     });
 
-    it(': variant', () => {
+    it('variant[dark/light/outline/light-outline]', () => {
       const variants = ['dark', 'light', 'outline', 'light-outline'] as (
         'dark' | 'light' | 'outline' | 'light-outline'
       )[];
@@ -235,8 +241,8 @@ describe('TagCheck', () => {
     });
   });
 
-  describe('event', () => {
-    it(': click', () => {
+  describe('events', () => {
+    it('onClick', () => {
       const handleClick = vi.fn();
       const { container } = render(<TagCheck onClick={handleClick} />);
       const $tagItem = container.querySelector(baseClass) as HTMLElement;
@@ -244,7 +250,7 @@ describe('TagCheck', () => {
       expect(handleClick).toHaveBeenCalled();
     });
 
-    it(': click disabled', () => {
+    it('onClick - disabled', () => {
       const handleClick = vi.fn();
       const { container } = render(<TagCheck onClick={handleClick} disabled />);
       const $tagItem = container.querySelector(baseClass) as HTMLElement;
@@ -252,7 +258,7 @@ describe('TagCheck', () => {
       expect(handleClick).not.toHaveBeenCalled();
     });
 
-    it(': close', () => {
+    it('onClose', () => {
       const handleClose = vi.fn();
       const { container } = render(<TagCheck onClose={handleClose} closable />);
       const closeBtn = container.querySelector(`${baseClass}__icon-close`);
@@ -260,7 +266,7 @@ describe('TagCheck', () => {
       expect(handleClose).toHaveBeenCalled();
     });
 
-    it(': close disabled', () => {
+    it('onClose - disabled', () => {
       const handleClose = vi.fn();
       const { container } = render(<TagCheck onClose={handleClose} closable disabled />);
       const closeBtn = container.querySelector(`${baseClass}__icon-close`);

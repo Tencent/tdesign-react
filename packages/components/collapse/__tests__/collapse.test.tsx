@@ -11,7 +11,7 @@ const panelContent = '这部分是每个折叠面板折叠或展开的内容';
 
 describe('Collapse', () => {
   describe('props', () => {
-    test('value[array<string>/array<number>/array<string | number>]', () => {
+    it('value[array<string>/array<number>/array<string | number>]', () => {
       const panelValues = [0, 3, '', '0', 'panel'];
       const values: CollapseValue[] = [[], [0], [3], [''], ['0'], ['panel'], [0, '0', 'panel']];
 
@@ -54,7 +54,7 @@ describe('Collapse', () => {
   });
 
   describe('events', () => {
-    test('onChange', async () => {
+    it('onChange', async () => {
       const onChange = vi.fn();
       const CollapseTest = () => (
         <Collapse defaultExpandAll defaultValue={['default']} onChange={onChange}>
@@ -74,7 +74,7 @@ describe('Collapse', () => {
   });
 
   describe('scenarios', () => {
-    test('defaultExpandAll with defaultValue toggles panel visibility', async () => {
+    it('defaultExpandAll with defaultValue toggles panel visibility', async () => {
       const CollapseTest = () => (
         <Collapse defaultExpandAll defaultValue={['default']}>
           <Panel header="这是一个折叠标题" value="default">

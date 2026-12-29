@@ -9,7 +9,7 @@ import type { SkeletonProps } from '../index';
 
 describe('Skeleton', () => {
   describe('props', () => {
-    it(':theme', async () => {
+    it('theme[avatar/image/text/paragraph]', async () => {
       const themes = ['avatar', 'image', 'text', 'paragraph'] as const;
       const themeRowAndCol = {
         avatar: [1, 1],
@@ -30,7 +30,7 @@ describe('Skeleton', () => {
       themes.forEach(checkThemes);
     });
 
-    it(':rowCol', async () => {
+    it('rowCol[SkeletonRowCol]', async () => {
       const customRowCols = {
         first: {
           rowCols: [{ size: '48px', type: 'circle' }],
@@ -82,7 +82,7 @@ describe('Skeleton', () => {
       Object.keys(customRowCols).forEach(checkRowCols);
     });
 
-    it(':animation', async () => {
+    it('animation[gradient/flashed/none]', async () => {
       const animations = [
         {
           title: '渐变加载效果',
@@ -92,6 +92,11 @@ describe('Skeleton', () => {
         {
           title: '闪烁加载效果',
           value: 'flashed' as SkeletonProps['animation'],
+          loading: true,
+        },
+        {
+          title: '无动画效果',
+          value: 'none' as SkeletonProps['animation'],
           loading: true,
         },
       ];
@@ -106,7 +111,7 @@ describe('Skeleton', () => {
       animations.forEach(checkAnimation);
     });
 
-    it(':delay', async () => {
+    it('delay[number]', async () => {
       vi.useFakeTimers();
 
       const { container, rerender, getByTestId } = render(
@@ -159,7 +164,7 @@ describe('Skeleton', () => {
       vi.useRealTimers();
     });
 
-    it(': other sense', () => {
+    it('theme[null] and rowCol[null] - other sense', () => {
       // 无主题无rowCol时，使用默认值兜底
       const { container } = render(<Skeleton theme={null} rowCol={null} />);
 

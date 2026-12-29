@@ -18,7 +18,7 @@ describe('Form', () => {
   const resetFn = vi.fn();
 
   describe('props', () => {
-    test('resetType', async () => {
+    it('resetType[empty/initial]', async () => {
       const initialVal = 'test input';
 
       const TestForm = () => {
@@ -62,7 +62,7 @@ describe('Form', () => {
       expect((getByPlaceholderText('input1') as HTMLInputElement).value).toEqual('');
     });
 
-    test('name[array<string>]', () => {
+    it('name[array<string>]', () => {
       const mockName = 'name';
       const mockBirtyday = '1996-01-24';
       const TestForm = () => {
@@ -90,7 +90,7 @@ describe('Form', () => {
       expect((getByPlaceholderText('birthday') as HTMLInputElement).value).toBe(mockBirtyday);
     });
 
-    test('rules', async () => {
+    it('rules[FormRules<FormData>]', async () => {
       const TestForm = () => {
         return (
           <Form
@@ -118,170 +118,166 @@ describe('Form', () => {
       expect(container.querySelectorAll('.t-form--has-error').length).toBe(2);
     });
 
-    describe('statusIcon', () => {
-      test('statusIcon[false]', async () => {
-        const TestForm = () => {
-          return (
-            <Form statusIcon={false}>
-              <FormItem name="username" rules={[{ required: true, message: '请输入用户名' }]}>
-                <Input placeholder="username" />
-              </FormItem>
-              <FormItem>
-                <Button type="submit">submit</Button>
-              </FormItem>
-            </Form>
-          );
-        };
+    it('statusIcon[false]', async () => {
+      const TestForm = () => {
+        return (
+          <Form statusIcon={false}>
+            <FormItem name="username" rules={[{ required: true, message: '请输入用户名' }]}>
+              <Input placeholder="username" />
+            </FormItem>
+            <FormItem>
+              <Button type="submit">submit</Button>
+            </FormItem>
+          </Form>
+        );
+      };
 
-        const { container, getByText } = render(<TestForm />);
-        fireEvent.click(getByText('submit'));
-        await mockDelay();
-        expect(container.querySelector('.t-form__status')).toBeNull();
-      });
-
-      test('statusIcon[true]', async () => {
-        const TestForm = () => {
-          return (
-            <Form statusIcon>
-              <FormItem
-                initialData="mock username"
-                className="username"
-                name="username"
-                rules={[{ required: true, message: '请输入用户名' }]}
-              >
-                <Input placeholder="username" />
-              </FormItem>
-              <FormItem
-                className="email"
-                name="email"
-                rules={[
-                  {
-                    required: true,
-                    message: '格式必须为邮箱',
-                    type: 'warning',
-                  },
-                ]}
-              >
-                <Input placeholder="email" />
-              </FormItem>
-              <FormItem
-                className="phone"
-                name="phone"
-                rules={[{ required: true, message: '请输入手机号码', type: 'error' }]}
-              >
-                <Input placeholder="phone" />
-              </FormItem>
-              <FormItem
-                className="help"
-                name="help"
-                statusIcon={<HelpCircleIcon name="help-circle" size="25px" />}
-                rules={[{ required: true, message: '请输入帮助' }]}
-              >
-                <Input />
-              </FormItem>
-              <FormItem>
-                <Button type="submit">submit</Button>
-              </FormItem>
-            </Form>
-          );
-        };
-
-        const { container, getByText } = render(<TestForm />);
-        expect(container.querySelector('.help .t-icon-help-circle')).toBeTruthy();
-        fireEvent.click(getByText('submit'));
-        await mockDelay();
-        expect(container.querySelector('.username .t-icon-check-circle-filled')).toBeTruthy();
-        expect(container.querySelector('.email .t-icon-error-circle-filled')).toBeTruthy();
-        expect(container.querySelector('.phone .t-icon-close-circle-filled')).toBeTruthy();
-        expect(container.querySelector('.help .t-icon-help-circle')).toBeTruthy();
-      });
+      const { container, getByText } = render(<TestForm />);
+      fireEvent.click(getByText('submit'));
+      await mockDelay();
+      expect(container.querySelector('.t-form__status')).toBeNull();
     });
 
-    describe('supportNumberKey', () => {
-      test('supportNumberKey[true]', () => {
-        const TestForm = () => {
-          const [form] = Form.useForm();
-          return (
-            <Form form={form} initialData={{ task: { 0: 'review' } }}>
-              <FormItem name={['task', 0]}>
-                <Input placeholder="task-0" />
-              </FormItem>
-              <FormItem>
-                <Button
-                  onClick={() => {
-                    const values = form.getFieldsValue(true);
-                    document
-                      .getElementById('support-number-key-values')
-                      ?.setAttribute('data-result', JSON.stringify(values));
-                  }}
-                >
-                  getFormValues
-                </Button>
-              </FormItem>
-              <div id="support-number-key-values" data-result="" />
-            </Form>
-          );
-        };
+    it('statusIcon[true]', async () => {
+      const TestForm = () => {
+        return (
+          <Form statusIcon>
+            <FormItem
+              initialData="mock username"
+              className="username"
+              name="username"
+              rules={[{ required: true, message: '请输入用户名' }]}
+            >
+              <Input placeholder="username" />
+            </FormItem>
+            <FormItem
+              className="email"
+              name="email"
+              rules={[
+                {
+                  required: true,
+                  message: '格式必须为邮箱',
+                  type: 'warning',
+                },
+              ]}
+            >
+              <Input placeholder="email" />
+            </FormItem>
+            <FormItem
+              className="phone"
+              name="phone"
+              rules={[{ required: true, message: '请输入手机号码', type: 'error' }]}
+            >
+              <Input placeholder="phone" />
+            </FormItem>
+            <FormItem
+              className="help"
+              name="help"
+              statusIcon={<HelpCircleIcon name="help-circle" size="25px" />}
+              rules={[{ required: true, message: '请输入帮助' }]}
+            >
+              <Input />
+            </FormItem>
+            <FormItem>
+              <Button type="submit">submit</Button>
+            </FormItem>
+          </Form>
+        );
+      };
 
-        const { getByText, container, getByPlaceholderText } = render(<TestForm />);
-        const getFormValues = () => {
-          fireEvent.click(getByText('getFormValues'));
-          return JSON.parse(container.querySelector('#support-number-key-values')?.getAttribute('data-result') || '{}');
-        };
+      const { container, getByText } = render(<TestForm />);
+      expect(container.querySelector('.help .t-icon-help-circle')).toBeTruthy();
+      fireEvent.click(getByText('submit'));
+      await mockDelay();
+      expect(container.querySelector('.username .t-icon-check-circle-filled')).toBeTruthy();
+      expect(container.querySelector('.email .t-icon-error-circle-filled')).toBeTruthy();
+      expect(container.querySelector('.phone .t-icon-close-circle-filled')).toBeTruthy();
+      expect(container.querySelector('.help .t-icon-help-circle')).toBeTruthy();
+    });
 
-        expect((getByPlaceholderText('task-0') as HTMLInputElement).value).toBe('review');
+    it('supportNumberKey[true]', () => {
+      const TestForm = () => {
+        const [form] = Form.useForm();
+        return (
+          <Form form={form} initialData={{ task: { 0: 'review' } }}>
+            <FormItem name={['task', 0]}>
+              <Input placeholder="task-0" />
+            </FormItem>
+            <FormItem>
+              <Button
+                onClick={() => {
+                  const values = form.getFieldsValue(true);
+                  document
+                    .getElementById('support-number-key-values')
+                    ?.setAttribute('data-result', JSON.stringify(values));
+                }}
+              >
+                getFormValues
+              </Button>
+            </FormItem>
+            <div id="support-number-key-values" data-result="" />
+          </Form>
+        );
+      };
 
-        const values = getFormValues();
-        expect(Array.isArray(values.task)).toBe(false);
-        expect(values.task['0']).toBe('review');
-        expect(values).toEqual({ task: { 0: 'review' } });
-      });
+      const { getByText, container, getByPlaceholderText } = render(<TestForm />);
+      const getFormValues = () => {
+        fireEvent.click(getByText('getFormValues'));
+        return JSON.parse(container.querySelector('#support-number-key-values')?.getAttribute('data-result') || '{}');
+      };
 
-      test('supportNumberKey[false]', () => {
-        const TestForm = () => {
-          const [form] = Form.useForm();
-          return (
-            <Form form={form} supportNumberKey={false} initialData={{ task: ['review'] }}>
-              <FormItem name={['task', 0]}>
-                <Input placeholder="task-0" />
-              </FormItem>
-              <FormItem>
-                <Button
-                  onClick={() => {
-                    const values = form.getFieldsValue(true);
-                    document
-                      .getElementById('support-number-key-false-values')
-                      ?.setAttribute('data-result', JSON.stringify(values));
-                  }}
-                >
-                  getFormValues
-                </Button>
-              </FormItem>
-              <div id="support-number-key-false-values" data-result="" />
-            </Form>
-          );
-        };
+      expect((getByPlaceholderText('task-0') as HTMLInputElement).value).toBe('review');
 
-        const { getByText, container, getByPlaceholderText } = render(<TestForm />);
-        const getFormValues = () => {
-          fireEvent.click(getByText('getFormValues'));
-          return JSON.parse(
-            container.querySelector('#support-number-key-false-values')?.getAttribute('data-result') || '{}',
-          );
-        };
+      const values = getFormValues();
+      expect(Array.isArray(values.task)).toBe(false);
+      expect(values.task['0']).toBe('review');
+      expect(values).toEqual({ task: { 0: 'review' } });
+    });
 
-        expect((getByPlaceholderText('task-0') as HTMLInputElement).value).toBe('review');
+    it('supportNumberKey[false]', () => {
+      const TestForm = () => {
+        const [form] = Form.useForm();
+        return (
+          <Form form={form} supportNumberKey={false} initialData={{ task: ['review'] }}>
+            <FormItem name={['task', 0]}>
+              <Input placeholder="task-0" />
+            </FormItem>
+            <FormItem>
+              <Button
+                onClick={() => {
+                  const values = form.getFieldsValue(true);
+                  document
+                    .getElementById('support-number-key-false-values')
+                    ?.setAttribute('data-result', JSON.stringify(values));
+                }}
+              >
+                getFormValues
+              </Button>
+            </FormItem>
+            <div id="support-number-key-false-values" data-result="" />
+          </Form>
+        );
+      };
 
-        const values = getFormValues();
-        expect(Array.isArray(values.task)).toBe(true);
-        expect(values.task[0]).toBe('review');
-        expect(values).toEqual({ task: ['review'] });
-      });
+      const { getByText, container, getByPlaceholderText } = render(<TestForm />);
+      const getFormValues = () => {
+        fireEvent.click(getByText('getFormValues'));
+        return JSON.parse(
+          container.querySelector('#support-number-key-false-values')?.getAttribute('data-result') || '{}',
+        );
+      };
+
+      expect((getByPlaceholderText('task-0') as HTMLInputElement).value).toBe('review');
+
+      const values = getFormValues();
+      expect(Array.isArray(values.task)).toBe(true);
+      expect(values.task[0]).toBe('review');
+      expect(values).toEqual({ task: ['review'] });
     });
   });
 
   describe('events', () => {
-    test('onSubmit and onReset', async () => {
+    it('onSubmit and onReset', async () => {
       const { container } = render(
         <Form onSubmit={submitFn} onReset={resetFn} layout="vertical">
           <FormItem label="input1" name="input1" initialData={'test'}>
@@ -310,7 +306,7 @@ describe('Form', () => {
   });
 
   describe('instanceFunctions', () => {
-    test('form instance', async () => {
+    it('form instance', async () => {
       const fn = vi.fn();
 
       const TestForm = () => {
@@ -394,7 +390,7 @@ describe('Form', () => {
       expect(queryByText('input1 未填写')).not.toBeTruthy();
     });
 
-    test('setFieldsValue', () => {
+    it('setFieldsValue', () => {
       const mockName = 'name';
       const mockName1 = 'name1';
       const mockBirthday = '1996-01-24';
@@ -468,7 +464,7 @@ describe('Form', () => {
       expect((getByPlaceholderText('area') as HTMLInputElement).value).toBe(mockArea1);
     });
 
-    test('setValidateMessage', () => {
+    it('setValidateMessage', () => {
       const TestForm = () => {
         const [form] = Form.useForm();
 
@@ -521,7 +517,7 @@ describe('Form', () => {
       expect(container.querySelector('.password .t-input__extra').innerHTML).toBe('custom warning message');
     });
 
-    test('getValidateMessage', async () => {
+    it('getValidateMessage', async () => {
       const TestForm = () => {
         const [form] = Form.useForm();
         const [message, setMessage] = useState<any>(null);
@@ -637,7 +633,7 @@ describe('Form', () => {
   });
 
   describe('scenarios', () => {
-    test('Form ignores Enter keydown without a submit handler', async () => {
+    it('Form ignores Enter keydown without a submit handler', async () => {
       const TestForm = () => {
         return (
           <Form>
@@ -661,7 +657,7 @@ describe('Form', () => {
       expect(container.querySelector('.t-input__extra')).toBeNull();
     });
 
-    test('FormItem rules trigger[blur] validate after input blur', async () => {
+    it('FormItem rules trigger[blur] validate after input blur', async () => {
       const TestForm = () => {
         return (
           <Form>
@@ -686,7 +682,7 @@ describe('Form', () => {
       expect(container.querySelector('.t-input__extra').innerHTML).toBe('please input username');
     });
 
-    test('FormItem rules min and max validate numeric bounds', async () => {
+    it('FormItem rules min and max validate numeric bounds', async () => {
       const TestForm = () => {
         const initialValues = {
           year1: -2,
@@ -748,7 +744,7 @@ describe('Form', () => {
       });
     });
 
-    test('setFieldsValue initializes dynamically rendered FormItem', () => {
+    it('setFieldsValue initializes dynamically rendered FormItem', () => {
       const TestForm = () => {
         const [form] = Form.useForm();
         const setMessage = () => {
@@ -804,7 +800,7 @@ describe('Form', () => {
       expect(container.querySelector('.radio-value-3')).toHaveClass('t-is-checked');
     });
 
-    test('remounted fields reinitialize and stay consistent with getFieldsValue', () => {
+    it('remounted fields reinitialize and stay consistent with getFieldsValue', () => {
       const readValues = vi.fn();
       const Fields = () => (
         <>
@@ -866,7 +862,7 @@ describe('Form', () => {
       expect(values.schedule?.execute_at).toBeUndefined();
     });
 
-    test('resetType[initial] clears remounted and reset fields', async () => {
+    it('resetType[initial] clears remounted and reset fields', async () => {
       const TestForm = () => {
         const [form] = Form.useForm();
         const [visible, setVisible] = useState(false);
@@ -912,7 +908,7 @@ describe('Form', () => {
       expect((getByPlaceholderText('tag') as HTMLInputElement).value).toBe('');
     });
 
-    test('setFields updates value without triggering onValuesChange', async () => {
+    it('setFields updates value without triggering onValuesChange', async () => {
       const fn = vi.fn();
 
       const TestForm = () => {
@@ -949,7 +945,7 @@ describe('Form', () => {
     });
 
     // Issue: https://github.com/Tencent/tdesign-vue-next/issues/7000
-    test('FormItem without name participates in last item detection', () => {
+    it('FormItem without name participates in last item detection', () => {
       const { container } = render(
         <Form>
           <FormItem name="first">

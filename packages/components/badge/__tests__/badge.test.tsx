@@ -10,7 +10,7 @@ function renderBadge(badge) {
 
 describe('Badge', () => {
   describe('props', () => {
-    test('offset[array<string>]', async () => {
+    it('offset[array<string>]', async () => {
       const badge = renderBadge(
         <Badge offset={[1, 2]} count={1}>
           test
@@ -22,13 +22,13 @@ describe('Badge', () => {
       });
     });
 
-    test('color', async () => {
+    it('color[string]', async () => {
       expect(renderBadge(<Badge color="red" count={1} />)).toHaveStyle({
         'background-color': 'rgb(255, 0, 0)',
       });
     });
 
-    test('children with count', async () => {
+    it('children[TNode] - count', async () => {
       const badge = renderBadge(<Badge count={1}>test</Badge>);
       expect(badge.firstChild.textContent).toBe('test');
       expect(badge.lastChild.textContent).toBe('1');
@@ -36,7 +36,7 @@ describe('Badge', () => {
       expect(badge.childNodes.length).toBe(2);
     });
 
-    test('shape[round]', async () => {
+    it('shape[round]', async () => {
       expect(
         renderBadge(
           <Badge shape="round" count={1}>
@@ -46,7 +46,7 @@ describe('Badge', () => {
       ).toHaveClass('t-badge--round');
     });
 
-    test('dot', async () => {
+    it('dot[boolean]', async () => {
       expect(
         renderBadge(
           <Badge dot count={1}>
@@ -56,7 +56,7 @@ describe('Badge', () => {
       ).toHaveClass('t-badge--dot');
     });
 
-    test('size[small]', async () => {
+    it('size[small]', async () => {
       expect(
         renderBadge(
           <Badge size="small" count={1}>
@@ -66,16 +66,16 @@ describe('Badge', () => {
       ).toHaveClass('t-badge--circle', 't-size-s');
     });
 
-    test('count without wrapper', async () => {
+    it('count[TNode] - without wrapper', async () => {
       expect(renderBadge(<Badge count={1} />)).toHaveClass('t-badge--static', 't-badge--circle');
     });
 
-    test('showZero', async () => {
+    it('showZero[boolean]', async () => {
       expect(renderBadge(<Badge />)).toBeNull();
       expect(renderBadge(<Badge showZero count={0} />)).toBeTruthy();
     });
 
-    test('maxCount[number]', async () => {
+    it('maxCount[number]', async () => {
       expect(renderBadge(<Badge count={100} />)).toHaveTextContent('99+');
       expect(renderBadge(<Badge count={100} maxCount={100} />)).toHaveTextContent('100');
       expect(renderBadge(<Badge count={2} />)).toHaveTextContent('2');
@@ -83,7 +83,7 @@ describe('Badge', () => {
   });
 
   describe('instanceFunctions', () => {
-    test('forwards ref to standalone badge span when no children', () => {
+    it('forwards ref to standalone badge span when no children', () => {
       const ref = React.createRef<HTMLSpanElement>();
       const { container } = render(<Badge count={1} ref={ref} />);
       const standaloneBadge = container.firstChild as HTMLSpanElement;

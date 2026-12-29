@@ -9,7 +9,7 @@ const name = `.${prefix}-navbar`;
 
 describe('Navbar', () => {
   describe('props', () => {
-    it(': animation', () => {
+    it('animation[boolean]', () => {
       const { container, rerender } = render(<Navbar animation />);
       expect(container.querySelector(`${name}--visible-animation`)).toBeTruthy();
 
@@ -17,17 +17,17 @@ describe('Navbar', () => {
       expect(container.querySelector(`${name}--visible-animation`)).toBeFalsy();
     });
 
-    it(': capsule', () => {
+    it('capsule[TElement]', () => {
       const { container } = render(<Navbar capsule={<div className="custom-capsule">胶囊</div>} />);
       expect(container.querySelector('.custom-capsule')).toBeTruthy();
     });
 
-    it(': fixed', () => {
+    it('fixed[boolean]', () => {
       const { container } = render(<Navbar fixed />);
       expect(container.querySelector(`${name}--fixed`)).toBeTruthy();
     });
 
-    it(': left', () => {
+    it('left[TNode]', () => {
       const leftText = '返回';
       const { container, queryByText, rerender } = render(<Navbar left={leftText} />);
       expect(queryByText(leftText)).toBeInTheDocument();
@@ -36,34 +36,34 @@ describe('Navbar', () => {
       expect(container.querySelector('.t-icon-app')).toBeTruthy();
     });
 
-    it(': leftArrow', () => {
+    it('leftArrow[boolean]', () => {
       const { container } = render(<Navbar leftArrow />);
       expect(container.querySelector(`${name}__left-arrow`)).toBeTruthy();
     });
 
-    it(': placeholder', () => {
+    it('placeholder[boolean]', () => {
       const { container } = render(<Navbar fixed placeholder />);
       expect(container.querySelector(`${name}__placeholder`)).toBeTruthy();
     });
 
-    it(': right', () => {
+    it('right[TNode]', () => {
       const rightText = '更多';
       const { queryByText } = render(<Navbar right={rightText} />);
       expect(queryByText(rightText)).toBeInTheDocument();
     });
 
-    it(': safeAreaInsetTop', () => {
+    it('safeAreaInsetTop[boolean]', () => {
       const { container } = render(<Navbar safeAreaInsetTop />);
       expect(container.querySelector(`.${prefix}-safe-area-top`)).toBeTruthy();
     });
 
-    it(': title', () => {
+    it('title[TNode]', () => {
       const title = '页面标题';
       const { queryByText } = render(<Navbar title={title} />);
       expect(queryByText(title)).toBeInTheDocument();
     });
 
-    it(': titleMaxLength', () => {
+    it('titleMaxLength[number]', () => {
       const title = '这是一个很长的标题内容';
       const { container, rerender } = render(<Navbar title={title} titleMaxLength={5} />);
       expect(container.querySelector(`${name}__center-title`)).toHaveTextContent('这是一个很...');
@@ -75,13 +75,13 @@ describe('Navbar', () => {
       consoleSpy.mockRestore();
     });
 
-    it(': children', () => {
+    it('children[ReactNode]', () => {
       const children = '自定义标题';
       const { queryByText } = render(<Navbar>{children}</Navbar>);
       expect(queryByText(children)).toBeInTheDocument();
     });
 
-    it(': visible', () => {
+    it('visible[boolean]', () => {
       const { container, rerender } = render(<Navbar visible />);
       expect(container.querySelector(`${name}--visible-animation`)).toBeTruthy();
 
@@ -89,7 +89,7 @@ describe('Navbar', () => {
       expect(container.querySelector(`${name}--hide-animation`)).toBeTruthy();
     });
 
-    it(': zIndex', () => {
+    it('zIndex[number]', () => {
       const { container } = render(<Navbar zIndex={999} />);
       const navbar = container.querySelector(name) as HTMLElement;
       expect(navbar.style.zIndex).toBe('999');
@@ -97,7 +97,7 @@ describe('Navbar', () => {
   });
 
   describe('events', () => {
-    it(': onLeftClick', () => {
+    it('onLeftClick', () => {
       const handleLeftClick = vi.fn();
       const { container } = render(<Navbar left="返回" onLeftClick={handleLeftClick} />);
       const leftElement = container.querySelector(`${name}__left`);
@@ -105,7 +105,7 @@ describe('Navbar', () => {
       expect(handleLeftClick).toHaveBeenCalledTimes(1);
     });
 
-    it(': onRightClick', () => {
+    it('onRightClick', () => {
       const handleRightClick = vi.fn();
       const { container } = render(<Navbar right="更多" onRightClick={handleRightClick} />);
       const rightElement = container.querySelector(`${name}__right`);

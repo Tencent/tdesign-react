@@ -10,7 +10,7 @@ describe('Popup', () => {
   const triggerElement = '触发元素';
 
   describe('props', () => {
-    test('destroyOnClose', async () => {
+    it('destroyOnClose[boolean]', async () => {
       const { getByText, queryByTestId } = render(
         <Popup destroyOnClose placement="top" content={<div data-testid={popupTestId}>{popupText}</div>}>
           <span>{triggerElement}</span>
@@ -34,7 +34,7 @@ describe('Popup', () => {
       await mockTimeout(() => expect(queryByTestId(popupTestId)).toBeNull(), 400);
     });
 
-    test('attach[function]', async () => {
+    it('attach[function]', async () => {
       // 提前创建一个容器
       const specialId = 'SPECIAL_ID';
       const $container = document.createElement('div');
@@ -67,7 +67,7 @@ describe('Popup', () => {
       ).toHaveAttribute('id', specialId);
     });
 
-    test('content[undefined]', async () => {
+    it('content[undefined]', async () => {
       const testClassName = 'test-class-name';
       const testStyle = { color: '#ff0000' };
       const { getByText } = render(
@@ -88,7 +88,7 @@ describe('Popup', () => {
   });
 
   describe('events', () => {
-    test('onVisibleChange', async () => {
+    it('onVisibleChange', async () => {
       const onVisibleChange = vi.fn();
       const { getByText, queryByTestId } = render(
         <Popup
@@ -128,7 +128,7 @@ describe('Popup', () => {
   });
 
   describe('scenarios', () => {
-    test('trigger[hover] opens and closes the popup', async () => {
+    it('trigger[hover] opens and closes the popup', async () => {
       const { getByText, queryByTestId } = render(
         <Popup placement="top" content={<div data-testid={popupTestId}>{popupText}</div>}>
           {triggerElement}
@@ -162,7 +162,7 @@ describe('Popup', () => {
       expect(popupElement3.parentNode.parentNode).toHaveClass('t-popup--animation-leave-active');
     });
 
-    test('trigger[click] keeps the popup open until outside interaction', async () => {
+    it('trigger[click] keeps the popup open until outside interaction', async () => {
       const { getByText, queryByTestId } = render(
         <Popup trigger="click" placement="top" content={<div data-testid={popupTestId}>{popupText}</div>}>
           {triggerElement}
@@ -202,7 +202,7 @@ describe('Popup', () => {
       expect(queryByTestId(popupTestId)).not.toBeNull();
     });
 
-    test('trigger[focus] follows the input focus state', async () => {
+    it('trigger[focus] follows the input focus state', async () => {
       const inputPlaceholder = 'focus-trigger-input';
       const { getByPlaceholderText, queryByTestId } = render(
         <Popup trigger="focus" content={<div data-testid={popupTestId}>{popupText}</div>}>
@@ -235,7 +235,7 @@ describe('Popup', () => {
       expect(popupElement3.parentNode.parentNode).toHaveClass('t-popup--animation-leave-active');
     });
 
-    test('trigger[context-menu] closes the popup on outside click', async () => {
+    it('trigger[context-menu] closes the popup on outside click', async () => {
       const { getByText, queryByTestId } = render(
         <Popup trigger="context-menu" placement="top" content={<div data-testid={popupTestId}>{popupText}</div>}>
           {triggerElement}
@@ -268,7 +268,7 @@ describe('Popup', () => {
       expect(popupElement3.parentNode.parentNode).toHaveClass('t-popup--animation-leave-active');
     });
 
-    test('visible and destroyOnClose follow externally controlled state', async () => {
+    it('visible and destroyOnClose follow externally controlled state', async () => {
       const testShowButton = 'test-show-button';
       const testHideButton = 'test-hide-button';
 
@@ -309,7 +309,7 @@ describe('Popup', () => {
       await mockTimeout(() => expect(queryByTestId(testHideButton)).toBeNull());
     });
 
-    test('attach falls back to body for an invalid target', async () => {
+    it('attach falls back to body for an invalid target', async () => {
       const testClassName = 'test-class-name';
       const { getByText } = render(
         <Popup visible placement="top" overlayClassName={testClassName} attach={() => 'xxx' as any}>
@@ -327,7 +327,7 @@ describe('Popup', () => {
       expect(popupContainer.parentElement.parentElement).toBe(document.body);
     });
 
-    test('hidden popup ignores outside interaction', async () => {
+    it('hidden popup ignores outside interaction', async () => {
       const testClassName = 'test-class-name';
       render(
         <Popup placement="top" overlayClassName={testClassName}>
@@ -345,7 +345,7 @@ describe('Popup', () => {
       expect(popupContainer).toBeNull();
     });
 
-    test('disabled child supports hover but blocks click', async () => {
+    it('disabled child supports hover but blocks click', async () => {
       const hoverPopupTestId = 'hover-popup-test-id';
       const clickPopupTestId = 'click-popup-test-id';
       const disabledButtonText = 'Disabled Button';
@@ -412,7 +412,7 @@ describe('Popup', () => {
           </Popup>,
         );
 
-      test('nested trigger[click] keeps both popups visible', async () => {
+      it('nested trigger[click] keeps both popups visible', async () => {
         const { getByText, queryByTestId } = renderNestedPopup('click');
 
         // 初始状态，浮层不存在
@@ -444,7 +444,7 @@ describe('Popup', () => {
         });
       });
 
-      test('nested trigger[hover] closes popups by level', async () => {
+      it('nested trigger[hover] closes popups by level', async () => {
         const { getByText, getByTestId, queryByTestId } = renderNestedPopup('hover');
 
         // 初始状态，浮层不存在

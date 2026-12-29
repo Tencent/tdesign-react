@@ -45,7 +45,7 @@ describe('Dialog', () => {
   const user = userEvent.setup();
 
   describe('props', () => {
-    test('header[false]', async () => {
+    it('header[false]', async () => {
       const { container } = render(
         <Dialog header={false} visible>
           <p>This is a dialog</p>
@@ -55,7 +55,7 @@ describe('Dialog', () => {
       expect(container.querySelector('.t-dialog__header')).toBeNull();
     });
 
-    test('lazy[boolean]', () => {
+    it('lazy[boolean]', () => {
       const { unmount } = render(
         <Dialog visible={false}>
           <p>This is a dialog</p>
@@ -77,7 +77,7 @@ describe('Dialog', () => {
       });
     });
 
-    test('mode[normal]', () => {
+    it('mode[normal]', () => {
       const { container, rerender } = render(<Dialog mode="normal" visible={false} body="This is a dialog" />);
       expect(container.querySelector('.t-dialog__normal')).not.toBeInTheDocument();
 
@@ -93,7 +93,7 @@ describe('Dialog', () => {
 
     describe('focusable', () => {
       (['confirm-button', 'cancel-button'] as const).forEach((defaultFocus) => {
-        test(`defaultFocus[${defaultFocus}]`, () => {
+        it(`defaultFocus[${defaultFocus}]`, () => {
           render(<Dialog visible focusable={{ defaultFocus, focusTriggerAfterClose: false }} />);
 
           const className = defaultFocus === 'confirm-button' ? 't-dialog__confirm' : 't-dialog__cancel';
@@ -101,7 +101,7 @@ describe('Dialog', () => {
         });
       });
 
-      test('defaultFocus[function]', () => {
+      it('defaultFocus[function]', () => {
         render(
           <Dialog
             visible
@@ -117,7 +117,7 @@ describe('Dialog', () => {
         expect(document.activeElement).toHaveAttribute('id', 'custom-dialog-focus');
       });
 
-      test('defaultFocus[null]', () => {
+      it('defaultFocus[null]', () => {
         const opener = document.createElement('button');
         document.body.appendChild(opener);
         opener.focus();
@@ -128,7 +128,7 @@ describe('Dialog', () => {
         opener.remove();
       });
 
-      test('focusTrap', async () => {
+      it('focusTrap[boolean]', async () => {
         render(
           <>
             <button data-testid="outside-focus">Outside</button>
@@ -154,7 +154,7 @@ describe('Dialog', () => {
         expect(document.querySelector('.t-dialog')).toContainElement(document.activeElement as HTMLElement);
       });
 
-      test('focusTriggerAfterClose', async () => {
+      it('focusTriggerAfterClose[boolean]', async () => {
         function FocusRestoreDemo() {
           const [visible, setVisible] = useState(false);
           return (
@@ -184,7 +184,7 @@ describe('Dialog', () => {
   });
 
   describe('events', () => {
-    test('onEscKeydown', async () => {
+    it('onEscKeydown', async () => {
       const onEscKeydown = vi.fn();
       const { getByText } = render(<DialogDemo mode="modal" draggable={false} onEscKeydown={onEscKeydown} />);
 
@@ -193,62 +193,60 @@ describe('Dialog', () => {
       expect(onEscKeydown).toHaveBeenCalled();
     });
 
-    describe('onConfirm', () => {
-      test('triggers on Enter', async () => {
-        const onConfirm = vi.fn();
-        const { getByText } = render(<DialogDemo mode="modal" draggable={false} onConfirm={onConfirm} />);
+    it('onEnter', async () => {
+      const onConfirm = vi.fn();
+      const { getByText } = render(<DialogDemo mode="modal" draggable={false} onConfirm={onConfirm} />);
 
-        fireEvent.click(getByText('Open Dialog Modal'));
-        await user.keyboard('{Enter}');
-        expect(onConfirm).toHaveBeenCalled();
+      fireEvent.click(getByText('Open Dialog Modal'));
+      await user.keyboard('{Enter}');
+      expect(onConfirm).toHaveBeenCalled();
+    });
+
+    it('confirmOnEnter should ignore textarea, contentEditable, IME and confirmLoading', () => {
+      const onConfirm = vi.fn();
+      const { getByPlaceholderText, rerender } = render(
+        <Dialog header="Confirm" visible confirmOnEnter onConfirm={onConfirm}>
+          <textarea placeholder="multiline" />
+          <div contentEditable="true" />
+          <input placeholder="single" />
+        </Dialog>,
+      );
+
+      fireEvent.keyDown(getByPlaceholderText('multiline'), { key: 'Enter' });
+      fireEvent.keyDown(document.querySelector('[contenteditable="true"]'), {
+        key: 'Enter',
       });
-
-      test('confirmOnEnter should ignore textarea, contentEditable, IME and confirmLoading', () => {
-        const onConfirm = vi.fn();
-        const { getByPlaceholderText, rerender } = render(
-          <Dialog header="Confirm" visible confirmOnEnter onConfirm={onConfirm}>
-            <textarea placeholder="multiline" />
-            <div contentEditable="true" />
-            <input placeholder="single" />
-          </Dialog>,
-        );
-
-        fireEvent.keyDown(getByPlaceholderText('multiline'), { key: 'Enter' });
-        fireEvent.keyDown(document.querySelector('[contenteditable="true"]'), {
-          key: 'Enter',
-        });
-        fireEvent.keyDown(getByPlaceholderText('single'), {
-          key: 'Enter',
-          isComposing: true,
-        });
-        fireEvent.keyDown(getByPlaceholderText('single'), {
-          key: 'Enter',
-          keyCode: 229,
-        });
-        expect(onConfirm).not.toHaveBeenCalled();
-
-        rerender(
-          <Dialog header="Confirm" visible confirmOnEnter confirmLoading onConfirm={onConfirm}>
-            <input placeholder="single" />
-          </Dialog>,
-        );
-        fireEvent.keyDown(getByPlaceholderText('single'), { key: 'Enter' });
-        expect(onConfirm).not.toHaveBeenCalled();
-
-        rerender(
-          <Dialog header="Confirm" visible confirmOnEnter onConfirm={onConfirm}>
-            <input placeholder="single" />
-          </Dialog>,
-        );
-        fireEvent.keyDown(getByPlaceholderText('single'), { key: 'Enter' });
-        expect(onConfirm).toHaveBeenCalledTimes(1);
+      fireEvent.keyDown(getByPlaceholderText('single'), {
+        key: 'Enter',
+        isComposing: true,
       });
+      fireEvent.keyDown(getByPlaceholderText('single'), {
+        key: 'Enter',
+        keyCode: 229,
+      });
+      expect(onConfirm).not.toHaveBeenCalled();
+
+      rerender(
+        <Dialog header="Confirm" visible confirmOnEnter confirmLoading onConfirm={onConfirm}>
+          <input placeholder="single" />
+        </Dialog>,
+      );
+      fireEvent.keyDown(getByPlaceholderText('single'), { key: 'Enter' });
+      expect(onConfirm).not.toHaveBeenCalled();
+
+      rerender(
+        <Dialog header="Confirm" visible confirmOnEnter onConfirm={onConfirm}>
+          <input placeholder="single" />
+        </Dialog>,
+      );
+      fireEvent.keyDown(getByPlaceholderText('single'), { key: 'Enter' });
+      expect(onConfirm).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('scenarios', () => {
     describe('ConfigContext', () => {
-      test('placement and zIndex', () => {
+      it('placement and zIndex', () => {
         const globalConfig = {
           ...defaultGlobalConfig,
           dialog: {
@@ -282,7 +280,7 @@ describe('Dialog', () => {
         });
       });
 
-      test('confirmBtnTheme', () => {
+      it('confirmBtnTheme', () => {
         const { unmount } = render(<Dialog header="Danger" theme="danger" visible />);
         expect(document.querySelector('.t-dialog__confirm')).toHaveClass('t-button--theme-primary');
         unmount();
@@ -329,7 +327,7 @@ describe('Dialog', () => {
         expect(document.querySelector('.t-dialog__confirm')).toHaveClass('t-button--theme-warning');
       });
 
-      test('confirmOnEnter', () => {
+      it('confirmOnEnter', () => {
         const onConfirm = vi.fn();
         const globalConfig = {
           ...defaultGlobalConfig,
@@ -360,7 +358,7 @@ describe('Dialog', () => {
         expect(onConfirm).toHaveBeenCalledTimes(1);
       });
 
-      test('focusable', () => {
+      it('focusable', () => {
         const globalConfig = {
           ...defaultGlobalConfig,
           dialog: {
@@ -402,14 +400,14 @@ describe('Dialog', () => {
       });
     });
 
-    test('visible opens the modal through controlled state', () => {
+    it('visible opens the modal through controlled state', () => {
       const { getByText } = render(<DialogDemo mode="modal" draggable={false} />);
       expect(document.querySelector('.t-dialog__modal')).not.toBeInTheDocument();
       fireEvent.click(getByText('Open Dialog Modal'));
       expect(document.querySelector('.t-dialog__modal')).toBeInTheDocument();
     });
 
-    test('keyboard open uses the trigger center as the dialog transform origin', async () => {
+    it('keyboard open uses the trigger center as the dialog transform origin', async () => {
       function KeyboardOpenDemo() {
         const [visible, setVisible] = useState(false);
         return (
@@ -441,7 +439,7 @@ describe('Dialog', () => {
       });
     });
 
-    test('close button hides the visible modal', async () => {
+    it('close button hides the visible modal', async () => {
       const { getByText } = render(<DialogDemo mode="modal" draggable={false} />);
       fireEvent.click(getByText('Open Dialog Modal'));
       expect(document.querySelector('.t-dialog__modal')).toBeInTheDocument();
@@ -449,7 +447,7 @@ describe('Dialog', () => {
       await mockTimeout(() => expect(document.querySelector('.t-dialog__modal')).not.toBeInTheDocument(), 400);
     });
 
-    test('onConfirm uses the latest closure', async () => {
+    it('onConfirm uses the latest closure', async () => {
       function ClosureDemo() {
         const [visible, setVisible] = useState(true);
         const [count, setCount] = useState(0);
@@ -485,7 +483,7 @@ describe('Dialog', () => {
       expect(getByTestId('captured').textContent).toBe('3');
     });
 
-    test('draggable updates the modeless dialog position', () => {
+    it('draggable updates the modeless dialog position', () => {
       const { getByText } = render(<DialogDemo mode="modeless" draggable={true} />);
       fireEvent.click(getByText('Open Dialog Modal'));
       expect(document.querySelector('.t-dialog__modeless')).toBeInTheDocument();
@@ -505,7 +503,7 @@ describe('Dialog', () => {
   });
 
   describe('instanceFunctions', () => {
-    test('DialogPlugin.focusable', async () => {
+    it('DialogPlugin.focusable', async () => {
       const trigger = document.createElement('button');
       document.body.appendChild(trigger);
       trigger.focus();
@@ -525,7 +523,7 @@ describe('Dialog', () => {
       trigger.remove();
     });
 
-    test('DialogPlugin', async () => {
+    it('DialogPlugin', async () => {
       const showDialog = () => {
         const myDialog = DialogPlugin({
           header: 'Dialog-Plugin',

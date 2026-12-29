@@ -50,41 +50,41 @@ const threeLevelOptions = [
 
 describe('TreeSelect', () => {
   describe('props', () => {
-    it(': className & style root', () => {
+    it('className[string] and style[CSSProperties] - root', () => {
       const { container } = render(<TreeSelect options={twoLevelOptions} value={['guangdong']} />);
       expect(container.querySelector(name)).toBeTruthy();
     });
 
-    it(': height (number)', () => {
+    it('height[string/number] - number', () => {
       const { container } = render(<TreeSelect height={500} options={twoLevelOptions} value={['guangdong']} />);
       const root = container.querySelector(name) as HTMLElement;
       expect(root.style.height).toBe('500px');
     });
 
-    it(': height (string)', () => {
+    it('height[string/number] - string', () => {
       const { container } = render(<TreeSelect height="50vh" options={twoLevelOptions} value={['guangdong']} />);
       const root = container.querySelector(name) as HTMLElement;
       expect(root.style.height).toBe('50vh');
     });
 
-    it(': default height when not provided', () => {
+    it('height[string/number] - default height when not provided', () => {
       const { container } = render(<TreeSelect options={twoLevelOptions} value={['guangdong']} />);
       const root = container.querySelector(name) as HTMLElement;
       expect(root.style.height).toBe('336px');
     });
 
-    it(': options empty should render empty', () => {
+    it('options[array<DataOption>] - empty should render empty', () => {
       const { container } = render(<TreeSelect options={[]} />);
       expect(container.querySelector(name)).toBeTruthy();
       expect(container.querySelectorAll(`${name}__column`)).toHaveLength(0);
     });
 
-    it(': options renders columns', () => {
+    it('options[array<DataOption>] - renders columns', () => {
       const { container } = render(<TreeSelect options={twoLevelOptions} value={['guangdong']} />);
       expect(container.querySelectorAll(`${name}__column`)).toHaveLength(2);
     });
 
-    it(': keys (custom field alias)', () => {
+    it('keys[TreeKeysType] - custom field alias', () => {
       const customOptions = [
         {
           name: '广东省',
@@ -103,7 +103,7 @@ describe('TreeSelect', () => {
       expect(container.querySelector('.t-side-bar-item').textContent).toContain('广东省');
     });
 
-    it(': defaultValue (uncontrolled)', () => {
+    it('defaultValue[TreeSelectValue] - uncontrolled', () => {
       const { container } = render(<TreeSelect options={twoLevelOptions} defaultValue={['jiangsu']} />);
       // 应根据 defaultValue 渲染对应的子节点
       const radios = container.querySelectorAll('.t-radio');
@@ -111,57 +111,57 @@ describe('TreeSelect', () => {
       expect(radios.length).toBe(2);
     });
 
-    it(': value (controlled) renders matching second column', () => {
+    it('value[TreeSelectValue] - (controlled) renders matching second column', () => {
       const { container } = render(<TreeSelect options={twoLevelOptions} value={['guangdong', 'shenzhen']} />);
       // leaf 层为单选 Radio
       const radios = container.querySelectorAll('.t-radio');
       expect(radios.length).toBe(2);
     });
 
-    it(': value as empty array renders nothing', () => {
+    it('value[TreeSelectValue] - as empty array renders nothing', () => {
       const { container } = render(<TreeSelect options={twoLevelOptions} value={[]} />);
       expect(container.querySelectorAll(`${name}__column`)).toHaveLength(0);
     });
 
-    it(': multiple uses Checkbox at leaf level', () => {
+    it('multiple[boolean] - uses Checkbox at leaf level', () => {
       const { container } = render(<TreeSelect options={twoLevelOptions} multiple value={['guangdong', []]} />);
       expect(container.querySelector('.t-checkbox-group')).toBeTruthy();
       expect(container.querySelectorAll('.t-checkbox').length).toBe(2);
     });
 
-    it(': non-multiple uses Radio at leaf level', () => {
+    it('multiple[boolean] - non-multiple uses Radio at leaf level', () => {
       const { container } = render(<TreeSelect options={twoLevelOptions} value={['guangdong']} />);
       expect(container.querySelector('.t-radio-group')).toBeTruthy();
       expect(container.querySelectorAll('.t-radio').length).toBe(2);
     });
 
-    it(': three-level options renders middle column', () => {
+    it('options[array<DataOption>] - three-level options renders middle column', () => {
       const { container } = render(<TreeSelect options={threeLevelOptions} value={['guangdong', 'guangzhou']} />);
       expect(container.querySelectorAll(`${name}__column`)).toHaveLength(3);
       // 中间列存在
       expect(container.querySelectorAll(`${name}__item`).length).toBe(2);
     });
 
-    it(': middle column highlights active item', () => {
+    it('options[array<DataOption>] and value[TreeSelectValue] - middle column highlights active item', () => {
       const { container } = render(<TreeSelect options={threeLevelOptions} value={['guangdong', 'guangzhou']} />);
       const activeItems = container.querySelectorAll(`${name}__item--active`);
       expect(activeItems.length).toBe(1);
       expect(activeItems[0].textContent).toContain('广州市');
     });
 
-    it(': middle column shows disabled item', () => {
+    it('options[array<DataOption>] and value[TreeSelectValue] - middle column shows disabled item', () => {
       const { container } = render(<TreeSelect options={threeLevelOptions} value={['guangdong', 'guangzhou']} />);
       expect(container.querySelector(`${name}__item--disabled`)).toBeTruthy();
     });
 
-    it(': leaf level disabled radio', () => {
+    it('options[array<DataOption>] and value[TreeSelectValue] - leaf level disabled radio', () => {
       const { container } = render(<TreeSelect options={twoLevelOptions} value={['jiangsu']} />);
       // 江苏省的苏州市 disabled，会渲染 disabled 输入框
       const disabledInputs = container.querySelectorAll('.t-radio input[disabled]');
       expect(disabledInputs.length).toBe(1);
     });
 
-    it(': value not matching falls back to first child', () => {
+    it('value[TreeSelectValue] - not matching falls back to first child', () => {
       const { container } = render(<TreeSelect options={twoLevelOptions} value={['not-exist']} />);
       // 应正常渲染列
       expect(container.querySelectorAll(`${name}__column`)).toHaveLength(2);
@@ -169,7 +169,7 @@ describe('TreeSelect', () => {
   });
 
   describe('events', () => {
-    it(': onChange triggered when click side-bar item (level 0)', () => {
+    it('onChange - triggered when click side-bar item (level 0)', () => {
       const handleChange = vi.fn();
       const { container } = render(
         <TreeSelect options={twoLevelOptions} value={['guangdong']} onChange={handleChange} />,
@@ -183,7 +183,7 @@ describe('TreeSelect', () => {
       expect(lastCall[1]).toBe(0);
     });
 
-    it(': onChange triggered when click middle-level item', () => {
+    it('onChange - triggered when click middle-level item', () => {
       const handleChange = vi.fn();
       const { container } = render(
         <TreeSelect options={threeLevelOptions} value={['guangdong', 'guangzhou']} onChange={handleChange} />,
@@ -197,7 +197,7 @@ describe('TreeSelect', () => {
       expect(handleChange).toHaveBeenCalled();
     });
 
-    it(': click disabled middle item does not trigger change', () => {
+    it('onClick - disabled middle item does not trigger change', () => {
       const handleChange = vi.fn();
       const { container } = render(
         <TreeSelect options={threeLevelOptions} value={['guangdong', 'guangzhou']} onChange={handleChange} />,
@@ -208,7 +208,7 @@ describe('TreeSelect', () => {
       expect(handleChange).not.toHaveBeenCalled();
     });
 
-    it(': onChange triggered when click radio (leaf single select)', () => {
+    it('onChange - triggered when click radio (leaf single select)', () => {
       const handleChange = vi.fn();
       const { container } = render(
         <TreeSelect options={twoLevelOptions} value={['guangdong']} onChange={handleChange} />,
@@ -221,7 +221,7 @@ describe('TreeSelect', () => {
       expect(lastCall[1]).toBe(1);
     });
 
-    it(': onChange triggered when click checkbox (leaf multi select)', () => {
+    it('onChange - triggered when click checkbox (leaf multi select)', () => {
       const handleChange = vi.fn();
       const { container } = render(
         <TreeSelect options={twoLevelOptions} multiple value={['guangdong', []]} onChange={handleChange} />,
@@ -236,7 +236,7 @@ describe('TreeSelect', () => {
       expect(lastCall[1]).toBe(1);
     });
 
-    it(': uncontrolled defaultValue + onChange', () => {
+    it('onChange - uncontrolled defaultValue +', () => {
       const handleChange = vi.fn();
       const { container } = render(
         <TreeSelect options={twoLevelOptions} defaultValue={['guangdong']} onChange={handleChange} />,
@@ -248,15 +248,15 @@ describe('TreeSelect', () => {
       expect(lastCall[0]).toEqual(['jiangsu']);
     });
 
-    it(': without onChange callback should not throw', () => {
+    it('onChange - without callback should not throw', () => {
       const { container } = render(<TreeSelect options={twoLevelOptions} value={['guangdong']} />);
       const radios = container.querySelectorAll('.t-radio');
       expect(() => fireEvent.click(radios[0])).not.toThrow();
     });
   });
 
-  describe('exception', () => {
-    it(': multiple mode throws when leaf value is not array', () => {
+  describe('scenarios', () => {
+    it('multiple mode throws when leaf value is not array', () => {
       const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
       expect(() => {
         render(<TreeSelect options={twoLevelOptions} multiple value={['guangdong', 'guangzhou' as any]} />);

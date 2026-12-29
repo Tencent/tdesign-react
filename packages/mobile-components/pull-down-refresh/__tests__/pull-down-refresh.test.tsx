@@ -90,8 +90,8 @@ describe('PullDownRefresh', () => {
     mockScroll(0);
   });
 
-  describe(': props', () => {
-    it(': className', () => {
+  describe('props', () => {
+    it('className[string]', () => {
       const { container } = render(
         <PullDownRefresh className="custom-class">
           <div>content</div>
@@ -100,7 +100,7 @@ describe('PullDownRefresh', () => {
       expect(container.querySelector('.custom-class')).toBeTruthy();
     });
 
-    it(': style', () => {
+    it('style[CSSProperties]', () => {
       const style = { backgroundColor: 'red' };
       const { container } = render(
         <PullDownRefresh style={style}>
@@ -111,7 +111,7 @@ describe('PullDownRefresh', () => {
       expect(element).toHaveAttribute('style');
     });
 
-    it(': children', () => {
+    it('children[ReactNode]', () => {
       const { getByText } = render(
         <PullDownRefresh>
           <div data-testid="child">test content</div>
@@ -120,7 +120,7 @@ describe('PullDownRefresh', () => {
       expect(getByText('test content')).toBeInTheDocument();
     });
 
-    it(': disabled', () => {
+    it('disabled[boolean]', () => {
       const onRefresh = vi.fn();
 
       const { container } = render(
@@ -136,7 +136,7 @@ describe('PullDownRefresh', () => {
       expect(onRefresh).not.toHaveBeenCalled();
     });
 
-    it(': loadingBarHeight with number', () => {
+    it('loadingBarHeight[number]', () => {
       const { container } = render(
         <PullDownRefresh loadingBarHeight={60}>
           <div>content</div>
@@ -147,7 +147,7 @@ describe('PullDownRefresh', () => {
       expect(loadingElement).toHaveStyle({ height: '60px' });
     });
 
-    it(': loadingBarHeight with string', () => {
+    it('loadingBarHeight[string]', () => {
       const { container } = render(
         <PullDownRefresh loadingBarHeight="5rem">
           <div>content</div>
@@ -158,7 +158,7 @@ describe('PullDownRefresh', () => {
       expect(loadingElement).toHaveStyle({ height: '5rem' });
     });
 
-    it(': maxBarHeight with number', () => {
+    it('maxBarHeight[number]', () => {
       const { container } = render(
         <PullDownRefresh maxBarHeight={120}>
           <div>content</div>
@@ -168,7 +168,7 @@ describe('PullDownRefresh', () => {
       expect(container.querySelector(name)).toBeTruthy();
     });
 
-    it(': maxBarHeight with string', async () => {
+    it('maxBarHeight[string]', async () => {
       const { container } = render(
         <PullDownRefresh maxBarHeight="10rem">
           <div>content</div>
@@ -184,7 +184,7 @@ describe('PullDownRefresh', () => {
       expect(track).toHaveStyle({ transform: 'translate3d(0, 50px, 0)' });
     });
 
-    it(': loadingProps', () => {
+    it('loadingProps[LoadingProps]', () => {
       const loadingProps = { size: '32px', text: 'Loading...' };
       const { container } = render(
         <PullDownRefresh loadingProps={loadingProps} value={true}>
@@ -196,7 +196,7 @@ describe('PullDownRefresh', () => {
       expect(container.querySelector('.t-loading__text')).toHaveTextContent(loadingProps.text);
     });
 
-    describe(': refreshTimeout', () => {
+    describe('refreshTimeout', () => {
       const mockRefresh = vi.fn(
         () =>
           new Promise((resolve) => {
@@ -216,7 +216,7 @@ describe('PullDownRefresh', () => {
         vi.clearAllMocks();
       });
 
-      it(': refreshTimeout success', async () => {
+      it('refreshTimeout[number] - success', async () => {
         const { container } = render(
           <PullDownRefresh refreshTimeout={refreshTimeout} onRefresh={mockRefresh} onTimeout={mockTimeout}>
             <div>content</div>
@@ -236,7 +236,7 @@ describe('PullDownRefresh', () => {
         );
       });
 
-      it(': refreshTimeout timeout', async () => {
+      it('refreshTimeout[number] - timeout', async () => {
         const { container } = render(
           <PullDownRefresh refreshTimeout={refreshTimeout} onRefresh={mockRefreshOver} onTimeout={mockTimeout}>
             <div>content</div>
@@ -257,7 +257,7 @@ describe('PullDownRefresh', () => {
       });
     });
 
-    it(': value controlled', () => {
+    it('value[boolean] - controlled', () => {
       const { container, rerender } = render(
         <PullDownRefresh value={false}>
           <div>content</div>
@@ -275,7 +275,7 @@ describe('PullDownRefresh', () => {
       expect(container.querySelector('.t-loading')).toBeTruthy();
     });
 
-    it(': defaultValue', () => {
+    it('defaultValue[boolean]', () => {
       const { container } = render(
         <PullDownRefresh defaultValue={true}>
           <div>content</div>
@@ -286,160 +286,115 @@ describe('PullDownRefresh', () => {
     });
   });
 
-  describe(': status', () => {
-    it(': normal status ', () => {
-      const { container } = render(
-        <PullDownRefresh>
-          <div>content</div>
-        </PullDownRefresh>,
-      );
+  describe('events', () => {
+    describe('events touch and pull', () => {
+      it('touch direction X > Y', async () => {
+        const mockRefresh = vi.fn();
 
-      const textElement = container.querySelector(`${name}__text`);
-      expect(textElement).toBeTruthy();
-    });
+        const { container } = render(
+          <PullDownRefresh onRefresh={mockRefresh}>
+            <div>content</div>
+          </PullDownRefresh>,
+        );
 
-    it(': loading status', () => {
-      const { container } = render(
-        <PullDownRefresh value={true}>
-          <div>content</div>
-        </PullDownRefresh>,
-      );
+        const track = container.querySelector(`${name}__track`) as HTMLElement;
 
-      expect(container.querySelector('.t-loading')).toBeTruthy();
-    });
+        // absX = 20, absY = 5
+        await act(async () => {
+          mockTouch(track, 'touchstart', [{ clientX: 0, clientY: 0 }]);
+          mockTouch(track, 'touchmove', [{ clientX: 20, clientY: 5 }]);
+        });
+        await act(async () => {
+          mockTouch(track, 'touchstart', [{ clientX: 0, clientY: 0 }]);
+          mockTouch(track, 'touchmove', [{ clientX: 40, clientY: 10 }]);
+        });
 
-    it(': custom loading texts', () => {
-      const customTexts = ['拉下来', '放开手', '加载中', '完成了'];
-      const { container } = render(
-        <PullDownRefresh loadingTexts={customTexts} value={true}>
-          <div>content</div>
-        </PullDownRefresh>,
-      );
-
-      expect(container.querySelector('.t-loading')).toBeTruthy();
-      expect(container.querySelector('.t-loading__text')).toHaveTextContent(customTexts[2]);
-    });
-
-    it(': default locale texts', () => {
-      const { container } = render(
-        <PullDownRefresh value={true}>
-          <div>content</div>
-        </PullDownRefresh>,
-      );
-
-      expect(container.querySelector('.t-loading')).toBeTruthy();
-    });
-  });
-
-  describe(': events touch and pull', () => {
-    it(': touch direction X > Y', async () => {
-      const mockRefresh = vi.fn();
-
-      const { container } = render(
-        <PullDownRefresh onRefresh={mockRefresh}>
-          <div>content</div>
-        </PullDownRefresh>,
-      );
-
-      const track = container.querySelector(`${name}__track`) as HTMLElement;
-
-      // absX = 20, absY = 5
-      await act(async () => {
-        mockTouch(track, 'touchstart', [{ clientX: 0, clientY: 0 }]);
-        mockTouch(track, 'touchmove', [{ clientX: 20, clientY: 5 }]);
-      });
-      await act(async () => {
-        mockTouch(track, 'touchstart', [{ clientX: 0, clientY: 0 }]);
-        mockTouch(track, 'touchmove', [{ clientX: 40, clientY: 10 }]);
+        expect(mockRefresh).not.toHaveBeenCalled();
       });
 
-      expect(mockRefresh).not.toHaveBeenCalled();
-    });
+      it('touch direction Y > X', async () => {
+        const mockRefresh = vi.fn();
 
-    it(': touch direction Y > X', async () => {
-      const mockRefresh = vi.fn();
+        const { container } = render(
+          <PullDownRefresh onRefresh={mockRefresh}>
+            <div>content</div>
+          </PullDownRefresh>,
+        );
 
-      const { container } = render(
-        <PullDownRefresh onRefresh={mockRefresh}>
-          <div>content</div>
-        </PullDownRefresh>,
-      );
+        const track = container.querySelector(`${name}__track`) as HTMLElement;
 
-      const track = container.querySelector(`${name}__track`) as HTMLElement;
+        // absX = 0, absY = 60
+        mockPullDown(track, 80, 4, 0);
+        // 等待 doRefresh 内的异步状态更新在 act 中完成
+        await act(async () => {});
 
-      // absX = 0, absY = 60
-      mockPullDown(track, 80, 4, 0);
-      // 等待 doRefresh 内的异步状态更新在 act 中完成
-      await act(async () => {});
-
-      expect(mockRefresh).toHaveBeenCalled();
-    });
-
-    it(': touch pulling', async () => {
-      const mockRefresh = vi.fn(
-        () =>
-          new Promise((resolve) => {
-            setTimeout(resolve, 1000);
-          }),
-      );
-
-      const { container } = render(
-        <PullDownRefresh onRefresh={mockRefresh}>
-          <div>content</div>
-        </PullDownRefresh>,
-      );
-
-      const track = container.querySelector(`${name}__track`) as HTMLElement;
-
-      await act(async () => {
-        mockTouch(track, 'touchstart', [{ clientX: 0, clientY: 0 }]);
-        mockTouch(track, 'touchmove', [{ clientX: 0, clientY: 20 }]);
-      });
-      await act(async () => {
-        mockTouch(track, 'touchmove', [{ clientX: 0, clientY: 40 }]);
-      });
-      await act(async () => {
-        mockTouch(track, 'touchmove', [{ clientX: 0, clientY: 60 }]);
-      });
-      await act(async () => {
-        mockTouch(track, 'touchend', [{ clientX: 0, clientY: 80 }]);
+        expect(mockRefresh).toHaveBeenCalled();
       });
 
-      expect(mockRefresh).not.toHaveBeenCalled();
+      it('touch pulling', async () => {
+        const mockRefresh = vi.fn(
+          () =>
+            new Promise((resolve) => {
+              setTimeout(resolve, 1000);
+            }),
+        );
+
+        const { container } = render(
+          <PullDownRefresh onRefresh={mockRefresh}>
+            <div>content</div>
+          </PullDownRefresh>,
+        );
+
+        const track = container.querySelector(`${name}__track`) as HTMLElement;
+
+        await act(async () => {
+          mockTouch(track, 'touchstart', [{ clientX: 0, clientY: 0 }]);
+          mockTouch(track, 'touchmove', [{ clientX: 0, clientY: 20 }]);
+        });
+        await act(async () => {
+          mockTouch(track, 'touchmove', [{ clientX: 0, clientY: 40 }]);
+        });
+        await act(async () => {
+          mockTouch(track, 'touchmove', [{ clientX: 0, clientY: 60 }]);
+        });
+        await act(async () => {
+          mockTouch(track, 'touchend', [{ clientX: 0, clientY: 80 }]);
+        });
+
+        expect(mockRefresh).not.toHaveBeenCalled();
+      });
+
+      it('onRefresh - timeout', async () => {
+        const mockRefresh = vi.fn(
+          () =>
+            new Promise((resolve) => {
+              setTimeout(resolve, 5000);
+            }),
+        );
+        const mockTimeout = vi.fn();
+
+        const { container } = render(
+          <PullDownRefresh onRefresh={mockRefresh} onTimeout={mockTimeout}>
+            <div>content</div>
+          </PullDownRefresh>,
+        );
+
+        const track = container.querySelector(`${name}__track`) as HTMLElement;
+
+        mockPullDown(track, 80, 4, 0);
+
+        expect(mockRefresh).toHaveBeenCalled();
+
+        await waitFor(
+          () => {
+            expect(mockTimeout).toHaveBeenCalled();
+          },
+          { timeout: 5000 },
+        );
+      });
     });
 
-    it(': onRefresh timeout', async () => {
-      const mockRefresh = vi.fn(
-        () =>
-          new Promise((resolve) => {
-            setTimeout(resolve, 5000);
-          }),
-      );
-      const mockTimeout = vi.fn();
-
-      const { container } = render(
-        <PullDownRefresh onRefresh={mockRefresh} onTimeout={mockTimeout}>
-          <div>content</div>
-        </PullDownRefresh>,
-      );
-
-      const track = container.querySelector(`${name}__track`) as HTMLElement;
-
-      mockPullDown(track, 80, 4, 0);
-
-      expect(mockRefresh).toHaveBeenCalled();
-
-      await waitFor(
-        () => {
-          expect(mockTimeout).toHaveBeenCalled();
-        },
-        { timeout: 5000 },
-      );
-    });
-  });
-
-  describe(':events scroll', () => {
-    it(': onScrollToLower', async () => {
+    it('onScrollToLower', async () => {
       const onScrollToLower = vi.fn();
       render(
         <PullDownRefresh onScrolltolower={onScrollToLower}>
@@ -458,7 +413,7 @@ describe('PullDownRefresh', () => {
       );
     });
 
-    it(': onScrollToLower undefined', async () => {
+    it('onScrollToLower - undefined', async () => {
       render(
         <PullDownRefresh>
           <div>content</div>
@@ -470,123 +425,170 @@ describe('PullDownRefresh', () => {
     });
   });
 
-  describe(':hooks', () => {
-    it(': useTouch', () => {
-      const { result } = renderHook(() => useTouch());
+  describe('scenarios', () => {
+    describe('status', () => {
+      it('normal status ', () => {
+        const { container } = render(
+          <PullDownRefresh>
+            <div>content</div>
+          </PullDownRefresh>,
+        );
 
-      expect(result.current).toBeDefined();
-
-      act(() => {
-        const startEvent = mockTouch(document.body, 'touchstart', [{ clientX: 0, clientY: 10 }]);
-        result.current.start(startEvent);
+        const textElement = container.querySelector(`${name}__text`);
+        expect(textElement).toBeTruthy();
       });
 
-      // 在这里检查 start 后的状态
-      expect(result.current.startX).toBe(0);
-      expect(result.current.startY).toBe(10);
+      it('loading status', () => {
+        const { container } = render(
+          <PullDownRefresh value={true}>
+            <div>content</div>
+          </PullDownRefresh>,
+        );
 
-      act(() => {
-        const moveEvent = mockTouch(document.body, 'touchmove', [{ clientX: 0, clientY: 20 }]);
-        result.current.move(moveEvent);
+        expect(container.querySelector('.t-loading')).toBeTruthy();
       });
 
-      // 检查 move 后的状态
-      expect(result.current.diffX).toBe(0); // 0 - 0 = 0
-      expect(result.current.diffY).toBe(10); // 20 - 10 = 10
+      it('custom loading texts', () => {
+        const customTexts = ['拉下来', '放开手', '加载中', '完成了'];
+        const { container } = render(
+          <PullDownRefresh loadingTexts={customTexts} value={true}>
+            <div>content</div>
+          </PullDownRefresh>,
+        );
+
+        expect(container.querySelector('.t-loading')).toBeTruthy();
+        expect(container.querySelector('.t-loading__text')).toHaveTextContent(customTexts[2]);
+      });
+
+      it('default locale texts', () => {
+        const { container } = render(
+          <PullDownRefresh value={true}>
+            <div>content</div>
+          </PullDownRefresh>,
+        );
+
+        expect(container.querySelector('.t-loading')).toBeTruthy();
+      });
     });
 
-    it(': easeDistance', () => {
-      expect(easeDistance(25, 50)).toBe(25);
-      expect(easeDistance(75, 50)).toBe(63);
-      expect(easeDistance(150, 50)).toBe(88);
+    describe('hooks', () => {
+      it('useTouch', () => {
+        const { result } = renderHook(() => useTouch());
+
+        expect(result.current).toBeDefined();
+
+        act(() => {
+          const startEvent = mockTouch(document.body, 'touchstart', [{ clientX: 0, clientY: 10 }]);
+          result.current.start(startEvent);
+        });
+
+        // 在这里检查 start 后的状态
+        expect(result.current.startX).toBe(0);
+        expect(result.current.startY).toBe(10);
+
+        act(() => {
+          const moveEvent = mockTouch(document.body, 'touchmove', [{ clientX: 0, clientY: 20 }]);
+          result.current.move(moveEvent);
+        });
+
+        // 检查 move 后的状态
+        expect(result.current.diffX).toBe(0); // 0 - 0 = 0
+        expect(result.current.diffY).toBe(10); // 20 - 10 = 10
+      });
+
+      it('easeDistance', () => {
+        expect(easeDistance(25, 50)).toBe(25);
+        expect(easeDistance(75, 50)).toBe(63);
+        expect(easeDistance(150, 50)).toBe(88);
+      });
+
+      it('isReachTop', () => {
+        // Mock a touch event with a target element
+        const mockElement = document.createElement('div');
+        const mockEvent = {
+          target: mockElement,
+        } as unknown as React.TouchEvent;
+
+        // Test the function directly
+        const result = isReachTop(mockEvent);
+        expect(typeof result).toBe('boolean');
+      });
     });
 
-    it(': isReachTop', () => {
-      // Mock a touch event with a target element
-      const mockElement = document.createElement('div');
-      const mockEvent = {
-        target: mockElement,
-      } as unknown as React.TouchEvent;
+    describe('edge cases', () => {
+      it('value set to null', () => {
+        const { container } = render(
+          <PullDownRefresh value={null}>
+            <div>content</div>
+          </PullDownRefresh>,
+        );
 
-      // Test the function directly
-      const result = isReachTop(mockEvent);
-      expect(typeof result).toBe('boolean');
-    });
-  });
+        const track = container.querySelector(`${name}__track`) as HTMLElement;
+        const loading = container.querySelector('.t-loading');
 
-  describe(': edge cases', () => {
-    it(': value set to null', () => {
-      const { container } = render(
-        <PullDownRefresh value={null}>
-          <div>content</div>
-        </PullDownRefresh>,
-      );
-
-      const track = container.querySelector(`${name}__track`) as HTMLElement;
-      const loading = container.querySelector('.t-loading');
-
-      expect(track).toBeTruthy();
-      expect(loading).not.toBeTruthy();
-    });
-
-    it(': touch change direction', async () => {
-      const { container } = render(
-        <PullDownRefresh>
-          <div>content</div>
-        </PullDownRefresh>,
-      );
-
-      const track = container.querySelector(`${name}__track`) as HTMLElement;
-
-      // set touchDir to 1
-      await act(async () => {
-        mockTouch(track, 'touchStart', [{ clientX: 0, clientY: 0 }]);
-      });
-      await act(async () => {
-        mockTouch(track, 'touchMove', [{ clientX: 0, clientY: 20 }]);
-      });
-      await act(async () => {
-        mockTouch(track, 'touchMove', [{ clientX: 0, clientY: 40 }]);
+        expect(track).toBeTruthy();
+        expect(loading).not.toBeTruthy();
       });
 
-      // set touchDir to -1
-      await act(async () => {
-        mockTouch(track, 'touchMove', [{ clientX: 0, clientY: 60 }]);
-      });
-      await act(async () => {
-        mockTouch(track, 'touchMove', [{ clientX: 0, clientY: 40 }]);
-      });
-      await act(async () => {
-        mockTouch(track, 'touchMove', [{ clientX: 0, clientY: 20 }]);
-      });
-      await act(async () => {
-        mockTouch(track, 'touchMove', [{ clientX: 0, clientY: 0 }]);
-      });
-      await act(async () => {
-        mockTouch(track, 'touchEnd', [{ clientX: 0, clientY: 0 }]);
+      it('touch change direction', async () => {
+        const { container } = render(
+          <PullDownRefresh>
+            <div>content</div>
+          </PullDownRefresh>,
+        );
+
+        const track = container.querySelector(`${name}__track`) as HTMLElement;
+
+        // set touchDir to 1
+        await act(async () => {
+          mockTouch(track, 'touchStart', [{ clientX: 0, clientY: 0 }]);
+        });
+        await act(async () => {
+          mockTouch(track, 'touchMove', [{ clientX: 0, clientY: 20 }]);
+        });
+        await act(async () => {
+          mockTouch(track, 'touchMove', [{ clientX: 0, clientY: 40 }]);
+        });
+
+        // set touchDir to -1
+        await act(async () => {
+          mockTouch(track, 'touchMove', [{ clientX: 0, clientY: 60 }]);
+        });
+        await act(async () => {
+          mockTouch(track, 'touchMove', [{ clientX: 0, clientY: 40 }]);
+        });
+        await act(async () => {
+          mockTouch(track, 'touchMove', [{ clientX: 0, clientY: 20 }]);
+        });
+        await act(async () => {
+          mockTouch(track, 'touchMove', [{ clientX: 0, clientY: 0 }]);
+        });
+        await act(async () => {
+          mockTouch(track, 'touchEnd', [{ clientX: 0, clientY: 0 }]);
+        });
+
+        expect(track).not.toHaveClass(`${name}__track--loosing`);
       });
 
-      expect(track).not.toHaveClass(`${name}__track--loosing`);
-    });
+      it('large scrollHeight', async () => {
+        const onScrollToLower = vi.fn();
 
-    it(': large scrollHeight', async () => {
-      const onScrollToLower = vi.fn();
+        render(
+          <PullDownRefresh onScrolltolower={onScrollToLower}>
+            <div>content</div>
+          </PullDownRefresh>,
+        );
 
-      render(
-        <PullDownRefresh onScrolltolower={onScrollToLower}>
-          <div>content</div>
-        </PullDownRefresh>,
-      );
+        mockScroll(100, 1000, true);
+        window.dispatchEvent(new Event('scroll'));
 
-      mockScroll(100, 1000, true);
-      window.dispatchEvent(new Event('scroll'));
-
-      await waitFor(
-        () => {
-          expect(onScrollToLower).not.toHaveBeenCalled();
-        },
-        { timeout: 400 },
-      );
+        await waitFor(
+          () => {
+            expect(onScrollToLower).not.toHaveBeenCalled();
+          },
+          { timeout: 400 },
+        );
+      });
     });
   });
 });

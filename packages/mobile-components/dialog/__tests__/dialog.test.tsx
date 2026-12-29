@@ -36,7 +36,7 @@ describe('Dialog', () => {
   });
 
   describe('props', () => {
-    it(': visible', async () => {
+    it('visible[boolean]', async () => {
       const { rerender } = render(<Dialog visible />);
       expect(document.querySelector(name)).toBeInTheDocument();
 
@@ -49,32 +49,32 @@ describe('Dialog', () => {
       });
     });
 
-    it(': title', () => {
+    it('title[TNode]', () => {
       render(<Dialog visible title="标题" />);
       expect(document.querySelector(`${name}__header`).textContent).toBe('标题');
     });
 
-    it(': content', () => {
+    it('content[TNode]', () => {
       render(<Dialog visible content="中间内容" />);
       expect(document.querySelector(`${name}__content`).textContent).toBe('中间内容');
     });
 
-    it(': middle', () => {
+    it('middle[TElement]', () => {
       render(<Dialog visible middle={<div className="custom-middle">自定义内容</div>} />);
       expect(document.querySelector('.custom-middle')).toBeInTheDocument();
     });
 
-    it(': top', () => {
+    it('top[TElement]', () => {
       render(<Dialog visible top={<div className="custom-top">自定义顶部内容</div>} />);
       expect(document.querySelector('.custom-top')).toBeInTheDocument();
     });
 
-    it(': destroyOnClose', () => {
+    it('destroyOnClose[boolean]', () => {
       render(<Dialog visible destroyOnClose={true} content="中间内容" />);
       expect(document.querySelector(name)).not.toBeNull();
     });
 
-    it(': overlayProps', async () => {
+    it('overlayProps[OverlayProps]', async () => {
       const backgroundColor = 'rgba(0, 0, 0, 0.5)';
       render(<Dialog visible overlayProps={{ backgroundColor, duration: 100 }} content="中间内容" />);
       await act(async () => {
@@ -84,18 +84,18 @@ describe('Dialog', () => {
       expect(overlay).toHaveStyle(`background-color: ${backgroundColor}`);
     });
 
-    it(': preventScrollThrough', () => {
+    it('preventScrollThrough[boolean]', () => {
       render(<Dialog visible preventScrollThrough content="中间内容" />);
       const classNames = document.body.className;
       expect(classNames).toBe('t-overlay--lock t-popup--lock');
     });
 
-    it(': showOverlay', () => {
+    it('showOverlay[boolean]', () => {
       render(<Dialog visible showOverlay={false} content="中间内容" />);
       expect(document.querySelector('.t-overlay')).toBeFalsy();
     });
 
-    it(': buttonLayout', () => {
+    it('buttonLayout[horizontal/vertical]', () => {
       const confirmBtn = {
         content: '确认',
         variant: 'text' as const,
@@ -111,7 +111,7 @@ describe('Dialog', () => {
       expect(document.querySelector(`${name}__button--horizontal`)).toBeTruthy();
     });
 
-    it(': actions', () => {
+    it('actions[array<ButtonProps>]', () => {
       const onClose = vi.fn();
       const { rerender } = render(
         <Dialog
@@ -131,17 +131,17 @@ describe('Dialog', () => {
       expect(document.querySelector(`${name}__footer`)).toBeTruthy();
     });
 
-    it(': closeBtn', () => {
+    it('closeBtn[boolean]', () => {
       render(<Dialog visible closeBtn />);
       expect(document.querySelector(`${name}__close-btn`)).toBeTruthy();
     });
 
-    it(': zIndex', () => {
+    it('zIndex[number]', () => {
       render(<Dialog visible zIndex={3000} content="内容" />);
       expect(document.querySelector('.t-popup')).toBeTruthy();
     });
 
-    it(': width', () => {
+    it('width[string/number]', () => {
       const { rerender } = render(<Dialog visible width="300px" />);
       expect(document.querySelector(name)).toHaveStyle('width: 300px');
 
@@ -149,7 +149,7 @@ describe('Dialog', () => {
       expect(document.querySelector(name)).toHaveStyle('width: 400px');
     });
 
-    it(': closeOnOverlayClick', async () => {
+    it('closeOnOverlayClick[boolean]', async () => {
       const onClose = vi.fn();
       render(<Dialog visible closeOnOverlayClick onClose={onClose} />);
       const overlay = document.querySelector('.t-overlay');
@@ -161,127 +161,8 @@ describe('Dialog', () => {
     });
   });
 
-  describe('plugin', () => {
-    it(': show', async () => {
-      let instance = null;
-      const onClose = vi.fn();
-      const onConfirm = vi.fn();
-      const onClosed = vi.fn();
-      await act(async () => {
-        instance = DialogPlugin({
-          title: '标题',
-          visible: false,
-          closeBtn: true,
-          content: '中间内容',
-          confirmBtn: {
-            content: '确定',
-            className: 'confirm-btn',
-          },
-          cancelBtn: {
-            content: '取消',
-            className: 'cancel-btn',
-          },
-          onClose,
-          onConfirm,
-          onClosed,
-        });
-      });
-      instance.show();
-      const dialog = document.querySelector(name);
-      expect(dialog).toBeTruthy();
-
-      const closeBtn = document.querySelector('.t-icon');
-      const confirmBtn = document.querySelector('.confirm-btn');
-      const cancelBtn = document.querySelector('.cancel-btn');
-      await act(async () => {
-        fireEvent.click(closeBtn);
-        fireEvent.click(confirmBtn);
-        fireEvent.click(cancelBtn);
-      });
-      expect(onClose).toHaveBeenCalled();
-      expect(onConfirm).toHaveBeenCalled();
-      await act(async () => {
-        await vi.advanceTimersByTime(1000);
-      });
-      expect(onClosed).toHaveBeenCalled();
-    });
-
-    it(': hide', async () => {
-      let instance = null;
-      const onClosed = vi.fn();
-      await act(async () => {
-        instance = DialogPlugin({
-          title: '标题',
-          onClosed,
-        });
-      });
-      await act(async () => {
-        instance.hide();
-      });
-      await act(async () => {
-        vi.advanceTimersByTime(1000);
-      });
-      expect(document.querySelector(name)).toBeFalsy();
-      expect(onClosed).toHaveBeenCalled();
-    });
-
-    it(': update', async () => {
-      let instance = null;
-      await act(async () => {
-        instance = DialogPlugin({
-          title: '标题',
-          onConfirm: vi.fn(),
-          onCancel: vi.fn(),
-        });
-      });
-      await act(async () => {
-        instance.update({ title: '新标题' });
-      });
-      expect(document.querySelector(`${name}__header`).textContent).toBe('新标题');
-    });
-
-    it(': destroy', async () => {
-      let instance = null;
-      await act(async () => {
-        instance = DialogPlugin({
-          title: '标题',
-        });
-      });
-      instance.destroy();
-      await act(async () => {
-        vi.advanceTimersByTime(1000);
-      });
-      expect(document.querySelector(name)).toBeFalsy();
-    });
-
-    it(': alert', async () => {
-      await act(async () => {
-        Dialog.alert({
-          title: '标题',
-          content: '内容',
-        });
-      });
-
-      await act(async () => {
-        vi.advanceTimersByTime(1000);
-      });
-      expect(document.querySelector(`${name}__header`)).toBeTruthy();
-    });
-
-    it(': confirm', async () => {
-      await act(async () => {
-        Dialog.confirm({
-          title: '标题',
-          content: '内容',
-          onConfirm: vi.fn(),
-        });
-      });
-      expect(document.querySelector(`${name}__header`)).toBeTruthy();
-    });
-  });
-
-  describe('event', () => {
-    it(': onCancel', () => {
+  describe('events', () => {
+    it('onCancel', () => {
       const onCancel = vi.fn();
       const onClose = vi.fn();
       const { rerender } = render(<Dialog cancelBtn="退出" visible onCancel={onCancel} onClose={onClose} />);
@@ -293,7 +174,7 @@ describe('Dialog', () => {
       fireEvent.click(screen.getByText('退出'));
     });
 
-    it(': onClose', async () => {
+    it('onClose', async () => {
       const onClose = vi.fn();
       render(<Dialog visible closeBtn onClose={onClose} />);
       const closeBtn = document.querySelector('.t-icon');
@@ -304,7 +185,7 @@ describe('Dialog', () => {
       }, 1000);
     });
 
-    it(': onClosed', async () => {
+    it('onClosed', async () => {
       const onClosed = vi.fn();
       const { rerender } = render(<Dialog visible onClosed={onClosed} />);
       rerender(<Dialog visible={false} onClosed={onClosed} />);
@@ -314,7 +195,7 @@ describe('Dialog', () => {
       expect(onClosed).toHaveBeenCalled();
     });
 
-    it(': onConfirm', () => {
+    it('onConfirm', () => {
       const onConfirm = vi.fn();
       const { rerender } = render(<Dialog confirmBtn="下一步" visible onConfirm={onConfirm} />);
       fireEvent.click(screen.getByText('下一步'));
@@ -324,7 +205,7 @@ describe('Dialog', () => {
       fireEvent.click(screen.getByText('下一步'));
     });
 
-    it(': onOverlayClick', async () => {
+    it('onOverlayClick', async () => {
       const onOverlayClick = vi.fn();
       render(<Dialog visible onOverlayClick={onOverlayClick} />);
       const overlay = document.querySelector('.t-overlay');
@@ -333,6 +214,127 @@ describe('Dialog', () => {
         vi.advanceTimersByTime(1000);
       });
       expect(onOverlayClick).toHaveBeenCalled();
+    });
+  });
+
+  describe('instanceFunctions', () => {
+    describe('plugin', () => {
+      it('show', async () => {
+        let instance = null;
+        const onClose = vi.fn();
+        const onConfirm = vi.fn();
+        const onClosed = vi.fn();
+        await act(async () => {
+          instance = DialogPlugin({
+            title: '标题',
+            visible: false,
+            closeBtn: true,
+            content: '中间内容',
+            confirmBtn: {
+              content: '确定',
+              className: 'confirm-btn',
+            },
+            cancelBtn: {
+              content: '取消',
+              className: 'cancel-btn',
+            },
+            onClose,
+            onConfirm,
+            onClosed,
+          });
+        });
+        instance.show();
+        const dialog = document.querySelector(name);
+        expect(dialog).toBeTruthy();
+
+        const closeBtn = document.querySelector('.t-icon');
+        const confirmBtn = document.querySelector('.confirm-btn');
+        const cancelBtn = document.querySelector('.cancel-btn');
+        await act(async () => {
+          fireEvent.click(closeBtn);
+          fireEvent.click(confirmBtn);
+          fireEvent.click(cancelBtn);
+        });
+        expect(onClose).toHaveBeenCalled();
+        expect(onConfirm).toHaveBeenCalled();
+        await act(async () => {
+          await vi.advanceTimersByTime(1000);
+        });
+        expect(onClosed).toHaveBeenCalled();
+      });
+
+      it('hide', async () => {
+        let instance = null;
+        const onClosed = vi.fn();
+        await act(async () => {
+          instance = DialogPlugin({
+            title: '标题',
+            onClosed,
+          });
+        });
+        await act(async () => {
+          instance.hide();
+        });
+        await act(async () => {
+          vi.advanceTimersByTime(1000);
+        });
+        expect(document.querySelector(name)).toBeFalsy();
+        expect(onClosed).toHaveBeenCalled();
+      });
+
+      it('update', async () => {
+        let instance = null;
+        await act(async () => {
+          instance = DialogPlugin({
+            title: '标题',
+            onConfirm: vi.fn(),
+            onCancel: vi.fn(),
+          });
+        });
+        await act(async () => {
+          instance.update({ title: '新标题' });
+        });
+        expect(document.querySelector(`${name}__header`).textContent).toBe('新标题');
+      });
+
+      it('destroy', async () => {
+        let instance = null;
+        await act(async () => {
+          instance = DialogPlugin({
+            title: '标题',
+          });
+        });
+        instance.destroy();
+        await act(async () => {
+          vi.advanceTimersByTime(1000);
+        });
+        expect(document.querySelector(name)).toBeFalsy();
+      });
+
+      it('alert', async () => {
+        await act(async () => {
+          Dialog.alert({
+            title: '标题',
+            content: '内容',
+          });
+        });
+
+        await act(async () => {
+          vi.advanceTimersByTime(1000);
+        });
+        expect(document.querySelector(`${name}__header`)).toBeTruthy();
+      });
+
+      it('confirm', async () => {
+        await act(async () => {
+          Dialog.confirm({
+            title: '标题',
+            content: '内容',
+            onConfirm: vi.fn(),
+          });
+        });
+        expect(document.querySelector(`${name}__header`)).toBeTruthy();
+      });
     });
   });
 });

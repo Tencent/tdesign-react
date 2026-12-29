@@ -27,7 +27,7 @@ describe('Dropdown', () => {
   ];
 
   describe('scenarios', () => {
-    test('nested hover navigation reveals child menu', async () => {
+    it('nested hover navigation reveals child menu', async () => {
       const { getByText } = render(
         <Dropdown options={dropOptions}>
           <span>{triggerElement}</span>
@@ -59,7 +59,7 @@ describe('Dropdown', () => {
       expect(document.querySelector('.t-dropdown__menu')).not.toBeNull();
     });
 
-    test('item selection closes menu', async () => {
+    it('item selection closes menu', async () => {
       const { getByText } = render(<Dropdown options={dropOptions}>{triggerElement}</Dropdown>);
 
       // 鼠标进入前，没有元素存在
@@ -79,7 +79,7 @@ describe('Dropdown', () => {
       await mockTimeout(() => expect(document.querySelector('.t-dropdown__menu')).toBeNull());
     });
 
-    test('declarative menu opens and closes on hover', async () => {
+    it('declarative menu opens and closes on hover', async () => {
       const { getByText } = render(
         <Dropdown>
           {triggerElement}
@@ -107,7 +107,7 @@ describe('Dropdown', () => {
       await mockTimeout(() => expect(document.querySelector('.t-dropdown__menu')).toBeNull());
     });
 
-    test('dynamic disabled closes the open menu', async () => {
+    it('dynamic disabled closes the open menu', async () => {
       const { getByText, rerender } = render(
         <Dropdown options={dropOptions}>
           <span>{triggerElement}</span>
@@ -124,7 +124,7 @@ describe('Dropdown', () => {
       await mockTimeout(() => expect(document.querySelector('.t-dropdown__menu')).toBeNull());
     });
 
-    test('forced visible popup keeps menu clickable while disabled', () => {
+    it('forced visible popup keeps menu clickable while disabled', () => {
       const onClick = vi.fn();
       const { getByText } = render(
         <Dropdown options={dropOptions} disabled popupProps={{ visible: true }} onClick={onClick}>

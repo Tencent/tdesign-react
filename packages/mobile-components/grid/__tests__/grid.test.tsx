@@ -24,7 +24,7 @@ const items = [
 
 describe('Grid', () => {
   describe('props', () => {
-    it('align', () => {
+    it('align[left/center]', () => {
       const alignList = ['left', 'center', ''] as ('left' | 'center')[];
       alignList.forEach((align) => {
         const { container } = render(
@@ -41,7 +41,7 @@ describe('Grid', () => {
       });
     });
 
-    it('theme', () => {
+    it('theme[default/card]', () => {
       const themeList: ('default' | 'card')[] = ['default', 'card'];
       themeList.forEach((theme) => {
         const { container } = render(
@@ -57,7 +57,7 @@ describe('Grid', () => {
       });
     });
 
-    it('border', () => {
+    it('border[boolean]', () => {
       const { container } = render(
         <Grid border>
           {items.map((item, index) => (
@@ -71,7 +71,7 @@ describe('Grid', () => {
       });
     });
 
-    it('column', () => {
+    it('column[number]', () => {
       const columns = [3, 5];
       columns.forEach((column) => {
         const { container } = render(
@@ -88,7 +88,7 @@ describe('Grid', () => {
       });
     });
 
-    it('column = 0', () => {
+    it('column[number] - = 0', () => {
       const { container } = render(
         <Grid column={0}>
           {items.map((item, index) => (
@@ -99,7 +99,7 @@ describe('Grid', () => {
       expect(container.querySelector(`.${name}--auto-size`)).toBeTruthy();
     });
 
-    it('gutter', () => {
+    it('gutter[number]', () => {
       const gutter = 10;
       const { container } = render(
         <Grid gutter={gutter}>
@@ -117,7 +117,7 @@ describe('Grid', () => {
 
 describe('GridItem', () => {
   describe('props', () => {
-    it('text', () => {
+    it('text[TNode]', () => {
       const { container } = render(
         <Grid>
           {items.map((item, index) => (
@@ -131,7 +131,7 @@ describe('GridItem', () => {
       });
     });
 
-    it('image', () => {
+    it('image[string/ImageProps]', () => {
       const imgProps: ImageProps = {
         src: imgUrl,
         shape: 'circle',
@@ -146,9 +146,19 @@ describe('GridItem', () => {
       expect($img).toBeTruthy();
       expect($img.getAttribute('src')).toBe(imgUrl);
       expect($imgContainer.querySelector('.t-image--circle')).toBeTruthy();
+
+      // String 形式
+      const { container: stringContainer } = render(
+        <Grid>
+          <GridItem image={imgUrl} />
+        </Grid>,
+      );
+      const $stringImg = stringContainer.querySelector(`.${name}-item__image img`);
+      expect($stringImg).toBeTruthy();
+      expect($stringImg.getAttribute('src')).toBe(imgUrl);
     });
 
-    it('image TNode', () => {
+    it('image[TNode]', () => {
       const { container } = render(
         <Grid>
           <GridItem image={<Image src={imgUrl} />} />
@@ -160,7 +170,7 @@ describe('GridItem', () => {
       expect($img.getAttribute('src')).toBe(imgUrl);
     });
 
-    it('description', () => {
+    it('description[TNode]', () => {
       const { container } = render(
         <Grid>
           {items.map((item, index) => (
@@ -174,7 +184,7 @@ describe('GridItem', () => {
       });
     });
 
-    it('badge', () => {
+    it('badge[BadgeProps]', () => {
       const { container } = render(
         <Grid>
           <GridItem badge={{ count: 1 }} />
@@ -185,7 +195,7 @@ describe('GridItem', () => {
       // expect($badge.querySelector('.t-badge--basic').textContent).toBe('1'); // TODO 等待 badge 更新
     });
 
-    it('layout', () => {
+    it('layout[vertical/horizontal]', () => {
       const layoutList: ('horizontal' | 'vertical')[] = ['horizontal', 'vertical'];
       layoutList.forEach((layout) => {
         const { container } = render(

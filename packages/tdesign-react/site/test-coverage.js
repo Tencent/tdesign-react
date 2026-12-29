@@ -265,7 +265,7 @@ export default {
   },
   radio: {
     statements: '90.37%',
-    branches: '91.89%',
+    branches: '92.1%',
     functions: '88.88%',
     lines: '90.37%',
   },
@@ -343,13 +343,13 @@ export default {
   },
   table: {
     statements: '71.23%',
-    branches: '76.65%',
+    branches: '76.6%',
     functions: '76.19%',
     lines: '71.23%',
   },
   tabs: {
     statements: '91.06%',
-    branches: '90.24%',
+    branches: '90.32%',
     functions: '77.27%',
     lines: '91.06%',
   },

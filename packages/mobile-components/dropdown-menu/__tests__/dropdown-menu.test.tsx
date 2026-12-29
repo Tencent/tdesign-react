@@ -15,7 +15,7 @@ const productOptions: DropdownOption[] = [
 
 describe('DropdownMenu', () => {
   describe('props', () => {
-    it(':style', () => {
+    it('style[CSSProperties]', () => {
       const { container } = render(
         <DropdownMenu className="my-menu" style={{ color: 'rgb(255, 0, 0)' }}>
           <DropdownItem label="样式测试" options={productOptions} />
@@ -26,7 +26,7 @@ describe('DropdownMenu', () => {
       expect(root.style.color === 'rgb(255, 0, 0)').toBe(true);
     });
 
-    it(':direction and zIndex', () => {
+    it('direction[up] and zIndex[number]', () => {
       const { container, getByText } = render(
         <DropdownMenu direction="up" zIndex={9999}>
           <DropdownItem label="产品" options={productOptions} />
@@ -43,17 +43,30 @@ describe('DropdownMenu', () => {
       }
     });
 
-    it(':optionsColumns', () => {
-      const { getByText } = render(
+    it('optionsColumns[string/number]', () => {
+      const { getByText, container } = render(
         <DropdownMenu>
           <DropdownItem label="双列" multiple optionsColumns={2} options={productOptions} />
         </DropdownMenu>,
       );
       fireEvent.click(getByText('双列'));
       expect(getByText('全部产品')).toBeTruthy();
+      expect(container.querySelector('.t-dropdown-item__checkbox-group').getAttribute('style')).toContain(
+        'grid-template-columns: repeat(2, 1fr)',
+      );
+
+      const { getByText: getByTextStr, container: stringContainer } = render(
+        <DropdownMenu>
+          <DropdownItem label="三列" multiple optionsColumns="3" options={productOptions} />
+        </DropdownMenu>,
+      );
+      fireEvent.click(getByTextStr('三列'));
+      expect(stringContainer.querySelector('.t-dropdown-item__checkbox-group').getAttribute('style')).toContain(
+        'grid-template-columns: repeat(3, 1fr)',
+      );
     });
 
-    it(':footer', () => {
+    it('footer[TElement]', () => {
       const { getByText } = render(
         <DropdownMenu>
           <DropdownItem label="自定义" options={productOptions} footer={<div>自定义footer</div>} />
@@ -63,7 +76,7 @@ describe('DropdownMenu', () => {
       expect(getByText('自定义footer')).toBeTruthy();
     });
 
-    it(':defaultValue', () => {
+    it('defaultValue[DropdownValue]', () => {
       const { getByText } = render(
         <DropdownMenu>
           <DropdownItem options={productOptions} defaultValue="new" />
@@ -72,7 +85,7 @@ describe('DropdownMenu', () => {
       expect(getByText('最新产品')).toBeTruthy();
     });
 
-    it(':keys', () => {
+    it('keys[KeysType]', () => {
       const customOptions = [
         { k: 'a', l: 'A 选项', d: false },
         { k: 'b', l: 'B 选项', d: false },
@@ -84,10 +97,22 @@ describe('DropdownMenu', () => {
       );
       expect(getByText('B 选项')).toBeTruthy();
     });
+
+    it('label[string] and options[array<DropdownOption>] - default', () => {
+      const { getByText } = render(
+        <DropdownMenu>
+          <DropdownItem label="custom" options={productOptions}>
+            <div>MyCustomChild</div>
+          </DropdownItem>
+        </DropdownMenu>,
+      );
+      fireEvent.click(getByText('custom'));
+      expect(getByText('MyCustomChild')).toBeTruthy();
+    });
   });
 
-  describe('event', () => {
-    it(':click overlay closes', () => {
+  describe('events', () => {
+    it('onClick - overlay closes', () => {
       const { getByText } = render(
         <DropdownMenu closeOnClickOverlay>
           <DropdownItem label="产品" options={productOptions} />
@@ -100,7 +125,7 @@ describe('DropdownMenu', () => {
       expect(getByText('产品')).toBeTruthy();
     });
 
-    it(':change single select', () => {
+    it('onChange - single select', () => {
       let value = 'all';
       const handleChange = vi.fn((v) => {
         value = v;
@@ -122,7 +147,7 @@ describe('DropdownMenu', () => {
       expect(item.classList.contains('t-dropdown-menu__item--active')).toBe(false);
     });
 
-    it(':multiple confirm/reset', () => {
+    it('multiple confirm/reset', () => {
       let value = ['all'];
       const handleChange = vi.fn((v) => {
         value = v;
@@ -157,7 +182,7 @@ describe('DropdownMenu', () => {
       expect(handleReset).toHaveBeenCalled();
     });
 
-    it(':toggle active class', () => {
+    it('toggle active class', () => {
       const { getByText } = render(
         <DropdownMenu>
           <DropdownItem label="切换" options={productOptions} />
@@ -175,7 +200,7 @@ describe('DropdownMenu', () => {
       expect(item.classList.contains('t-dropdown-menu__item--active')).toBe(false);
     });
 
-    it(':click disabled option noop', () => {
+    it('onClick - disabled option noop', () => {
       const handleChange = vi.fn();
       const { getByText } = render(
         <DropdownMenu>
@@ -189,7 +214,7 @@ describe('DropdownMenu', () => {
       expect(handleChange).not.toHaveBeenCalled();
     });
 
-    it(':collapseMenu ref', () => {
+    it('collapseMenu ref', () => {
       type DropdownMenuRef = {
         collapseMenu: () => void;
       };
@@ -213,7 +238,7 @@ describe('DropdownMenu', () => {
       expect(item.classList.contains('t-dropdown-menu__item--active')).toBe(false);
     });
 
-    it(':multiple reset/confirm fallback behaviors', () => {
+    it('multiple reset/confirm fallback behaviors', () => {
       const { getByText, container } = render(
         <DropdownMenu>
           <DropdownItem label="noReset" multiple options={productOptions} value={['all']} />
@@ -247,7 +272,7 @@ describe('DropdownMenu', () => {
       expect(getByText2('noConfirm')).toBeTruthy();
     });
 
-    it(':collapses and blocks selection when disabled while open', () => {
+    it('collapses and blocks selection when disabled while open', () => {
       const handleChange = vi.fn();
       const handleClose = vi.fn();
 
@@ -290,20 +315,6 @@ describe('DropdownMenu', () => {
       });
       fireEvent.click(title);
       expect(item.classList.contains('t-dropdown-menu__item--active')).toBe(true);
-    });
-  });
-
-  describe('slots', () => {
-    it(':default', () => {
-      const { getByText } = render(
-        <DropdownMenu>
-          <DropdownItem label="custom" options={productOptions}>
-            <div>MyCustomChild</div>
-          </DropdownItem>
-        </DropdownMenu>,
-      );
-      fireEvent.click(getByText('custom'));
-      expect(getByText('MyCustomChild')).toBeTruthy();
     });
   });
 });

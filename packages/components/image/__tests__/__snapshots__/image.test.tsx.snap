@@ -35,7 +35,7 @@ exports[`Image > props > fit[scale-down] 1`] = `
 />
 `;
 
-exports[`Image > props > loading 1`] = `
+exports[`Image > props > loading[TNode] 1`] = `
 <div>
   <div
     class="t-image__wrapper t-image__wrapper--shape-square"
@@ -57,7 +57,7 @@ exports[`Image > props > loading 1`] = `
 </div>
 `;
 
-exports[`Image > props > overlayContent 1`] = `
+exports[`Image > props > overlayContent[TNode] 1`] = `
 <div>
   <div
     class="t-image__wrapper t-image__wrapper--shape-square"
@@ -190,7 +190,7 @@ exports[`Image > props > overlayContent 1`] = `
 </div>
 `;
 
-exports[`Image > props > placeholder 1`] = `
+exports[`Image > props > placeholder[TNode] 1`] = `
 <div>
   <div
     class="t-image__wrapper t-image__wrapper--shape-square"

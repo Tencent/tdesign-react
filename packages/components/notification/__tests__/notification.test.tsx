@@ -5,35 +5,35 @@ import { Notification, NotificationPlugin } from '../index';
 
 describe('Notification', () => {
   describe('props', () => {
-    test('title', () => {
+    it('title[TNode]', () => {
       const titleText = '标题';
       const { container } = render(<Notification title={titleText} />);
       expect(container.querySelector('.t-notification__title')).toHaveTextContent(titleText);
     });
 
-    test('content[TNode]', () => {
+    it('content[TNode]', () => {
       const { getByTestId } = render(<Notification content={<div data-testid="content">内容</div>} />);
       expect(getByTestId('content')).toHaveTextContent('内容');
     });
 
-    test('closeBtn[TNode]', () => {
+    it('closeBtn[TNode]', () => {
       const { getByTestId } = render(<Notification closeBtn={<div data-testid="close">关闭</div>} />);
       expect(getByTestId('close')).toHaveTextContent('关闭');
     });
 
-    test('footer[TNode]', () => {
+    it('footer[TNode]', () => {
       const { getByTestId } = render(<Notification footer={<div data-testid="footer">确定</div>} />);
       expect(getByTestId('footer')).toBeInTheDocument();
     });
 
-    test('default supports mount and unmount lifecycle', () => {
+    it('children[TNode] - default supports mount and unmount lifecycle', () => {
       const wrapper = render(<Notification />);
       expect(() => wrapper.unmount()).not.toThrow();
     });
   });
 
   describe('instanceFunctions', () => {
-    test('NotificationPlugin.info and close manage instance lifecycle', async () => {
+    it('NotificationPlugin.info and close manage instance lifecycle', async () => {
       NotificationPlugin.closeAll();
 
       const notification = await NotificationPlugin.info({});
@@ -50,7 +50,7 @@ describe('Notification', () => {
       await mockTimeout(() => expect(document.querySelectorAll('.t-notification').length).toBe(0), 100);
     });
 
-    test('NotificationPlugin theme methods create matching notification states', async () => {
+    it('NotificationPlugin theme methods create matching notification states', async () => {
       NotificationPlugin.closeAll();
 
       await NotificationPlugin.info({});
@@ -64,7 +64,7 @@ describe('Notification', () => {
       await mockTimeout(() => expect(document.querySelectorAll('.t-notification .t-is-error').length).toBe(1), 100);
     });
 
-    test('NotificationPlugin.info creates containers for every placement', async () => {
+    it('NotificationPlugin.info creates containers for every placement', async () => {
       NotificationPlugin.closeAll();
 
       await NotificationPlugin.info({ placement: 'top-left' });
@@ -87,7 +87,7 @@ describe('Notification', () => {
       );
     });
 
-    test('NotificationPlugin duration automatically closes an instance', async () => {
+    it('NotificationPlugin duration automatically closes an instance', async () => {
       NotificationPlugin.closeAll();
 
       await NotificationPlugin.info({ duration: 1000 });
@@ -97,7 +97,7 @@ describe('Notification', () => {
       await mockTimeout(() => expect(document.querySelectorAll('.t-notification').length).toBe(0), 1200);
     });
 
-    test('NotificationPlugin closeBtn closes an instance when clicked', async () => {
+    it('NotificationPlugin closeBtn closes an instance when clicked', async () => {
       NotificationPlugin.closeAll();
 
       await NotificationPlugin.info({

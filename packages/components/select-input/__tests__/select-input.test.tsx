@@ -43,13 +43,13 @@ function getSelectInputMultipleMount(props?: Partial<TdSelectInputProps>, events
 
 describe('SelectInput', () => {
   describe('props', () => {
-    test('allowInput', () => {
+    it('allowInput[boolean]', () => {
       const { container } = render(<SelectInput allowInput={true}></SelectInput>);
       const domWrapper = container.querySelector('.t-input');
       expect(domWrapper.classList.contains('t-is-readonly')).toBeFalsy();
     });
 
-    test('borderless', () => {
+    it('borderless[boolean]', () => {
       // borderless default value is false
       const { container: container1 } = render(<SelectInput></SelectInput>);
       expect(container1.querySelector(`.${'t-select-input--borderless'}`)).toBeFalsy();
@@ -61,7 +61,7 @@ describe('SelectInput', () => {
       expect(container3.querySelector(`.${'t-select-input--borderless'}`)).toBeFalsy();
     });
 
-    test('clearable', async () => {
+    it('clearable[boolean]', async () => {
       const { container: emptyContainer } = render(<SelectInput clearable={true}></SelectInput>);
       fireEvent.mouseEnter(emptyContainer.querySelector('.t-input'));
       await mockDelay();
@@ -82,7 +82,7 @@ describe('SelectInput', () => {
       expect(multipleContainer.querySelector('.t-tag-input__suffix-clear')).toBeTruthy();
     });
 
-    test('disabled', () => {
+    it('disabled[boolean]', () => {
       // disabled default value is
       const wrapper1 = render(<SelectInput></SelectInput>);
       const container1 = wrapper1.container.querySelector('.t-input');
@@ -97,12 +97,12 @@ describe('SelectInput', () => {
       expect(container3.querySelector(`.${'t-is-disabled'}`)).toBeFalsy();
     });
 
-    test('loading', () => {
+    it('loading[boolean]', () => {
       const { container } = render(<SelectInput loading={true}></SelectInput>);
       expect(container.querySelector('.t-loading')).toBeTruthy();
     });
 
-    test('multiple', () => {
+    it('multiple[boolean]', () => {
       // multiple default value is false
       const { container } = render(<SelectInput></SelectInput>);
       expect(container.querySelector('.t-tag-input')).toBeFalsy();
@@ -114,7 +114,7 @@ describe('SelectInput', () => {
       expect(container2.querySelector('.t-tag-input')).toBeTruthy();
     });
 
-    test('placeholder', () => {
+    it('placeholder[string]', () => {
       const wrapper = render(<SelectInput placeholder={'This is SelectInput placeholder'}></SelectInput>);
       const container = wrapper.container.querySelector('input');
       expect(container.getAttribute('placeholder')).toBe('This is SelectInput placeholder');
@@ -122,7 +122,7 @@ describe('SelectInput', () => {
 
     const statusClassNameList = [{ 't-is-default': false }, 't-is-success', 't-is-warning', 't-is-error'];
     (['default', 'success', 'warning', 'error'] as TdSelectInputProps['status'][]).forEach((item, index) => {
-      test(`status[${item}]`, () => {
+      it(`status[${item}]`, () => {
         const wrapper = render(<SelectInput status={item}></SelectInput>);
         const container = wrapper.container.querySelector('.t-input');
         if (typeof statusClassNameList[index] === 'string') {
@@ -134,12 +134,12 @@ describe('SelectInput', () => {
       });
     });
 
-    test('tips[string]', () => {
+    it('tips[string]', () => {
       const { container } = render(<SelectInput tips="this is a tip"></SelectInput>);
       expect(container.querySelectorAll('.t-input__tips').length).toBe(1);
     });
 
-    test('collapsedItems[TNode]', () => {
+    it('collapsedItems[TNode]', () => {
       const { container } = getSelectInputMultipleMount({
         collapsedItems: <span className="custom-node">TNode</span>,
         minCollapsedNum: 3,
@@ -147,42 +147,42 @@ describe('SelectInput', () => {
       expect(container.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('collapsedItems[function]', () => {
+    it('collapsedItems[function]', () => {
       const fn = vi.fn();
       getSelectInputMultipleMount({ collapsedItems: fn, minCollapsedNum: 3 });
       expect(fn).toHaveBeenCalled();
       expect(fn.mock.calls[0][0].count).toBe(2);
     });
 
-    test('label[TNode]', () => {
+    it('label[TNode]', () => {
       const { container } = render(<SelectInput label={<span className="custom-node">TNode</span>}></SelectInput>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('label[string]', () => {
+    it('label[string]', () => {
       const text = 'test-label';
       const { getByText } = render(<SelectInput label={text} />);
       expect(getByText(text)).toBeTruthy();
     });
 
-    test('panel', () => {
+    it('panel[TNode]', () => {
       const { container } = render(<SelectInput panel={<span className="custom-node">TNode</span>}></SelectInput>);
       fireEvent.click(container.querySelector('.t-input'));
       const customNodeDom = document.querySelector('.custom-node');
       expect(customNodeDom).toBeTruthy();
     });
 
-    test('suffix', () => {
+    it('suffix[TNode]', () => {
       const { container } = render(<SelectInput suffix={<span className="custom-node">TNode</span>}></SelectInput>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('suffixIcon', () => {
+    it('suffixIcon[TElement]', () => {
       const { container } = render(<SelectInput suffixIcon={<span className="custom-node">TNode</span>}></SelectInput>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('tag[TNode]', () => {
+    it('tag[TNode]', () => {
       const { container } = render(
         <SelectInput
           tag={<span className="custom-node">TNode</span>}
@@ -193,20 +193,20 @@ describe('SelectInput', () => {
       expect(container.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('tag[function]', () => {
+    it('tag[function]', () => {
       const fn = vi.fn();
       render(<SelectInput tag={fn} multiple={true} value={['tdesign-vue']}></SelectInput>);
       expect(fn).toHaveBeenCalled();
       expect(fn.mock.calls[0][0].value).toBe('tdesign-vue');
     });
 
-    test('prefixIcon', async () => {
+    it('prefixIcon[TElement]', async () => {
       const text = 'test-prefixIcon';
       const { getByText } = await render(<SelectInput prefixIcon={<span>{text}</span>} />);
       expect(getByText(text)).toBeTruthy();
     });
 
-    test('readonly by default', () => {
+    it('readonly[boolean] - by default', () => {
       const { container } = render(<SelectInput />);
       expect(container.querySelector('input')).toHaveAttribute('readonly');
     });

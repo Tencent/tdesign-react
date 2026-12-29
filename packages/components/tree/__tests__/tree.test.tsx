@@ -47,7 +47,7 @@ describe('Tree', () => {
   }
 
   describe('props', () => {
-    test('expanded[array<TreeNodeValue>]', async () => {
+    it('expanded[array<TreeNodeValue>]', async () => {
       const { container } = await renderTreeWithProps({
         expanded: [1, '1-2', '1-2', 2],
       });
@@ -61,7 +61,7 @@ describe('Tree', () => {
       expect(nodeOpenItems.length).toBe(1);
     });
 
-    test('data[array<TreeOptionData>]', async () => {
+    it('data[array<TreeOptionData>]', async () => {
       const data = [
         {
           label: '第 1 段',
@@ -90,7 +90,7 @@ describe('Tree', () => {
       });
     });
 
-    test('activeMultiple', async () => {
+    it('activeMultiple[boolean]', async () => {
       const onActiveFn1 = vi.fn();
       const { container } = getTreeDefaultMount(
         Tree,
@@ -106,7 +106,7 @@ describe('Tree', () => {
       expect(onActiveFn1.mock.calls[0][0]).toEqual([1, 2]);
     });
 
-    test('actived[array<TreeNodeValue>]', async () => {
+    it('actived[array<TreeNodeValue>]', async () => {
       const onActiveFn1 = vi.fn();
       const { container } = getTreeDefaultMount(Tree, { activable: true, actived: [1] }, { onActive: onActiveFn1 });
       await mockDelay(300);
@@ -118,7 +118,7 @@ describe('Tree', () => {
       expect(onActiveFn1.mock.calls[0][0]).toEqual([2]);
     });
 
-    test('disableCheck[boolean/function]', async () => {
+    it('disableCheck[boolean/function]', async () => {
       const onChangeFn1 = vi.fn();
       const { container } = getTreeDefaultMount(
         Tree,
@@ -144,7 +144,7 @@ describe('Tree', () => {
       expect(onChangeFn2).not.toHaveBeenCalled();
     });
 
-    test('disabled[boolean]', async () => {
+    it('disabled[boolean]', async () => {
       const { container } = getTreeDefaultMount(Tree, {
         checkable: true,
         data: [{ value: 1, label: 1, disabled: false }],
@@ -187,14 +187,14 @@ describe('Tree', () => {
       expect(nodeDisabledContainer.querySelectorAll('.t-is-checked').length).toBe(0);
     });
 
-    test('empty[string]', async () => {
+    it('empty[string]', async () => {
       const { container } = render(<Tree data={[]} empty="空数据（string）" />);
       await mockTimeout(() => {
         expect(container.querySelector('.t-tree')).toHaveTextContent('空数据（string）');
       });
     });
 
-    test('operations[function]', async () => {
+    it('operations[function]', async () => {
       const fn1 = vi.fn();
       const renderOperations = (node) => (
         <>
@@ -210,7 +210,7 @@ describe('Tree', () => {
       expect(container.querySelector('.t-tree__operations')).not.toBeNull();
     });
 
-    test('operations[TNode]', async () => {
+    it('operations[TNode]', async () => {
       const renderOperations = (
         <>
           <Button style={{ marginLeft: '10px' }} size="small" variant="base">
@@ -225,7 +225,7 @@ describe('Tree', () => {
       expect(container.querySelector('.t-tree__operations')).not.toBeNull();
     });
 
-    test('line[boolean/TNode/function]', async () => {
+    it('line[boolean/TNode/function]', async () => {
       const lineData = [
         {
           label: '第 1 段',
@@ -276,7 +276,7 @@ describe('Tree', () => {
       expect(fnLineContainer.querySelectorAll('.custom-line').length).toBe(6);
     });
 
-    test('icon[false/TNode/function]', async () => {
+    it('icon[false/TNode/function]', async () => {
       const { container: falseIconContainer } = getTreeDefaultMount(Tree, {
         icon: false,
       });
@@ -298,7 +298,7 @@ describe('Tree', () => {
       expect(fnIconContainer.querySelectorAll('.t-tree__icon').length).toBe(2);
     });
 
-    test('checkable', async () => {
+    it('checkable[boolean]', async () => {
       const data = [
         {
           label: 't-1',
@@ -322,7 +322,7 @@ describe('Tree', () => {
       }, 100);
     });
 
-    test('label[function]', async () => {
+    it('label[function]', async () => {
       const data = [
         {
           label: '第 1 段',
@@ -397,7 +397,7 @@ describe('Tree', () => {
   });
 
   describe('events', () => {
-    test('onActive', async () => {
+    it('onActive', async () => {
       const onActive = vi.fn();
       const { container } = render(
         <Tree
@@ -426,7 +426,7 @@ describe('Tree', () => {
         ['onDragEnd', (el: Element) => fireEvent.dragEnd(el)],
       ] as const
     ).forEach(([eventName, trigger]) => {
-      test(eventName, async () => {
+      it(eventName, async () => {
         const handler = vi.fn();
         const { container } = getTreeDefaultMount(
           Tree,
@@ -440,7 +440,7 @@ describe('Tree', () => {
       });
     });
 
-    test('onDrop', async () => {
+    it('onDrop', async () => {
       const onDragEndFn1 = vi.fn();
       const onDropFn2 = vi.fn();
       const { container: dropContainer } = getTreeDefaultMount(
@@ -498,65 +498,65 @@ describe('Tree', () => {
       return renderTreeWithProps({ data, checkable: true });
     }
 
-    test('getIndex', async () => {
+    it('getIndex', async () => {
       const { ref } = await renderInstanceTree();
       expect(ref.current.getIndex(1)).toBe(0);
     });
 
-    test('getItem', async () => {
+    it('getItem', async () => {
       const { ref } = await renderInstanceTree();
       const node = ref.current.getItem(1);
       expect(node.value).toBe(1);
       expect(node.label).toBe('t-1');
     });
 
-    test('getItems', async () => {
+    it('getItems', async () => {
       const { ref } = await renderInstanceTree();
       expect(ref.current.getItems(1).length).toEqual(6);
     });
 
-    test('getParent', async () => {
+    it('getParent', async () => {
       const { ref } = await renderInstanceTree();
       expect(ref.current.getParent('1-2-1').value).toBe('1-2');
     });
 
-    test('getParents', async () => {
+    it('getParents', async () => {
       const { ref } = await renderInstanceTree();
       expect(ref.current.getParents('1-2-1').length).toBe(2);
     });
 
-    test('getPath', async () => {
+    it('getPath', async () => {
       const { ref } = await renderInstanceTree();
       expect(ref.current.getPath('1-2-1').length).toBe(3);
       ref.current.getPath('1-2-1');
     });
 
-    test('insertBefore', async () => {
+    it('insertBefore', async () => {
       const { ref } = await renderInstanceTree();
       ref.current.insertBefore(1, { value: 'insert-before' });
       expect(ref.current.getItem('insert-before').value).toBe('insert-before');
     });
 
-    test('insertAfter', async () => {
+    it('insertAfter', async () => {
       const { ref } = await renderInstanceTree();
       ref.current.insertAfter(2, { value: 'insert-after' });
       expect(ref.current.getItem('insert-after').value).toBe('insert-after');
     });
 
-    test('appendTo', async () => {
+    it('appendTo', async () => {
       const { ref } = await renderInstanceTree();
       ref.current.appendTo(1, { value: '1-appendTo' });
       expect(ref.current.getItem('1-appendTo').value).toBe('1-appendTo');
     });
 
-    test('remove', async () => {
+    it('remove', async () => {
       const { ref } = await renderInstanceTree();
       ref.current.appendTo(1, { value: '1-appendTo' });
       ref.current.remove('1-appendTo');
       expect(ref.current.getItem('1-appendTo')).toBeUndefined();
     });
 
-    test('setItem', async () => {
+    it('setItem', async () => {
       const { ref } = await renderInstanceTree();
       ref.current.setItem(1, {
         label: 't-1-new',
@@ -573,7 +573,7 @@ describe('Tree', () => {
   });
 
   describe('scenarios', () => {
-    test('operations throws when given an invalid type', async () => {
+    it('operations throws when given an invalid type', async () => {
       const renderOperations: any = new Error('error operations');
       try {
         await renderTreeWithProps({ operations: renderOperations });
@@ -632,7 +632,7 @@ describe('Tree', () => {
       }
 
       [undefined, 'all', 'onlyEnabled'].forEach((scope: TdTreeProps['checkAllAffectedBy']) => {
-        test(scope ? `checkAllAffectedBy[${scope}]` : 'checkAllAffectedBy', async () => {
+        it(scope ? `checkAllAffectedBy[${scope}]` : 'checkAllAffectedBy', async () => {
           const ctx = renderCheckTree(scope, { value: ['A', 'B'] });
           const enabledOnly = scope === 'onlyEnabled';
           await waitFor(() =>
@@ -662,7 +662,7 @@ describe('Tree', () => {
         });
       });
 
-      test('checkAllAffectedBy does not associate state with checkStrictly', async () => {
+      it('checkAllAffectedBy does not associate state with checkStrictly', async () => {
         const ctx = renderCheckTree('all', {
           checkStrictly: true,
           value: ['A', 'B'],
@@ -686,7 +686,7 @@ describe('Tree', () => {
         expect(ctx.input('D').checked).toBe(false);
       });
 
-      test('checkAllAffectedBy changes recalculate parent state without emitting change', async () => {
+      it('checkAllAffectedBy changes recalculate parent state without emitting change', async () => {
         const ctx = renderCheckTree('onlyEnabled', { value: ['A', 'B'] });
         await waitFor(() =>
           expect(ctx.parentState()).toEqual({
@@ -712,7 +712,7 @@ describe('Tree', () => {
         expect(ctx.onChange).not.toHaveBeenCalled();
       });
 
-      test('checkAllAffectedBy[onlyEnabled] preserves parentFirst state during controlled toggles', async () => {
+      it('checkAllAffectedBy[onlyEnabled] preserves parentFirst state during controlled toggles', async () => {
         const ctx = renderCheckTree('onlyEnabled');
         await waitFor(() => expect(ctx.input('D')).not.toBeNull());
         fireEvent.click(ctx.input('P'));
@@ -735,7 +735,7 @@ describe('Tree', () => {
         expect(ctx.onChange).toHaveBeenCalledTimes(2);
       });
 
-      test('checkAllAffectedBy[onlyEnabled] preserves an explicitly selected disabled child when toggling the parent', async () => {
+      it('checkAllAffectedBy[onlyEnabled] preserves an explicitly selected disabled child when toggling the parent', async () => {
         const ctx = renderCheckTree('onlyEnabled', { value: ['D'] });
         await waitFor(() => expect(ctx.input('D').checked).toBe(true));
         fireEvent.click(ctx.input('P'));

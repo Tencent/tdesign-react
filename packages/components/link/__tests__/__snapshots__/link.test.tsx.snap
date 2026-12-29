@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Link > props > content and children 1`] = `
+exports[`Link > props > content[TNode] and children[TNode] 1`] = `
 <div>
   <a
     class="t-link t-link--theme-default t-link--hover-underline"
@@ -14,7 +14,7 @@ exports[`Link > props > content and children 1`] = `
 </div>
 `;
 
-exports[`Link > props > content and children 2`] = `
+exports[`Link > props > content[TNode] and children[TNode] 2`] = `
 <div>
   <a
     class="t-link t-link--theme-default t-link--hover-underline"
@@ -28,7 +28,7 @@ exports[`Link > props > content and children 2`] = `
 </div>
 `;
 
-exports[`Link > props > disabled 1`] = `
+exports[`Link > props > disabled[boolean] 1`] = `
 <div>
   <a
     class="t-link t-link--theme-default t-is-disabled"
@@ -38,7 +38,7 @@ exports[`Link > props > disabled 1`] = `
 </div>
 `;
 
-exports[`Link > props > disabled 2`] = `
+exports[`Link > props > disabled[boolean] 2`] = `
 <div>
   <a
     class="t-link t-link--theme-default t-link--hover-underline"
@@ -68,7 +68,7 @@ exports[`Link > props > hover[underline] 1`] = `
 </div>
 `;
 
-exports[`Link > props > href 1`] = `
+exports[`Link > props > href[string] 1`] = `
 <div>
   <a
     class="t-link t-link--theme-default t-link--hover-underline"
@@ -109,7 +109,7 @@ exports[`Link > props > size[small] 1`] = `
 </div>
 `;
 
-exports[`Link > props > target 1`] = `
+exports[`Link > props > target[string] 1`] = `
 <div>
   <a
     class="t-link t-link--theme-default t-link--hover-underline"

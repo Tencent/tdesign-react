@@ -40,7 +40,7 @@ describe('Upload', () => {
   });
 
   describe('props', () => {
-    test('abridgeName', () => {
+    it('abridgeName[array<number>]', () => {
       const abridgeName: TdUploadProps['abridgeName'] = [8, 6];
       const longName = 'this_is_a_long_name.png';
       const abbreviated = 'this_is_…me.png';
@@ -107,13 +107,13 @@ describe('Upload', () => {
       expect(fileFlowContainer.querySelector('.t-upload__file-name').textContent).toBe(abbreviatedJpg);
     });
 
-    test('accept', () => {
+    it('accept[string]', () => {
       const wrapper = render(<Upload accept="image/*"></Upload>);
       const container = wrapper.container.querySelector('input');
       expect(container.getAttribute('accept')).toBe('image/*');
     });
 
-    test('action', async () => {
+    it('action[string]', async () => {
       const onSelectChangeFn = vi.fn();
       const onChangeFn = vi.fn();
       const { container } = render(
@@ -155,7 +155,7 @@ describe('Upload', () => {
       expect(onChangeFn.mock.calls[0][1].file.response).toBeTruthy();
     });
 
-    test('allowUploadDuplicateFile', async () => {
+    it('allowUploadDuplicateFile[boolean]', async () => {
       const rejectedOnValidateFn = vi.fn();
       const { container: rejectedContainer, unmount: unmountRejected } = render(
         <Upload
@@ -197,7 +197,7 @@ describe('Upload', () => {
       expect(acceptedOnValidateFn).not.toHaveBeenCalled();
     });
 
-    test('autoUpload', async () => {
+    it('autoUpload[boolean]', async () => {
       const waitingOnChangeFn = vi.fn();
       const { container: waitingContainer, unmount: unmountWaiting } = render(
         <Upload
@@ -297,7 +297,7 @@ describe('Upload', () => {
       expect(onSuccessFn.mock.calls[0][0].XMLHttpRequest).toBeTruthy();
     });
 
-    test('beforeAllFilesUpload', async () => {
+    it('beforeAllFilesUpload[function]', async () => {
       const onChangeFn = vi.fn();
       const onValidateFn = vi.fn();
       const { container } = render(
@@ -318,7 +318,7 @@ describe('Upload', () => {
       expect(onValidateFn.mock.calls[0][0].files.map((t) => t.raw)).toEqual(fileList);
     });
 
-    test('beforeUpload', async () => {
+    it('beforeUpload[function]', async () => {
       const rejectedOnChangeFn = vi.fn();
       const rejectedOnValidateFn = vi.fn();
       const { container: rejectedContainer, unmount: unmountRejected } = render(
@@ -362,7 +362,7 @@ describe('Upload', () => {
       ]);
     });
 
-    test('data', async () => {
+    it('data[object]', async () => {
       const onFailFn = vi.fn();
       const { container } = render(
         <Upload
@@ -382,7 +382,7 @@ describe('Upload', () => {
       });
     });
 
-    test('disabled', async () => {
+    it('disabled[boolean]', async () => {
       const { container: fileInputContainer } = render(<Upload theme="file-input" disabled={true}></Upload>);
       expect(fileInputContainer.querySelector('.t-input.t-is-disabled')).toBeTruthy();
       expect(fileInputContainer.querySelector('.t-upload__trigger .t-button.t-is-disabled')).toBeTruthy();
@@ -427,7 +427,7 @@ describe('Upload', () => {
       expect(imageContainer.querySelector('.t-upload__icon-delete')).toBeFalsy();
     });
 
-    test('draggable', () => {
+    it('draggable[boolean]', () => {
       const { container: urlContainer, unmount: unmountUrl } = render(
         <Upload
           theme="image"
@@ -531,7 +531,7 @@ describe('Upload', () => {
       expect(manualContainer.querySelectorAll('.t-upload__dragger-progress-cancel').length).toBe(1);
     });
 
-    test('format', async () => {
+    it('format[function]', async () => {
       const onSelectChangeFn = vi.fn();
       const { container } = render(
         <Upload
@@ -554,7 +554,7 @@ describe('Upload', () => {
       expect(onSelectChangeFn.mock.calls[0][1].currentSelectedFiles[0].raw).toEqual(fileList[0]);
     });
 
-    test('formatRequest', async () => {
+    it('formatRequest[function]', async () => {
       const onFailFn = vi.fn();
       const { container } = render(
         <Upload
@@ -577,7 +577,7 @@ describe('Upload', () => {
       expect(onFailFn.mock.calls[0][0].XMLHttpRequest.upload.requestParams.more_field).toBe('more custom field');
     });
 
-    test('formatResponse', async () => {
+    it('formatResponse[function]', async () => {
       const onChangeFn = vi.fn();
       const { container: successContainer, unmount: unmountSuccess } = render(
         <Upload
@@ -632,7 +632,7 @@ describe('Upload', () => {
       });
     });
 
-    test('headers', async () => {
+    it('headers[object]', async () => {
       const onFailFn = vi.fn();
       const { container } = render(
         <Upload
@@ -648,7 +648,7 @@ describe('Upload', () => {
       expect(onFailFn.mock.calls[0][0].XMLHttpRequest.upload.requestHeaders['XML-HTTP-REQUEST']).toBe('tdesign_token');
     });
 
-    test('isBatchUpload', async () => {
+    it('isBatchUpload[boolean]', async () => {
       const onChangeFn = vi.fn();
       const { container } = render(
         <Upload
@@ -667,7 +667,7 @@ describe('Upload', () => {
       expect(onChangeFn.mock.calls[0][0].length).toBe(3);
     });
 
-    test('locale', () => {
+    it('locale[UploadConfig]', () => {
       const locale = { progress: { uploadingText: 'uploading' } };
       const progressFile = [
         {
@@ -689,7 +689,7 @@ describe('Upload', () => {
       expect(imageContainer.querySelector('.t-upload__image-progress').textContent).toBe('uploading 80%');
     });
 
-    test('max', async () => {
+    it('max[number]', async () => {
       const filledFiles = [
         { url: 'xxxx.url', name: 'file1.txt' },
         { url: 'yyyy.url', name: 'file2.txt' },
@@ -718,7 +718,7 @@ describe('Upload', () => {
       expect(onChangeAllowFn.mock.calls[0][0].length).toBe(3);
     });
 
-    test('name', async () => {
+    it('name[string]', async () => {
       const onFailFn = vi.fn();
       const { container } = render(
         <Upload name="file_name" action="https://tdesign.test.com/upload/fail/status_error" onFail={onFailFn}></Upload>,
@@ -733,7 +733,7 @@ describe('Upload', () => {
       });
     });
 
-    test('placeholder', () => {
+    it('placeholder[string]', () => {
       const text = 'this is placeholder';
       (['file', 'file-input', 'image-flow', 'file-flow'] as TdUploadProps['theme'][]).forEach((theme) => {
         const { container } = render(<Upload theme={theme} placeholder={text}></Upload>);
@@ -741,7 +741,7 @@ describe('Upload', () => {
       });
     });
 
-    test('requestMethod', async () => {
+    it('requestMethod[function]', async () => {
       const onChangeFn = vi.fn();
       const { container: successContainer, unmount: unmountSuccess } = render(
         <Upload
@@ -790,7 +790,7 @@ describe('Upload', () => {
       expect(onFailFn.mock.calls[0][0].currentFiles.map((t) => t.raw)).toEqual(failedFileList);
     });
 
-    test('showUploadProgress', () => {
+    it('showUploadProgress[boolean]', () => {
       const action = 'https://tdesign.test.com/upload/file_success';
       const progressFile = {
         name: 'file1.txt',
@@ -819,7 +819,7 @@ describe('Upload', () => {
       expect(imageContainer.querySelector('.t-upload__image-progress').textContent).toBe('上传中');
     });
 
-    test('sizeLimit', async () => {
+    it('sizeLimit[number/SizeLimitObj]', async () => {
       const action = 'https://tdesign.test.com/upload/file_success';
       const assertOverSizeLimit = (onValidateFn: ReturnType<typeof vi.fn>) => {
         expect(onValidateFn).toHaveBeenCalled();
@@ -868,7 +868,7 @@ describe('Upload', () => {
       '.t-upload__tips-error',
     ];
     (['default', 'success', 'warning', 'error'] as TdUploadProps['status'][]).forEach((item, index) => {
-      test(`status[${item}]`, () => {
+      it(`status[${item}]`, () => {
         const { container } = render(
           <Upload status={item} tips="upload tips text" action="https://tdesign.test.com/upload/file_success"></Upload>,
         );
@@ -876,7 +876,7 @@ describe('Upload', () => {
       });
     });
 
-    test('theme', () => {
+    it('theme[file/file-input/file-flow/image/image-flow]', () => {
       const { container: imageContainer, unmount: unmountImage } = render(
         <Upload
           files={[
@@ -963,7 +963,7 @@ describe('Upload', () => {
       expect(imageFlowContainer).toMatchSnapshot();
     });
 
-    test('triggerButtonProps', () => {
+    it('triggerButtonProps[ButtonProps]', () => {
       const { container } = render(
         <Upload
           triggerButtonProps={{ theme: 'warning' }}
@@ -973,7 +973,7 @@ describe('Upload', () => {
       expect(container.querySelectorAll('.t-button--theme-warning').length).toBe(1);
     });
 
-    test('withCredentials', async () => {
+    it('withCredentials[boolean]', async () => {
       const onFailFn = vi.fn();
       const { container } = render(
         <Upload
@@ -989,7 +989,7 @@ describe('Upload', () => {
       expect(onFailFn.mock.calls[0][0].XMLHttpRequest.withCredentials).toBeTruthy();
     });
 
-    test('imageProps', async () => {
+    it('imageProps[ImageProps]', async () => {
       const { container } = render(
         <Upload
           files={files}
@@ -1007,7 +1007,7 @@ describe('Upload', () => {
       expect(container.querySelector('.tdesign')).toBeInTheDocument();
     });
 
-    test('children[TNode]', () => {
+    it('children[TNode]', () => {
       const action = 'https://tdesign.test.com/upload/file_success';
       const child = <span className="custom-node">TNode</span>;
 
@@ -1033,7 +1033,7 @@ describe('Upload', () => {
       expect(draggableContainer.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('children[function]', () => {
+    it('children[function]', () => {
       const fn = vi.fn();
       render(
         <Upload theme="custom" draggable action="https://tdesign.test.com/upload/file_success">
@@ -1045,7 +1045,7 @@ describe('Upload', () => {
       expect(fn.mock.calls[0][0].files).toEqual([]);
     });
 
-    test('dragContent', () => {
+    it('dragContent[TNode/function]', () => {
       const { container } = render(
         <Upload
           dragContent={<span className="custom-node">TNode</span>}
@@ -1055,9 +1055,19 @@ describe('Upload', () => {
         ></Upload>,
       );
       expect(container.querySelector('.custom-node')).toBeTruthy();
+
+      const { container: fnContainer } = render(
+        <Upload
+          dragContent={() => <span className="custom-node-fn">Function TNode</span>}
+          theme="custom"
+          draggable={true}
+          action="https://tdesign.test.com/upload/file_success"
+        ></Upload>,
+      );
+      expect(fnContainer.querySelector('.custom-node-fn')).toBeTruthy();
     });
 
-    test('fileListDisplay[TNode]', () => {
+    it('fileListDisplay[TNode]', () => {
       const action = 'https://tdesign.test.com/upload/file_success';
       const display = <span className="custom-node">TNode</span>;
 
@@ -1119,7 +1129,7 @@ describe('Upload', () => {
       expect(imageDraggableContainer.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('fileListDisplay[function]', () => {
+    it('fileListDisplay[function]', () => {
       const action = 'https://tdesign.test.com/upload/file_success';
       const fileList = getFakeFileList('file', 3);
       const fileFn = vi.fn();
@@ -1181,7 +1191,7 @@ describe('Upload', () => {
       expect(imageDraggableFn.mock.calls[0][0].files).toEqual(imageWaitingFile);
     });
 
-    test('tips', () => {
+    it('tips[TNode]', () => {
       const { container } = render(
         <Upload
           tips={<span className="custom-node">TNode</span>}
@@ -1192,7 +1202,7 @@ describe('Upload', () => {
       expect(container.querySelector('.t-upload__tips')).toBeTruthy();
     });
 
-    test('trigger[TNode]', () => {
+    it('trigger[TNode]', () => {
       const trigger = <span className="custom-node">TNode</span>;
 
       const { container: fileContainer } = render(<Upload trigger={trigger} theme="file"></Upload>);
@@ -1215,7 +1225,7 @@ describe('Upload', () => {
       expect(withFilesContainer.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('trigger[function]', () => {
+    it('trigger[function]', () => {
       const emptyFilesFn = vi.fn();
       render(<Upload trigger={emptyFilesFn} theme="custom" draggable></Upload>);
       expect(emptyFilesFn).toHaveBeenCalled();
@@ -1229,10 +1239,33 @@ describe('Upload', () => {
       expect(withFilesFn.mock.calls[0][0].dragActive).toBe(false);
       expect(withFilesFn.mock.calls[0][0].files).toEqual(progressFiles);
     });
+
+    it('data[function]', async () => {
+      const onFailFn = vi.fn();
+      const { container } = render(
+        <Upload
+          data={(uploadFiles) => ({
+            file_name: uploadFiles[0].name,
+            count: uploadFiles.length,
+          })}
+          action="https://tdesign.test.com/upload/fail/status_error"
+          onFail={onFailFn}
+        ></Upload>,
+      );
+      const fileList = simulateFileChange(container.querySelector('input'));
+      await mockDelay();
+      expect(onFailFn).toHaveBeenCalled();
+      expect(onFailFn.mock.calls[0][0].XMLHttpRequest.upload.requestParams).toEqual({
+        file_name: fileList[0].name,
+        count: 1,
+        file: fileList[0],
+        length: 1,
+      });
+    });
   });
 
   describe('events', () => {
-    test('cancelUpload', async () => {
+    it('cancelUpload', async () => {
       const onChangeFn = vi.fn();
       const onCancelUploadFn = vi.fn();
       const { container, unmount } = render(
@@ -1282,7 +1315,7 @@ describe('Upload', () => {
       expect(onRemoveFn.mock.calls[0][0].index).toBe(0);
     });
 
-    test('change', async () => {
+    it('onChange', async () => {
       const imageOnChangeFn = vi.fn();
       const { container: imageContainer, unmount: unmountImage } = render(
         <Upload theme="image" draggable={true} autoUpload={false} files={[]} onChange={imageOnChangeFn}></Upload>,
@@ -1322,7 +1355,7 @@ describe('Upload', () => {
       expect(imageFlowOnChangeFn.mock.calls[0][1].files.map((t) => t.raw)).toEqual(imageFlowFileList);
     });
 
-    test('dragenter', () => {
+    it('onDragEnter', () => {
       const imageOnDragenterFn = vi.fn();
       const imageOnDragleaveFn = vi.fn();
       const { container: imageContainer, unmount: unmountImage } = render(
@@ -1364,7 +1397,7 @@ describe('Upload', () => {
       expect(fileOnDragleaveFn.mock.calls[0][0].e.dataTransfer.files).toEqual(fileList);
     });
 
-    test('dragleave', () => {
+    it('onDragLeave', () => {
       const onDragleaveFn1 = vi.fn();
       const { container } = render(
         <Upload
@@ -1381,7 +1414,7 @@ describe('Upload', () => {
       expect(onDragleaveFn1).not.toHaveBeenCalled();
     });
 
-    test('drop', () => {
+    it('onDrop', () => {
       const imageOnDropFn = vi.fn();
       const { container: imageContainer, unmount: unmountImage } = render(
         <Upload
@@ -1414,7 +1447,7 @@ describe('Upload', () => {
       expect(fileOnDropFn.mock.calls[0][0].e.dataTransfer.files).toEqual(fileList);
     });
 
-    test('fail', async () => {
+    it('onFail', async () => {
       const onFailFn = vi.fn();
       const { container } = render(
         <Upload action="https://tdesign.test.com/upload/fail/status_error" onFail={onFailFn}></Upload>,
@@ -1426,7 +1459,7 @@ describe('Upload', () => {
       expect(onFailFn.mock.calls[0][0].XMLHttpRequest.upload.requestParams).toEqual({ file: fileList[0], length: 1 });
     });
 
-    test('preview', async () => {
+    it('onPreview', async () => {
       const singleOnPreviewFn = vi.fn();
       const { container: singleContainer, unmount: unmountSingle } = render(
         <Upload
@@ -1521,7 +1554,7 @@ describe('Upload', () => {
       expect(flowOnPreviewFn.mock.calls[0][0].e.type).toBe('click');
     });
 
-    test('remove', async () => {
+    it('onRemove', async () => {
       {
         const onChangeFn = vi.fn();
         const onRemoveFn = vi.fn();
@@ -1804,6 +1837,7 @@ describe('Upload', () => {
             theme="file-flow"
             multiple={true}
             autoUpload={true}
+            useMockProgress={false}
             files={[{ name: 'file1.txt' }, { name: 'file2.txt', status: 'success' }]}
             action="https://tdesign.test.com/upload/fail/status_error"
             onChange={onChangeFn1}

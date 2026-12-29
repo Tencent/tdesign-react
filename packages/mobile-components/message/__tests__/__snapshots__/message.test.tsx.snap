@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Message > props > marquee 1`] = `
+exports[`Message > props > marquee[boolean/MessageMarquee] 1`] = `
 <div
   class="t-message__text"
 >
@@ -8,16 +8,7 @@ exports[`Message > props > marquee 1`] = `
 </div>
 `;
 
-exports[`Message > props > marquee 2`] = `
-<div
-  class="t-message__text"
-  style="transform: translateX(500px); transition-duration: 0s;"
->
-  hello marquee
-</div>
-`;
-
-exports[`Message > props > marquee 3`] = `
+exports[`Message > props > marquee[boolean/MessageMarquee] 2`] = `
 <div
   class="t-message__text"
   style="transform: translateX(500px); transition-duration: 0s;"
@@ -26,7 +17,16 @@ exports[`Message > props > marquee 3`] = `
 </div>
 `;
 
-exports[`Message > props > marquee 4`] = `
+exports[`Message > props > marquee[boolean/MessageMarquee] 3`] = `
+<div
+  class="t-message__text"
+  style="transform: translateX(500px); transition-duration: 0s;"
+>
+  hello marquee
+</div>
+`;
+
+exports[`Message > props > marquee[boolean/MessageMarquee] 4`] = `
 <div
   class="t-message__text"
   style="transform: translateX(-300px); transition-duration: 3s; transition-timing-function: linear;"
@@ -35,7 +35,7 @@ exports[`Message > props > marquee 4`] = `
 </div>
 `;
 
-exports[`Message > props > marquee 5`] = `
+exports[`Message > props > marquee[boolean/MessageMarquee] 5`] = `
 <div
   class="t-message__text"
   style="transform: translateX(500px); transition-duration: 0s; transition-timing-function: linear;"
@@ -44,7 +44,7 @@ exports[`Message > props > marquee 5`] = `
 </div>
 `;
 
-exports[`Message > props > marquee 6`] = `
+exports[`Message > props > marquee[boolean/MessageMarquee] 6`] = `
 <div
   class="t-message__text"
   style="transform: translateX(500px); transition-duration: 0s; transition-timing-function: linear;"

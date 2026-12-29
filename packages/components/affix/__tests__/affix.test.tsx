@@ -24,7 +24,7 @@ describe('Affix', () => {
   });
 
   describe('props', () => {
-    test('className', async () => {
+    it('className[string]', async () => {
       const { container } = render(
         <Affix className="custom-class-name">
           <div>固钉</div>
@@ -36,7 +36,7 @@ describe('Affix', () => {
       expect(affixElement?.className).toContain('custom-class-name');
     });
 
-    test('style', async () => {
+    it('style[CSSProperties]', async () => {
       const { container } = render(
         <Affix style={{ background: 'red' }} className="custom-class-name">
           <div>固钉</div>
@@ -47,7 +47,7 @@ describe('Affix', () => {
       expect((affixElement as HTMLElement)?.style.background).toBe('red');
     });
 
-    test('content and children', () => {
+    it('content[TNode] and children[TNode]', () => {
       const contentWrapper = render(<Affix content={<div>content</div>} />);
       const childrenWrapper = render(<Affix>children</Affix>);
 
@@ -57,7 +57,7 @@ describe('Affix', () => {
   });
 
   describe('scenarios', () => {
-    test('offsetTop trigger onFixedChange and zIndex', async () => {
+    it('offsetTop trigger onFixedChange and zIndex', async () => {
       const onFixedChangeMock = vi.fn();
 
       const { getByText } = render(
@@ -80,7 +80,7 @@ describe('Affix', () => {
       expect(getByText('固钉').parentElement?.style.zIndex).toBe('2');
     });
 
-    test('offsetBottom trigger onFixedChange and zIndex', async () => {
+    it('offsetBottom trigger onFixedChange and zIndex', async () => {
       const onFixedChangeMock = vi.fn();
 
       const { getByText } = render(
@@ -112,7 +112,7 @@ describe('Affix', () => {
       expect(getByText('固钉').parentElement?.style.zIndex).toBe('2');
     });
 
-    test('offsetTop and offsetBottom trigger onFixedChange and zIndex', async () => {
+    it('offsetTop and offsetBottom trigger onFixedChange and zIndex', async () => {
       const onFixedChangeMock = vi.fn();
 
       const { getByText } = render(

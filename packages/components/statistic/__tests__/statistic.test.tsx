@@ -7,7 +7,7 @@ import Statistic from '../index';
 
 describe('Statistic', () => {
   describe('props', () => {
-    test('color[string]', () => {
+    it('color[string]', () => {
       const title = 'Total Sales';
       const value = 1000;
 
@@ -29,7 +29,7 @@ describe('Statistic', () => {
       });
     });
 
-    test.each([
+    it.each([
       ['increase', <ArrowTriangleUpFilledIcon key="increase" />],
       ['decrease', <ArrowTriangleDownFilledIcon key="decrease" />],
     ] as const)('trend[%s]', (trend, icon) => {
@@ -38,28 +38,28 @@ describe('Statistic', () => {
       expect(container).toBeInTheDocument();
     });
 
-    test('trendPlacement[left]', () => {
+    it('trendPlacement[left]', () => {
       render(<Statistic title="Total Assets" value={82.76} unit="%" trend="decrease" />);
       expect(document.querySelector('.t-statistic-content-prefix')).toBeInTheDocument();
     });
 
-    test('trendPlacement[right]', () => {
+    it('trendPlacement[right]', () => {
       render(<Statistic title="Total Assets" value={82.76} unit="%" trend="decrease" trendPlacement="right" />);
       expect(document.querySelector('.t-statistic-content-suffix')).toBeInTheDocument();
     });
 
-    test('loading', () => {
+    it('loading[boolean]', () => {
       render(<Statistic title="Total Assets" value={82.76} loading />);
       expect(document.querySelector('.t-statistic-title')).toHaveTextContent('Total Assets');
       expect(document.querySelector('.t-skeleton__row')).toBeInTheDocument();
     });
 
-    test('animation[false]', () => {
+    it('animation[false]', () => {
       render(<Statistic title="Total Assets" value={82.76} format={(value) => +value.toFixed(2)} />);
       expect(document.querySelector('.t-statistic-content-value')).toHaveTextContent('82.76');
     });
 
-    test('animation[object]', () => {
+    it('animation[object]', () => {
       render(
         <Statistic
           title="Total Assets"
@@ -75,7 +75,7 @@ describe('Statistic', () => {
       expect(document.querySelector('.t-statistic-content-value')).toHaveTextContent('0');
     });
 
-    test('title[string] and unit[string]', () => {
+    it('title[string] and unit[string]', () => {
       render(<Statistic title="Total Assets" value={82.76} unit="%" trend="increase" color="black" />);
       expect(document.querySelector('.t-statistic-title')).toHaveTextContent('Total Assets');
       expect(document.querySelector('.t-statistic-content-unit')).toHaveTextContent('%');
@@ -83,7 +83,7 @@ describe('Statistic', () => {
   });
 
   describe('scenarios', () => {
-    test('animation with animationStart delays transition until triggered', async () => {
+    it('animation with animationStart delays transition until triggered', async () => {
       const TestDom = () => {
         const [start, setStart] = React.useState(false);
 

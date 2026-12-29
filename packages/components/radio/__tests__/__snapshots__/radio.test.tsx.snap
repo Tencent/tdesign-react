@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Radio > props > checked 1`] = `
+exports[`Radio > props > checked[boolean] 1`] = `
 <div>
   <label
     class="t-radio t-is-checked"
@@ -20,7 +20,7 @@ exports[`Radio > props > checked 1`] = `
 </div>
 `;
 
-exports[`Radio > props > checked 2`] = `
+exports[`Radio > props > checked[boolean] 2`] = `
 <div>
   <label
     class="t-radio"
@@ -39,7 +39,7 @@ exports[`Radio > props > checked 2`] = `
 </div>
 `;
 
-exports[`Radio > props > children 1`] = `
+exports[`Radio > props > children[TNode] 1`] = `
 <div>
   <label
     class="t-radio"
@@ -67,7 +67,7 @@ exports[`Radio > props > children 1`] = `
 </div>
 `;
 
-exports[`Radio > props > disabled 1`] = `
+exports[`Radio > props > disabled[boolean] 1`] = `
 <div>
   <label
     class="t-radio t-is-disabled"
@@ -91,7 +91,7 @@ exports[`Radio > props > disabled 1`] = `
 </div>
 `;
 
-exports[`Radio > props > disabled 2`] = `
+exports[`Radio > props > disabled[boolean] 2`] = `
 <div>
   <label
     class="t-radio"

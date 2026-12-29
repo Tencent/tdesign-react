@@ -9,41 +9,41 @@ const avatar = 'https://tdesign.gtimg.com/site/avatar.jpg';
 
 describe('Card', () => {
   describe('props', () => {
-    test('title', () => {
+    it('title[TNode]', () => {
       const { container } = render(<Card title="标题"></Card>);
       expect(container.querySelector('.t-card__title')).toBeInTheDocument();
       expect(container.querySelector('.t-card__title').innerHTML).toBe('标题');
     });
 
-    test('subtitle', () => {
+    it('subtitle[TNode]', () => {
       const { container } = render(<Card subtitle="副标题"></Card>);
       expect(container.querySelector('.t-card__subtitle')).toBeInTheDocument();
       expect(container.querySelector('.t-card__subtitle').innerHTML).toBe('副标题');
     });
 
-    test('description', () => {
+    it('description[TNode]', () => {
       const { container } = render(<Card description="这是一段描述"></Card>);
       expect(container.querySelector('.t-card__description')).toBeInTheDocument();
       expect(container.querySelector('.t-card__description').innerHTML).toBe('这是一段描述');
     });
 
-    test('cover[string]', () => {
+    it('cover[string]', () => {
       const { container } = render(<Card cover={cover}></Card>);
       expect(container.querySelector('.t-card__cover')).toBeInTheDocument();
       expect(container.querySelector('img').getAttribute('src')).toBe(cover);
     });
 
-    test('header', () => {
+    it('header[TNode]', () => {
       const { container } = render(<Card header></Card>);
       expect(container.querySelector('.t-card__header')).toBeInTheDocument();
     });
 
-    test('loading', () => {
+    it('loading[TNode]', () => {
       const { container } = render(<Card loading></Card>);
       expect(container.querySelector('.t-loading')).toBeInTheDocument();
     });
 
-    test('loadingProps[object]', () => {
+    it('loadingProps[object]', () => {
       const customProps = {
         text: 'TDesign努力加载中...',
       };
@@ -60,25 +60,25 @@ describe('Card', () => {
       expect(container.querySelector('.t-loading__text').textContent).toBe('TDesign努力加载中...');
     });
 
-    test('avatar[TNode]', () => {
+    it('avatar[TNode]', () => {
       const { container } = render(<Card avatar={<Avatar image={avatar} />}></Card>);
       expect(container.querySelector('.t-avatar')).toBeInTheDocument();
       expect(container.querySelector('.t-card__avatar')).toBeInTheDocument();
     });
 
-    test('footer[TNode]', () => {
+    it('footer[TNode]', () => {
       const { container } = render(<Card footer={<div>底部</div>}></Card>);
       expect(container.querySelector('.t-card__footer')).toBeInTheDocument();
       expect(container.querySelector('.t-card__footer').textContent).toBe('底部');
     });
 
-    test('actions[TNode]', () => {
+    it('actions[TNode]', () => {
       const { container } = render(<Card actions={<div>操作</div>}></Card>);
       expect(container.querySelector('.t-card__actions')).toBeInTheDocument();
       expect(container.querySelector('.t-card__actions').textContent).toBe('操作');
     });
 
-    test('headerClassName and headerStyle', () => {
+    it('headerClassName[string] and headerStyle[Styles]', () => {
       const { container } = render(
         <Card header headerClassName="test-header-class-name" headerStyle={{ height: '100px' }}></Card>,
       );
@@ -87,7 +87,7 @@ describe('Card', () => {
       expect(window.getComputedStyle(headerEle).height).toBe(`100px`);
     });
 
-    test('footerClassName and footerStyle', () => {
+    it('footerClassName[string] and footerStyle[Styles]', () => {
       const { container } = render(
         <Card
           footerClassName="test-footer-class-name"
@@ -100,7 +100,7 @@ describe('Card', () => {
       expect(window.getComputedStyle(footerEle).height).toBe(`100px`);
     });
 
-    test('bodyClassName and bodyStyle', () => {
+    it('bodyClassName[string] and bodyStyle[Styles]', () => {
       const { container } = render(
         <Card bodyClassName="test-body-class-name" bodyStyle={{ height: '100px' }}>
           <div>body</div>

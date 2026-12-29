@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, beforeEach, describe, expect, fireEvent, render, test, vi } from '@tdesign/internal-tests';
+import { act, beforeEach, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-tests';
 
 import Message from '../index';
 
@@ -20,19 +20,19 @@ describe('Message', () => {
   });
 
   describe('props', () => {
-    test('className', () => {
+    it('className[string]', () => {
       const customClassName = 'custom-className';
       const { container } = render(<Message className={customClassName} visible={true} />);
       expect(container.querySelector(querySelectorName)).toHaveClass(customClassName);
     });
 
-    test('style', () => {
+    it('style[CSSProperties]', () => {
       const customStyle = { color: 'rgb(255, 0, 0)' };
       const { container } = render(<Message style={customStyle} visible={true} />);
       expect(container.querySelector(querySelectorName)).toHaveStyle(customStyle);
     });
 
-    test('align', () => {
+    it('align[MessageAlignType]', () => {
       const defaultAlign = 'left';
       {
         // defaultAlign
@@ -61,7 +61,7 @@ describe('Message', () => {
       }
     });
 
-    test('closeBtn', () => {
+    it('closeBtn[TNode]', () => {
       const closeBtnClassNameSelector = `.${getClassNameWithPrefix(`message--close-btn`)}`;
       // Default closeBtn is undefined
       {
@@ -105,7 +105,7 @@ describe('Message', () => {
       }
     });
 
-    test('content', () => {
+    it('content[TNode]', () => {
       // string
       {
         const content = 'content';
@@ -137,7 +137,7 @@ describe('Message', () => {
       }
     });
 
-    test('duration', async () => {
+    it('duration[number]', async () => {
       const defaultDuration = 3000;
 
       {
@@ -174,7 +174,7 @@ describe('Message', () => {
       }
     });
 
-    test('link', () => {
+    it('link[object/TNode]', () => {
       {
         // string
         const linkContent = '链接';
@@ -239,7 +239,7 @@ describe('Message', () => {
       }
     });
 
-    test('marquee', async () => {
+    it('marquee[boolean/MessageMarquee]', async () => {
       const textWrapRect = { width: 200 } as DOMRect;
       const textRect = { width: 300 } as DOMRect;
 
@@ -311,7 +311,7 @@ describe('Message', () => {
       Element.prototype.getBoundingClientRect = originalGetBoundingClientRect;
     });
 
-    test('offset', () => {
+    it('offset[array<string | number>]', () => {
       const { container } = render(<Message visible={true} offset={[-100, 100]} />);
       expect(container.querySelector(querySelectorName)).toHaveStyle({
         top: '-100px',
@@ -319,7 +319,7 @@ describe('Message', () => {
       });
     });
 
-    test('theme', () => {
+    it('theme[MessageThemeList]', () => {
       {
         // Default theme
         const { container } = render(<Message visible={true} />);
@@ -345,7 +345,7 @@ describe('Message', () => {
       }
     });
 
-    test('visible', async () => {
+    it('visible[boolean]', async () => {
       // Default visible: false
       {
         const { container } = render(<Message />);
@@ -371,7 +371,7 @@ describe('Message', () => {
       }
     });
 
-    test('defaultVisible', async () => {
+    it('defaultVisible[boolean]', async () => {
       {
         // True
         const { container } = render(<Message defaultVisible={true} />);
@@ -416,7 +416,7 @@ describe('Message', () => {
       }
     });
 
-    test('zIndex', () => {
+    it('zIndex[number]', () => {
       // todo PM fix this: zIndex default should be 5000
       // const defaultZIndex = '5000';
       // {
@@ -431,7 +431,7 @@ describe('Message', () => {
       });
     });
 
-    test('onCloseBtnClick', async () => {
+    it('onCloseBtnClick[function]', async () => {
       {
         // When closeBtn is TNode
         const closeBtnClickHandler = vi.fn();
@@ -486,7 +486,7 @@ describe('Message', () => {
       }
     });
 
-    test('onDurationEnd', async () => {
+    it('onDurationEnd[function]', async () => {
       const durationTime = 3000;
       const onDurationEnd = vi.fn();
 
@@ -505,7 +505,7 @@ describe('Message', () => {
       expect(onDurationEnd).toBeCalledTimes(1);
     });
 
-    test('onLinkClick', async () => {
+    it('onLinkClick[function]', async () => {
       {
         // When link is string
         const linkClickHandler = vi.fn();
@@ -572,7 +572,7 @@ describe('Message', () => {
       }
     });
 
-    test('children', () => {
+    it('children[ReactNode]', () => {
       // string
       {
         const content = 'content';

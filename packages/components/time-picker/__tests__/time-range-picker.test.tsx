@@ -9,7 +9,7 @@ MockDate.set('2022-08-27');
 
 describe('TimeRangePicker', () => {
   describe('props', () => {
-    test('defaultValue[array<string>]', async () => {
+    it('defaultValue[array<string>]', async () => {
       const { container } = render(<TimeRangePicker defaultValue={['00:00:00', '00:10:20']} />);
       const inputs = container.querySelectorAll('input');
       expect(inputs.length).toBe(2);
@@ -24,7 +24,7 @@ describe('TimeRangePicker', () => {
       });
     });
 
-    test('label[string]', async () => {
+    it('label[string]', async () => {
       const label = 'abc';
       const { container } = render(<TimeRangePicker label={label}></TimeRangePicker>);
       const prefix = container.querySelector('.t-input__prefix');
@@ -34,7 +34,7 @@ describe('TimeRangePicker', () => {
   });
 
   describe('events', () => {
-    test('onInput, onBlur and onFocus', async () => {
+    it('onInput and onBlur and onFocus', async () => {
       const handleBlur = vi.fn();
       const handleInput = vi.fn();
       const handleFocus = vi.fn();
@@ -52,7 +52,7 @@ describe('TimeRangePicker', () => {
   });
 
   describe('scenarios', () => {
-    test('presets with value and onChange updates controlled range', async () => {
+    it('presets with value and onChange updates controlled range', async () => {
       const date = ['11:00:00', '12:00:00'];
       const defaultValue = ['00:00:01', '00:00:02'];
 

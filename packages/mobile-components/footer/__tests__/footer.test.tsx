@@ -1,12 +1,12 @@
 import React from 'react';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { render } from '@tdesign/internal-tests';
 
 import Footer from '../Footer';
 
 describe('Footer', () => {
   describe('props', () => {
-    test(': text', () => {
+    it('text[string]', () => {
       const text = 'Hello. TDesign Footer.';
       const { container } = render(<Footer text={text} />);
       const textElement = container.querySelector('.t-footer__text');
@@ -14,7 +14,7 @@ describe('Footer', () => {
       expect(textElement.innerHTML).toBe(text);
     });
 
-    test('logo with title', () => {
+    it('logo[FooterLogo] - title', () => {
       const logo = {
         icon: 'https://tdesign.gtimg.com/mobile/demos/logo2.png',
         title: '品牌名称',
@@ -28,7 +28,7 @@ describe('Footer', () => {
       expect(logoTitleElement.innerHTML).toBe(logo.title);
     });
 
-    test('logo without title', () => {
+    it('logo[FooterLogo] - without title', () => {
       const logo = {
         icon: 'https://tdesign.gtimg.com/mobile/demos/logo2.png',
       };
@@ -37,7 +37,7 @@ describe('Footer', () => {
       expect(imgElement).toBeTruthy();
     });
 
-    test(': links', () => {
+    it('links[array<LinkObj>]', () => {
       const links = [
         {
           name: '底部链接A',
@@ -55,12 +55,12 @@ describe('Footer', () => {
       expect(itemsElement[0].innerHTML).toBe(links[0].name);
     });
 
-    test(': className', () => {
+    it('className[string]', () => {
       const { container } = render(<Footer text="hello" className="custom-class" />);
       expect(container.querySelector('.t-footer.custom-class')).toBeTruthy();
     });
 
-    test(': style', () => {
+    it('style[CSSProperties]', () => {
       const { container } = render(<Footer text="hello" style={{ fontSize: '100px' }} />);
       expect(window.getComputedStyle(container.querySelector('.t-footer')).fontSize).toBe('100px');
     });

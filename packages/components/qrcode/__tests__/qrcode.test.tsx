@@ -7,7 +7,7 @@ describe('QRCode', () => {
   const qrcodeTestId = 'qrcode-test-id';
 
   describe('props', () => {
-    test('type[svg]', async () => {
+    it('type[svg]', async () => {
       const { queryByTestId } = render(
         <div data-testid={qrcodeTestId}>
           <QRCode level="Q" type="svg" value={'https://tdesign.tencent.com/'} />
@@ -18,7 +18,7 @@ describe('QRCode', () => {
       expect(svgElement).not.toBeNull();
     });
 
-    test('status', async () => {
+    it('status[QRStatus]', async () => {
       const { queryByTestId } = render(
         <div data-testid={qrcodeTestId}>
           <QRCode status="loading" value={'https://tdesign.tencent.com/'} />
@@ -36,7 +36,7 @@ describe('QRCode', () => {
       expect(conElement.querySelector('.t-scanned')).not.toBeNull();
     });
 
-    test('statusRender', async () => {
+    it('statusRender[function]', async () => {
       const customStatusRender = (info) => {
         switch (info.status) {
           case 'expired':
@@ -71,7 +71,7 @@ describe('QRCode', () => {
       expect(conElement.querySelector('.scanned')).not.toBeNull();
     });
 
-    test('type[canvas]', async () => {
+    it('type[canvas]', async () => {
       const { queryByTestId } = render(
         <div data-testid={qrcodeTestId}>
           <QRCode level="Q" value={'https://tdesign.tencent.com/'} />
@@ -82,7 +82,7 @@ describe('QRCode', () => {
       expect(canvasElement).not.toBeNull();
     });
 
-    test('size and style', async () => {
+    it('size[number] and style[CSSProperties]', async () => {
       const width = 200;
       const { queryByTestId } = render(
         <div data-testid={qrcodeTestId}>

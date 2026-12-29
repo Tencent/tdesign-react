@@ -33,26 +33,26 @@ function DrawerDemo(props) {
 
 describe('Drawer', () => {
   describe('props', () => {
-    test('placement[top]', async () => {
+    it('placement[top]', async () => {
       const { getByText } = render(<DrawerDemo placement="top" />);
       fireEvent.click(getByText('Open'));
       expect(document.querySelector('.t-drawer__content-wrapper--right')).not.toBeInTheDocument();
       expect(document.querySelector('.t-drawer__content-wrapper--top')).toBeInTheDocument();
     });
 
-    test('size[string]', async () => {
+    it('size[string]', async () => {
       const { getByText } = render(<DrawerDemo size="50%" />);
       fireEvent.click(getByText('Open'));
       expect(document.querySelector('.t-drawer__content-wrapper--right')).toHaveStyle({ width: '50%' });
     });
 
-    test('showOverlay[false]', () => {
+    it('showOverlay[false]', () => {
       const { getByText } = render(<DrawerDemo notShowOverlay />);
       fireEvent.click(getByText('Open'));
       expect(document.querySelector('.t-drawer__mask')).not.toBeInTheDocument();
     });
 
-    test('cancelBtn[object/TNode] and confirmBtn[object/TNode]', () => {
+    it('cancelBtn[object/TNode] and confirmBtn[object/TNode]', () => {
       const { getByText, unmount } = render(
         <DrawerDemo
           confirmBtn={{
@@ -90,7 +90,7 @@ describe('Drawer', () => {
       expect(getCustomText('confirmBtn').parentElement.parentElement).toHaveClass('t-drawer__footer');
     });
 
-    test('mode[push]', async () => {
+    it('mode[push]', async () => {
       const { getByText } = render(<DrawerDemo attach="body" mode="push" />);
       fireEvent.click(getByText('Open'));
 
@@ -101,24 +101,78 @@ describe('Drawer', () => {
       });
     });
 
-    test('header[TNode] and footer[TNode]', () => {
+    it('header[TNode] and footer[TNode]', () => {
       const { getByText } = render(<DrawerDemo header={<div>自定义头部</div>} footer={<div>自定义底部</div>} />);
       fireEvent.click(getByText('Open'));
       expect(getByText('自定义头部').parentElement).toHaveClass('t-drawer__header');
       expect(getByText('自定义底部').parentElement).toHaveClass('t-drawer__footer');
     });
 
-    test('visible', () => {
+    it('visible[boolean]', () => {
       const { getByText } = render(<DrawerDemo />);
       fireEvent.click(getByText('Open'));
       expect(document.querySelector('.t-drawer--open')).toBeInTheDocument();
       expect(document.querySelector('.t-drawer__mask')).toBeInTheDocument();
       expect(document.querySelector('.t-drawer__content-wrapper--right')).toBeInTheDocument();
     });
+    describe('sizeDraggable', () => {
+      const mockViewport = () => {
+        vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000);
+        vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(800);
+      };
+
+      const getHandle = () => document.querySelector<HTMLElement>('[style*="col-resize"]');
+      const getDrawer = () => document.querySelector<HTMLElement>('.t-drawer__content-wrapper');
+      const moveTo = (x: number, buttons: number) => {
+        const event = new MouseEvent('mousemove', {
+          clientX: x,
+          clientY: 20,
+          buttons,
+          bubbles: true,
+        });
+        Object.defineProperty(event, 'x', { value: x });
+        Object.defineProperty(event, 'y', { value: 20 });
+        fireEvent(document, event);
+      };
+
+      it('sizeDraggable[SizeDragLimit] - clamps width between min and max', () => {
+        mockViewport();
+        const { getByText } = render(<DrawerDemo sizeDraggable={{ min: 400, max: 700 }} placement="right" />);
+        fireEvent.click(getByText('Open'));
+
+        fireEvent.mouseDown(getHandle(), { button: 0, buttons: 1 });
+        // x=200 => width=800，但被 max=700 限制
+        moveTo(200, 1);
+        expect(getDrawer()).toHaveStyle({ width: '700px' });
+
+        // x=750 => width=250，但被 min=400 限制
+        moveTo(750, 1);
+        expect(getDrawer()).toHaveStyle({ width: '400px' });
+
+        fireEvent.mouseUp(document);
+      });
+
+      it('sizeDraggable[boolean] - lost mouseup stops resizing on the next move', () => {
+        mockViewport();
+        const onSizeDragEnd = vi.fn();
+        const { getByText } = render(<DrawerDemo sizeDraggable placement="right" onSizeDragEnd={onSizeDragEnd} />);
+        fireEvent.click(getByText('Open'));
+
+        fireEvent.mouseDown(getHandle(), { button: 0, buttons: 1 });
+        moveTo(400, 1);
+        expect(getDrawer()).toHaveStyle({ width: '600px' });
+
+        moveTo(200, 0);
+        moveTo(100, 1);
+
+        expect(getDrawer()).toHaveStyle({ width: '600px' });
+        expect(onSizeDragEnd).toHaveBeenCalledTimes(1);
+      });
+    });
   });
 
   describe('events', () => {
-    test('onCancel', () => {
+    it('onCancel', () => {
       const onCancelFn = vi.fn();
       const { getByText } = render(<DrawerDemo onCancel={onCancelFn} />);
       fireEvent.click(getByText('Open'));
@@ -129,7 +183,7 @@ describe('Drawer', () => {
   });
 
   describe('scenarios', () => {
-    test('closeBtn with visible and onClose hides drawer', async () => {
+    it('closeBtn with visible and onClose hides drawer', async () => {
       const { getByText } = render(<DrawerDemo closeBtn={true} />);
       fireEvent.click(getByText('Open'));
       fireEvent.click(document.querySelector('.t-drawer__close-btn'));
@@ -137,7 +191,7 @@ describe('Drawer', () => {
       expect(document.querySelector('.t-drawer')).toBeInTheDocument();
     });
 
-    test('showOverlay with visible and onClose hides drawer on mask click', async () => {
+    it('showOverlay with visible and onClose hides drawer on mask click', async () => {
       const { getByText } = render(<DrawerDemo />);
       fireEvent.click(getByText('Open'));
       expect(document.querySelector('.t-drawer--open')).toBeInTheDocument();
@@ -147,7 +201,7 @@ describe('Drawer', () => {
   });
 
   describe('instanceFunctions', () => {
-    test('onConfirm', async () => {
+    it('onConfirm', async () => {
       const calls: string[] = [];
       const drawerNode = DrawerPlugin({
         header: 'test',
@@ -170,44 +224,6 @@ describe('Drawer', () => {
 
       drawerNode.destroy();
       await mockTimeout(() => expect(document.querySelector('.t-drawer--open')).not.toBeInTheDocument(), 500);
-    });
-  });
-
-  describe('sizeDraggable', () => {
-    const mockViewport = () => {
-      vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000);
-      vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(800);
-    };
-
-    const getHandle = () => document.querySelector<HTMLElement>('[style*="col-resize"]');
-    const getDrawer = () => document.querySelector<HTMLElement>('.t-drawer__content-wrapper');
-    const moveTo = (x: number, buttons: number) => {
-      const event = new MouseEvent('mousemove', {
-        clientX: x,
-        clientY: 20,
-        buttons,
-        bubbles: true,
-      });
-      Object.defineProperty(event, 'x', { value: x });
-      Object.defineProperty(event, 'y', { value: 20 });
-      fireEvent(document, event);
-    };
-
-    test('lost mouseup stops resizing on the next move', () => {
-      mockViewport();
-      const onSizeDragEnd = vi.fn();
-      const { getByText } = render(<DrawerDemo sizeDraggable placement="right" onSizeDragEnd={onSizeDragEnd} />);
-      fireEvent.click(getByText('Open'));
-
-      fireEvent.mouseDown(getHandle(), { button: 0, buttons: 1 });
-      moveTo(400, 1);
-      expect(getDrawer()).toHaveStyle({ width: '600px' });
-
-      moveTo(200, 0);
-      moveTo(100, 1);
-
-      expect(getDrawer()).toHaveStyle({ width: '600px' });
-      expect(onSizeDragEnd).toHaveBeenCalledTimes(1);
     });
   });
 });

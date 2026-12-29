@@ -5,12 +5,12 @@ import ColorPickerPanel from '../ColorPickerPanel';
 
 describe('ColorPickerPanel', () => {
   describe('props', () => {
-    test('defaultValue[string]', () => {
+    it('defaultValue[string]', () => {
       const { queryByText } = render(<ColorPickerPanel defaultValue={'#0052d9'} />);
       expect(queryByText('最近使用颜色')).toBeInTheDocument();
     });
 
-    test('enableAlpha', () => {
+    it('enableAlpha[boolean]', () => {
       const btnText = 'changeAlpha';
       const [defaultValue, changeValue] = ['rgba(0, 82, 217, 1)', 'rgba(0, 82, 217, 0.32)'];
       const TestComponent = () => {
@@ -38,7 +38,7 @@ describe('ColorPickerPanel', () => {
   });
 
   describe('events', () => {
-    test('onRecentColorsChange', async () => {
+    it('onRecentColorsChange', async () => {
       const onRecentColorsChange = vi.fn();
       const TestComponent = () => {
         const value = '#0052d9';
@@ -68,7 +68,7 @@ describe('ColorPickerPanel', () => {
   });
 
   describe('scenarios', () => {
-    test('gradient point movement updates CSS value', async () => {
+    it('gradient point movement updates CSS value', async () => {
       const { container } = render(
         <ColorPickerPanel
           format="CSS"

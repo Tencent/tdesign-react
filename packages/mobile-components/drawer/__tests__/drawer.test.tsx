@@ -20,7 +20,7 @@ import type { DrawerInstance } from '../type';
 
 describe('Drawer', () => {
   describe('props', () => {
-    it('closeOnOverlayClick', () => {
+    it('closeOnOverlayClick[boolean]', () => {
       const onClose = vi.fn();
       render(<Drawer visible closeOnOverlayClick={false} onClose={onClose} />);
 
@@ -30,21 +30,21 @@ describe('Drawer', () => {
       expect(onClose).toHaveBeenCalledTimes(0);
     });
 
-    it('title', () => {
+    it('title[TNode]', () => {
       const titleText = 'title';
       const title = <div>{titleText}</div>;
       render(<Drawer visible title={title} />);
       expect(screen.getByText(titleText)).toBeInTheDocument();
     });
 
-    it('footer', () => {
+    it('footer[TElement]', () => {
       const footerText = 'footer';
       const footer = <div>{footerText}</div>;
       render(<Drawer visible footer={footer} />);
       expect(screen.getByText(footerText)).toBeInTheDocument();
     });
 
-    it('items', () => {
+    it('items[array<DrawerItem>]', () => {
       const items = [{ title: 'drawer', icon: <AppIcon /> }];
       render(<Drawer visible items={items} />);
 
@@ -52,7 +52,7 @@ describe('Drawer', () => {
       expect(document.querySelector('.t-drawer__sidebar-item-title').textContent).toBe('drawer');
     });
 
-    it('isPlugin', () => {
+    it('isPlugin[boolean]', () => {
       const { rerender } = render(<Drawer visible isPlugin title="title" />);
       rerender(<Drawer visible isPlugin title="newTitle" />);
 
@@ -82,7 +82,7 @@ describe('Drawer', () => {
       expect(onItemClick).toHaveBeenCalledTimes(1);
     });
 
-    it('hide', async () => {
+    it('onHide', async () => {
       const drawerRef = createRef<DrawerInstance>();
       render(<Drawer ref={drawerRef} isPlugin visible />);
 
@@ -100,6 +100,7 @@ describe('Drawer', () => {
 
 describe('DrawerPlugin', () => {
   let rafCallbacks: Array<() => void> = [];
+
   beforeEach(() => {
     vi.stubGlobal('requestAnimationFrame', (callback: () => void) => {
       rafCallbacks.push(callback);
@@ -124,94 +125,96 @@ describe('DrawerPlugin', () => {
     });
   };
 
-  describe('options', () => {
-    it('options-boolean', () => {
-      DrawerPlugin(false);
-      expect(document.querySelector('.t-drawer')).not.toBeInTheDocument();
-    });
-
-    it('attach-undefined', async () => {
-      act(() => {
-        const optionsEmpty = {};
-        const drawerPluginWithEmpty = DrawerPlugin(optionsEmpty);
-        drawerPluginWithEmpty.show();
-      });
-
-      await awaitAsyncOperation();
-
-      await waitFor(() => {
-        expect(document.body.querySelector('.t-drawer')).toBeInTheDocument();
-        expect(document.body.querySelector('.t-drawer')).toBeVisible();
-      });
-    });
-
-    it('attach-function', async () => {
-      act(() => {
-        const options = { attach: () => document.body };
-        const drawerPlugin = DrawerPlugin(options);
-        drawerPlugin.show();
-      });
-
-      await awaitAsyncOperation();
-
-      await waitFor(() => {
-        expect(document.body.querySelector('.t-drawer')).toBeVisible();
-      });
-    });
-
-    it('show', async () => {
-      act(() => {
-        const options = { attach: 'body' };
-        const drawerPlugin = DrawerPlugin(options);
-        drawerPlugin.show();
-      });
-
-      await awaitAsyncOperation();
-
-      await waitFor(() => {
-        expect(document.querySelector('.t-drawer')).toBeVisible();
-      });
-    });
-
-    it('hide', async () => {
-      act(() => {
-        const options = { attach: 'body', visible: true };
-        const drawerPlugin = DrawerPlugin(options);
-        drawerPlugin.hide();
-      });
-
-      await awaitAsyncOperation();
-
-      await waitFor(() => {
+  describe('scenarios', () => {
+    describe('options', () => {
+      it('options-boolean', () => {
+        DrawerPlugin(false);
         expect(document.querySelector('.t-drawer')).not.toBeInTheDocument();
       });
-    });
 
-    it('update', async () => {
-      act(() => {
-        const options = { attach: 'body', visible: true };
-        const drawerPlugin = DrawerPlugin(options);
-        drawerPlugin.update({ visible: false });
+      it('attach-undefined', async () => {
+        act(() => {
+          const optionsEmpty = {};
+          const drawerPluginWithEmpty = DrawerPlugin(optionsEmpty);
+          drawerPluginWithEmpty.show();
+        });
+
+        await awaitAsyncOperation();
+
+        await waitFor(() => {
+          expect(document.body.querySelector('.t-drawer')).toBeInTheDocument();
+          expect(document.body.querySelector('.t-drawer')).toBeVisible();
+        });
       });
 
-      await awaitAsyncOperation();
+      it('attach-function', async () => {
+        act(() => {
+          const options = { attach: () => document.body };
+          const drawerPlugin = DrawerPlugin(options);
+          drawerPlugin.show();
+        });
 
-      await waitFor(() => {
-        expect(document.querySelector('.t-drawer')).not.toBeVisible();
+        await awaitAsyncOperation();
+
+        await waitFor(() => {
+          expect(document.body.querySelector('.t-drawer')).toBeVisible();
+        });
       });
-    });
 
-    it('destroy', async () => {
-      await act(async () => {
-        const options = { attach: 'body', visible: true };
-        const drawerPlugin = DrawerPlugin(options);
-        drawerPlugin.destroy();
+      it('show', async () => {
+        act(() => {
+          const options = { attach: 'body' };
+          const drawerPlugin = DrawerPlugin(options);
+          drawerPlugin.show();
+        });
+
+        await awaitAsyncOperation();
+
+        await waitFor(() => {
+          expect(document.querySelector('.t-drawer')).toBeVisible();
+        });
       });
 
-      await awaitAsyncOperation();
+      it('hide', async () => {
+        act(() => {
+          const options = { attach: 'body', visible: true };
+          const drawerPlugin = DrawerPlugin(options);
+          drawerPlugin.hide();
+        });
 
-      await waitFor(() => {
-        expect(document.querySelector('.t-drawer')).not.toBeInTheDocument();
+        await awaitAsyncOperation();
+
+        await waitFor(() => {
+          expect(document.querySelector('.t-drawer')).not.toBeInTheDocument();
+        });
+      });
+
+      it('update', async () => {
+        act(() => {
+          const options = { attach: 'body', visible: true };
+          const drawerPlugin = DrawerPlugin(options);
+          drawerPlugin.update({ visible: false });
+        });
+
+        await awaitAsyncOperation();
+
+        await waitFor(() => {
+          expect(document.querySelector('.t-drawer')).not.toBeVisible();
+        });
+      });
+
+      it('destroy', async () => {
+        await act(async () => {
+          const options = { attach: 'body', visible: true };
+          const drawerPlugin = DrawerPlugin(options);
+          drawerPlugin.destroy();
+        });
+
+        await awaitAsyncOperation();
+
+        await waitFor(() => {
+          expect(document.querySelector('.t-drawer')).not.toBeInTheDocument();
+        });
       });
     });
   });

@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Upload > props > draggable 1`] = `
+exports[`Upload > props > draggable[boolean] 1`] = `
 <div>
   <div
     class="t-upload"
@@ -200,7 +200,7 @@ exports[`Upload > props > draggable 1`] = `
 </div>
 `;
 
-exports[`Upload > props > draggable 2`] = `
+exports[`Upload > props > draggable[boolean] 2`] = `
 <div>
   <div
     class="t-upload"
@@ -400,7 +400,7 @@ exports[`Upload > props > draggable 2`] = `
 </div>
 `;
 
-exports[`Upload > props > draggable 3`] = `
+exports[`Upload > props > draggable[boolean] 3`] = `
 <div>
   <div
     class="t-upload"
@@ -600,7 +600,7 @@ exports[`Upload > props > draggable 3`] = `
 </div>
 `;
 
-exports[`Upload > props > draggable 4`] = `
+exports[`Upload > props > draggable[boolean] 4`] = `
 <div>
   <div
     class="t-upload"
@@ -812,7 +812,7 @@ exports[`Upload > props > draggable 4`] = `
 </div>
 `;
 
-exports[`Upload > props > draggable 5`] = `
+exports[`Upload > props > draggable[boolean] 5`] = `
 <div>
   <div
     class="t-upload"
@@ -991,7 +991,7 @@ exports[`Upload > props > draggable 5`] = `
 </div>
 `;
 
-exports[`Upload > props > theme 1`] = `
+exports[`Upload > props > theme[file/file-input/file-flow/image/image-flow] 1`] = `
 <div>
   <div
     class="t-upload"
@@ -1242,7 +1242,7 @@ exports[`Upload > props > theme 1`] = `
 </div>
 `;
 
-exports[`Upload > props > theme 2`] = `
+exports[`Upload > props > theme[file/file-input/file-flow/image/image-flow] 2`] = `
 <div>
   <div
     class="t-upload"

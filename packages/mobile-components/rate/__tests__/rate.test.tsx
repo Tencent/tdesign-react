@@ -25,24 +25,24 @@ vi.mock('ahooks', async () => {
 
 describe('Rate', () => {
   describe('props', () => {
-    it('should render default rate component', () => {
+    it('count[number] - render default rate component', () => {
       const { container } = render(<Rate />);
       expect(container.querySelector('.t-rate')).toBeInTheDocument();
       expect(container.querySelectorAll('.t-rate__icon')).toHaveLength(5);
     });
 
-    it(':count', () => {
+    it('count[number]', () => {
       const { container } = render(<Rate count={3} />);
       expect(container.querySelectorAll('.t-rate__icon')).toHaveLength(3);
     });
 
-    it(':size', () => {
+    it('size[string]', () => {
       const { container } = render(<Rate size="32" />);
       const icons = container.querySelectorAll('.t-rate__icon');
       expect(icons[0]).toHaveStyle('font-size: 32px');
     });
 
-    it(':size with invalid value', () => {
+    it('size[string] - invalid value', () => {
       const { container } = render(<Rate size="aa" />);
       const icons = container.querySelectorAll('.t-rate__icon');
       icons.forEach((icon) => {
@@ -50,38 +50,42 @@ describe('Rate', () => {
       });
     });
 
-    it(':color', () => {
+    it('color[string]', () => {
       const { container } = render(<Rate color="#ff0000" />);
       const icons = container.querySelectorAll('.t-rate__icon');
       expect(icons[0]).toHaveStyle('--td-rate-selected-color: #ff0000');
     });
 
-    it(':color with array', () => {
+    it('color[array<string>]', () => {
       const { container } = render(<Rate color={['#ff0000', '#000000']} />);
       const icons = container.querySelectorAll('.t-rate__icon');
       expect(icons[0]).toHaveStyle('--td-rate-selected-color: #ff0000');
       expect(icons[0]).toHaveStyle('--td-rate-unselected-color: #000000');
     });
 
-    it(':gap', () => {
+    it('gap[string/number]', () => {
       const { container } = render(<Rate gap={16} />);
       const wrapper = container.querySelector('.t-rate__wrapper');
       expect(wrapper).toHaveStyle('gap: 16px');
+
+      const { container: stringContainer } = render(<Rate gap="8" />);
+      const stringWrapper = stringContainer.querySelector('.t-rate__wrapper');
+      expect(stringWrapper).toHaveStyle('gap: 8px');
     });
 
-    it(':icon with custom elements', () => {
+    it('icon[array<TNode | function>] - custom elements', () => {
       const customIcon = [<span key="1">★</span>, <span key="2">☆</span>];
       const { container } = render(<Rate icon={customIcon} />);
       expect(container.querySelector('.t-rate')).toBeInTheDocument();
     });
 
-    it(':icon with custom functions', () => {
+    it('icon[array<TNode | function>] - custom functions', () => {
       const customIcon = [() => <span key="1">★</span>, () => <span key="2">☆</span>];
       const { container } = render(<Rate icon={customIcon} />);
       expect(container.querySelector('.t-rate')).toBeInTheDocument();
     });
 
-    it(':value', () => {
+    it('value[number]', () => {
       const { container } = render(<Rate value={3} />);
       const icons = container.querySelectorAll('.t-rate__icon');
       expect(icons[0]).toHaveClass('t-rate__icon--selected');
@@ -90,7 +94,7 @@ describe('Rate', () => {
       expect(icons[3]).not.toHaveClass('t-rate__icon--selected');
     });
 
-    it(':defaultValue', () => {
+    it('defaultValue[number]', () => {
       const { container } = render(<Rate defaultValue={2} />);
       const icons = container.querySelectorAll('.t-rate__icon');
       expect(icons[0]).toHaveClass('t-rate__icon--selected');
@@ -98,7 +102,7 @@ describe('Rate', () => {
       expect(icons[2]).not.toHaveClass('t-rate__icon--selected');
     });
 
-    it(':allowHalf', () => {
+    it('allowHalf[boolean]', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate allowHalf onChange={handleChange} />);
 
@@ -126,7 +130,7 @@ describe('Rate', () => {
       expect(handleChange).toHaveBeenCalledWith(3);
     });
 
-    it(':disabled', () => {
+    it('disabled[boolean]', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate disabled onChange={handleChange} />);
 
@@ -138,35 +142,37 @@ describe('Rate', () => {
       expect(handleChange).not.toHaveBeenCalled();
     });
 
-    it(':showText', () => {
+    it('showText[boolean]', () => {
       const { container } = render(<Rate showText />);
       expect(container.querySelector('.t-rate__text')).toBeInTheDocument();
     });
 
-    it(':texts', () => {
+    it('texts[array<string>]', () => {
       const texts = ['很差', '差', '一般', '好', '很好'];
       render(<Rate showText texts={texts} value={3} />);
       expect(screen.getByText('一般')).toBeInTheDocument();
     });
 
-    it(':placement', () => {
-      const { container } = render(<Rate placement="bottom" />);
-      expect(container.querySelector('.t-rate')).toBeInTheDocument();
+    it('placement[top/bottom]', () => {
+      (['top', 'bottom'] as const).forEach((placement) => {
+        const { container } = render(<Rate placement={placement} />);
+        expect(container.querySelector('.t-rate')).toBeInTheDocument();
+      });
     });
 
-    it(':className', () => {
+    it('className[string]', () => {
       const { container } = render(<Rate className="custom-class" />);
       expect(container.querySelector('.t-rate')).toHaveClass('custom-class');
     });
 
-    it(':style', () => {
+    it('style[CSSProperties]', () => {
       const { container } = render(<Rate style={{ margin: '10px' }} />);
       expect(container.querySelector('.t-rate')).toHaveStyle('margin: 10px');
     });
   });
 
-  describe('event', () => {
-    it(':onChange', () => {
+  describe('events', () => {
+    it('onChange', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate onChange={handleChange} />);
 
@@ -176,7 +182,7 @@ describe('Rate', () => {
       expect(handleChange).toHaveBeenCalledWith(3);
     });
 
-    it(':click', () => {
+    it('onClick', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate onChange={handleChange} />);
 
@@ -188,7 +194,7 @@ describe('Rate', () => {
       expect(handleChange).toHaveBeenCalledWith(5);
     });
 
-    it(':touch events', () => {
+    it('touch events', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate onChange={handleChange} />);
 
@@ -220,7 +226,7 @@ describe('Rate', () => {
       expect(handleChange).toHaveBeenCalled();
     });
 
-    it(':touch events with allowHalf', () => {
+    it('touch events with allowHalf', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate allowHalf onChange={handleChange} />);
 
@@ -252,7 +258,7 @@ describe('Rate', () => {
       expect(handleChange).toHaveBeenCalled();
     });
 
-    it(':count with edge cases', () => {
+    it('count with edge cases', () => {
       // Zero count
       const { container: container1 } = render(<Rate count={0} />);
       expect(container1.querySelectorAll('.t-rate__icon')).toHaveLength(0);
@@ -266,19 +272,19 @@ describe('Rate', () => {
       expect(container3.querySelectorAll('.t-rate__icon')).toHaveLength(10);
     });
 
-    it(':gap with decimal value', () => {
+    it('gap with decimal value', () => {
       const { container } = render(<Rate gap={8.5} />);
       const wrapper = container.querySelector('.t-rate__wrapper');
       expect(wrapper).toHaveStyle('gap: 8.5px');
     });
 
-    it(':size with string value', () => {
+    it('size with string value', () => {
       const { container } = render(<Rate size="32px" />);
       const icons = container.querySelectorAll('.t-rate__icon');
       expect(icons[0]).toHaveStyle('font-size: 32px');
     });
 
-    it(':value with edge cases', () => {
+    it('value with edge cases', () => {
       // Zero value
       const { container: container1 } = render(<Rate value={0} />);
       const icons1 = container1.querySelectorAll('.t-rate__icon');
@@ -316,29 +322,27 @@ describe('Rate', () => {
       expect(icons5[2].querySelector('.t-rate__icon-left--selected')).toBeInTheDocument();
     });
 
-    it(':placement with empty value', () => {
+    it('placement with empty value', () => {
       const { container } = render(<Rate placement="" />);
       expect(container.querySelector('.t-rate')).toBeInTheDocument();
     });
 
-    it('should handle ref forwarding', () => {
+    it('ref forwarding', () => {
       const ref = React.createRef<HTMLDivElement>();
       const { container } = render(<Rate ref={ref} />);
 
       expect(ref.current).toBe(container.querySelector('.t-rate'));
     });
 
-    it('should handle component unmount', () => {
+    it('component unmount', () => {
       const { container, unmount } = render(<Rate />);
       expect(container.querySelector('.t-rate')).toBeInTheDocument();
 
       unmount();
       expect(container.querySelector('.t-rate')).not.toBeInTheDocument();
     });
-  });
 
-  describe('event', () => {
-    it(':onChange', () => {
+    it('onChange', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate onChange={handleChange} />);
 
@@ -348,7 +352,7 @@ describe('Rate', () => {
       expect(handleChange).toHaveBeenCalledWith(3);
     });
 
-    it(':click', () => {
+    it('onClick', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate onChange={handleChange} />);
 
@@ -360,7 +364,7 @@ describe('Rate', () => {
       expect(handleChange).toHaveBeenCalledWith(5);
     });
 
-    it(':touch events', () => {
+    it('touch events', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate onChange={handleChange} />);
 
@@ -392,7 +396,7 @@ describe('Rate', () => {
       expect(handleChange).toHaveBeenCalled();
     });
 
-    it(':touch events with allowHalf', () => {
+    it('touch events with allowHalf', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate allowHalf onChange={handleChange} />);
 
@@ -424,7 +428,7 @@ describe('Rate', () => {
       expect(handleChange).toHaveBeenCalled();
     });
 
-    it(':touch events when disabled', () => {
+    it('touch events when disabled', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate disabled onChange={handleChange} />);
 
@@ -442,7 +446,7 @@ describe('Rate', () => {
       expect(handleChange).not.toHaveBeenCalled();
     });
 
-    it(':touch cancel', () => {
+    it('touch cancel', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate onChange={handleChange} />);
 
@@ -460,7 +464,7 @@ describe('Rate', () => {
       expect(handleChange).toHaveBeenCalled();
     });
 
-    it(':touch events with minimum movement', () => {
+    it('touch events with minimum movement', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate onChange={handleChange} />);
 
@@ -493,7 +497,7 @@ describe('Rate', () => {
       expect(handleChange).not.toHaveBeenCalled();
     });
 
-    it(':touch events with count less than 1', () => {
+    it('touch events with count less than 1', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate count={0} onChange={handleChange} />);
 
@@ -511,7 +515,7 @@ describe('Rate', () => {
       expect(handleChange).not.toHaveBeenCalled();
     });
 
-    it(':onChange with same value', () => {
+    it('onChange - same value', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate value={3} onChange={handleChange} />);
 
@@ -521,7 +525,7 @@ describe('Rate', () => {
       expect(handleChange).toHaveBeenCalledWith(3);
     });
 
-    it(':tips visibility with placement', async () => {
+    it('tips visibility with placement', async () => {
       const { container } = render(<Rate placement="top" />);
 
       const icons = container.querySelectorAll('.t-rate__icon');
@@ -533,12 +537,12 @@ describe('Rate', () => {
       });
     });
 
-    it(':tips click outside', () => {
+    it('onClick - tips outside', () => {
       const { container } = render(<Rate placement="top" />);
       expect(container.querySelector('.t-rate')).toBeInTheDocument();
     });
 
-    it(':tips with allowHalf', () => {
+    it('tips with allowHalf', () => {
       const { container } = render(<Rate allowHalf placement="top" />);
 
       const icons = container.querySelectorAll('.t-rate__icon');
@@ -547,12 +551,12 @@ describe('Rate', () => {
       expect(container.querySelector('.t-rate')).toBeInTheDocument();
     });
 
-    it(':tips data correctly', () => {
+    it('tips data correctly', () => {
       const { container } = render(<Rate placement="top" />);
       expect(container.querySelector('.t-rate')).toBeInTheDocument();
     });
 
-    it('should not trigger onChange when RateTips option value equals innerValue', () => {
+    it('onChange - not trigger when RateTips option value equals innerValue', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate value={2} placement="top" onChange={handleChange} />);
       const icons = container.querySelectorAll('.t-rate__icon');
@@ -576,7 +580,7 @@ describe('Rate', () => {
       expect(handleChange).toHaveBeenCalledOnce();
     });
 
-    it('should trigger onChange when RateTips option value not equals innerValue', () => {
+    it('onChange - trigger when RateTips option value not equals innerValue', () => {
       const handleChange = vi.fn();
       const { container } = render(<Rate value={2} placement="top" onChange={handleChange} />);
       const icons = container.querySelectorAll('.t-rate__icon');
@@ -601,8 +605,8 @@ describe('Rate', () => {
     });
   });
 
-  describe('currentValue and innerValue display logic', () => {
-    it('should display currentValue when dragging, and innerValue when not dragging', async () => {
+  describe('scenarios', () => {
+    it('display currentValue when dragging, and innerValue when not dragging', async () => {
       const { container } = render(<Rate showText defaultValue={2} />);
       const rateWrapper = container.querySelector('.t-rate__wrapper') as HTMLElement;
 

@@ -9,7 +9,7 @@ MockDate.set('2022-08-27');
 
 describe('TimePicker', () => {
   describe('props', () => {
-    test('disabled[boolean]', () => {
+    it('disabled[boolean]', () => {
       // disabled default value is
       const wrapper1 = render(<TimePicker></TimePicker>);
       const container1 = wrapper1.container.querySelector('.t-time-picker');
@@ -24,7 +24,7 @@ describe('TimePicker', () => {
       expect(container3.querySelector('.t-is-disabled')).toBeFalsy();
     });
 
-    test('defaultValue[string]', async () => {
+    it('defaultValue[string]', async () => {
       const { container } = render(<TimePicker defaultValue="00:10:20"></TimePicker>);
       expect(container.querySelectorAll('input').length).toBe(1);
       expect(container.querySelectorAll('input').item(0)).toHaveValue('00:10:20');
@@ -37,7 +37,7 @@ describe('TimePicker', () => {
       });
     });
 
-    test('label[string]', async () => {
+    it('label[string]', async () => {
       const label = 'abc';
       const { container } = render(<TimePicker label={label}></TimePicker>);
       const prefix = container.querySelector('.t-input__prefix');
@@ -45,7 +45,7 @@ describe('TimePicker', () => {
       expect(prefix).toHaveTextContent(label);
     });
 
-    test('value[string]', async () => {
+    it('value[string]', async () => {
       const { container } = render(<TimePicker value="00:00:00" />);
       expect(container.querySelectorAll('input').length).toBe(1);
       fireEvent.click(container.querySelector('input'));
@@ -59,7 +59,7 @@ describe('TimePicker', () => {
   });
 
   describe('events', () => {
-    test('onFocus and onBlur', async () => {
+    it('onFocus and onBlur', async () => {
       const handleBlur = vi.fn();
       const handleFocus = vi.fn();
       const { container } = render(<TimePicker onBlur={handleBlur} onFocus={handleFocus} allowInput />);
@@ -70,7 +70,7 @@ describe('TimePicker', () => {
       expect(handleBlur).toHaveBeenCalledTimes(1);
     });
 
-    test('onOpen and onPick', async () => {
+    it('onOpen and onPick', async () => {
       const handleChange = vi.fn();
       const handleOpen = vi.fn();
       const handlePick = vi.fn();
@@ -99,7 +99,7 @@ describe('TimePicker', () => {
   });
 
   describe('scenarios', () => {
-    test('presets with value preserves controlled time after confirmation', async () => {
+    it('presets with value preserves controlled time after confirmation', async () => {
       const date = '20:00:00';
       const { container, getByText } = render(
         <TimePicker
