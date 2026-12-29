@@ -21,7 +21,7 @@ packages/components/[component-name]/
 ├── _usage/                               # Live Demo 配置（可选）
 │   └── props.json
 └── __tests__/
-    └── vitest-[component-name].test.tsx  # 单元测试
+    └── [component-name].test.tsx  # 单元测试
 ```
 
 ## 复杂组件结构（含子组件）
@@ -77,7 +77,7 @@ packages/pro-components/chat/
 | 中文文档 | kebab-case | `date-picker.md` |
 | 英文文档 | kebab-case + .en-US | `date-picker.en-US.md` |
 | 示例文件 | kebab-case | `base.tsx`, `custom-style.tsx` |
-| 测试文件 | vitest-kebab-case | `vitest-date-picker.test.tsx` |
+| 测试文件 | kebab-case | `date-picker.test.tsx` |
 
 ## 导出规范
 

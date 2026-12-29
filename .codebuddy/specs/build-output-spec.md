@@ -1,6 +1,6 @@
 # TDesign 构建产物规范 (Build Output Spec)
 
-> 本规范定义 TDesign 组件库的 6 种构建产物格式、目录结构标准和 package.json 入口配置。
+> 本规范说明 Web 组件库的 5 类产物目录与 package.json 入口配置。各产品的实际产物以对应 Rollup 配置和发布包配置为准。
 > 源文档: `packages/common/develop-install.md`
 
 ## 产物目录结构总览
