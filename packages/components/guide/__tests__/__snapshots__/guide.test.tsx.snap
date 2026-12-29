@@ -636,7 +636,7 @@ exports[`Guide > props > GuideStep > highlightContent[TNode] 1`] = `
 </body>
 `;
 
-exports[`Guide > props > GuideStep > mode[dialog] 1`] = `
+exports[`Guide > props > GuideStep > mode[popup/dialog] > dialog 1`] = `
 <div>
   <div>
     <div
@@ -734,7 +734,7 @@ exports[`Guide > props > GuideStep > mode[dialog] 1`] = `
 </div>
 `;
 
-exports[`Guide > props > GuideStep > mode[popup] 1`] = `
+exports[`Guide > props > GuideStep > mode[popup/dialog] > popup 1`] = `
 <div>
   <div>
     <div
