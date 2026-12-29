@@ -11,6 +11,7 @@ import {
   waitFor,
 } from '@tdesign/internal-tests';
 
+import ConfigProvider from '../../config-provider';
 import { Table } from '..';
 
 import type { BaseTableProps, PrimaryTableProps } from '../interface';
@@ -67,6 +68,58 @@ function paginationTable(props: PaginationMountProps, options?: { remote?: boole
 
   return <Table rowKey="index" data={getTableData(dataLength)} columns={MOUNT_COLUMNS} {...props} />;
 }
+
+const CONTROLLER_KEYS = ['name', 'age', 'city'];
+const CONTROLLER_COLUMNS = CONTROLLER_KEYS.map((key) => ({
+  colKey: key,
+  title: key,
+}));
+const CONTROLLER_DATA = [{ id: 1, name: 'Tom', age: 18, city: 'Shenzhen' }];
+
+function ControllerTable(props: Partial<PrimaryTableProps>) {
+  return (
+    <Table
+      rowKey="id"
+      data={CONTROLLER_DATA}
+      columns={CONTROLLER_COLUMNS}
+      columnController={{ placement: 'top-right' }}
+      {...props}
+    />
+  );
+}
+
+function getHeaderTexts(container: HTMLElement) {
+  return [...container.querySelectorAll('thead th')].map((th) => th.textContent);
+}
+
+// 关闭后的弹窗不会立即移除，最后一个才是当前弹窗
+function getControllerDialog() {
+  return [...document.querySelectorAll<HTMLElement>('.t-dialog__ctx')].pop();
+}
+
+function getOptionKeys() {
+  return [...getControllerDialog().querySelectorAll<HTMLInputElement>('.t-checkbox-group input')].map(
+    (input) => input.value,
+  );
+}
+
+function getCheckedKeys() {
+  return [...getControllerDialog().querySelectorAll<HTMLInputElement>('.t-checkbox-group .t-is-checked input')].map(
+    (input) => input.value,
+  );
+}
+
+// 弹窗的显示、更新和关闭都在 requestAnimationFrame 中执行
+async function clickAndWait(element: Element) {
+  fireEvent.click(element);
+  await act(() => mockDelay(50));
+}
+
+const openDialog = (container: HTMLElement) =>
+  clickAndWait(container.querySelector('.t-table__column-controller-trigger button'));
+const toggleColumn = (key: string) => clickAndWait(getControllerDialog().querySelector(`input[value="${key}"]`));
+const confirmDialog = () => clickAndWait(getControllerDialog().querySelector('.t-dialog__confirm'));
+const cancelDialog = () => clickAndWait(getControllerDialog().querySelector('.t-dialog__cancel'));
 
 const RESIZE_GROUP_COLUMNS = [
   { colKey: 'category', title: '普通列', width: 100 },
@@ -423,6 +476,37 @@ describe('Table', () => {
       expect(classCells[2].getAttribute('class')).toBe('tdesign-class');
       expect(classCells[3].getAttribute('class')).toBe('tdesign-class');
       expect(classCells[3].classList.contains('tdesign-class1')).toBeFalsy();
+    });
+
+    describe('columnController', () => {
+      it('columnController checks every column without displayColumns or defaultDisplayColumns', async () => {
+        const { container } = render(<ControllerTable />);
+        await openDialog(container);
+        expect(getCheckedKeys()).toEqual(CONTROLLER_KEYS);
+
+        await confirmDialog();
+        expect(getHeaderTexts(container)).toEqual(CONTROLLER_KEYS);
+      });
+
+      it('columnController checks columns loaded after mount', async () => {
+        const { container, rerender } = render(<ControllerTable columns={[]} />);
+        rerender(<ControllerTable />);
+        await openDialog(container);
+        expect(getCheckedKeys()).toEqual(CONTROLLER_KEYS);
+      });
+
+      it('defaultDisplayColumns[array<string>]', async () => {
+        const { container } = render(<ControllerTable defaultDisplayColumns={['name', 'age']} />);
+        await openDialog(container);
+        expect(getCheckedKeys()).toEqual(['name', 'age']);
+
+        await toggleColumn('age');
+        await confirmDialog();
+        expect(getHeaderTexts(container)).toEqual(['name']);
+
+        await openDialog(container);
+        expect(getCheckedKeys()).toEqual(['name']);
+      });
     });
 
     it('expandedRowKeys[array<TableRowValue>]', () => {
@@ -875,6 +959,44 @@ describe('Table', () => {
       });
     });
 
+    describe('columnController', () => {
+      it.each([
+        ['uncontrolled', undefined],
+        ['controlled', CONTROLLER_KEYS],
+      ])('onColumnChange uses the latest callback with %s displayColumns', async (_, displayColumns) => {
+        const counts: number[] = [];
+        function CountTable() {
+          const [count, setCount] = useState(0);
+          return (
+            <ControllerTable
+              {...(displayColumns ? { displayColumns } : {})}
+              onColumnChange={() => {
+                counts.push(count);
+                setCount(count + 1);
+              }}
+            />
+          );
+        }
+        const { container } = render(<CountTable />);
+        await openDialog(container);
+        await toggleColumn('name');
+        await toggleColumn('age');
+        expect(counts).toEqual([0, 1]);
+      });
+
+      it('onDisplayColumnsChange', async () => {
+        const onDisplayColumnsChange = vi.fn();
+        const { container } = render(<ControllerTable onDisplayColumnsChange={onDisplayColumnsChange} />);
+        await openDialog(container);
+        await toggleColumn('age');
+        expect(onDisplayColumnsChange).not.toHaveBeenCalled();
+
+        await confirmDialog();
+        expect(onDisplayColumnsChange).toHaveBeenCalledTimes(1);
+        expect(onDisplayColumnsChange).toHaveBeenLastCalledWith(['name', 'city']);
+      });
+    });
+
     it('onCellClick', () => {
       const fn = vi.fn();
       const { container } = render(
@@ -1090,6 +1212,145 @@ describe('Table', () => {
         restoreResizeObserver();
         resetElementMock();
       }
+    });
+
+    describe('columnController', () => {
+      it('keeps unconfirmed selections when the parent re-renders', async () => {
+        function RerenderTable() {
+          const [count, setCount] = useState(CONTROLLER_KEYS.length);
+          return (
+            <ControllerTable bottomContent={`${count}`} onColumnChange={({ columns }) => setCount(columns.length)} />
+          );
+        }
+        const { container } = render(<RerenderTable />);
+        await openDialog(container);
+        await toggleColumn('age');
+        expect(getCheckedKeys()).toEqual(['name', 'city']);
+        await toggleColumn('city');
+        expect(getCheckedKeys()).toEqual(['name']);
+      });
+
+      it('keeps unconfirmed selections when controlled displayColumns is recreated on every render', async () => {
+        function InlineTable() {
+          const [count, setCount] = useState(CONTROLLER_KEYS.length);
+          return (
+            <ControllerTable
+              displayColumns={['name', 'age', 'city']}
+              bottomContent={`${count}`}
+              onColumnChange={({ columns }) => setCount(columns.length)}
+            />
+          );
+        }
+        const { container } = render(<InlineTable />);
+        await openDialog(container);
+        await toggleColumn('age');
+        expect(getCheckedKeys()).toEqual(['name', 'city']);
+      });
+
+      it('checks columns loaded while the dialog is visible', async () => {
+        const props = { columnControllerVisible: true };
+        const { container, rerender } = render(<ControllerTable {...props} columns={[]} />);
+        await act(() => mockDelay(50));
+        expect(getOptionKeys()).toEqual([]);
+
+        rerender(<ControllerTable {...props} />);
+        await act(() => mockDelay(50));
+        expect(getCheckedKeys()).toEqual(CONTROLLER_KEYS);
+
+        await confirmDialog();
+        expect(getHeaderTexts(container)).toEqual(CONTROLLER_KEYS);
+      });
+
+      it('checks columns added after opening and keeps unconfirmed selections', async () => {
+        const { container, rerender } = render(<ControllerTable />);
+        await openDialog(container);
+        await toggleColumn('age');
+        rerender(<ControllerTable columns={[...CONTROLLER_COLUMNS, { colKey: 'job', title: 'job' }]} />);
+        await act(() => mockDelay(50));
+        expect(getOptionKeys()).toEqual([...CONTROLLER_KEYS, 'job']);
+        expect(getCheckedKeys()).toEqual(['name', 'city', 'job']);
+
+        await confirmDialog();
+        expect(getHeaderTexts(container)).toEqual(['name', 'city', 'job']);
+      });
+
+      it('does not duplicate selections when columns are reloaded while the dialog is open', async () => {
+        const onDisplayColumnsChange = vi.fn();
+        const props = { onDisplayColumnsChange };
+        const { container, rerender } = render(<ControllerTable {...props} />);
+        await openDialog(container);
+        rerender(<ControllerTable {...props} columns={[]} />);
+        rerender(<ControllerTable {...props} />);
+        await confirmDialog();
+        expect(onDisplayColumnsChange).toHaveBeenLastCalledWith(CONTROLLER_KEYS);
+      });
+
+      it('updates dialog text when the locale changes', async () => {
+        const renderTable = (text: string) => (
+          <ConfigProvider
+            globalConfig={{
+              table: {
+                columnConfigTitleText: text,
+                columnConfigDescriptionText: text,
+              },
+            }}
+          >
+            <ControllerTable />
+          </ConfigProvider>
+        );
+        const { container, rerender } = render(renderTable('before'));
+        await openDialog(container);
+        rerender(renderTable('after'));
+        await act(() => mockDelay(50));
+        expect(getControllerDialog().querySelector('.t-dialog__header')).toHaveTextContent('after');
+        expect(getControllerDialog().querySelector('.t-table__column-controller-desc')).toHaveTextContent('after');
+      });
+
+      it.each([
+        ['uncontrolled', false],
+        ['controlled', true],
+      ])(
+        'discards cancelled selections when %s columnControllerVisible reopens the dialog',
+        async (_, isControlled) => {
+          function ExternalTable() {
+            const [visible, setVisible] = useState(false);
+            const [displayColumns, setDisplayColumns] = useState<PrimaryTableProps['displayColumns']>(CONTROLLER_KEYS);
+            return (
+              <>
+                <button id="open" onClick={() => setVisible(true)} />
+                <ControllerTable
+                  columnController={{ hideTriggerButton: true }}
+                  columnControllerVisible={visible}
+                  onColumnControllerVisibleChange={setVisible}
+                  {...(isControlled
+                    ? {
+                        displayColumns,
+                        onDisplayColumnsChange: setDisplayColumns,
+                      }
+                    : {})}
+                />
+              </>
+            );
+          }
+          const { container } = render(<ExternalTable />);
+          const open = () => clickAndWait(container.querySelector('#open'));
+
+          await open();
+          await toggleColumn('age');
+          await confirmDialog();
+          expect(getHeaderTexts(container)).toEqual(['name', 'city']);
+
+          await open();
+          await toggleColumn('city');
+          await cancelDialog();
+          expect(getHeaderTexts(container)).toEqual(['name', 'city']);
+
+          await open();
+          expect(getCheckedKeys()).toEqual(['name', 'city']);
+          await confirmDialog();
+          expect(getHeaderTexts(container)).toEqual(['name', 'city']);
+        },
+      );
     });
 
     describe('columns[row-select] with selectedRowKeys state', () => {
@@ -1878,7 +2139,10 @@ describe('Table', () => {
         const table = (round: number) => (
           <Table
             rowKey="id"
-            data={Array.from({ length: 200 }, (_, id) => ({ id, name: `row ${id} @${round}` }))}
+            data={Array.from({ length: 200 }, (_, id) => ({
+              id,
+              name: `row ${id} @${round}`,
+            }))}
             columns={[{ colKey: 'name', title: 'Name' }]}
             scroll={{ type: 'virtual', rowHeight: 36, isFixedRowHeight: true }}
             maxHeight={300}
