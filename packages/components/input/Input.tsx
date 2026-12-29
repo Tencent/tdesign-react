@@ -1,4 +1,4 @@
-import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import classNames from 'classnames';
 import { isFunction } from 'lodash-es';
 import {
@@ -15,6 +15,7 @@ import useDefaultProps from '../hooks/useDefaultProps';
 import useGlobalIcon from '../hooks/useGlobalIcon';
 import useLayoutEffect from '../hooks/useLayoutEffect';
 import useLengthLimit from '../hooks/useLengthLimit';
+import useResizeObserver from '../hooks/useResizeObserver';
 import { useLocaleReceiver } from '../locale/LocalReceiver';
 import { inputDefaultProps } from './defaultProps';
 import InputGroup from './InputGroup';
@@ -36,6 +37,12 @@ export interface InputRef extends React.RefObject<unknown> {
 }
 
 type InputContextTrigger = 'input' | 'clear' | 'initial';
+
+function measureInputWidth(element: HTMLSpanElement) {
+  const { offsetWidth } = element;
+  const { width } = element.getBoundingClientRect();
+  return width < offsetWidth ? offsetWidth + 1 : width;
+}
 
 const renderIcon = (classPrefix: string, type: 'prefix' | 'suffix', icon: TNode | TElement) => {
   const result = parseTNode(icon);
@@ -119,9 +126,10 @@ const Input = forwardRefWithStatics(
 
     const { classPrefix, input: inputConfig } = useConfig();
     const composingRef = useRef(false);
+    const inputPreRef = useRef<HTMLSpanElement>(null);
     const inputRef: React.RefObject<HTMLInputElement> = useRef(null);
-    // inputPreRef 用于预存输入框宽度，应用在 auto width 模式中
-    const inputPreRef: React.RefObject<HTMLInputElement> = useRef(null);
+    const measuredWidth = useRef(0);
+    const widthFrame = useRef<number | null>(null);
     const wrapperRef: React.RefObject<HTMLDivElement> = useRef(null);
 
     const [isHover, toggleIsHover] = useState(false);
@@ -166,44 +174,47 @@ const Input = forwardRefWithStatics(
         </div>
       ) : null;
 
-    const updateInputWidth = () => {
-      if (!inputRef.current) return;
-      if (!autoWidth || !inputPreRef.current) {
-        // autoWidth 关闭时清除之前设置的内联宽度，避免残留
-        inputRef.current.style.width = '';
-        return;
-      }
-      const { offsetWidth } = inputPreRef.current;
-      const { width } = inputPreRef.current.getBoundingClientRect();
-      // 异步渲染场景下 getBoundingClientRect 宽度为 0，需要使用 offsetWidth
-      const calcWidth = width < offsetWidth ? offsetWidth + 1 : width;
-      inputRef.current.style.width = `${calcWidth}px`;
-    };
+    const innerValue = composingRef.current ? composingValue : (value ?? '');
+    const inputText = autoWidth ? innerValue || placeholder : undefined;
+
+    const updateInputWidth = useCallback(() => {
+      const input = inputRef.current;
+      const inputPre = inputPreRef.current;
+      if (!input || !inputPre) return;
+
+      measuredWidth.current = measureInputWidth(inputPre);
+      input.style.width = `${measuredWidth.current}px`;
+    }, []);
 
     useLayoutEffect(() => {
-      // 推迟到下一帧处理防止异步渲染 input 场景宽度计算为 0
-      requestAnimationFrame(() => {
-        updateInputWidth();
-      });
-      // eslint-disable-next-line
-    }, [autoWidth, value, placeholder, inputRef, composingValue]);
+      if (!autoWidth) {
+        if (inputRef.current) inputRef.current.style.width = '';
+        return;
+      }
 
-    // 当元素默认为 display: none 状态，无法提前准确计算宽度，因此需要监听元素宽度变化。比如：Tabs 场景切换。
-    useEffect(() => {
-      let resizeObserver: ResizeObserver = null;
-      // IE 11 以下使用设置 minWidth 兼容；IE 11 以上使用 ResizeObserver
-      if (typeof window.ResizeObserver === 'undefined' || !inputRef.current) return;
-      resizeObserver = new window.ResizeObserver(() => {
-        updateInputWidth();
-      });
-      resizeObserver.observe(inputRef.current);
+      updateInputWidth();
       return () => {
-        // resizeObserver.unobserve?.(inputRef.current);
-        resizeObserver.disconnect?.();
-        resizeObserver = null;
+        if (widthFrame.current === null) return;
+        cancelAnimationFrame(widthFrame.current);
+        widthFrame.current = null;
       };
-      // eslint-disable-next-line
-    }, [inputRef]);
+    }, [autoWidth, inputText, updateInputWidth]);
+
+    useResizeObserver(
+      inputPreRef,
+      () => {
+        const inputPre = inputPreRef.current;
+        if (!inputPre || widthFrame.current !== null) return;
+        // 缩放会影响测量结果，需用相同的方式判断文本宽度是否已同步
+        if (measureInputWidth(inputPre) === measuredWidth.current) return;
+        // 延迟写入，避免在尺寸通知期间再次改变父容器的宽度
+        widthFrame.current = requestAnimationFrame(() => {
+          widthFrame.current = null;
+          updateInputWidth();
+        });
+      },
+      autoWidth,
+    );
 
     useEffect(() => {
       setRenderType(type);
@@ -220,7 +231,6 @@ const Input = forwardRefWithStatics(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const innerValue = composingRef.current ? composingValue : (value ?? '');
     const formatDisplayValue = format && !isFocused ? format(innerValue) : innerValue;
 
     const renderInput = (
@@ -284,7 +294,7 @@ const Input = forwardRefWithStatics(
         {renderInput}
         {autoWidth && (
           <span ref={inputPreRef} className={`${classPrefix}-input__input-pre`}>
-            {innerValue || placeholder}
+            {inputText}
           </span>
         )}
         {suffixContent || limitNumberNode ? (

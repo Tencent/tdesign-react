@@ -11965,6 +11965,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/base
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="2020 年"
                   />
@@ -12019,6 +12020,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/base
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="12 月"
                   />
@@ -12685,6 +12687,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/card
                         class="t-input__inner"
                         placeholder="请选择"
                         readonly=""
+                        style="width: 201px;"
                         type="text"
                         value="2020 年"
                       />
@@ -12739,6 +12742,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/card
                         class="t-input__inner"
                         placeholder="请选择"
                         readonly=""
+                        style="width: 201px;"
                         type="text"
                         value="12 月"
                       />
@@ -13259,6 +13263,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/cell
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="2020 年"
                   />
@@ -13313,6 +13318,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/cell
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="12 月"
                   />
@@ -13973,6 +13979,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/cell
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="2020 年"
                   />
@@ -14027,6 +14034,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/cell
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="12 月"
                   />
@@ -14949,6 +14957,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/cont
                           class="t-input__inner"
                           placeholder="请选择"
                           readonly=""
+                          style="width: 201px;"
                           type="text"
                           value="2020 年"
                         />
@@ -15003,6 +15012,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/cont
                           class="t-input__inner"
                           placeholder="请选择"
                           readonly=""
+                          style="width: 201px;"
                           type="text"
                           value="12 月"
                         />
@@ -15572,6 +15582,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/even
                       class="t-input__inner"
                       placeholder="请选择"
                       readonly=""
+                      style="width: 201px;"
                       type="text"
                       value="2020 年"
                     />
@@ -15626,6 +15637,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/even
                       class="t-input__inner"
                       placeholder="请选择"
                       readonly=""
+                      style="width: 201px;"
                       type="text"
                       value="12 月"
                     />
@@ -16193,6 +16205,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/filt
                       class="t-input__inner"
                       placeholder="请选择"
                       readonly=""
+                      style="width: 201px;"
                       type="text"
                       value="2020 年"
                     />
@@ -16247,6 +16260,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/filt
                       class="t-input__inner"
                       placeholder="请选择"
                       readonly=""
+                      style="width: 201px;"
                       type="text"
                       value="12 月"
                     />
@@ -16857,6 +16871,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/firs
                       class="t-input__inner"
                       placeholder="请选择"
                       readonly=""
+                      style="width: 201px;"
                       type="text"
                       value="2020 年"
                     />
@@ -16911,6 +16926,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/firs
                       class="t-input__inner"
                       placeholder="请选择"
                       readonly=""
+                      style="width: 201px;"
                       type="text"
                       value="12 月"
                     />
@@ -17529,6 +17545,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/head
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="2020 年"
                   />
@@ -17583,6 +17600,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/head
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="12 月"
                   />
@@ -18192,6 +18210,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/mode
                       class="t-input__inner"
                       placeholder="请选择"
                       readonly=""
+                      style="width: 201px;"
                       type="text"
                       value="2020 年"
                     />
@@ -18470,6 +18489,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/rang
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="2020 年"
                   />
@@ -18524,6 +18544,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/rang
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="12 月"
                   />
@@ -19074,6 +19095,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/slot
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="2020 年"
                   />
@@ -19128,6 +19150,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/slot
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="12 月"
                   />
@@ -19788,6 +19811,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/valu
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="1998 年"
                   />
@@ -19842,6 +19866,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/valu
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="11 月"
                   />
@@ -20455,6 +20480,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/week
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="2020 年"
                   />
@@ -20509,6 +20535,7 @@ exports[`csr snapshot test > csr test packages/components/calendar/_example/week
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="12 月"
                   />
@@ -23464,6 +23491,7 @@ exports[`csr snapshot test > csr test packages/components/cascader/_example/chec
               class="t-input__inner t-input--soft-hidden"
               placeholder=""
               readonly=""
+              style="width: 201px;"
               type="text"
               value=""
             />
@@ -23563,6 +23591,7 @@ exports[`csr snapshot test > csr test packages/components/cascader/_example/coll
               class="t-input__inner t-input--soft-hidden"
               placeholder=""
               readonly=""
+              style="width: 201px;"
               type="text"
               value=""
             />
@@ -23650,6 +23679,7 @@ exports[`csr snapshot test > csr test packages/components/cascader/_example/coll
               class="t-input__inner t-input--soft-hidden"
               placeholder=""
               readonly=""
+              style="width: 201px;"
               type="text"
               value=""
             />
@@ -23912,6 +23942,7 @@ exports[`csr snapshot test > csr test packages/components/cascader/_example/disa
               disabled=""
               placeholder=""
               readonly=""
+              style="width: 201px;"
               type="text"
               value=""
             />
@@ -24091,6 +24122,7 @@ exports[`csr snapshot test > csr test packages/components/cascader/_example/filt
               autocomplete="off"
               class="t-input__inner"
               placeholder=""
+              style="width: 201px;"
               type="text"
               value=""
             />
@@ -24197,6 +24229,7 @@ exports[`csr snapshot test > csr test packages/components/cascader/_example/keys
               class="t-input__inner"
               placeholder="请选择"
               readonly=""
+              style="width: 201px;"
               type="text"
               value=""
             />
@@ -24305,6 +24338,7 @@ exports[`csr snapshot test > csr test packages/components/cascader/_example/load
               class="t-input__inner"
               placeholder="请选择"
               readonly=""
+              style="width: 201px;"
               type="text"
               value=""
             />
@@ -24361,6 +24395,7 @@ exports[`csr snapshot test > csr test packages/components/cascader/_example/max.
           class="t-input__inner"
           placeholder="请选择"
           readonly=""
+          style="width: 201px;"
           type="text"
           value=""
         />
@@ -24448,6 +24483,7 @@ exports[`csr snapshot test > csr test packages/components/cascader/_example/mult
             class="t-input__inner t-input--soft-hidden"
             placeholder=""
             readonly=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -24775,6 +24811,7 @@ exports[`csr snapshot test > csr test packages/components/cascader/_example/show
               class="t-input__inner"
               placeholder="请选择"
               readonly=""
+              style="width: 201px;"
               type="text"
               value=""
             />
@@ -25275,6 +25312,7 @@ exports[`csr snapshot test > csr test packages/components/cascader/_example/valu
               class="t-input__inner t-input--soft-hidden"
               placeholder=""
               readonly=""
+              style="width: 201px;"
               type="text"
               value=""
             />
@@ -25360,6 +25398,7 @@ exports[`csr snapshot test > csr test packages/components/cascader/_example/valu
                   class="t-input__inner"
                   placeholder="请选择"
                   readonly=""
+                  style="width: 201px;"
                   type="text"
                   value=""
                 />
@@ -25439,6 +25478,7 @@ exports[`csr snapshot test > csr test packages/components/cascader/_example/valu
                   class="t-input__inner"
                   placeholder="请选择"
                   readonly=""
+                  style="width: 201px;"
                   type="text"
                   value=""
                 />
@@ -25518,6 +25558,7 @@ exports[`csr snapshot test > csr test packages/components/cascader/_example/valu
                   class="t-input__inner"
                   placeholder="请选择"
                   readonly=""
+                  style="width: 201px;"
                   type="text"
                   value=""
                 />
@@ -25697,6 +25738,7 @@ exports[`csr snapshot test > csr test packages/components/cascader/_example/valu
               class="t-input__inner t-input--soft-hidden"
               placeholder=""
               readonly=""
+              style="width: 201px;"
               type="text"
               value=""
             />
@@ -27023,6 +27065,7 @@ exports[`csr snapshot test > csr test packages/components/collapse/_example/base
                   <input
                     class="t-input__inner"
                     placeholder=""
+                    style="width: 201px;"
                     type="text"
                     value=""
                   />
@@ -27422,6 +27465,7 @@ exports[`csr snapshot test > csr test packages/components/collapse/_example/icon
                       <input
                         class="t-input__inner"
                         placeholder=""
+                        style="width: 201px;"
                         type="text"
                         value=""
                       />
@@ -27823,6 +27867,7 @@ exports[`csr snapshot test > csr test packages/components/collapse/_example/mute
                   <input
                     class="t-input__inner"
                     placeholder=""
+                    style="width: 201px;"
                     type="text"
                     value=""
                   />
@@ -28049,6 +28094,7 @@ exports[`csr snapshot test > csr test packages/components/collapse/_example/othe
                       <input
                         class="t-input__inner"
                         placeholder=""
+                        style="width: 201px;"
                         type="text"
                         value=""
                       />
@@ -28462,6 +28508,7 @@ exports[`csr snapshot test > csr test packages/components/color-picker/_example/
                 <input
                   class="t-input__inner"
                   placeholder="请输入"
+                  style="width: 201px;"
                   type="text"
                   value="rgba(0, 82, 217, 1)"
                 />
@@ -28514,6 +28561,7 @@ exports[`csr snapshot test > csr test packages/components/color-picker/_example/
                 <input
                   class="t-input__inner"
                   placeholder="请输入"
+                  style="width: 201px;"
                   type="text"
                   value="#0052d9"
                 />
@@ -28573,6 +28621,7 @@ exports[`csr snapshot test > csr test packages/components/color-picker/_example/
                 <input
                   class="t-input__inner"
                   placeholder="请输入"
+                  style="width: 201px;"
                   type="text"
                   value="linear-gradient(45deg, #4facfe 0%, #00f2fe 100%)"
                 />
@@ -28747,6 +28796,7 @@ exports[`csr snapshot test > csr test packages/components/color-picker/_example/
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="HEX8"
                   />
@@ -29516,6 +29566,7 @@ exports[`csr snapshot test > csr test packages/components/color-picker/_example/
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="HEX"
                   />
@@ -30272,6 +30323,7 @@ exports[`csr snapshot test > csr test packages/components/color-picker/_example/
                           class="t-input__inner"
                           placeholder="请选择"
                           readonly=""
+                          style="width: 201px;"
                           type="text"
                           value="RGB"
                         />
@@ -31247,6 +31299,7 @@ exports[`csr snapshot test > csr test packages/components/color-picker/_example/
                           class="t-input__inner"
                           placeholder="请选择"
                           readonly=""
+                          style="width: 201px;"
                           type="text"
                           value="RGB"
                         />
@@ -31905,6 +31958,7 @@ exports[`csr snapshot test > csr test packages/components/color-picker/_example/
             class="t-input__inner"
             disabled=""
             placeholder="请输入"
+            style="width: 201px;"
             type="text"
             value="#0052d9"
           />
@@ -32054,6 +32108,7 @@ exports[`csr snapshot test > csr test packages/components/color-picker/_example/
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="RGB"
                   />
@@ -32870,6 +32925,7 @@ exports[`csr snapshot test > csr test packages/components/color-picker/_example/
                           class="t-input__inner"
                           placeholder="请选择"
                           readonly=""
+                          style="width: 201px;"
                           type="text"
                           value="RGB"
                         />
@@ -33256,6 +33312,7 @@ exports[`csr snapshot test > csr test packages/components/color-picker/_example/
                           class="t-input__inner"
                           placeholder="请选择"
                           readonly=""
+                          style="width: 201px;"
                           type="text"
                           value="RGB"
                         />
@@ -33461,6 +33518,7 @@ exports[`csr snapshot test > csr test packages/components/color-picker/_example/
           <input
             class="t-input__inner"
             placeholder="请输入"
+            style="width: 201px;"
             type="text"
             value="#0052d9"
           />
@@ -35131,6 +35189,7 @@ exports[`csr snapshot test > csr test packages/components/config-provider/_examp
                     class="t-input__inner"
                     placeholder="please select"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="2020"
                   />
@@ -35185,6 +35244,7 @@ exports[`csr snapshot test > csr test packages/components/config-provider/_examp
                     class="t-input__inner"
                     placeholder="please select"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="December"
                   />
@@ -38066,6 +38126,7 @@ exports[`csr snapshot test > csr test packages/components/config-provider/_examp
                 class="t-input__inner"
                 placeholder="please select"
                 readonly=""
+                style="width: 201px;"
                 type="text"
                 value="10 / page"
               />
@@ -42448,6 +42509,7 @@ exports[`csr snapshot test > csr test packages/components/date-picker/_example/m
                 class="t-input__inner t-input--soft-hidden"
                 placeholder=""
                 readonly=""
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -42628,6 +42690,7 @@ exports[`csr snapshot test > csr test packages/components/date-picker/_example/m
                 class="t-input__inner t-input--soft-hidden"
                 placeholder=""
                 readonly=""
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -42837,6 +42900,7 @@ exports[`csr snapshot test > csr test packages/components/date-picker/_example/m
                 class="t-input__inner t-input--soft-hidden"
                 placeholder=""
                 readonly=""
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -76116,6 +76180,7 @@ exports[`csr snapshot test > csr test packages/components/input/_example/auto-wi
         <input
           class="t-input__inner"
           placeholder="请输入"
+          style="width: 201px;"
           type="text"
           value="宽度自适应"
         />
@@ -77376,6 +77441,7 @@ exports[`csr snapshot test > csr test packages/components/input-adornment/_examp
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="http://"
                   />
@@ -77468,6 +77534,7 @@ exports[`csr snapshot test > csr test packages/components/input-adornment/_examp
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value=".cn"
                   />
@@ -77530,6 +77597,7 @@ exports[`csr snapshot test > csr test packages/components/input-adornment/_examp
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value="http://"
                   />
@@ -77629,6 +77697,7 @@ exports[`csr snapshot test > csr test packages/components/input-adornment/_examp
                     class="t-input__inner"
                     placeholder="请选择"
                     readonly=""
+                    style="width: 201px;"
                     type="text"
                     value=".cn"
                   />
@@ -77725,6 +77794,7 @@ exports[`csr snapshot test > csr test packages/components/input-adornment/_examp
             <input
               class="t-input__inner"
               placeholder="请输入"
+              style="width: 201px;"
               type="text"
               value=""
             />
@@ -78161,6 +78231,7 @@ exports[`csr snapshot test > csr test packages/components/input-number/_example/
           autocomplete="off"
           class="t-input__inner"
           placeholder="请输入"
+          style="width: 201px;"
           type="text"
           value="1"
         />
@@ -78249,6 +78320,7 @@ exports[`csr snapshot test > csr test packages/components/input-number/_example/
               autocomplete="off"
               class="t-input__inner"
               placeholder="请输入"
+              style="width: 201px;"
               type="text"
               value="3.41"
             />
@@ -93702,6 +93774,7 @@ exports[`csr snapshot test > csr test packages/components/pagination/_example/ba
                 class="t-input__inner"
                 placeholder="请选择"
                 readonly=""
+                style="width: 201px;"
                 type="text"
                 value="5 条/页"
               />
@@ -93879,6 +93952,7 @@ exports[`csr snapshot test > csr test packages/components/pagination/_example/ju
                 class="t-input__inner"
                 placeholder="请选择"
                 readonly=""
+                style="width: 201px;"
                 type="text"
                 value="20 条/页"
               />
@@ -94095,6 +94169,7 @@ exports[`csr snapshot test > csr test packages/components/pagination/_example/mi
                 class="t-input__inner"
                 placeholder="请选择"
                 readonly=""
+                style="width: 201px;"
                 type="text"
                 value="5 条/页"
               />
@@ -94276,6 +94351,7 @@ exports[`csr snapshot test > csr test packages/components/pagination/_example/mo
                   class="t-input__inner"
                   placeholder="请选择"
                   readonly=""
+                  style="width: 201px;"
                   type="text"
                   value="5 条/页"
                 />
@@ -94451,6 +94527,7 @@ exports[`csr snapshot test > csr test packages/components/pagination/_example/mo
                   class="t-input__inner"
                   placeholder="请选择"
                   readonly=""
+                  style="width: 201px;"
                   type="text"
                   value="5 条/页"
                 />
@@ -94597,6 +94674,7 @@ exports[`csr snapshot test > csr test packages/components/pagination/_example/pa
                 class="t-input__inner"
                 placeholder="请选择"
                 readonly=""
+                style="width: 201px;"
                 type="text"
                 value="20 条/页"
               />
@@ -95067,6 +95145,7 @@ exports[`csr snapshot test > csr test packages/components/pagination/_example/si
                 class="t-input__inner"
                 placeholder="请选择"
                 readonly=""
+                style="width: 201px;"
                 type="text"
                 value="5 条/页"
               />
@@ -95222,6 +95301,7 @@ exports[`csr snapshot test > csr test packages/components/pagination/_example/si
                 class="t-input__inner"
                 placeholder="请选择"
                 readonly=""
+                style="width: 201px;"
                 type="text"
                 value="5 条/页"
               />
@@ -95377,6 +95457,7 @@ exports[`csr snapshot test > csr test packages/components/pagination/_example/to
                 class="t-input__inner"
                 placeholder="请选择"
                 readonly=""
+                style="width: 201px;"
                 type="text"
                 value="10 条/页"
               />
@@ -104370,6 +104451,7 @@ exports[`csr snapshot test > csr test packages/components/select/_example/collap
                 class="t-input__inner t-input--soft-hidden"
                 placeholder=""
                 readonly=""
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -104653,6 +104735,7 @@ exports[`csr snapshot test > csr test packages/components/select/_example/collap
                 class="t-input__inner t-input--soft-hidden"
                 placeholder=""
                 readonly=""
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -104766,6 +104849,7 @@ exports[`csr snapshot test > csr test packages/components/select/_example/creata
                 autocomplete="off"
                 class="t-input__inner"
                 placeholder="请选择"
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -105118,6 +105202,7 @@ exports[`csr snapshot test > csr test packages/components/select/_example/custom
                 class="t-input__inner t-input--soft-hidden"
                 placeholder=""
                 readonly=""
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -105313,6 +105398,7 @@ exports[`csr snapshot test > csr test packages/components/select/_example/filter
                 autocomplete="off"
                 class="t-input__inner"
                 placeholder=""
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -105465,6 +105551,7 @@ exports[`csr snapshot test > csr test packages/components/select/_example/group.
                 autocomplete="off"
                 class="t-input__inner"
                 placeholder=""
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -105600,6 +105687,7 @@ exports[`csr snapshot test > csr test packages/components/select/_example/keys.t
             class="t-input__inner t-input--soft-hidden"
             placeholder=""
             readonly=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -105791,6 +105879,7 @@ exports[`csr snapshot test > csr test packages/components/select/_example/label-
                 class="t-input__inner t-input--soft-hidden"
                 placeholder=""
                 readonly=""
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -105880,6 +105969,7 @@ exports[`csr snapshot test > csr test packages/components/select/_example/max.ts
             class="t-input__inner t-input--soft-hidden"
             placeholder=""
             readonly=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -106001,6 +106091,7 @@ exports[`csr snapshot test > csr test packages/components/select/_example/multip
                 autocomplete="off"
                 class="t-input__inner"
                 placeholder=""
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -106231,6 +106322,7 @@ exports[`csr snapshot test > csr test packages/components/select/_example/multip
                 class="t-input__inner t-input--soft-hidden"
                 placeholder=""
                 readonly=""
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -106828,6 +106920,7 @@ exports[`csr snapshot test > csr test packages/components/select/_example/remote
                 autocomplete="off"
                 class="t-input__inner"
                 placeholder="请选择"
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -107541,6 +107634,7 @@ exports[`csr snapshot test > csr test packages/components/select-input/_example/
           autocomplete="off"
           class="t-input__inner"
           placeholder="Please Select"
+          style="width: 201px;"
           type="text"
           value="tdesign-vue"
         />
@@ -107641,6 +107735,7 @@ exports[`csr snapshot test > csr test packages/components/select-input/_example/
             autocomplete="off"
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -107794,6 +107889,7 @@ exports[`csr snapshot test > csr test packages/components/select-input/_example/
             autocomplete="off"
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -107897,6 +107993,7 @@ exports[`csr snapshot test > csr test packages/components/select-input/_example/
               class="t-input__inner t-input--soft-hidden"
               placeholder=""
               readonly=""
+              style="width: 201px;"
               type="text"
               value=""
             />
@@ -108036,6 +108133,7 @@ exports[`csr snapshot test > csr test packages/components/select-input/_example/
               class="t-input__inner t-input--soft-hidden"
               placeholder=""
               readonly=""
+              style="width: 201px;"
               type="text"
               value=""
             />
@@ -108349,6 +108447,7 @@ exports[`csr snapshot test > csr test packages/components/select-input/_example/
             class="t-input__inner t-input--soft-hidden"
             placeholder=""
             readonly=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -108638,6 +108737,7 @@ exports[`csr snapshot test > csr test packages/components/select-input/_example/
             class="t-input__inner t-input--soft-hidden"
             placeholder=""
             readonly=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -108853,6 +108953,7 @@ exports[`csr snapshot test > csr test packages/components/select-input/_example/
             autocomplete="off"
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -109062,6 +109163,7 @@ exports[`csr snapshot test > csr test packages/components/select-input/_example/
             autocomplete="off"
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -109425,6 +109527,7 @@ exports[`csr snapshot test > csr test packages/components/select-input/_example/
             autocomplete="off"
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -119110,6 +119213,7 @@ exports[`csr snapshot test > csr test packages/components/table/_example/affix.t
                           class="t-input__inner"
                           placeholder="请选择"
                           readonly=""
+                          style="width: 201px;"
                           type="text"
                           value="5 条/页"
                         />
@@ -120340,6 +120444,7 @@ exports[`csr snapshot test > csr test packages/components/table/_example/base.ts
                           class="t-input__inner"
                           placeholder="请选择"
                           readonly=""
+                          style="width: 201px;"
                           type="text"
                           value="5 条/页"
                         />
@@ -121253,6 +121358,7 @@ exports[`csr snapshot test > csr test packages/components/table/_example/custom-
                           class="t-input__inner"
                           placeholder="请选择"
                           readonly=""
+                          style="width: 201px;"
                           type="text"
                           value="5 条/页"
                         />
@@ -122057,6 +122163,7 @@ exports[`csr snapshot test > csr test packages/components/table/_example/custom-
                           class="t-input__inner"
                           placeholder="请选择"
                           readonly=""
+                          style="width: 201px;"
                           type="text"
                           value="5 条/页"
                         />
@@ -124884,6 +124991,7 @@ exports[`csr snapshot test > csr test packages/components/table/_example/editabl
                           class="t-input__inner t-input--soft-hidden"
                           placeholder=""
                           readonly=""
+                          style="width: 201px;"
                           type="text"
                           value=""
                         />
@@ -125237,6 +125345,7 @@ exports[`csr snapshot test > csr test packages/components/table/_example/editabl
                           class="t-input__inner t-input--soft-hidden"
                           placeholder=""
                           readonly=""
+                          style="width: 201px;"
                           type="text"
                           value=""
                         />
@@ -125612,6 +125721,7 @@ exports[`csr snapshot test > csr test packages/components/table/_example/editabl
                           class="t-input__inner t-input--soft-hidden"
                           placeholder=""
                           readonly=""
+                          style="width: 201px;"
                           type="text"
                           value=""
                         />
@@ -125965,6 +126075,7 @@ exports[`csr snapshot test > csr test packages/components/table/_example/editabl
                           class="t-input__inner t-input--soft-hidden"
                           placeholder=""
                           readonly=""
+                          style="width: 201px;"
                           type="text"
                           value=""
                         />
@@ -126248,6 +126359,7 @@ exports[`csr snapshot test > csr test packages/components/table/_example/editabl
                       <input
                         class="t-input__inner"
                         placeholder="请输入"
+                        style="width: 201px;"
                         type="text"
                         value="贾明"
                       />
@@ -126283,6 +126395,7 @@ exports[`csr snapshot test > csr test packages/components/table/_example/editabl
                             class="t-input__inner"
                             placeholder="请选择"
                             readonly=""
+                            style="width: 201px;"
                             type="text"
                             value="审批通过"
                           />
@@ -126372,6 +126485,7 @@ exports[`csr snapshot test > csr test packages/components/table/_example/editabl
                             class="t-input__inner t-input--soft-hidden"
                             placeholder=""
                             readonly=""
+                            style="width: 201px;"
                             type="text"
                             value=""
                           />
@@ -129372,6 +129486,7 @@ exports[`csr snapshot test > csr test packages/components/table/_example/filter-
                           class="t-input__inner"
                           placeholder="请选择"
                           readonly=""
+                          style="width: 201px;"
                           type="text"
                           value="5 条/页"
                         />
@@ -141620,6 +141735,7 @@ exports[`csr snapshot test > csr test packages/components/table/_example/paginat
                           class="t-input__inner"
                           placeholder="请选择"
                           readonly=""
+                          style="width: 201px;"
                           type="text"
                           value="5 条/页"
                         />
@@ -145015,6 +145131,7 @@ exports[`csr snapshot test > csr test packages/components/table/_example/tree.ts
                           class="t-input__inner"
                           placeholder="请选择"
                           readonly=""
+                          style="width: 201px;"
                           type="text"
                           value="10 条/页"
                         />
@@ -151208,6 +151325,7 @@ exports[`csr snapshot test > csr test packages/components/tag/_example/custom-co
                   <input
                     class="t-input__inner"
                     placeholder="请输入"
+                    style="width: 201px;"
                     type="text"
                     value="#0052D9"
                   />
@@ -152218,6 +152336,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/aut
       <input
         class="t-input__inner"
         placeholder=""
+        style="width: 201px;"
         type="text"
         value=""
       />
@@ -152340,6 +152459,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/bas
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -152430,6 +152550,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/bas
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -152520,6 +152641,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/bas
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -152594,6 +152716,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/col
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -152717,6 +152840,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/col
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -152828,6 +152952,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/cus
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -152967,6 +153092,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/cus
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -153094,6 +153220,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/dra
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -153246,6 +153373,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/dra
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -153462,6 +153590,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/exc
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -153668,6 +153797,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/exc
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -153700,6 +153830,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/max
         <input
           class="t-input__inner"
           placeholder="最多只能输入 3 个标签"
+          style="width: 201px;"
           type="text"
           value=""
         />
@@ -154273,6 +154404,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/max
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -154835,6 +154967,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/max
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -155397,6 +155530,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/max
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -155492,6 +155626,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/siz
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -155577,6 +155712,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/siz
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -155662,6 +155798,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/siz
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -155742,6 +155879,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/sta
                 class="t-input__inner"
                 disabled=""
                 placeholder=""
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -155814,6 +155952,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/sta
                 class="t-input__inner"
                 placeholder=""
                 readonly=""
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -155950,6 +156089,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/sta
               <input
                 class="t-input__inner"
                 placeholder=""
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -156086,6 +156226,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/sta
               <input
                 class="t-input__inner"
                 placeholder=""
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -156222,6 +156363,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/sta
               <input
                 class="t-input__inner"
                 placeholder=""
+                style="width: 201px;"
                 type="text"
                 value=""
               />
@@ -156353,6 +156495,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/the
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -156467,6 +156610,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/the
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -156581,6 +156725,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/the
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -156695,6 +156840,7 @@ exports[`csr snapshot test > csr test packages/components/tag-input/_example/the
           <input
             class="t-input__inner"
             placeholder=""
+            style="width: 201px;"
             type="text"
             value=""
           />
@@ -169474,6 +169620,7 @@ exports[`csr snapshot test > csr test packages/components/tree-select/_example/c
               class="t-input__inner t-input--soft-hidden"
               placeholder=""
               readonly=""
+              style="width: 201px;"
               type="text"
               value=""
             />
@@ -169564,6 +169711,7 @@ exports[`csr snapshot test > csr test packages/components/tree-select/_example/c
               class="t-input__inner t-input--soft-hidden"
               placeholder=""
               readonly=""
+              style="width: 201px;"
               type="text"
               value=""
             />
@@ -169720,6 +169868,7 @@ exports[`csr snapshot test > csr test packages/components/tree-select/_example/f
               autocomplete="off"
               class="t-input__inner"
               placeholder="请选择"
+              style="width: 201px;"
               type="text"
               value=""
             />
@@ -169886,6 +170035,7 @@ exports[`csr snapshot test > csr test packages/components/tree-select/_example/m
           class="t-input__inner t-input--soft-hidden"
           placeholder=""
           readonly=""
+          style="width: 201px;"
           type="text"
           value=""
         />
@@ -170387,6 +170537,7 @@ exports[`csr snapshot test > csr test packages/components/tree-select/_example/v
               class="t-input__inner t-input--soft-hidden"
               placeholder=""
               readonly=""
+              style="width: 201px;"
               type="text"
               value=""
             />
@@ -170552,6 +170703,7 @@ exports[`csr snapshot test > csr test packages/components/tree-select/_example/v
               class="t-input__inner t-input--soft-hidden"
               placeholder=""
               readonly=""
+              style="width: 201px;"
               type="text"
               value=""
             />
