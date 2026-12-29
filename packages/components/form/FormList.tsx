@@ -53,6 +53,10 @@ const FormList: React.FC<TdFormListProps> = (props) => {
     })),
   );
 
+  // 最新的列表数据。同一事件中连续调用 add、remove、move 时，state 尚未更新，需要基于上一次操作的结果计算
+  const latestRef = useRef({ fields, formListValue });
+  latestRef.current = { fields, formListValue };
+
   // 暴露给 Form 的当前 FormList 实例
   const formListRef = useRef<FormItemInstance>(null);
   const initializedPath = useRef<string>();
@@ -68,6 +72,7 @@ const FormList: React.FC<TdFormListProps> = (props) => {
   const updateFormList = (newFields: any, newFormListValue: any) => {
     // 先更新 store，避免 React 17 非批量更新时新挂载的表单项读到旧值
     set(form?.store, fullPath, newFormListValue);
+    latestRef.current = { fields: newFields, formListValue: newFormListValue };
     setFields(newFields);
     setFormListValue(newFormListValue);
     // 挂载时等父子列表都注册完毕再通知，保证 getFieldsValue 能读到完整表单
@@ -80,6 +85,7 @@ const FormList: React.FC<TdFormListProps> = (props) => {
 
   const operation: FormListFieldOperation = {
     add(defaultValue?: any, insertIndex?: number) {
+      const { fields, formListValue } = latestRef.current;
       const newFields = [...fields];
       const index = insertIndex ?? newFields.length;
       newFields.splice(index, 0, {
@@ -94,6 +100,7 @@ const FormList: React.FC<TdFormListProps> = (props) => {
       updateFormList(newFields, newFormListValue);
     },
     remove(index: number | number[]) {
+      const { fields, formListValue } = latestRef.current;
       const indices = castArray(index);
       const newFields = [...fields].filter((f) => !indices.includes(f.name)).map((field, i) => ({ ...field, name: i }));
       const newFormListValue = [...formListValue].filter((_, i) => !indices.includes(i));
@@ -101,6 +108,7 @@ const FormList: React.FC<TdFormListProps> = (props) => {
       updateFormList(newFields, newFormListValue);
     },
     move(from: number, to: number) {
+      const { fields, formListValue } = latestRef.current;
       const newFields = [...fields];
       const newFormListValue = [...formListValue];
       swap(newFields, from, to);
@@ -112,6 +120,7 @@ const FormList: React.FC<TdFormListProps> = (props) => {
   };
 
   function setListFields(fieldData: any[], callback: Function) {
+    const { fields, formListValue } = latestRef.current;
     if (isEqual(formListValue, fieldData)) return;
     const newFieldData = [...fieldData];
     const newFields = newFieldData.map((_, index) => {
@@ -198,7 +207,8 @@ const FormList: React.FC<TdFormListProps> = (props) => {
     },
     // TODO 支持局部更新数据
     setValue: (fieldData) => {
-      setListFields(fieldData, (formItemRef, data) => {
+      // null 和 undefined 视为清空列表
+      setListFields(fieldData ?? [], (formItemRef, data) => {
         formItemRef?.current?.setValue?.(data);
       });
     },
@@ -223,10 +233,12 @@ const FormList: React.FC<TdFormListProps> = (props) => {
           name: index,
           isListField: true,
         }));
+        latestRef.current = { fields: newFields, formListValue: initialData };
         setFields(newFields);
       } else {
         // 重置为空
         unset(form?.store, fullPath);
+        latestRef.current = { fields: [], formListValue: [] };
         setFormListValue([]);
         setFields([]);
       }
