@@ -12,7 +12,7 @@ import SelectInput from '../select-input';
 import Panel from './components/Panel';
 import { getFakeArrowIconClass } from './core/className';
 import { closeIconClickEffect, handleRemoveTagEffect } from './core/effect';
-import { getMultipleContent, getPanels, getSingleContent } from './core/helper';
+import { getMultipleContent, getMultipleTags, getPanels, getSingleContent } from './core/helper';
 import { cascaderDefaultProps } from './defaultProps';
 import { useCascaderContext } from './hooks';
 
@@ -195,7 +195,10 @@ const Cascader: React.FC<CascaderProps> = (originalProps) => {
         if (ctx.trigger === 'enter' || ctx.trigger === 'clear') {
           return;
         }
-        handleRemoveTagEffect(cascaderContext, ctx.index, props.onRemove);
+        const tag = getMultipleTags(cascaderContext)[ctx.index];
+        if (tag) {
+          handleRemoveTagEffect(cascaderContext, tag.index, props.onRemove);
+        }
         props?.selectInputProps?.onTagChange?.(val, ctx);
       }}
       onPopupVisibleChange={(val: boolean, context) => {
