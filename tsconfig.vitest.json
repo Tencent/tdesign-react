@@ -5,7 +5,6 @@
     "./globals.d.ts"
   ],
   "exclude": [
-    "**/**/__tests__/*",
     "**/**/_example-js/*",
     "**/config-provider/_example/*",
     "**/**/_usage/*",
@@ -17,8 +16,6 @@
     "es"
   ],
   "compilerOptions": {
-    "declaration": false,
-    "moduleResolution": "nodenext",
-    "module": "nodenext"
+    "declaration": false
   }
 }
