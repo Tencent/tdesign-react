@@ -118,4 +118,46 @@ describe('Pagination', () => {
       expect(container.querySelector('.t-is-current')).toHaveTextContent('2');
     });
   });
+
+  describe('events', () => {
+    test('onCurrentChange and onChange skip jumps normalized to the current page', () => {
+      const onCurrentChange = vi.fn();
+      const onChange = vi.fn();
+      const { getByRole } = render(
+        <Pagination
+          total={100}
+          defaultPageSize={10}
+          showPageSize={false}
+          showJumper
+          onCurrentChange={onCurrentChange}
+          onChange={onChange}
+        />,
+      );
+      const input = getByRole('textbox');
+      const jump = (value: string) => {
+        fireEvent.focus(input);
+        fireEvent.change(input, { target: { value } });
+        fireEvent.keyDown(input, { key: 'Enter', keyCode: 13 });
+        fireEvent.blur(input);
+      };
+
+      jump('0');
+      expect(input).toHaveValue('1');
+      jump('1.5');
+      expect(input).toHaveValue('1');
+      expect(onCurrentChange).not.toHaveBeenCalled();
+      expect(onChange).not.toHaveBeenCalled();
+
+      jump('12');
+      expect(input).toHaveValue('10');
+      const pageInfo = { current: 10, previous: 1, pageSize: 10 };
+      expect(onCurrentChange).toHaveBeenCalledWith(10, pageInfo);
+      expect(onChange).toHaveBeenCalledWith(pageInfo);
+
+      jump('99');
+      expect(input).toHaveValue('10');
+      expect(onCurrentChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledTimes(1);
+    });
+  });
 });
