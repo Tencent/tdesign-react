@@ -1483,7 +1483,7 @@ describe('FormList', () => {
     });
   });
 
-  describe('consecutive operations', () => {
+  describe('operation, setFieldsValue and reset', () => {
     const renderList = (initialUsers: { name: string }[], onValuesChange?: FormProps['onValuesChange']) => {
       let form: FormInstanceFunctions;
       let operation: FormListFieldOperation;
@@ -1506,6 +1506,7 @@ describe('FormList', () => {
       };
       const { container } = render(<TestComponent />);
       return {
+        container,
         getForm: () => form,
         getOperation: () => operation,
         getNames: () => Array.from(container.querySelectorAll('input')).map((input) => input.value),
@@ -1558,6 +1559,23 @@ describe('FormList', () => {
       });
       expect(getNames()).toEqual(['a', 'b']);
       expect(getForm().getFieldsValue(true)).toEqual({ users: toUsers(['a', 'b']) });
+    });
+
+    test('reset restores the initial value after an item is edited', async () => {
+      const { container, getForm, getNames } = renderList(toUsers(['a', 'b']));
+
+      const editAndReset = async (value: string) => {
+        fireEvent.change(container.querySelector('input'), { target: { value } });
+        expect(getForm().getFieldsValue(true)).toEqual({ users: toUsers([value, 'b']) });
+        await act(async () => {
+          getForm().reset();
+        });
+        expect(getNames()).toEqual(['a', 'b']);
+        expect(getForm().getFieldsValue(true)).toEqual({ users: toUsers(['a', 'b']) });
+      };
+      await editAndReset('x');
+      // 重置后再次编辑，初始值仍应保留
+      await editAndReset('y');
     });
 
     test.each([null, undefined])('setFieldsValue clears the list with %s', async (users) => {

@@ -42,7 +42,7 @@ const FormList: React.FC<TdFormListProps> = (props) => {
     return cloneDeep(propsInitialData || []);
   }, [props.initialData, fullPath, validParentFullPath, parentInitialData, initialDataFromForm]);
 
-  const [formListValue, setFormListValue] = useState(() => get(form?.store, fullPath) || initialData);
+  const [formListValue, setFormListValue] = useState(() => get(form?.store, fullPath) || cloneDeep(initialData));
 
   const [fields, setFields] = useState<FormListField[]>(() =>
     formListValue.map((data, index) => ({
@@ -56,6 +56,14 @@ const FormList: React.FC<TdFormListProps> = (props) => {
   // 最新的列表数据。同一事件中连续调用 add、remove、move 时，state 尚未更新，需要基于上一次操作的结果计算
   const latestRef = useRef({ fields, formListValue });
   latestRef.current = { fields, formListValue };
+  useEffect(
+    () => () => {
+      // StrictMode 会重复执行挂载时的 effect，此处还原为首次渲染的数据，避免挂载时调用的 add 重复添加
+      latestRef.current = { fields, formListValue };
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   // 暴露给 Form 的当前 FormList 实例
   const formListRef = useRef<FormItemInstance>(null);
@@ -225,15 +233,17 @@ const FormList: React.FC<TdFormListProps> = (props) => {
       if (resetType === 'initial') {
         const currentData = get(form?.store, fullPath);
         if (isEqual(currentData, initialData)) return;
-        set(form?.store, fullPath, initialData);
-        setFormListValue(initialData);
+        // store 中的值会随用户输入被直接修改，需要拷贝一份以保留初始值
+        const newFormListValue = cloneDeep(initialData);
+        set(form?.store, fullPath, newFormListValue);
+        setFormListValue(newFormListValue);
         const newFields = initialData?.map((data, index) => ({
           data: { ...data },
           key: (globalKey += 1),
           name: index,
           isListField: true,
         }));
-        latestRef.current = { fields: newFields, formListValue: initialData };
+        latestRef.current = { fields: newFields, formListValue: newFormListValue };
         setFields(newFields);
       } else {
         // 重置为空
