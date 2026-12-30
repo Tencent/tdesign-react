@@ -29,21 +29,21 @@ const items = [
 describe('Descriptions', () => {
   describe('props', () => {
     // bordered
-    test('bordered', () => {
+    it('bordered', () => {
       const { container } = render(<Descriptions items={items} title="Shipping address" bordered />);
 
       expect(container.querySelector('.t-descriptions__body--border')).toBeTruthy();
     });
 
     // colon
-    test('colon', () => {
+    it('colon', () => {
       const { container } = render(<Descriptions items={items} title="Shipping address" bordered colon />);
 
       expect(container.querySelector('.t-descriptions__label')).toHaveTextContent('：');
     });
 
     // size
-    test('size', () => {
+    it('size', () => {
       const sizeList: SizeEnum[] = ['small', 'medium', 'large'];
       sizeList.forEach((size) => {
         const { container } = render(
@@ -53,44 +53,8 @@ describe('Descriptions', () => {
         expect(body).toHaveClass(`t-size-${size.slice(0, 1)}`);
       });
     });
-    // jsx
-    test('jsx and DescriptionsItem span', () => {
-      const { container } = render(
-        <Descriptions>
-          <DescriptionsItem label="Name">TDesign</DescriptionsItem>
-          <DescriptionsItem label="Telephone Number">139****0609</DescriptionsItem>
-          <DescriptionsItem label="Area">China Tencent Headquarters</DescriptionsItem>
-          <DescriptionsItem label="Address" content="test" span={2}>
-            Shenzhen Penguin Island D1 4A Mail Center
-          </DescriptionsItem>
-        </Descriptions>,
-      );
 
-      expect(container.querySelector('.t-descriptions')).toBeInTheDocument();
-    });
-
-    // props jsx
-    test('items[array<TdDescriptionsItemProps>]', () => {
-      const itemsProps = [
-        { label: 'Name', content: 'TDesign' },
-        { label: <button>Telephone Number</button>, content: '139****0609' },
-        { label: 'Area', content: <h3>China Tencent Headquarters</h3> },
-        {
-          label: <i>Address</i>,
-          content: <mark> Shenzhen Penguin Island D1 4A Mail Center</mark>,
-        },
-      ];
-      const { container } = render(<Descriptions items={itemsProps} title={'Shipping address'}></Descriptions>);
-
-      expect(container.querySelector('.t-descriptions')).toBeInTheDocument();
-    });
-
-    test('title', () => {
-      const { container } = render(<Descriptions items={items} title="Shipping address" />);
-      expect(container.querySelector('.t-descriptions')).toBeInTheDocument();
-    });
-
-    test('column', () => {
+    it('column', () => {
       const borderedProps = {
         items,
         title: 'Shipping address',
@@ -122,7 +86,7 @@ describe('Descriptions', () => {
       expect(multiRowSecondTr.querySelectorAll('td')[1].getAttribute('colspan')).toBe('5');
     });
 
-    test('labelStyle and contentStyle', () => {
+    it('labelStyle and contentStyle', () => {
       const customLabelClassName: React.CSSProperties = {
         width: '100px',
         textAlign: 'left',
@@ -146,29 +110,7 @@ describe('Descriptions', () => {
       expect(container.querySelector('.t-descriptions__content')).toHaveStyle('text-align: center;');
     });
 
-    test('layout[vertical]', () => {
-      const { container } = render(
-        <Descriptions items={items} column={3} layout="vertical" title="Shipping address" bordered colon />,
-      );
-      const tbody = container.querySelector('tbody');
-
-      // 检查 tbody 下面是否只有 4 个 tr 元素
-      expect(tbody.querySelectorAll('tr')).toHaveLength(4);
-
-      // 检查第 1 个 tr 元素中是否只有 2 个 td 元素
-      const firstTr = tbody.querySelectorAll('tr')[0];
-      expect(firstTr.querySelectorAll('td')).toHaveLength(2);
-
-      // 检查第 3 个 tr 元素中是否只有 2 个 td 元素
-      const thirdTr = tbody.querySelectorAll('tr')[2];
-      expect(thirdTr.querySelectorAll('td')).toHaveLength(2);
-
-      // 检查第 3 个 tr 元素中的第 1 个 td 元素是否具有 colspan 属性，并检查其值是否为 1
-      const thirdTrTd = thirdTr.querySelectorAll('td')[0];
-      expect(thirdTrTd.getAttribute('colspan')).toBe('1');
-    });
-
-    test('itemLayout[vertical]', () => {
+    it('itemLayout[vertical]', () => {
       const { container } = render(
         <Descriptions items={items} column={3} itemLayout="vertical" title="Shipping address" bordered colon />,
       );
@@ -190,69 +132,128 @@ describe('Descriptions', () => {
       expect(thirdTrTd.getAttribute('colspan')).toBe('3');
     });
 
-    test('layout[vertical] itemLayout[vertical]', () => {
-      const { container } = render(
-        <Descriptions
-          items={items}
-          column={3}
-          layout="vertical"
-          itemLayout="vertical"
-          title="Shipping address"
-          bordered
-          colon
-        />,
-      );
+    describe('items', () => {
+      it('JSX column spans', () => {
+        const { container } = render(
+          <Descriptions>
+            <DescriptionsItem label="Name">TDesign</DescriptionsItem>
+            <DescriptionsItem label="Telephone Number">139****0609</DescriptionsItem>
+            <DescriptionsItem label="Area">China Tencent Headquarters</DescriptionsItem>
+            <DescriptionsItem label="Address" content="test" span={2}>
+              Shenzhen Penguin Island D1 4A Mail Center
+            </DescriptionsItem>
+          </Descriptions>,
+        );
 
-      const tbody = container.querySelector('tbody');
-      // 检查 tbody 下面是否只有 8 个 tr 元素
-      expect(tbody.querySelectorAll('tr')).toHaveLength(8);
+        expect(container.querySelectorAll('tbody tr')).toHaveLength(3);
+        expect(container.querySelector('tbody tr:last-child td:last-child')).toHaveAttribute('colspan', '3');
+      });
 
-      // 检查第 1 个 tr 元素中是否只有 1 个 td 元素
-      const firstTr = tbody.querySelectorAll('tr')[0];
-      expect(firstTr.querySelectorAll('td')).toHaveLength(1);
+      it('items[array<TdDescriptionsItemProps>]', () => {
+        const itemsProps = [
+          { label: 'Name', content: 'TDesign' },
+          { label: <button>Telephone Number</button>, content: '139****0609' },
+          { label: 'Area', content: <h3>China Tencent Headquarters</h3> },
+          {
+            label: <i>Address</i>,
+            content: <mark> Shenzhen Penguin Island D1 4A Mail Center</mark>,
+          },
+        ];
+        const { container } = render(<Descriptions items={itemsProps} title={'Shipping address'}></Descriptions>);
 
-      // 检查第 7 个 tr 元素中是否只有 1 个 td 元素
-      const thirdTr = tbody.querySelectorAll('tr')[2];
-      expect(thirdTr.querySelectorAll('td')).toHaveLength(1);
+        expect(container.querySelector('.t-descriptions__header')).toHaveTextContent('Shipping address');
+        expect(container.querySelector('button')).toHaveTextContent('Telephone Number');
+        expect(container.querySelector('mark')).toHaveTextContent('Shenzhen Penguin Island');
+      });
 
-      // 检查第 7 个 tr 元素中的第 1 个 td 元素是否具有 colspan 属性，并检查其值是否为 1
-      const thirdTrTd = thirdTr.querySelectorAll('td')[0];
-      expect(thirdTrTd.getAttribute('colspan')).toBe('1');
+      it('nested Descriptions content', () => {
+        const itemsContent = [
+          {
+            label: 'City',
+            content: 'Shenzhen',
+          },
+          {
+            label: 'Detail',
+            content: 'Penguin Island D1 4A Mail Center',
+          },
+        ];
+
+        const items = [
+          {
+            label: 'Name',
+            content: 'TDesign',
+          },
+          {
+            label: 'Telephone Number',
+            content: '139****0609',
+          },
+          {
+            label: 'Area',
+            content: 'China Tencent Headquarters',
+          },
+          {
+            label: 'Address',
+            content: <Descriptions items={itemsContent} labelStyle={{ background: '#f4f4f4' }} colon />,
+          },
+        ];
+        render(<Descriptions items={items} title="Shipping address" bordered />);
+        expect(screen.getByText('Shenzhen')).not.toBeNull();
+        expect(screen.getByText('Shenzhen')).toBeInTheDocument();
+      });
     });
 
-    test('items with nested Descriptions content[TNode]', () => {
-      const itemsContent = [
-        {
-          label: 'City',
-          content: 'Shenzhen',
-        },
-        {
-          label: 'Detail',
-          content: 'Penguin Island D1 4A Mail Center',
-        },
-      ];
+    describe('layout', () => {
+      it('layout[vertical]', () => {
+        const { container } = render(
+          <Descriptions items={items} column={3} layout="vertical" title="Shipping address" bordered colon />,
+        );
+        const tbody = container.querySelector('tbody');
 
-      const items = [
-        {
-          label: 'Name',
-          content: 'TDesign',
-        },
-        {
-          label: 'Telephone Number',
-          content: '139****0609',
-        },
-        {
-          label: 'Area',
-          content: 'China Tencent Headquarters',
-        },
-        {
-          label: 'Address',
-          content: <Descriptions items={itemsContent} labelStyle={{ background: '#f4f4f4' }} colon />,
-        },
-      ];
-      render(<Descriptions items={items} title="Shipping address" bordered />);
-      expect(screen.getByText('Shenzhen')).not.toBeNull();
-      expect(screen.getByText('Shenzhen')).toBeInTheDocument();
+        // 检查 tbody 下面是否只有 4 个 tr 元素
+        expect(tbody.querySelectorAll('tr')).toHaveLength(4);
+
+        // 检查第 1 个 tr 元素中是否只有 2 个 td 元素
+        const firstTr = tbody.querySelectorAll('tr')[0];
+        expect(firstTr.querySelectorAll('td')).toHaveLength(2);
+
+        // 检查第 3 个 tr 元素中是否只有 2 个 td 元素
+        const thirdTr = tbody.querySelectorAll('tr')[2];
+        expect(thirdTr.querySelectorAll('td')).toHaveLength(2);
+
+        // 检查第 3 个 tr 元素中的第 1 个 td 元素是否具有 colspan 属性，并检查其值是否为 1
+        const thirdTrTd = thirdTr.querySelectorAll('td')[0];
+        expect(thirdTrTd.getAttribute('colspan')).toBe('1');
+      });
+
+      it('layout[vertical] and itemLayout[vertical]', () => {
+        const { container } = render(
+          <Descriptions
+            items={items}
+            column={3}
+            layout="vertical"
+            itemLayout="vertical"
+            title="Shipping address"
+            bordered
+            colon
+          />,
+        );
+
+        const tbody = container.querySelector('tbody');
+        // 检查 tbody 下面是否只有 8 个 tr 元素
+        expect(tbody.querySelectorAll('tr')).toHaveLength(8);
+
+        // 检查第 1 个 tr 元素中是否只有 1 个 td 元素
+        const firstTr = tbody.querySelectorAll('tr')[0];
+        expect(firstTr.querySelectorAll('td')).toHaveLength(1);
+
+        // 检查第 7 个 tr 元素中是否只有 1 个 td 元素
+        const thirdTr = tbody.querySelectorAll('tr')[2];
+        expect(thirdTr.querySelectorAll('td')).toHaveLength(1);
+
+        // 检查第 7 个 tr 元素中的第 1 个 td 元素是否具有 colspan 属性，并检查其值是否为 1
+        const thirdTrTd = thirdTr.querySelectorAll('td')[0];
+        expect(thirdTrTd.getAttribute('colspan')).toBe('1');
+      });
     });
   });
 });

@@ -1,40 +1,21 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Divider > props > :content 1`] = `
+exports[`Divider > props > align and layout[vertical] 1`] = `
 <div>
   <div
-    class="t-divider t-divider--horizontal t-divider--center"
+    class="t-divider t-divider--vertical t-divider--left"
     role="separator"
   >
     <div
       class="t-divider__content"
     >
-      <span
-        class="custom-node"
-      >
-        TNode
-      </span>
+      text
     </div>
   </div>
 </div>
 `;
 
-exports[`Divider > props > :content 2`] = `
-<div>
-  <div
-    class="t-divider t-divider--horizontal t-divider--center"
-    role="separator"
-  >
-    <div
-      class="t-divider__content"
-    >
-      TDesign
-    </div>
-  </div>
-</div>
-`;
-
-exports[`Divider > slot > :content 1`] = `
+exports[`Divider > props > children > children[TNode] 1`] = `
 <div>
   <div
     class="t-divider t-divider--horizontal t-divider--center"
@@ -54,7 +35,7 @@ exports[`Divider > slot > :content 1`] = `
 </div>
 `;
 
-exports[`Divider > slot > :default 1`] = `
+exports[`Divider > props > children > children[string] 1`] = `
 <div>
   <div
     class="t-divider t-divider--horizontal t-divider--center"
@@ -69,22 +50,41 @@ exports[`Divider > slot > :default 1`] = `
 </div>
 `;
 
-exports[`Divider > vertical divider > applies align class on vertical divider 1`] = `
+exports[`Divider > props > content > content[function/string] 1`] = `
 <div>
   <div
-    class="t-divider t-divider--vertical t-divider--left"
+    class="t-divider t-divider--horizontal t-divider--center"
     role="separator"
   >
     <div
       class="t-divider__content"
     >
-      text
+      <span
+        class="custom-node"
+      >
+        TNode
+      </span>
     </div>
   </div>
 </div>
 `;
 
-exports[`Divider > vertical divider > applies dashed class on vertical divider 1`] = `
+exports[`Divider > props > content > content[function/string] 2`] = `
+<div>
+  <div
+    class="t-divider t-divider--horizontal t-divider--center"
+    role="separator"
+  >
+    <div
+      class="t-divider__content"
+    >
+      TDesign
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Divider > props > dashed and layout[vertical] 1`] = `
 <div>
   <div
     class="t-divider t-divider--vertical t-divider--center t-divider--dashed"

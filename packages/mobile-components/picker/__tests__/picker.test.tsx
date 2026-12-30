@@ -14,14 +14,11 @@ import type { PickerColumn, PickerColumnItem } from '../type';
 const collectPickerInstances = () => {
   const instances: PickerClass[] = [];
   const originalInit = PickerClass.prototype.init;
-  const spy = vi.spyOn(PickerClass.prototype, 'init').mockImplementation(function (this: PickerClass) {
+  vi.spyOn(PickerClass.prototype, 'init').mockImplementation(function (this: PickerClass) {
     originalInit.call(this);
     instances.push(this);
   });
-  return {
-    instances,
-    restore: () => spy.mockRestore(),
-  };
+  return instances;
 };
 
 const prefix = 't';
@@ -52,15 +49,6 @@ const customKeyOptions = [
   { name: 'C', code: 'c' },
 ];
 
-describe('picker index exports', () => {
-  it('exports Picker and PickerItem from index.ts', () => {
-    expect(PickerExports.Picker).toBeDefined();
-    expect(PickerExports.PickerItem).toBeDefined();
-    // default export
-    expect((PickerExports as any).default).toBeDefined();
-  });
-});
-
 describe('Picker', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -71,68 +59,16 @@ describe('Picker', () => {
       vi.runOnlyPendingTimers();
     });
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   describe('props', () => {
-    it(': basic render with single / multiple columns', () => {
-      const { container } = render(<Picker columns={cityOptions} />);
-      expect(container.querySelector(name)).toBeInTheDocument();
-      expect(container.querySelector(`${name}__main`)).toBeInTheDocument();
-      expect(container.querySelector(`${name}__indicator`)).toBeInTheDocument();
-      expect(container.querySelectorAll(`.${prefix}-picker-item`).length).toBe(1);
-
-      const { container: container2 } = render(<Picker columns={multiColumns} />);
-      expect(container2.querySelectorAll(`.${prefix}-picker-item`).length).toBe(2);
-    });
-
-    it(': columns as function', () => {
-      const fn = vi.fn(() => multiColumns);
-      const { container } = render(<Picker columns={fn} />);
-      expect(fn).toHaveBeenCalled();
-      expect(container.querySelectorAll(`.${prefix}-picker-item`).length).toBe(2);
-    });
-
-    it(': title', () => {
+    it('title', () => {
       const { container } = render(<Picker columns={cityOptions} title="选择城市" />);
       expect(container.querySelector(`${name}__title`)?.textContent).toBe('选择城市');
     });
 
-    it(': cancelBtn / confirmBtn default(true) shows default text', () => {
-      const { container } = render(<Picker columns={cityOptions} />);
-      expect(container.querySelector(`${name}__cancel`)?.textContent).toBeTruthy();
-      expect(container.querySelector(`${name}__confirm`)?.textContent).toBeTruthy();
-    });
-
-    it(': cancelBtn / confirmBtn custom string', () => {
-      const { container, getByText } = render(<Picker columns={cityOptions} cancelBtn="放弃" confirmBtn="OK" />);
-      expect(getByText('放弃')).toBeInTheDocument();
-      expect(getByText('OK')).toBeInTheDocument();
-      expect(container.querySelector(`${name}__cancel`)?.textContent).toBe('放弃');
-      expect(container.querySelector(`${name}__confirm`)?.textContent).toBe('OK');
-    });
-
-    it(': cancelBtn / confirmBtn = false uses default text (boolean branch)', () => {
-      const { container } = render(<Picker columns={cityOptions} cancelBtn={false} confirmBtn={false} />);
-      // boolean 分支会回退到默认 locale 文本
-      expect(container.querySelector(`${name}__cancel`)?.textContent).toBeTruthy();
-      expect(container.querySelector(`${name}__confirm`)?.textContent).toBeTruthy();
-    });
-
-    it(': cancelBtn / confirmBtn falsy non-boolean (empty string / null) hides buttons', () => {
-      // 空字符串：isString=true 但模板字面量为空 -> 按钮不渲染
-      const { container } = render(<Picker columns={cityOptions} cancelBtn={'' as any} confirmBtn={'' as any} />);
-      expect(container.querySelector(`${name}__cancel`)).toBeNull();
-      expect(container.querySelector(`${name}__confirm`)).toBeNull();
-
-      // null：getDefaultText 返回 undefined -> 按钮不渲染
-      const { container: container2 } = render(
-        <Picker columns={cityOptions} cancelBtn={null as any} confirmBtn={null as any} />,
-      );
-      expect(container2.querySelector(`${name}__cancel`)).toBeNull();
-      expect(container2.querySelector(`${name}__confirm`)).toBeNull();
-    });
-
-    it(': header / footer slots', () => {
+    it('header and footer', () => {
       const { getByTestId } = render(
         <Picker
           columns={cityOptions}
@@ -144,7 +80,7 @@ describe('Picker', () => {
       expect(getByTestId('custom-footer')).toBeInTheDocument();
     });
 
-    it(': value(controlled) / defaultValue(uncontrolled)', () => {
+    it('value and defaultValue', () => {
       const { container } = render(<Picker columns={cityOptions} value={['gz']} />);
       expect(container.querySelectorAll(`.${prefix}-picker-item__item`).length).toBe(cityOptions.length);
 
@@ -152,7 +88,7 @@ describe('Picker', () => {
       expect(container2.querySelectorAll(`.${prefix}-picker-item__item`).length).toBe(cityOptions.length);
     });
 
-    it(': renderLabel custom label', () => {
+    it('renderLabel', () => {
       const renderLabel = vi.fn((item: PickerColumnItem) => `*${item.label}*`);
       const { container } = render(<Picker columns={cityOptions} renderLabel={renderLabel} />);
       expect(renderLabel).toHaveBeenCalled();
@@ -161,7 +97,7 @@ describe('Picker', () => {
       expect(items[0].textContent).toBe('*北京市*');
     });
 
-    it(': keys for custom value/label/disabled fields (Picker level)', () => {
+    it('keys - custom fields', () => {
       const keys = { label: 'name', value: 'code', disabled: 'isDisabled' };
       const onConfirm = vi.fn();
       const { container } = render(
@@ -176,16 +112,73 @@ describe('Picker', () => {
       expect(ctx.label.length).toBeGreaterThan(0);
     });
 
-    it(': swipeDuration accept string and number', () => {
+    it('swipeDuration[string/number]', () => {
       const { container, rerender } = render(<Picker columns={cityOptions} swipeDuration={500} />);
       expect(container.querySelector(name)).toBeInTheDocument();
       rerender(<Picker columns={cityOptions} swipeDuration={'200'} />);
       expect(container.querySelector(name)).toBeInTheDocument();
     });
+
+    describe('columns', () => {
+      it('single and multiple', () => {
+        const { container } = render(<Picker columns={cityOptions} />);
+        expect(container.querySelector(name)).toBeInTheDocument();
+        expect(container.querySelector(`${name}__main`)).toBeInTheDocument();
+        expect(container.querySelector(`${name}__indicator`)).toBeInTheDocument();
+        expect(container.querySelectorAll(`.${prefix}-picker-item`).length).toBe(1);
+
+        const { container: container2 } = render(<Picker columns={multiColumns} />);
+        expect(container2.querySelectorAll(`.${prefix}-picker-item`).length).toBe(2);
+      });
+
+      it('columns[function]', () => {
+        const fn = vi.fn(() => multiColumns);
+        const { container } = render(<Picker columns={fn} />);
+        expect(fn).toHaveBeenCalled();
+        expect(container.querySelectorAll(`.${prefix}-picker-item`).length).toBe(2);
+      });
+    });
+
+    describe('cancelBtn and confirmBtn', () => {
+      it('default button text', () => {
+        const { container } = render(<Picker columns={cityOptions} />);
+        expect(container.querySelector(`${name}__cancel`)?.textContent).toBeTruthy();
+        expect(container.querySelector(`${name}__confirm`)?.textContent).toBeTruthy();
+      });
+
+      it('custom strings', () => {
+        const { container, getByText } = render(<Picker columns={cityOptions} cancelBtn="放弃" confirmBtn="OK" />);
+        expect(getByText('放弃')).toBeInTheDocument();
+        expect(getByText('OK')).toBeInTheDocument();
+        expect(container.querySelector(`${name}__cancel`)?.textContent).toBe('放弃');
+        expect(container.querySelector(`${name}__confirm`)?.textContent).toBe('OK');
+      });
+
+      it('false falls back to default text', () => {
+        const { container } = render(<Picker columns={cityOptions} cancelBtn={false} confirmBtn={false} />);
+        // boolean 分支会回退到默认 locale 文本
+        expect(container.querySelector(`${name}__cancel`)?.textContent).toBeTruthy();
+        expect(container.querySelector(`${name}__confirm`)?.textContent).toBeTruthy();
+      });
+
+      it('empty strings and null hide buttons', () => {
+        // 空字符串：isString=true 但模板字面量为空 -> 按钮不渲染
+        const { container } = render(<Picker columns={cityOptions} cancelBtn={'' as any} confirmBtn={'' as any} />);
+        expect(container.querySelector(`${name}__cancel`)).toBeNull();
+        expect(container.querySelector(`${name}__confirm`)).toBeNull();
+
+        // null：getDefaultText 返回 undefined -> 按钮不渲染
+        const { container: container2 } = render(
+          <Picker columns={cityOptions} cancelBtn={null as any} confirmBtn={null as any} />,
+        );
+        expect(container2.querySelector(`${name}__cancel`)).toBeNull();
+        expect(container2.querySelector(`${name}__confirm`)).toBeNull();
+      });
+    });
   });
 
   describe('events', () => {
-    it(': onCancel triggered on cancel button click', () => {
+    it('onCancel', () => {
       const onCancel = vi.fn();
       const { container } = render(<Picker columns={cityOptions} onCancel={onCancel} />);
       fireEvent.click(container.querySelector(`${name}__cancel`) as HTMLElement);
@@ -193,7 +186,7 @@ describe('Picker', () => {
       expect(onCancel.mock.calls[0][0]).toHaveProperty('e');
     });
 
-    it(': onConfirm triggered on confirm button click', () => {
+    it('onConfirm', () => {
       const onConfirm = vi.fn();
       const { container } = render(<Picker columns={cityOptions} defaultValue={['gz']} onConfirm={onConfirm} />);
       fireEvent.click(container.querySelector(`${name}__confirm`) as HTMLElement);
@@ -205,15 +198,50 @@ describe('Picker', () => {
       expect(ctx).toHaveProperty('label');
     });
 
-    it(': onChange triggered with confirm', () => {
+    it('onChange - confirm', () => {
       const onChange = vi.fn();
       const { container } = render(<Picker columns={cityOptions} defaultValue={['gz']} onChange={onChange} />);
       fireEvent.click(container.querySelector(`${name}__confirm`) as HTMLElement);
       expect(onChange).toHaveBeenCalled();
     });
+
+    it('onPick - value and context', () => {
+      const instances = collectPickerInstances();
+
+      const onPick = vi.fn();
+      const onConfirm = vi.fn();
+      const { container } = render(
+        <Picker columns={cityOptions} defaultValue={['bj']} onPick={onPick} onConfirm={onConfirm} />,
+      );
+      // PickerItem 在 setTimeout(0) 中创建 picker.class 实例
+      act(() => {
+        vi.advanceTimersByTime(10);
+      });
+
+      expect(instances.length).toBeGreaterThan(0);
+      act(() => {
+        instances[0].updateIndex(2);
+      });
+
+      expect(onPick).toHaveBeenCalled();
+      expect(onPick.mock.calls[0][0]).toEqual(['gz']);
+      expect(onPick.mock.calls[0][1]).toEqual({ index: 2, column: 0 });
+
+      fireEvent.click(container.querySelector(`${name}__confirm`) as HTMLElement);
+      expect(onConfirm).toHaveBeenCalled();
+    });
   });
 
-  describe('controlled / uncontrolled value sync', () => {
+  describe('instanceFunctions', () => {
+    it('exports Picker and PickerItem from index.ts', () => {
+      expect(PickerExports.Picker).toBeDefined();
+      expect(PickerExports.PickerItem).toBeDefined();
+      // default export
+      expect((PickerExports as any).default).toBeDefined();
+    });
+  });
+
+  describe('scenarios', () => {
     it('updates internal state when value prop changes', () => {
       const onChange = vi.fn();
       const { rerender, container } = render(<Picker columns={cityOptions} value={['bj']} onChange={onChange} />);
@@ -242,10 +270,8 @@ describe('Picker', () => {
       expect(items.length).toBe(2);
       expect(items[0].textContent).toBe('杭州');
     });
-  });
 
-  describe('cancel restores selection by calling setIndex on each PickerItem', () => {
-    it(': onCancel resets index without throwing', () => {
+    it('onCancel resets index without throwing', () => {
       const onCancel = vi.fn();
       const { container } = render(<Picker columns={multiColumns} defaultValue={['2024', '夏']} onCancel={onCancel} />);
       // wait for picker-item async init
@@ -258,48 +284,6 @@ describe('Picker', () => {
       });
       expect(onCancel).toHaveBeenCalled();
     });
-  });
-});
-
-// 通过 spy PickerClass.prototype.init 收集真实的 picker.class 实例，
-// 直接调用 updateIndex 触发原生 onChange 链路，以覆盖 Picker.handlePick 内部逻辑
-describe('Picker handlePick (natural path via picker.class instance)', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
-  afterEach(() => {
-    act(() => {
-      vi.runOnlyPendingTimers();
-    });
-    vi.useRealTimers();
-  });
-
-  it('onPick is invoked from picker-class onChange and propagates value/context', () => {
-    const { instances, restore } = collectPickerInstances();
-
-    const onPick = vi.fn();
-    const onConfirm = vi.fn();
-    const { container } = render(
-      <Picker columns={cityOptions} defaultValue={['bj']} onPick={onPick} onConfirm={onConfirm} />,
-    );
-    // PickerItem 在 setTimeout(0) 中创建 picker.class 实例
-    act(() => {
-      vi.advanceTimersByTime(10);
-    });
-
-    expect(instances.length).toBeGreaterThan(0);
-    act(() => {
-      instances[0].updateIndex(2);
-    });
-
-    expect(onPick).toHaveBeenCalled();
-    expect(onPick.mock.calls[0][0]).toEqual(['gz']);
-    expect(onPick.mock.calls[0][1]).toEqual({ index: 2, column: 0 });
-
-    fireEvent.click(container.querySelector(`${name}__confirm`) as HTMLElement);
-    expect(onConfirm).toHaveBeenCalled();
-
-    restore();
   });
 });
 

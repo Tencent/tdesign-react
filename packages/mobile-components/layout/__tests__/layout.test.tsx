@@ -10,10 +10,29 @@ const colName = `${prefix}-col`;
 
 const TEXT = 'tdesign-mobile-react';
 
-describe('Layout', () => {
-  describe('Row', () => {
-    describe('props', () => {
-      it(':gutter', () => {
+describe('Row', () => {
+  describe('props', () => {
+    it('className', () => {
+      const { container } = render(
+        <Row className="custom-row">
+          <Col />
+        </Row>,
+      );
+      expect(container.firstChild).toHaveClass(rowName);
+      expect(container.firstChild).toHaveClass('custom-row');
+    });
+
+    it('style', () => {
+      const { container } = render(
+        <Row style={{ backgroundColor: 'red' }}>
+          <Col />
+        </Row>,
+      );
+      expect(container.firstChild).toHaveStyle('background-color: rgb(255, 0, 0)');
+    });
+
+    describe('gutter', () => {
+      it('applies negative row margins', () => {
         const { container } = render(
           <Row gutter={100}>
             <Col />
@@ -23,7 +42,7 @@ describe('Layout', () => {
         expect(container.firstChild).toHaveClass(rowName);
       });
 
-      it(':gutter with zero value', () => {
+      it('zero', () => {
         const { container } = render(
           <Row gutter={0}>
             <Col />
@@ -32,31 +51,56 @@ describe('Layout', () => {
         expect(container.firstChild).not.toHaveStyle('margin-right: -0px');
         expect(container.firstChild).toHaveClass(rowName);
       });
-
-      it(':className', () => {
-        const { container } = render(
-          <Row className="custom-row">
-            <Col />
-          </Row>,
-        );
-        expect(container.firstChild).toHaveClass(rowName);
-        expect(container.firstChild).toHaveClass('custom-row');
-      });
-
-      it(':style', () => {
-        const { container } = render(
-          <Row style={{ backgroundColor: 'red' }}>
-            <Col />
-          </Row>,
-        );
-        expect(container.firstChild).toHaveStyle('background-color: rgb(255, 0, 0)');
-      });
     });
   });
+});
 
-  describe('Col', () => {
-    describe('props', () => {
-      it(':offset', () => {
+describe('Col', () => {
+  describe('props', () => {
+    it('span', () => {
+      const { container } = render(
+        <Row gutter={100}>
+          <Col span={2}>{TEXT}</Col>
+        </Row>,
+      );
+
+      const col = container.querySelector(`.${colName}--2`);
+      expect(col).not.toBeNull();
+      expect(container.querySelector(`.${colName}--2`).textContent).toBe(TEXT);
+    });
+
+    it('className', () => {
+      const { container } = render(
+        <Row>
+          <Col className="custom-col" span={2} />
+        </Row>,
+      );
+      const col = container.querySelector('.custom-col');
+      expect(col).toHaveClass(`${colName}--2`);
+    });
+
+    it('style', () => {
+      const { container } = render(
+        <Row>
+          <Col style={{ color: 'blue' }} span={2} />
+        </Row>,
+      );
+      const col = container.querySelector(`.${colName}--2`);
+      expect(col).toHaveStyle('color: rgb(0, 0, 255)');
+    });
+
+    it('offset and span - zero', () => {
+      const { container } = render(
+        <Row>
+          <Col span={0} offset={0} />
+        </Row>,
+      );
+      expect(container.querySelector(`.${colName}--0`)).not.toBeNull();
+      expect(container.querySelector(`.${colName}--offset-0`)).not.toBeNull();
+    });
+
+    describe('offset', () => {
+      it('positive offset', () => {
         const { container } = render(
           <Row gutter={100}>
             <Col span={2} offset={1} />
@@ -67,39 +111,19 @@ describe('Layout', () => {
         expect(col).toHaveClass(`${colName}--2`);
       });
 
-      it(':span', () => {
-        const { container } = render(
-          <Row gutter={100}>
-            <Col span={2}>{TEXT}</Col>
-          </Row>,
-        );
-
-        const col = container.querySelector(`.${colName}--2`);
-        expect(col).not.toBeNull();
-        expect(container.querySelector(`.${colName}--2`).textContent).toBe(TEXT);
-      });
-
-      it(':className', () => {
+      it('negative', () => {
         const { container } = render(
           <Row>
-            <Col className="custom-col" span={2} />
+            <Col span={2} offset={-1} />
           </Row>,
         );
-        const col = container.querySelector('.custom-col');
-        expect(col).toHaveClass(`${colName}--2`);
+        const col = container.querySelector(`.${colName}--offset--1`);
+        expect(col).toBeNull();
       });
+    });
 
-      it(':style', () => {
-        const { container } = render(
-          <Row>
-            <Col style={{ color: 'blue' }} span={2} />
-          </Row>,
-        );
-        const col = container.querySelector(`.${colName}--2`);
-        expect(col).toHaveStyle('color: rgb(0, 0, 255)');
-      });
-
-      it('should apply padding with gutter', () => {
+    describe('gutter', () => {
+      it('applies padding', () => {
         const { container } = render(
           <Row gutter={20}>
             <Col span={2} />
@@ -110,7 +134,7 @@ describe('Layout', () => {
         expect(col).toHaveStyle('padding-left: 10px');
       });
 
-      it('should not apply padding when gutter is not provided', () => {
+      it('no padding when omitted', () => {
         const { container } = render(
           <Row>
             <Col span={2} />
@@ -120,32 +144,12 @@ describe('Layout', () => {
         expect(col).not.toHaveStyle('padding-right: 0px');
       });
     });
-
-    describe('edge cases', () => {
-      it('should handle zero values', () => {
-        const { container } = render(
-          <Row>
-            <Col span={0} offset={0} />
-          </Row>,
-        );
-        expect(container.querySelector(`.${colName}--0`)).not.toBeNull();
-        expect(container.querySelector(`.${colName}--offset-0`)).not.toBeNull();
-      });
-
-      it('should handle negative offset', () => {
-        const { container } = render(
-          <Row>
-            <Col span={2} offset={-1} />
-          </Row>,
-        );
-        const col = container.querySelector(`.${colName}--offset--1`);
-        expect(col).toBeNull();
-      });
-    });
   });
+});
 
-  describe('integration', () => {
-    it('should work with multiple columns', () => {
+describe('Layout', () => {
+  describe('scenarios', () => {
+    it('works with multiple columns', () => {
       const { container } = render(
         <Row gutter={16}>
           <Col span={8}>Col-8</Col>
@@ -162,7 +166,7 @@ describe('Layout', () => {
       expect(cols[1]).toHaveClass(`${colName}--offset-8`);
     });
 
-    it('should handle nested rows and columns', () => {
+    it('handles nested rows and columns', () => {
       const { container } = render(
         <Row gutter={20}>
           <Col span={12}>

@@ -20,7 +20,7 @@ import type { DrawerInstance } from '../type';
 
 describe('Drawer', () => {
   describe('props', () => {
-    it('closeOnOverlayClick', () => {
+    it('closeOnOverlayClick[false]', () => {
       const onClose = vi.fn();
       render(<Drawer visible closeOnOverlayClick={false} onClose={onClose} />);
 
@@ -81,8 +81,10 @@ describe('Drawer', () => {
       fireEvent.click(drawerItem);
       expect(onItemClick).toHaveBeenCalledTimes(1);
     });
+  });
 
-    it('hide', async () => {
+  describe('instanceFunctions', () => {
+    it('hide closes the drawer', async () => {
       const drawerRef = createRef<DrawerInstance>();
       render(<Drawer ref={drawerRef} isPlugin visible />);
 
@@ -100,6 +102,7 @@ describe('Drawer', () => {
 
 describe('DrawerPlugin', () => {
   let rafCallbacks: Array<() => void> = [];
+
   beforeEach(() => {
     vi.stubGlobal('requestAnimationFrame', (callback: () => void) => {
       rafCallbacks.push(callback);
@@ -124,39 +127,10 @@ describe('DrawerPlugin', () => {
     });
   };
 
-  describe('options', () => {
+  describe('instanceFunctions', () => {
     it('options-boolean', () => {
       DrawerPlugin(false);
       expect(document.querySelector('.t-drawer')).not.toBeInTheDocument();
-    });
-
-    it('attach-undefined', async () => {
-      act(() => {
-        const optionsEmpty = {};
-        const drawerPluginWithEmpty = DrawerPlugin(optionsEmpty);
-        drawerPluginWithEmpty.show();
-      });
-
-      await awaitAsyncOperation();
-
-      await waitFor(() => {
-        expect(document.body.querySelector('.t-drawer')).toBeInTheDocument();
-        expect(document.body.querySelector('.t-drawer')).toBeVisible();
-      });
-    });
-
-    it('attach-function', async () => {
-      act(() => {
-        const options = { attach: () => document.body };
-        const drawerPlugin = DrawerPlugin(options);
-        drawerPlugin.show();
-      });
-
-      await awaitAsyncOperation();
-
-      await waitFor(() => {
-        expect(document.body.querySelector('.t-drawer')).toBeVisible();
-      });
     });
 
     it('show', async () => {
@@ -212,6 +186,37 @@ describe('DrawerPlugin', () => {
 
       await waitFor(() => {
         expect(document.querySelector('.t-drawer')).not.toBeInTheDocument();
+      });
+    });
+
+    describe('attach', () => {
+      it('falls back to the default container', async () => {
+        act(() => {
+          const optionsEmpty = {};
+          const drawerPluginWithEmpty = DrawerPlugin(optionsEmpty);
+          drawerPluginWithEmpty.show();
+        });
+
+        await awaitAsyncOperation();
+
+        await waitFor(() => {
+          expect(document.body.querySelector('.t-drawer')).toBeInTheDocument();
+          expect(document.body.querySelector('.t-drawer')).toBeVisible();
+        });
+      });
+
+      it('uses the supplied container function', async () => {
+        act(() => {
+          const options = { attach: () => document.body };
+          const drawerPlugin = DrawerPlugin(options);
+          drawerPlugin.show();
+        });
+
+        await awaitAsyncOperation();
+
+        await waitFor(() => {
+          expect(document.body.querySelector('.t-drawer')).toBeVisible();
+        });
       });
     });
   });

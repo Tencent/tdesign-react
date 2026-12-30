@@ -6,15 +6,8 @@ import Swiper from '../index';
 const { SwiperItem } = Swiper;
 
 describe('Swiper', () => {
-  describe('props', () => {
-    test('default', async () => {
-      const { container } = render(<Swiper></Swiper>);
-      expect(container.querySelectorAll('.t-swiper')).toHaveLength(1);
-    });
-  });
-
   describe('scenarios', () => {
-    test('navigation, loop and autoplay coordinate slide indicator interactions', async () => {
+    it('navigation, loop and autoplay coordinate slide indicator interactions', async () => {
       const TestView = () => (
         <>
           <Swiper
@@ -47,7 +40,7 @@ describe('Swiper', () => {
       expect(document.querySelectorAll('.t-swiper__navigation-item')[1].classList.contains('t-is-active')).toBeTruthy();
     });
 
-    test('loop and arrow controls coordinate slide translation', async () => {
+    it('loop and arrow controls coordinate slide translation', async () => {
       const TestView = () => (
         <>
           <Swiper loop>

@@ -18,7 +18,7 @@ describe('Form', () => {
   const resetFn = vi.fn();
 
   describe('props', () => {
-    test('resetType', async () => {
+    it('resetType', async () => {
       const initialVal = 'test input';
 
       const TestForm = () => {
@@ -62,7 +62,7 @@ describe('Form', () => {
       expect((getByPlaceholderText('input1') as HTMLInputElement).value).toEqual('');
     });
 
-    test('name[array<string>]', () => {
+    it('name[array<string>]', () => {
       const mockName = 'name';
       const mockBirtyday = '1996-01-24';
       const TestForm = () => {
@@ -90,7 +90,7 @@ describe('Form', () => {
       expect((getByPlaceholderText('birthday') as HTMLInputElement).value).toBe(mockBirtyday);
     });
 
-    test('rules', async () => {
+    it('rules', async () => {
       const TestForm = () => {
         return (
           <Form
@@ -119,7 +119,7 @@ describe('Form', () => {
     });
 
     describe('statusIcon', () => {
-      test('statusIcon[false]', async () => {
+      it('statusIcon[false]', async () => {
         const TestForm = () => {
           return (
             <Form statusIcon={false}>
@@ -139,7 +139,7 @@ describe('Form', () => {
         expect(container.querySelector('.t-form__status')).toBeNull();
       });
 
-      test('statusIcon[true]', async () => {
+      it('renders validation states and custom icons', async () => {
         const TestForm = () => {
           return (
             <Form statusIcon>
@@ -198,7 +198,7 @@ describe('Form', () => {
     });
 
     describe('supportNumberKey', () => {
-      test('supportNumberKey[true]', () => {
+      it('preserves numeric object keys by default', () => {
         const TestForm = () => {
           const [form] = Form.useForm();
           return (
@@ -237,7 +237,7 @@ describe('Form', () => {
         expect(values).toEqual({ task: { 0: 'review' } });
       });
 
-      test('supportNumberKey[false]', () => {
+      it('supportNumberKey[false]', () => {
         const TestForm = () => {
           const [form] = Form.useForm();
           return (
@@ -281,7 +281,7 @@ describe('Form', () => {
   });
 
   describe('events', () => {
-    test('onSubmit and onReset', async () => {
+    it('onSubmit and onReset', async () => {
       const { container } = render(
         <Form onSubmit={submitFn} onReset={resetFn} layout="vertical">
           <FormItem label="input1" name="input1" initialData={'test'}>
@@ -310,7 +310,7 @@ describe('Form', () => {
   });
 
   describe('instanceFunctions', () => {
-    test('form instance', async () => {
+    it('form instance', async () => {
       const fn = vi.fn();
 
       const TestForm = () => {
@@ -394,7 +394,7 @@ describe('Form', () => {
       expect(queryByText('input1 未填写')).not.toBeTruthy();
     });
 
-    test('setFieldsValue', () => {
+    it('setFieldsValue', () => {
       const mockName = 'name';
       const mockName1 = 'name1';
       const mockBirthday = '1996-01-24';
@@ -468,7 +468,7 @@ describe('Form', () => {
       expect((getByPlaceholderText('area') as HTMLInputElement).value).toBe(mockArea1);
     });
 
-    test('setValidateMessage', () => {
+    it('setValidateMessage', () => {
       const TestForm = () => {
         const [form] = Form.useForm();
 
@@ -521,7 +521,7 @@ describe('Form', () => {
       expect(container.querySelector('.password .t-input__extra').innerHTML).toBe('custom warning message');
     });
 
-    test('getValidateMessage', async () => {
+    it('getValidateMessage', async () => {
       const TestForm = () => {
         const [form] = Form.useForm();
         const [message, setMessage] = useState<any>(null);
@@ -637,7 +637,7 @@ describe('Form', () => {
   });
 
   describe('scenarios', () => {
-    test('Form ignores Enter keydown without a submit handler', async () => {
+    it('Form ignores Enter keydown without a submit handler', async () => {
       const TestForm = () => {
         return (
           <Form>
@@ -661,94 +661,7 @@ describe('Form', () => {
       expect(container.querySelector('.t-input__extra')).toBeNull();
     });
 
-    test('FormItem rules trigger[blur] validate after input blur', async () => {
-      const TestForm = () => {
-        return (
-          <Form>
-            <FormItem
-              name="username"
-              rules={[
-                {
-                  required: true,
-                  trigger: 'blur',
-                  message: 'please input username',
-                },
-              ]}
-            >
-              <Input placeholder="username" />
-            </FormItem>
-          </Form>
-        );
-      };
-      const { container, getByPlaceholderText } = render(<TestForm />);
-      fireEvent.blur(getByPlaceholderText('username'));
-      await mockDelay();
-      expect(container.querySelector('.t-input__extra').innerHTML).toBe('please input username');
-    });
-
-    test('FormItem rules min and max validate numeric bounds', async () => {
-      const TestForm = () => {
-        const initialValues = {
-          year1: -2,
-          year2: 1,
-          year3: 4,
-          year4: -4,
-          year5: -1,
-          year6: 2,
-        };
-        return (
-          <Form initialData={initialValues}>
-            <FormItem name="year1" rules={[{ min: -3, message: 'year1  error' }]}>
-              <InputNumber placeholder="year1" />
-            </FormItem>
-            <FormItem name="year2" rules={[{ min: 0, message: 'year2  error' }]}>
-              <InputNumber placeholder="year2" />
-            </FormItem>
-            <FormItem name="year3" rules={[{ min: 3, message: 'year3  error' }]}>
-              <InputNumber placeholder="year3" />
-            </FormItem>
-            <FormItem name="year4" rules={[{ max: -3, message: 'year4  error' }]}>
-              <InputNumber placeholder="year4" />
-            </FormItem>
-            <FormItem name="year5" rules={[{ max: 0, message: 'year5  error' }]}>
-              <InputNumber placeholder="year5" />
-            </FormItem>
-            <FormItem name="year6" rules={[{ max: 3, message: 'year6  error' }]}>
-              <InputNumber placeholder="year6" />
-            </FormItem>
-            <FormItem>
-              <Button type="submit">提交</Button>
-            </FormItem>
-          </Form>
-        );
-      };
-      const { container, getByText, getByPlaceholderText } = render(<TestForm />);
-      fireEvent.click(getByText('提交'));
-      await mockDelay();
-      expect(container.querySelector('.t-input__extra')).toBeNull();
-
-      // 错误验证
-      fireEvent.change(getByPlaceholderText('year1'), {
-        target: { value: -4 },
-      });
-      fireEvent.change(getByPlaceholderText('year2'), {
-        target: { value: -1 },
-      });
-      fireEvent.change(getByPlaceholderText('year3'), { target: { value: 2 } });
-      fireEvent.change(getByPlaceholderText('year4'), {
-        target: { value: -2 },
-      });
-      fireEvent.change(getByPlaceholderText('year5'), { target: { value: 1 } });
-      fireEvent.change(getByPlaceholderText('year6'), { target: { value: 4 } });
-      fireEvent.click(getByText('提交'));
-      await mockDelay();
-      const inputExtra = container.querySelectorAll('.t-input__extra');
-      inputExtra.forEach((item: { innerHTML: string }, index: number) => {
-        expect(item.innerHTML).toBe(`year${index + 1}  error`);
-      });
-    });
-
-    test('setFieldsValue initializes dynamically rendered FormItem', () => {
+    it('setFieldsValue initializes dynamically rendered FormItem', () => {
       const TestForm = () => {
         const [form] = Form.useForm();
         const setMessage = () => {
@@ -804,7 +717,7 @@ describe('Form', () => {
       expect(container.querySelector('.radio-value-3')).toHaveClass('t-is-checked');
     });
 
-    test('remounted fields reinitialize and stay consistent with getFieldsValue', () => {
+    it('remounted fields reinitialize and stay consistent with getFieldsValue', () => {
       const readValues = vi.fn();
       const Fields = () => (
         <>
@@ -866,7 +779,7 @@ describe('Form', () => {
       expect(values.schedule?.execute_at).toBeUndefined();
     });
 
-    test('resetType[initial] clears remounted and reset fields', async () => {
+    it('resetType[initial] clears remounted and reset fields', async () => {
       const TestForm = () => {
         const [form] = Form.useForm();
         const [visible, setVisible] = useState(false);
@@ -912,7 +825,7 @@ describe('Form', () => {
       expect((getByPlaceholderText('tag') as HTMLInputElement).value).toBe('');
     });
 
-    test('setFields updates value without triggering onValuesChange', async () => {
+    it('setFields updates value without triggering onValuesChange', async () => {
       const fn = vi.fn();
 
       const TestForm = () => {
@@ -948,24 +861,119 @@ describe('Form', () => {
       expect(fn).toHaveBeenCalledTimes(1);
     });
 
-    // Issue: https://github.com/Tencent/tdesign-vue-next/issues/7000
-    test('FormItem without name participates in last item detection', () => {
-      const { container } = render(
-        <Form>
-          <FormItem name="first">
-            <Input />
-          </FormItem>
-          <FormItem name="second">
-            <Input />
-          </FormItem>
-          <FormItem>
-            <Button type="submit">submit</Button>
-          </FormItem>
-        </Form>,
-      );
-      const formItems = container.querySelectorAll('.t-form__item');
-      expect(formItems[1]).not.toHaveClass('t-form__item--last');
-      expect(formItems[2]).toHaveClass('t-form__item--last');
+    describe('FormItem', () => {
+      it('FormItem rules trigger[blur] validate after input blur', async () => {
+        const TestForm = () => {
+          return (
+            <Form>
+              <FormItem
+                name="username"
+                rules={[
+                  {
+                    required: true,
+                    trigger: 'blur',
+                    message: 'please input username',
+                  },
+                ]}
+              >
+                <Input placeholder="username" />
+              </FormItem>
+            </Form>
+          );
+        };
+        const { container, getByPlaceholderText } = render(<TestForm />);
+        fireEvent.blur(getByPlaceholderText('username'));
+        await mockDelay();
+        expect(container.querySelector('.t-input__extra').innerHTML).toBe('please input username');
+      });
+
+      it('FormItem rules min and max validate numeric bounds', async () => {
+        const TestForm = () => {
+          const initialValues = {
+            year1: -2,
+            year2: 1,
+            year3: 4,
+            year4: -4,
+            year5: -1,
+            year6: 2,
+          };
+          return (
+            <Form initialData={initialValues}>
+              <FormItem name="year1" rules={[{ min: -3, message: 'year1  error' }]}>
+                <InputNumber placeholder="year1" />
+              </FormItem>
+              <FormItem name="year2" rules={[{ min: 0, message: 'year2  error' }]}>
+                <InputNumber placeholder="year2" />
+              </FormItem>
+              <FormItem name="year3" rules={[{ min: 3, message: 'year3  error' }]}>
+                <InputNumber placeholder="year3" />
+              </FormItem>
+              <FormItem name="year4" rules={[{ max: -3, message: 'year4  error' }]}>
+                <InputNumber placeholder="year4" />
+              </FormItem>
+              <FormItem name="year5" rules={[{ max: 0, message: 'year5  error' }]}>
+                <InputNumber placeholder="year5" />
+              </FormItem>
+              <FormItem name="year6" rules={[{ max: 3, message: 'year6  error' }]}>
+                <InputNumber placeholder="year6" />
+              </FormItem>
+              <FormItem>
+                <Button type="submit">提交</Button>
+              </FormItem>
+            </Form>
+          );
+        };
+        const { container, getByText, getByPlaceholderText } = render(<TestForm />);
+        fireEvent.click(getByText('提交'));
+        await mockDelay();
+        expect(container.querySelector('.t-input__extra')).toBeNull();
+
+        // 错误验证
+        fireEvent.change(getByPlaceholderText('year1'), {
+          target: { value: -4 },
+        });
+        fireEvent.change(getByPlaceholderText('year2'), {
+          target: { value: -1 },
+        });
+        fireEvent.change(getByPlaceholderText('year3'), {
+          target: { value: 2 },
+        });
+        fireEvent.change(getByPlaceholderText('year4'), {
+          target: { value: -2 },
+        });
+        fireEvent.change(getByPlaceholderText('year5'), {
+          target: { value: 1 },
+        });
+        fireEvent.change(getByPlaceholderText('year6'), {
+          target: { value: 4 },
+        });
+        fireEvent.click(getByText('提交'));
+        await mockDelay();
+        const inputExtra = container.querySelectorAll('.t-input__extra');
+        inputExtra.forEach((item: { innerHTML: string }, index: number) => {
+          expect(item.innerHTML).toBe(`year${index + 1}  error`);
+        });
+      });
+
+      // Issue: https://github.com/Tencent/tdesign-vue-next/issues/7000
+      it('FormItem without name participates in last item detection', () => {
+        const { container } = render(
+          <Form>
+            <FormItem name="first">
+              <Input />
+            </FormItem>
+            <FormItem name="second">
+              <Input />
+            </FormItem>
+            <FormItem>
+              <Button type="submit">submit</Button>
+            </FormItem>
+          </Form>,
+        );
+        const formItems = container.querySelectorAll('.t-form__item');
+        expect(formItems[1]).not.toHaveClass('t-form__item--last');
+        expect(formItems[2]).toHaveClass('t-form__item--last');
+      });
     });
   });
 });

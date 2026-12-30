@@ -15,7 +15,7 @@ describe('DateRangePickerPanel', () => {
   });
 
   describe('props', () => {
-    test('value props', async () => {
+    it('value[array<string>] and defaultValue[array<string>]', () => {
       const { container } = render(<DateRangePickerPanel defaultValue={['2023-09-14', '2023-09-14']} />);
       expect(container.querySelector('.t-date-picker__cell--active')).toBeInTheDocument();
       expect(container.querySelector('.t-date-picker__cell--active').firstChild).toHaveTextContent('14');
@@ -25,7 +25,7 @@ describe('DateRangePickerPanel', () => {
       expect(container2.querySelector('.t-date-picker__cell--active').firstChild).toHaveTextContent('12');
     });
 
-    test('disableDate props', async () => {
+    it('disableDate[array<string>/object]', () => {
       const { container: container1 } = render(
         <DateRangePickerPanel
           disableDate={[dayjs().subtract(1, 'day').format(), dayjs().subtract(2, 'day').format()]}
@@ -57,24 +57,24 @@ describe('DateRangePickerPanel', () => {
       expect(container3.querySelector('.t-date-picker__cell--disabled').firstChild).toHaveTextContent('28');
     });
 
-    test('enableTimePicker props', async () => {
+    it('enableTimePicker', () => {
       const { container } = render(<DateRangePickerPanel enableTimePicker />);
       expect(container.querySelector('.t-time-picker__panel')).toBeInTheDocument();
     });
 
-    test('firstDayOfWeek props', async () => {
+    it('firstDayOfWeek[number]', () => {
       const { container } = render(<DateRangePickerPanel firstDayOfWeek={2} />);
       expect(container.querySelector('.t-date-picker__table table thead tr').firstChild).toHaveTextContent('二');
     });
 
-    test('format props', async () => {
+    it('format[string]', () => {
       const { container } = render(
         <DateRangePickerPanel defaultValue={['09/02/2023', '09/02/2023']} format="MM/DD/YYYY" />,
       );
       expect(container.querySelector('.t-date-picker__cell--active').firstChild).toHaveTextContent('2');
     });
 
-    test('mode props', async () => {
+    it('mode[date/week/month/year]', () => {
       const { container: container1 } = render(
         <DateRangePickerPanel mode="date" defaultValue={['2023-09-03', '2023-09-03']} />,
       );
@@ -93,12 +93,9 @@ describe('DateRangePickerPanel', () => {
 
       const { container: container4 } = render(<DateRangePickerPanel mode="year" defaultValue={['2024', '2024']} />);
       expect(container4.querySelector('.t-date-picker__cell--active').firstChild).toHaveTextContent('2024');
-
-      // const { container: container5 } = render(<DateRangePickerPanel mode="quarter" defaultValue={['2023-Q2', '2023-Q2']} />);
-      // expect(container5.querySelector('.t-date-picker__cell--active')).toHaveTextContent('二季度');
     });
 
-    test('presets and presetsPlacement render the footer', async () => {
+    it('presets[PresetRange] and presetsPlacement[left]', () => {
       const { container } = render(
         <DateRangePickerPanel presets={{ 今天: [new Date(), new Date()] }} presetsPlacement="left" />,
       );
@@ -109,7 +106,7 @@ describe('DateRangePickerPanel', () => {
   });
 
   describe('events', () => {
-    test('cell handleClick', async () => {
+    it('onChange - cell click', async () => {
       const fn = vi.fn();
       const { container } = render(<DateRangePickerPanel onChange={fn} />);
 
@@ -118,7 +115,7 @@ describe('DateRangePickerPanel', () => {
       expect(fn).toHaveBeenCalledTimes(1);
     });
 
-    test('onJumperClick', async () => {
+    it('onJumperClick', async () => {
       const fn = vi.fn();
       const { container } = render(<DateRangePickerPanel onMonthChange={fn} />);
 
@@ -127,7 +124,7 @@ describe('DateRangePickerPanel', () => {
       expect(fn).toHaveBeenCalledTimes(1);
     });
 
-    test('onPresetClick', async () => {
+    it('onPresetClick', async () => {
       const fn = vi.fn();
       const { getByText } = render(
         <DateRangePickerPanel
@@ -145,29 +142,7 @@ describe('DateRangePickerPanel', () => {
   });
 
   describe('scenarios', () => {
-    test('range panel coordinates input focus and calendar cell hover', async () => {
-      const { container } = render(<DateRangePickerPanel />);
-      const inputEle = container.querySelector('.t-input__inner');
-      fireEvent.mouseDown(inputEle);
-
-      fireEvent.mouseEnter(document.querySelector('.t-date-picker__cell-inner'));
-      fireEvent.mouseLeave(document.querySelector('.t-date-picker__cell-inner'));
-    });
-
-    test('range panel coordinates previous next and current pagination controls', async () => {
-      const { container } = render(<DateRangePickerPanel />);
-      const inputEle = container.querySelector('.t-input__inner');
-      fireEvent.mouseDown(inputEle);
-
-      const jumperPrev = await waitFor(() => document.querySelector('.t-pagination-mini__prev'));
-      fireEvent.click(jumperPrev);
-      const jumperNext = await waitFor(() => document.querySelector('.t-pagination-mini__next'));
-      fireEvent.click(jumperNext);
-      const jumperCurrent = await waitFor(() => document.querySelector('.t-pagination-mini__current'));
-      fireEvent.click(jumperCurrent);
-    });
-
-    test('enableTimePicker coordinates time selection and confirmation', async () => {
+    it('enableTimePicker coordinates time selection and confirmation', async () => {
       const { container, getByText } = render(<DateRangePickerPanel enableTimePicker />);
       expect(container.querySelector('.t-date-picker__panel-time')).toBeTruthy();
       fireEvent.mouseDown(container.querySelector('input'));
@@ -179,16 +154,40 @@ describe('DateRangePickerPanel', () => {
       fireEvent.click(confirmBtn);
     });
 
-    test('range panel coordinates year and month header controls', async () => {
-      const { container } = render(<DateRangePickerPanel />);
-      const inputEle = container.querySelector('.t-input__inner');
-      fireEvent.mouseDown(inputEle);
+    describe('range selection', () => {
+      it('range panel coordinates input focus and calendar cell hover', async () => {
+        const { container } = render(<DateRangePickerPanel />);
+        const inputEle = container.querySelector('.t-input__inner');
+        fireEvent.mouseDown(inputEle);
 
-      const yearSelect = await waitFor(() => document.querySelector('.t-date-picker__header-controller-year'));
-      fireEvent.click(yearSelect);
+        fireEvent.mouseEnter(document.querySelector('.t-date-picker__cell-inner'));
+        fireEvent.mouseLeave(document.querySelector('.t-date-picker__cell-inner'));
+      });
 
-      const monthSelect = await waitFor(() => document.querySelector('.t-date-picker__header-controller-month'));
-      fireEvent.click(monthSelect);
+      it('range panel coordinates previous next and current pagination controls', async () => {
+        const { container } = render(<DateRangePickerPanel />);
+        const inputEle = container.querySelector('.t-input__inner');
+        fireEvent.mouseDown(inputEle);
+
+        const jumperPrev = await waitFor(() => document.querySelector('.t-pagination-mini__prev'));
+        fireEvent.click(jumperPrev);
+        const jumperNext = await waitFor(() => document.querySelector('.t-pagination-mini__next'));
+        fireEvent.click(jumperNext);
+        const jumperCurrent = await waitFor(() => document.querySelector('.t-pagination-mini__current'));
+        fireEvent.click(jumperCurrent);
+      });
+
+      it('range panel coordinates year and month header controls', async () => {
+        const { container } = render(<DateRangePickerPanel />);
+        const inputEle = container.querySelector('.t-input__inner');
+        fireEvent.mouseDown(inputEle);
+
+        const yearSelect = await waitFor(() => document.querySelector('.t-date-picker__header-controller-year'));
+        fireEvent.click(yearSelect);
+
+        const monthSelect = await waitFor(() => document.querySelector('.t-date-picker__header-controller-month'));
+        fireEvent.click(monthSelect);
+      });
     });
   });
 });

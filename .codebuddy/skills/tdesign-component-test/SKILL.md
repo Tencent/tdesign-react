@@ -1,117 +1,52 @@
 ---
 name: tdesign-component-test
-description: This skill should be used when writing and maintaining unit tests for TDesign React components. It provides Vitest testing patterns, best practices, and snapshot testing guidance.
+description: This skill should be used when locating, writing, debugging, and running Vitest unit tests, regression tests, and example snapshots for TDesign React Web, Mobile, and Chat.
 ---
 
-# TDesign 组件测试指南
+# TDesign React 测试
 
-本技能提供 TDesign React 组件单元测试的最佳实践。
+## 测试文件
 
-## 测试触发条件
+补充用例和回归测试必须复用直接被测对象已有的文件与分组。组件行为归入组件主测试文件，不受内部目录或 Hook 划分影响。**禁止按功能、属性、场景新建文件**，文件长度和用例数量均不作为拆分依据。
 
-当用户需要执行以下任务时使用此技能：
+| 框架   | 组件包名               | 源码目录                        | 测试工程目录                         | Vitest 项目名                | 完整测试           |
+| ------ | ---------------------- | ------------------------------- | ------------------------------------ | ---------------------------- | ------------------ |
+| Web    | `tdesign-react`        | `packages/components/`          | `packages/tdesign-react/test`        | `@tdesign/react-test`        | `pnpm test:web`    |
+| Mobile | `tdesign-mobile-react` | `packages/mobile-components/`   | `packages/tdesign-mobile-react/test` | `@tdesign/mobile-react-test` | `pnpm test:mobile` |
+| Chat   | `@tdesign-react/chat`  | `packages/pro-components/chat/` | `packages/tdesign-react-aigc/test`   | `@tdesign/react-aigc-test`   | `pnpm test:chat`   |
 
-- 为组件编写单元测试
-- 更新或修复测试用例
-- 运行快照测试
-- 提高测试覆盖率
+## 测试用例
 
-## 测试框架和工具
+组件根 `describe` 以组件名命名，直属分组按需使用以下四类，每类至多一个。用例统一使用 `it` 或 `it.each`，禁止在文件顶层或组件根下直接声明。独立 Hook、纯函数和引擎逻辑按函数或行为分组，不受 UI 组件分组限制。
 
-| 工具                        | 用途               |
-| --------------------------- | ------------------ |
-| Vitest                      | 测试运行器         |
-| @testing-library/react      | React 组件测试工具 |
-| @testing-library/user-event | 用户交互模拟       |
-| @testing-library/jest-dom   | DOM 断言扩展       |
+| 分组                | 判断依据                                   | 标题格式                            |
+| ------------------- | ------------------------------------------ | ----------------------------------- |
+| `props`             | 属性、插槽、children、默认值、简单组合渲染 | 以属性名开头，按需标注类型或枚举值  |
+| `events`            | 仅验证回调的触发条件、次数和参数           | 以回调或事件名开头，不标注类型      |
+| `instanceFunctions` | ref 方法、Plugin 和命令式 API              | 描述调用的方法及其可观察结果        |
+| `scenarios`         | 跨 API 联动、状态变化和完整交互流程        | 描述操作条件、涉及的 API 和预期结果 |
 
-`@tdesign/internal-tests` 已封装常用工具，包括：
+- **用例合并**：仅参数不同、断言相同的用例优先合并或使用 `it.each`。参数化标题的类型或枚举占位符放在方括号内，展开后须与实际验证的取值一致，同组不得重名。
+- **子分组**：合并同类断言后，同一 API 或场景有 2 条及以上独立用例时归入同一子 `describe`，一组 `it.each` 计为一条。嵌套属性或回调按共同的上级对象分组。
+- **排列顺序**：公共数据、辅助函数和生命周期钩子置于当前作用域顶部，其后依次为 `it` → `it.each` → `.forEach` 等循环生成的用例 → 子 `describe`。各类集中排列，同类用例按 API 相邻，用例之间空一行，子分组递归遵循此顺序。
+- **标题表达**：省略父分组已声明的路径前缀。同一 API 的不同场景追加 ` - 场景说明`，父组已明确 API 且无需类型或枚举标注时只写场景说明。
+- **类型枚举**：紧跟属性名放入方括号，仅写类型或合法枚举，禁止填写测试数据。数组写作 `array<T>`，同一属性的多种类型或枚举用 `/` 分隔。并列 API 的最后两项用 `and` 连接，其余用英文逗号加空格分隔。
+- **布尔属性**：同一场景的开启与关闭状态合并为一条 `it`，标题追加 `[boolean]`。仅测开启时只写属性名，仅测关闭时追加 `[false]`。
 
-- `render` - 组件渲染
-- `fireEvent` - 事件触发
-- `vi` - Vitest mock 工具
-- `act` - React act wrapper
-- `userEvent` - 用户交互模拟
-- `mockDelay` / `mockTimeout` - 异步等待
-- `simulateInputChange` - 输入模拟
-- `simulateKeydownEvent` - 键盘事件模拟
-- `waitFor` - 异步断言
+## 测试工具
 
-## 测试文件规范
+- **导入与等待**：从组件目录入口或对应组件包导入组件，优先复用 `@tdesign/internal-tests` 工具，使用 `findBy*` 或 `waitFor` 等待异步结果。
+- **Mock 隔离**：计时器、尺寸和全局对象的模拟限制在最小作用域，通过 `afterEach` 或 `finally` 恢复。局部替换优先用 `vi.spyOn`。`vi.mock` 须从 `vitest` 直接导入 `vi`，调用会提升至文件级，嵌套 `describe` 无法隔离。
 
-### 文件位置和命名
+## 测试执行
 
-```bash
-packages/components/[component-name]/
-└── __tests__/
-    ├── [component-name].test.tsx    # 主组件单元测试（推荐）
-    ├── [sub-module].test.tsx        # 子模块拆分测试（可选）
-    └── __snapshots__/               # 快照目录（按需生成）
-```
-
-### 文件内容和结构
-
-- 固定顶层结构：每个组件的测试文件仅允许以下四种顶层 describe：`props`、`events`、`instanceFunctions`、`scenarios`。禁止在组件根 describe 下直接编写 `test(...)`；禁止新增以下四类平级的顶层 describe。
-
-- 同一 prop、API 或场景存在 ≥ 3 条 `test`，或存在组内共用的 render、fixture、mock 数据时，在已选定的顶层 describe 内新增子 describe；否则直接编写 `test`，不新增子 describe。
-
-```tsx
-describe("ComponentName", () => {
-  describe("props", () => {
-    // 1. 优先合并同构用例。同一属性、同一行为下的多种类型、边界值及组合条件，合并为一个用例，具体取值留在用例内部。
-
-    // 2. 按需拆分用例。断言无法共用时再拆分，每条用例只覆盖一种类型或一个枚举值。
-
-    // 3. 规范用例标题。方括号内只写具体类型或合法枚举值；同一条用例覆盖多种类型或枚举值时，用斜杠写在同一个方括号内，如 `propName[boolean/TNode]`、`propName[TNode/function]`、`propName[top/bottom/left]`。禁止把同一属性写成 `propName[boolean] and propName[TNode]`。不同属性各自编写；一条用例必须同时覆盖多个属性时用 `and` 连接，各属性自己的多种类型仍用斜杠，如 `cancelBtn[object/TNode] and confirmBtn[object/TNode]`。不得在方括号内写具体数值。数组类型写成 `array<T>`，禁止 `string[]`。布尔属性常规开启时直接写属性名；只验证关闭时写 `propName[false]`；同一用例同时覆盖开启和关闭时写 `propName[boolean]`；与其他类型一起出现时放进斜杠，如 `propName[false/TNode/function]`。
-  });
-  describe("events", () => {
-    // 回调 prop（onChange 等）是否触发
-  });
-  describe("instanceFunctions", () => {
-    // ref 命令式 API、Plugin 静态方法等（无则省略）
-  });
-  describe("scenarios", () => {
-    // 1. 覆盖多 API 联动的完整业务流
-
-    // 2. 标题应明确涉及的 API 与测试目的，优先使用自然语言，仅在枚举值是关键条件时保留 `[enumValue]`
-
-    // 3. 单 prop、多 prop 组合的简单渲染测试归入 `props`，不应放在此模块
-
-    // 4. 仅验证回调是否触发及参数的测试归入 `events`
-});
-```
-
-## 测试命令
+- **运行范围**：从仓库根目录使用完整相对路径运行目标文件，避免匹配其他产品的同名组件。
 
 ```bash
-pnpm test:web                                                # 运行 Web 组件测试（单元 + 快照）
-pnpm test:mobile                                             # 运行 Mobile 组件测试（单元 + 快照）
-pnpm test:chat                                               # 运行 Chat 组件测试
-pnpm test:web:update                                         # 更新 Web 测试快照
-pnpm test:mobile:update                                      # 更新 Mobile 测试快照
-pnpm test:chat:update                                        # 更新 Chat 测试快照
-pnpm -C packages/tdesign-react/test test:unit-coverage       # 生成 Web 覆盖率报告
-pnpm -C packages/tdesign-mobile-react/test test:unit-coverage # 生成 Mobile 覆盖率报告
-pnpm -C packages/tdesign-react/test generate:coverage-badge   # 生成 Web 站点覆盖率数据
-pnpm -C packages/tdesign-mobile-react/test generate:coverage-badge  # 生成 Mobile 站点覆盖率数据
-pnpm exec vitest run <component>                             # 运行指定组件的测试
+pnpm exec vitest run <测试文件相对路径>
+pnpm exec vitest run --project <Vitest 项目名>
 ```
 
-> `<component>` 替换为实际组件名，例如 `button`。
-
-快照测试文件：
-
-- CSR：`packages/tdesign-react/test/src/snap/csr.test.jsx`（Mobile 在 `packages/tdesign-mobile-react/test/src/snap/`），自动为所有 `_example/*.tsx` 生成快照。
-- SSR：`packages/tdesign-react/test/src/snap/ssr.test.jsx`。
-
----
-
-## 常见问题
-
-### Q: 如何处理异步组件？
-
-A: 使用 `mockDelay`、`mockTimeout`、`waitFor` 或 `act`，在断言前等待 UI 更新。
-
-### Q: 快照测试失败怎么办？
-
-A: 首先检查变更是否预期内。如果是预期变更，用对应端的 `pnpm test:<scope>:update`（如 `pnpm test:web:update`）或带 `-u` 的组件命令更新快照。
+- **完整验证**：表中完整测试依次执行单元测试和示例快照测试。单独运行时使用 `pnpm -C <测试工程目录> test:unit` 或 `pnpm -C <测试工程目录> test:snap`。
+- **快照更新**：核对差异符合预期后，使用目标命令加 `-u` 或 `pnpm test:<web|mobile|chat>:update` 更新。
+- **变更检查**：提交前通过 `git status --short` 确认没有意外新增的测试或快照。

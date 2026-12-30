@@ -10,7 +10,7 @@
  * - isImageExceedsViewport
  * - DEFAULT_IMAGE_SCALE
  */
-import { describe, expect, test } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   calcResetRotation,
   calculateTranslateOffset,
@@ -28,7 +28,7 @@ import {
 
 // ─── 常量 ────────────────────────────────────────────────────────────────
 describe('constants', () => {
-  test('DEFAULT_IMAGE_SCALE', () => {
+  it('DEFAULT_IMAGE_SCALE', () => {
     expect(DEFAULT_IMAGE_SCALE).toEqual({
       max: 2,
       min: 0.5,
@@ -37,26 +37,26 @@ describe('constants', () => {
     });
   });
 
-  test('MIRROR_DEFAULT', () => {
+  it('MIRROR_DEFAULT', () => {
     expect(MIRROR_DEFAULT).toBe(1);
   });
 
-  test('ROTATE_DEG', () => {
+  it('ROTATE_DEG', () => {
     expect(ROTATE_DEG).toBe(-90);
   });
 });
 
 // ─── toggleMirror ────────────────────────────────────────────────────────
 describe('toggleMirror', () => {
-  test('default state', () => {
+  it('default state', () => {
     expect(toggleMirror(1)).toBe(-1);
   });
 
-  test('mirrored state', () => {
+  it('mirrored state', () => {
     expect(toggleMirror(-1)).toBe(1);
   });
 
-  test('even toggles', () => {
+  it('even toggles', () => {
     let mirror = MIRROR_DEFAULT;
     for (let i = 0; i < 10; i++) {
       mirror = toggleMirror(mirror);
@@ -64,7 +64,7 @@ describe('toggleMirror', () => {
     expect(mirror).toBe(1);
   });
 
-  test('odd toggles', () => {
+  it('odd toggles', () => {
     let mirror = MIRROR_DEFAULT;
     for (let i = 0; i < 5; i++) {
       mirror = toggleMirror(mirror);
@@ -75,134 +75,134 @@ describe('toggleMirror', () => {
 
 // ─── calcResetRotation ──────────────────────────────────────────────────
 describe('calcResetRotation', () => {
-  test('zero rotation', () => {
+  it('zero rotation', () => {
     expect(calcResetRotation(0)).toBe(0);
   });
 
-  test('negative acute rotation', () => {
+  it('negative acute rotation', () => {
     expect(calcResetRotation(-90)).toBe(-90);
   });
 
-  test('negative half rotation', () => {
+  it('negative half rotation', () => {
     expect(calcResetRotation(-180)).toBe(-180);
   });
 
-  test('negative reflex rotation', () => {
+  it('negative reflex rotation', () => {
     expect(calcResetRotation(-270)).toBe(90);
   });
 
-  test('negative full rotation', () => {
+  it('negative full rotation', () => {
     expect(calcResetRotation(-360)).toBe(0);
   });
 
-  test('negative overflow rotation', () => {
+  it('negative overflow rotation', () => {
     expect(calcResetRotation(-450)).toBe(-90);
   });
 
-  test('negative multiple rotations', () => {
+  it('negative multiple rotations', () => {
     expect(calcResetRotation(-720)).toBe(0);
   });
 
-  test('positive acute rotation', () => {
+  it('positive acute rotation', () => {
     expect(calcResetRotation(90)).toBe(90);
   });
 
-  test('positive reflex rotation', () => {
+  it('positive reflex rotation', () => {
     expect(calcResetRotation(270)).toBe(270);
   });
 
-  test('positive full rotation', () => {
+  it('positive full rotation', () => {
     expect(calcResetRotation(360)).toBe(0);
   });
 
-  test('positive half rotation', () => {
+  it('positive half rotation', () => {
     expect(calcResetRotation(180)).toBe(180);
   });
 
-  test('positive overflow rotation', () => {
+  it('positive overflow rotation', () => {
     expect(calcResetRotation(540)).toBe(180);
   });
 
-  test('negative extended rotation', () => {
+  it('negative extended rotation', () => {
     expect(calcResetRotation(-630)).toBe(90);
   });
 });
 
 // ─── clampScale ──────────────────────────────────────────────────────────
 describe('clampScale', () => {
-  test('in range', () => {
+  it('in range', () => {
     expect(clampScale(1, 0.5, 2)).toBe(1);
   });
 
-  test('below minimum', () => {
+  it('below minimum', () => {
     expect(clampScale(0.1, 0.5, 2)).toBe(0.5);
   });
 
-  test('above maximum', () => {
+  it('above maximum', () => {
     expect(clampScale(5, 0.5, 2)).toBe(2);
   });
 
-  test('minimum boundary', () => {
+  it('minimum boundary', () => {
     expect(clampScale(0.5, 0.5, 2)).toBe(0.5);
   });
 
-  test('maximum boundary', () => {
+  it('maximum boundary', () => {
     expect(clampScale(2, 0.5, 2)).toBe(2);
   });
 
-  test('zero value', () => {
+  it('zero value', () => {
     expect(clampScale(0, 0.5, 2)).toBe(0.5);
   });
 
-  test('negative value', () => {
+  it('negative value', () => {
     expect(clampScale(-1, 0.5, 2)).toBe(0.5);
   });
 });
 
 // ─── calcZoomInScale / calcZoomOutScale ──────────────────────────────────
 describe('calcZoomInScale', () => {
-  test('default step', () => {
+  it('default step', () => {
     expect(calcZoomInScale(1, 0.2, 0.5, 2)).toBeCloseTo(1.2);
   });
 
-  test('maximum clamp', () => {
+  it('maximum clamp', () => {
     expect(calcZoomInScale(1.9, 0.2, 0.5, 2)).toBe(2);
   });
 
-  test('maximum boundary', () => {
+  it('maximum boundary', () => {
     expect(calcZoomInScale(2, 0.2, 0.5, 2)).toBe(2);
   });
 
-  test('large step', () => {
+  it('large step', () => {
     expect(calcZoomInScale(1, 1, 0.5, 2)).toBe(2);
   });
 
-  test('small step', () => {
+  it('small step', () => {
     expect(calcZoomInScale(1, 0.05, 0.5, 2)).toBeCloseTo(1.05);
   });
 });
 
 describe('calcZoomOutScale', () => {
-  test('default step', () => {
+  it('default step', () => {
     expect(calcZoomOutScale(1, 0.2, 0.5, 2)).toBeCloseTo(0.8);
   });
 
-  test('minimum clamp', () => {
+  it('minimum clamp', () => {
     expect(calcZoomOutScale(0.6, 0.2, 0.5, 2)).toBe(0.5);
   });
 
-  test('minimum boundary', () => {
+  it('minimum boundary', () => {
     expect(calcZoomOutScale(0.5, 0.2, 0.5, 2)).toBe(0.5);
   });
 
-  test('large step', () => {
+  it('large step', () => {
     expect(calcZoomOutScale(1, 1, 0.5, 2)).toBe(0.5);
   });
 });
 
 // ─── calculateTranslateOffset ────────────────────────────────────────────
 describe('calculateTranslateOffset', () => {
-  test('mouseOffsetX[undefined]', () => {
+  it('mouseOffsetX[undefined]', () => {
     const result = calculateTranslateOffset(1, 1.2, {
       mouseOffsetY: 50,
       currentTranslate: { translateX: 0, translateY: 0 },
@@ -210,7 +210,7 @@ describe('calculateTranslateOffset', () => {
     expect(result).toBeUndefined();
   });
 
-  test('mouseOffsetY[undefined]', () => {
+  it('mouseOffsetY[undefined]', () => {
     const result = calculateTranslateOffset(1, 1.2, {
       mouseOffsetX: 50,
       currentTranslate: { translateX: 0, translateY: 0 },
@@ -218,18 +218,18 @@ describe('calculateTranslateOffset', () => {
     expect(result).toBeUndefined();
   });
 
-  test('mouseOffset[undefined]', () => {
+  it('mouseOffset[undefined]', () => {
     const result = calculateTranslateOffset(1, 1.2, {
       currentTranslate: { translateX: 0, translateY: 0 },
     });
     expect(result).toBeUndefined();
   });
 
-  test('options[undefined]', () => {
+  it('options[undefined]', () => {
     expect(calculateTranslateOffset(1, 1.2)).toBeUndefined();
   });
 
-  test('center offset', () => {
+  it('center offset', () => {
     const result = calculateTranslateOffset(1, 1.2, {
       mouseOffsetX: 0,
       mouseOffsetY: 0,
@@ -238,7 +238,7 @@ describe('calculateTranslateOffset', () => {
     expect(result).toEqual({ translateX: 120, translateY: 60 });
   });
 
-  test('pointer offset', () => {
+  it('pointer offset', () => {
     const result = calculateTranslateOffset(1, 1.2, {
       mouseOffsetX: 100,
       mouseOffsetY: 50,
@@ -248,7 +248,7 @@ describe('calculateTranslateOffset', () => {
     expect(result.translateY).toBeCloseTo(-10);
   });
 
-  test('existing translation', () => {
+  it('existing translation', () => {
     const result = calculateTranslateOffset(1, 0.8, {
       mouseOffsetX: 100,
       mouseOffsetY: 100,
@@ -257,7 +257,7 @@ describe('calculateTranslateOffset', () => {
     expect(result).toEqual({ translateX: 60, translateY: 60 });
   });
 
-  test('unchanged scale', () => {
+  it('unchanged scale', () => {
     const result = calculateTranslateOffset(1, 1, {
       mouseOffsetX: 200,
       mouseOffsetY: 200,
@@ -266,7 +266,7 @@ describe('calculateTranslateOffset', () => {
     expect(result).toEqual({ translateX: 50, translateY: 50 });
   });
 
-  test('currentTranslate[undefined]', () => {
+  it('currentTranslate[undefined]', () => {
     const result = calculateTranslateOffset(1, 1.2, {
       mouseOffsetX: 100,
       mouseOffsetY: 100,
@@ -278,13 +278,13 @@ describe('calculateTranslateOffset', () => {
 
 // ─── zoomIn / zoomOut (组合函数) ─────────────────────────────────────────
 describe('zoomIn', () => {
-  test('options[undefined]', () => {
+  it('options[undefined]', () => {
     const { newScale, zoomResult } = zoomIn(1, 0.2, 0.5, 2);
     expect(newScale).toBeCloseTo(1.2);
     expect(zoomResult.newTranslate).toBeUndefined();
   });
 
-  test('options[object]', () => {
+  it('options[object]', () => {
     const { newScale, zoomResult } = zoomIn(1, 0.2, 0.5, 2, {
       mouseOffsetX: 0,
       mouseOffsetY: 0,
@@ -297,7 +297,7 @@ describe('zoomIn', () => {
     });
   });
 
-  test('maximum boundary', () => {
+  it('maximum boundary', () => {
     const { newScale, zoomResult } = zoomIn(2, 0.2, 0.5, 2);
     expect(newScale).toBe(2);
     expect(zoomResult.newTranslate).toBeUndefined();
@@ -305,13 +305,13 @@ describe('zoomIn', () => {
 });
 
 describe('zoomOut', () => {
-  test('options[undefined]', () => {
+  it('options[undefined]', () => {
     const { newScale, zoomResult } = zoomOut(1, 0.2, 0.5, 2);
     expect(newScale).toBeCloseTo(0.8);
     expect(zoomResult.newTranslate).toBeUndefined();
   });
 
-  test('options[object]', () => {
+  it('options[object]', () => {
     const { newScale, zoomResult } = zoomOut(1, 0.2, 0.5, 2, {
       mouseOffsetX: 100,
       mouseOffsetY: 100,
@@ -321,7 +321,7 @@ describe('zoomOut', () => {
     expect(zoomResult.newTranslate).toEqual({ translateX: 60, translateY: 60 });
   });
 
-  test('minimum boundary', () => {
+  it('minimum boundary', () => {
     const { newScale, zoomResult } = zoomOut(0.5, 0.2, 0.5, 2);
     expect(newScale).toBe(0.5);
     expect(zoomResult.newTranslate).toBeUndefined();
@@ -348,7 +348,7 @@ describe('isImageExceedsViewport', () => {
     return el;
   };
 
-  test('inside viewport', () => {
+  it('inside viewport', () => {
     const container = createMockElement({
       left: 0,
       right: 800,
@@ -364,7 +364,7 @@ describe('isImageExceedsViewport', () => {
     expect(isImageExceedsViewport(container, modalBox)).toBe(false);
   });
 
-  test('left overflow', () => {
+  it('left overflow', () => {
     const container = createMockElement({
       left: 0,
       right: 800,
@@ -380,7 +380,7 @@ describe('isImageExceedsViewport', () => {
     expect(isImageExceedsViewport(container, modalBox)).toBe(true);
   });
 
-  test('right overflow', () => {
+  it('right overflow', () => {
     const container = createMockElement({
       left: 0,
       right: 800,
@@ -396,7 +396,7 @@ describe('isImageExceedsViewport', () => {
     expect(isImageExceedsViewport(container, modalBox)).toBe(true);
   });
 
-  test('top overflow', () => {
+  it('top overflow', () => {
     const container = createMockElement({
       left: 0,
       right: 800,
@@ -412,7 +412,7 @@ describe('isImageExceedsViewport', () => {
     expect(isImageExceedsViewport(container, modalBox)).toBe(true);
   });
 
-  test('bottom overflow', () => {
+  it('bottom overflow', () => {
     const container = createMockElement({
       left: 0,
       right: 800,
@@ -428,7 +428,7 @@ describe('isImageExceedsViewport', () => {
     expect(isImageExceedsViewport(container, modalBox)).toBe(true);
   });
 
-  test('all-side overflow', () => {
+  it('all-side overflow', () => {
     const container = createMockElement({
       left: 0,
       right: 800,
@@ -444,7 +444,7 @@ describe('isImageExceedsViewport', () => {
     expect(isImageExceedsViewport(container, modalBox)).toBe(true);
   });
 
-  test('matching bounds', () => {
+  it('matching bounds', () => {
     const container = createMockElement({
       left: 0,
       right: 800,
@@ -460,7 +460,7 @@ describe('isImageExceedsViewport', () => {
     expect(isImageExceedsViewport(container, modalBox)).toBe(false);
   });
 
-  test('left boundary', () => {
+  it('left boundary', () => {
     const container = createMockElement({
       left: 0,
       right: 800,
@@ -476,7 +476,7 @@ describe('isImageExceedsViewport', () => {
     expect(isImageExceedsViewport(container, modalBox)).toBe(false);
   });
 
-  test('right boundary', () => {
+  it('right boundary', () => {
     const container = createMockElement({
       left: 0,
       right: 800,
@@ -492,7 +492,7 @@ describe('isImageExceedsViewport', () => {
     expect(isImageExceedsViewport(container, modalBox)).toBe(false);
   });
 
-  test('top boundary', () => {
+  it('top boundary', () => {
     const container = createMockElement({
       left: 0,
       right: 800,
@@ -508,7 +508,7 @@ describe('isImageExceedsViewport', () => {
     expect(isImageExceedsViewport(container, modalBox)).toBe(false);
   });
 
-  test('bottom boundary', () => {
+  it('bottom boundary', () => {
     const container = createMockElement({
       left: 0,
       right: 800,

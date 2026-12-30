@@ -5,130 +5,140 @@ import QRCode from '../QRCode';
 import { QRCodeSVG } from '../QRCodeSVG';
 
 describe('QRCode', () => {
-  it('should render nothing when value is empty', () => {
-    const { container } = render(<QRCode />);
-    expect(container.firstChild).toBeNull();
+  describe('props', () => {
+    it('value - empty', () => {
+      const { container } = render(<QRCode />);
+      expect(container.firstChild).toBeNull();
+    });
+
+    it('borderless', () => {
+      const { container } = render(<QRCode value="hello" borderless />);
+      const root = container.firstElementChild as HTMLElement;
+      expect(root.className).toContain('t-borderless');
+    });
+
+    describe('type', () => {
+      it('type[canvas] - default size and background', async () => {
+        const { container } = render(<QRCode value="hello" size={200} bgColor="#ff0000" />);
+        const root = container.firstElementChild as HTMLElement;
+        expect(root).toBeTruthy();
+        expect(root.className).toContain('t-qrcode');
+        // default type is canvas
+        expect(root.querySelector('canvas')).toBeTruthy();
+        // inline styles
+        expect(root).toHaveStyle('width: 200px');
+        expect(root).toHaveStyle('height: 200px');
+        expect(root).toHaveStyle('background-color: #ff0000');
+      });
+
+      it('type[svg]', () => {
+        const { container } = render(<QRCode value="world" type="svg" />);
+        const root = container.firstElementChild as HTMLElement;
+        expect(root.className).toContain('t-qrcode-svg');
+        expect(root.querySelector('svg')).toBeTruthy();
+      });
+    });
+
+    describe('status', () => {
+      it('status[active]', () => {
+        const { container } = render(<QRCode value="foo" status="active" />);
+        expect(container.querySelector('.t-mask')).toBeNull();
+      });
+
+      it('status[expired] - refresh action', async () => {
+        const onRefresh = vi.fn();
+        const { container, getByText } = render(<QRCode value="foo" status="expired" onRefresh={onRefresh} />);
+        // mask exists
+        expect(container.querySelector('.t-mask')).toBeTruthy();
+        // zh-CN default locale text
+        expect(getByText('二维码过期')).toBeTruthy();
+        const refresh = getByText('点击刷新');
+        fireEvent.click(refresh);
+        await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1));
+      });
+
+      it('status[scanned]', () => {
+        const { getByText } = render(<QRCode value="foo" status="scanned" />);
+        expect(getByText('已扫描')).toBeTruthy();
+      });
+
+      it('status[loading]', () => {
+        const { container } = render(<QRCode value="foo" status="loading" />);
+        expect(container.querySelector('.t-mask')).toBeTruthy();
+      });
+    });
+
+    describe('icon', () => {
+      it('renders hidden img for canvas type when icon provided with default iconSize', () => {
+        const icon = 'https://example.com/icon.png';
+        const { container } = render(<QRCode value="bar" type="canvas" icon={icon} />);
+        const img = container.querySelector('img');
+        expect(img).toBeTruthy();
+        expect(img?.getAttribute('src')).toBe(icon);
+        expect(img?.style.display).toBe('none');
+      });
+
+      it('renders hidden img for canvas type with number iconSize', () => {
+        const icon = 'https://example.com/icon.png';
+        const iconSize = 32;
+        const { container } = render(<QRCode value="bar" type="canvas" icon={icon} iconSize={iconSize} />);
+        const img = container.querySelector('img');
+        expect(img).toBeTruthy();
+        expect(img?.getAttribute('src')).toBe(icon);
+        expect(img?.style.display).toBe('none');
+      });
+
+      it('passes iconSize correctly to imageSettings for object type', () => {
+        const icon = 'https://example.com/icon.png';
+        const iconSize = { width: 40, height: 40 };
+
+        const { container } = render(
+          <QRCode style={{ height: 60, width: 60 }} value="test" type="canvas" icon={icon} iconSize={iconSize} />,
+        );
+        expect(container.querySelector('canvas')).toBeTruthy();
+        expect(container.querySelector('img')).toBeTruthy();
+      });
+
+      it('renders <image> element inside svg when icon provided', () => {
+        const icon = 'https://example.com/icon.svg';
+        const { container } = render(
+          <QRCode value="bar" type="svg" icon={icon} iconSize={{ height: 32, width: 32 }} />,
+        );
+        const image = container.querySelector('svg image');
+        expect(image).toBeTruthy();
+        // The actual height/width in SVG are calculated values based on QR code scale, not direct iconSize values
+        expect(image?.getAttribute('height')).toBeTruthy();
+        expect(image?.getAttribute('width')).toBeTruthy();
+        expect(parseFloat(image?.getAttribute('height') || '0')).toBeGreaterThan(0);
+        expect(parseFloat(image?.getAttribute('width') || '0')).toBeGreaterThan(0);
+        // Some environments expose it as href/baseVal; keep a tolerant check
+        const href = (image as any)?.getAttribute('href') || (image as any)?.href?.baseVal;
+        expect(href).toBe(icon);
+      });
+    });
   });
+});
 
-  it('should render canvas by default with size and bgColor styles applied', async () => {
-    const { container } = render(<QRCode value="hello" size={200} bgColor="#ff0000" />);
-    const root = container.firstElementChild as HTMLElement;
-    expect(root).toBeTruthy();
-    expect(root.className).toContain('t-qrcode');
-    // default type is canvas
-    expect(root.querySelector('canvas')).toBeTruthy();
-    // inline styles
-    expect(root).toHaveStyle('width: 200px');
-    expect(root).toHaveStyle('height: 200px');
-    expect(root).toHaveStyle('background-color: #ff0000');
-  });
+describe('QRCodeSVG', () => {
+  describe('props', () => {
+    describe('title', () => {
+      it('SVG title element', () => {
+        const titleText = 'My QR Code';
+        const { container } = render(<QRCodeSVG value="test" title={titleText} />);
+        const svg = container.querySelector('svg');
+        const titleElement = container.querySelector('svg title');
 
-  it('should render svg when type is svg', () => {
-    const { container } = render(<QRCode value="world" type="svg" />);
-    const root = container.firstElementChild as HTMLElement;
-    expect(root.className).toContain('t-qrcode-svg');
-    expect(root.querySelector('svg')).toBeTruthy();
-  });
+        expect(svg).toBeTruthy();
+        expect(titleElement).toBeTruthy();
+        expect(titleElement?.textContent).toBe(titleText);
+      });
 
-  it('should apply borderless class', () => {
-    const { container } = render(<QRCode value="hello" borderless />);
-    const root = container.firstElementChild as HTMLElement;
-    expect(root.className).toContain('t-borderless');
-  });
+      it('omitted', () => {
+        const { container } = render(<QRCodeSVG value="test" />);
+        const titleElement = container.querySelector('svg title');
 
-  describe('status mask', () => {
-    it('no mask when status is active', () => {
-      const { container } = render(<QRCode value="foo" status="active" />);
-      expect(container.querySelector('.t-mask')).toBeNull();
-    });
-
-    it('expired shows text and triggers onRefresh', async () => {
-      const onRefresh = vi.fn();
-      const { container, getByText } = render(<QRCode value="foo" status="expired" onRefresh={onRefresh} />);
-      // mask exists
-      expect(container.querySelector('.t-mask')).toBeTruthy();
-      // zh-CN default locale text
-      expect(getByText('二维码过期')).toBeTruthy();
-      const refresh = getByText('点击刷新');
-      fireEvent.click(refresh);
-      await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1));
-    });
-
-    it('scanned shows text', () => {
-      const { getByText } = render(<QRCode value="foo" status="scanned" />);
-      expect(getByText('已扫描')).toBeTruthy();
-    });
-
-    it('loading shows mask', () => {
-      const { container } = render(<QRCode value="foo" status="loading" />);
-      expect(container.querySelector('.t-mask')).toBeTruthy();
-    });
-  });
-
-  describe('icon rendering', () => {
-    it('renders hidden img for canvas type when icon provided with default iconSize', () => {
-      const icon = 'https://example.com/icon.png';
-      const { container } = render(<QRCode value="bar" type="canvas" icon={icon} />);
-      const img = container.querySelector('img');
-      expect(img).toBeTruthy();
-      expect(img?.getAttribute('src')).toBe(icon);
-      expect(img?.style.display).toBe('none');
-    });
-
-    it('renders hidden img for canvas type with number iconSize', () => {
-      const icon = 'https://example.com/icon.png';
-      const iconSize = 32;
-      const { container } = render(<QRCode value="bar" type="canvas" icon={icon} iconSize={iconSize} />);
-      const img = container.querySelector('img');
-      expect(img).toBeTruthy();
-      expect(img?.getAttribute('src')).toBe(icon);
-      expect(img?.style.display).toBe('none');
-    });
-
-    it('passes iconSize correctly to imageSettings for object type', () => {
-      const icon = 'https://example.com/icon.png';
-      const iconSize = { width: 40, height: 40 };
-
-      const { container } = render(
-        <QRCode style={{ height: 60, width: 60 }} value="test" type="canvas" icon={icon} iconSize={iconSize} />,
-      );
-      expect(container.querySelector('canvas')).toBeTruthy();
-      expect(container.querySelector('img')).toBeTruthy();
-    });
-
-    it('renders <image> element inside svg when icon provided', () => {
-      const icon = 'https://example.com/icon.svg';
-      const { container } = render(<QRCode value="bar" type="svg" icon={icon} iconSize={{ height: 32, width: 32 }} />);
-      const image = container.querySelector('svg image');
-      expect(image).toBeTruthy();
-      // The actual height/width in SVG are calculated values based on QR code scale, not direct iconSize values
-      expect(image?.getAttribute('height')).toBeTruthy();
-      expect(image?.getAttribute('width')).toBeTruthy();
-      expect(parseFloat(image?.getAttribute('height') || '0')).toBeGreaterThan(0);
-      expect(parseFloat(image?.getAttribute('width') || '0')).toBeGreaterThan(0);
-      // Some environments expose it as href/baseVal; keep a tolerant check
-      const href = (image as any)?.getAttribute('href') || (image as any)?.href?.baseVal;
-      expect(href).toBe(icon);
-    });
-  });
-
-  describe('QRCodeSVG title rendering', () => {
-    it('renders title element inside svg when title provided', () => {
-      const titleText = 'My QR Code';
-      const { container } = render(<QRCodeSVG value="test" title={titleText} />);
-      const svg = container.querySelector('svg');
-      const titleElement = container.querySelector('svg title');
-
-      expect(svg).toBeTruthy();
-      expect(titleElement).toBeTruthy();
-      expect(titleElement?.textContent).toBe(titleText);
-    });
-
-    it('does not render title element when title is not provided', () => {
-      const { container } = render(<QRCodeSVG value="test" />);
-      const titleElement = container.querySelector('svg title');
-
-      expect(titleElement).toBeNull();
+        expect(titleElement).toBeNull();
+      });
     });
   });
 });
@@ -170,138 +180,137 @@ const createMockCtx = () => {
   return { ctx, calls };
 };
 
-describe('QRCodeCanvas - canvas drawing and refs (merged)', () => {
+describe('QRCodeCanvas', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     cleanup();
   });
 
-  it('assigns canvas to object ref and draws using fallback rectangles when Path2D unsupported', async () => {
-    const { ctx, calls } = createMockCtx();
-    vi.spyOn(HTMLCanvasElement.prototype as any, 'getContext').mockImplementation(() => ctx);
+  describe('props', () => {
+    describe('ref', () => {
+      it('ref[object] - canvas drawing without Path2D', async () => {
+        const { ctx, calls } = createMockCtx();
+        vi.spyOn(HTMLCanvasElement.prototype as any, 'getContext').mockImplementation(() => ctx);
 
-    const { QRCodeCanvas } = await import('../QRCodeCanvas');
+        const { QRCodeCanvas } = await import('../QRCodeCanvas');
 
-    const ref = React.createRef<HTMLCanvasElement>();
-    const { container } = render(<QRCodeCanvas value="hello-canvas" size={128} includeMargin={false} ref={ref} />);
+        const ref = React.createRef<HTMLCanvasElement>();
+        const { container } = render(<QRCodeCanvas value="hello-canvas" size={128} includeMargin={false} ref={ref} />);
 
-    const canvas = container.querySelector('canvas') as HTMLCanvasElement;
-    expect(canvas).toBeTruthy();
-    expect(ref.current).toBe(canvas);
+        const canvas = container.querySelector('canvas') as HTMLCanvasElement;
+        expect(canvas).toBeTruthy();
+        expect(ref.current).toBe(canvas);
 
-    await waitFor(() => {
-      expect(calls.fillRect?.length).toBeGreaterThan(0);
-      expect(calls.scale?.length).toBe(1);
+        await waitFor(() => {
+          expect(calls.fillRect?.length).toBeGreaterThan(0);
+          expect(calls.scale?.length).toBe(1);
+        });
+      });
+
+      it('ref[function]', async () => {
+        const { ctx } = createMockCtx();
+        vi.spyOn(HTMLCanvasElement.prototype as any, 'getContext').mockImplementation(() => ctx);
+
+        const { QRCodeCanvas } = await import('../QRCodeCanvas');
+
+        let received: HTMLCanvasElement | null = null;
+        const setRef = (el: HTMLCanvasElement | null) => {
+          received = el;
+        };
+        const { container } = render(<QRCodeCanvas value="ref-test" size={64} ref={setRef} />);
+
+        const canvas = container.querySelector('canvas');
+        expect(canvas).toBe(received);
+      });
     });
   });
 
-  it('supports function ref', async () => {
-    const { ctx } = createMockCtx();
-    vi.spyOn(HTMLCanvasElement.prototype as any, 'getContext').mockImplementation(() => ctx);
+  describe('scenarios', () => {
+    it('sets globalAlpha and draws image when icon loads; excavates modules', async () => {
+      const { ctx, calls } = createMockCtx();
+      vi.spyOn(HTMLCanvasElement.prototype as any, 'getContext').mockImplementation(() => ctx);
 
-    const { QRCodeCanvas } = await import('../QRCodeCanvas');
+      const utils = await import('@tdesign/common-js/qrcode/utils');
+      const excavateSpy = vi.spyOn(utils, 'excavateModules');
 
-    let received: HTMLCanvasElement | null = null;
-    const setRef = (el: HTMLCanvasElement | null) => {
-      received = el;
-    };
-    const { container } = render(<QRCodeCanvas value="ref-test" size={64} ref={setRef} />);
+      const { QRCodeCanvas } = await import('../QRCodeCanvas');
 
-    const canvas = container.querySelector('canvas');
-    expect(canvas).toBe(received);
-  });
-});
+      const { container } = render(
+        <QRCodeCanvas
+          value="with-image"
+          size={128}
+          includeMargin
+          imageSettings={{
+            src: 'https://example.com/icon.png',
+            width: 20,
+            height: 20,
+            excavate: true,
+            opacity: 0.5,
+            crossOrigin: 'use-credentials',
+          }}
+        />,
+      );
 
-describe('QRCodeCanvas - image settings, excavation and crossOrigin (merged)', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-    cleanup();
-  });
+      const img = container.querySelector('img') as HTMLImageElement;
+      expect(img).toBeTruthy();
+      expect(img.getAttribute('crossorigin') || (img as any).crossOrigin).toBe('use-credentials');
 
-  it('sets globalAlpha and draws image when icon loads; excavates modules', async () => {
-    const { ctx, calls } = createMockCtx();
-    vi.spyOn(HTMLCanvasElement.prototype as any, 'getContext').mockImplementation(() => ctx);
+      Object.defineProperty(img, 'complete', {
+        configurable: true,
+        get: () => true,
+      });
+      Object.defineProperty(img, 'naturalWidth', {
+        configurable: true,
+        get: () => 10,
+      });
+      Object.defineProperty(img, 'naturalHeight', {
+        configurable: true,
+        get: () => 10,
+      });
 
-    const utils = await import('@tdesign/common-js/qrcode/utils');
-    const excavateSpy = vi.spyOn(utils, 'excavateModules');
+      act(() => {
+        img.dispatchEvent(new Event('load'));
+      });
 
-    const { QRCodeCanvas } = await import('../QRCodeCanvas');
-
-    const { container } = render(
-      <QRCodeCanvas
-        value="with-image"
-        size={128}
-        includeMargin
-        imageSettings={{
-          src: 'https://example.com/icon.png',
-          width: 20,
-          height: 20,
-          excavate: true,
-          opacity: 0.5,
-          crossOrigin: 'use-credentials',
-        }}
-      />,
-    );
-
-    const img = container.querySelector('img') as HTMLImageElement;
-    expect(img).toBeTruthy();
-    expect(img.getAttribute('crossorigin') || (img as any).crossOrigin).toBe('use-credentials');
-
-    Object.defineProperty(img, 'complete', {
-      configurable: true,
-      get: () => true,
-    });
-    Object.defineProperty(img, 'naturalWidth', {
-      configurable: true,
-      get: () => 10,
-    });
-    Object.defineProperty(img, 'naturalHeight', {
-      configurable: true,
-      get: () => 10,
+      await waitFor(() => {
+        const alphaSets = calls.globalAlpha || [];
+        expect(alphaSets.some((args) => args?.[0] === 0.5)).toBe(true);
+        expect(calls.drawImage?.length).toBeGreaterThan(0);
+        expect(excavateSpy).toHaveBeenCalled();
+      });
     });
 
-    act(() => {
-      img.dispatchEvent(new Event('load'));
-    });
+    it('uses Path2D branch when supported', async () => {
+      class Path2DStub {
+        d: string | undefined;
 
-    await waitFor(() => {
-      const alphaSets = calls.globalAlpha || [];
-      expect(alphaSets.some((args) => args?.[0] === 0.5)).toBe(true);
-      expect(calls.drawImage?.length).toBeGreaterThan(0);
-      expect(excavateSpy).toHaveBeenCalled();
-    });
-  });
+        constructor(d?: string) {
+          this.d = d;
+        }
 
-  it('uses Path2D branch when supported', async () => {
-    class Path2DStub {
-      d: string | undefined;
-
-      constructor(d?: string) {
-        this.d = d;
+        addPath() {
+          return this;
+        }
       }
+      vi.stubGlobal('Path2D', Path2DStub as any);
 
-      addPath() {
-        return this;
-      }
-    }
-    vi.stubGlobal('Path2D', Path2DStub as any);
+      vi.resetModules();
+      vi.doMock('@tdesign/common-js/qrcode/utils', async () => {
+        const actual: any = await vi.importActual('@tdesign/common-js/qrcode/utils');
+        return { ...actual, isSupportPath2d: true };
+      });
 
-    vi.resetModules();
-    vi.doMock('@tdesign/common-js/qrcode/utils', async () => {
-      const actual: any = await vi.importActual('@tdesign/common-js/qrcode/utils');
-      return { ...actual, isSupportPath2d: true };
-    });
+      const { ctx, calls } = createMockCtx();
+      vi.spyOn(HTMLCanvasElement.prototype as any, 'getContext').mockImplementation(() => ctx);
 
-    const { ctx, calls } = createMockCtx();
-    vi.spyOn(HTMLCanvasElement.prototype as any, 'getContext').mockImplementation(() => ctx);
+      const { QRCodeCanvas } = await import('../QRCodeCanvas');
 
-    const { QRCodeCanvas } = await import('../QRCodeCanvas');
+      render(<QRCodeCanvas value="p2d" size={96} />);
 
-    render(<QRCodeCanvas value="p2d" size={96} />);
-
-    await waitFor(() => {
-      expect(calls.fill?.length).toBeGreaterThan(0);
-      expect(calls.fillRect?.length).toBeGreaterThan(0);
+      await waitFor(() => {
+        expect(calls.fill?.length).toBeGreaterThan(0);
+        expect(calls.fillRect?.length).toBeGreaterThan(0);
+      });
     });
   });
 });

@@ -23,88 +23,95 @@ describe('Typography', () => {
   });
 
   describe('props', () => {
-    test('Title.children', async () => {
-      const { container } = render(<Title>{shortText}</Title>);
-      expect((container.firstChild as HTMLElement).innerHTML).toBe(shortText);
-    });
-
-    test('Paragraph.children', async () => {
-      const { container } = render(<Paragraph>{shortText}</Paragraph>);
-      expect((container.firstChild as HTMLElement).innerHTML).toBe(shortText);
-    });
-
-    test('Text.children', async () => {
-      const { container } = render(<Text>{shortText}</Text>);
-      expect((container.firstChild as HTMLElement).innerHTML).toBe(shortText);
-    });
-
-    test('Text.code', async () => {
-      const { container } = render(<Text code>{shortText}</Text>);
-      expect(container.querySelector('code').innerHTML).toBe(shortText);
-    });
-
     window.innerWidth = 1280;
-    test('ellipsis', async () => {
-      const { container } = render(<Paragraph ellipsis>{longTextString}</Paragraph>);
-      expect(container.querySelector('.t-typography-ellipsis-symbol-wrapper')).toHaveTextContent('...');
+
+    describe('Title', () => {
+      it('children', async () => {
+        const { container } = render(<Title>{shortText}</Title>);
+        expect((container.firstChild as HTMLElement).innerHTML).toBe(shortText);
+      });
+
+      it('ellipsis', async () => {
+        const { container } = render(<Title ellipsis>{longTextString}</Title>);
+        expect(container.querySelector('.t-typography-ellipsis-symbol-wrapper')).toHaveTextContent('...');
+        expect(container.querySelectorAll('h1')).toHaveLength(1);
+      });
     });
 
-    test('copyable.suffix', async () => {
-      const { container } = render(
-        <Text
-          copyable={{
-            suffix: ({ copied }) => (copied ? <SmileIcon /> : <AngryIcon />),
-          }}
-        >
-          {shortText}
-        </Text>,
-      );
+    describe('Paragraph', () => {
+      it('children', async () => {
+        const { container } = render(<Paragraph>{shortText}</Paragraph>);
+        expect((container.firstChild as HTMLElement).innerHTML).toBe(shortText);
+      });
 
-      expect(container.querySelector('.t-icon-angry')).toBeTruthy();
-      fireEvent.click(container.querySelector('.t-button'));
-      expect(container.querySelector('.t-icon-smile')).toBeTruthy();
+      it('ellipsis', async () => {
+        const { container } = render(<Paragraph ellipsis>{longTextString}</Paragraph>);
+        expect(container.querySelector('.t-typography-ellipsis-symbol-wrapper')).toHaveTextContent('...');
+      });
+
+      it('ellipsis.tooltipProps', async () => {
+        const handleExpand = vi.fn();
+        const { container } = render(
+          <Paragraph
+            ellipsis={{
+              collapsible: true,
+              onExpand: handleExpand,
+              expandable: true,
+              tooltipProps: { content: '点击展开' },
+            }}
+          >
+            {longTextString}
+          </Paragraph>,
+        );
+
+        // 模拟鼠标进入
+        fireEvent.mouseEnter(container.querySelector('.t-trigger'));
+        await mockDelay(600);
+        expect(container.querySelector('.t-popup-open')).toBeTruthy();
+      });
     });
 
-    test('Title.ellipsis', async () => {
-      const { container } = render(<Title ellipsis>{longTextString}</Title>);
-      expect(container.querySelector('.t-typography-ellipsis-symbol-wrapper')).toHaveTextContent('...');
-      expect(container.querySelectorAll('h1')).toHaveLength(1);
-    });
+    describe('Text', () => {
+      it('children', async () => {
+        const { container } = render(<Text>{shortText}</Text>);
+        expect((container.firstChild as HTMLElement).innerHTML).toBe(shortText);
+      });
 
-    test('ellipsis.tooltipProps', async () => {
-      const handleExpand = vi.fn();
-      const { container } = render(
-        <Paragraph
-          ellipsis={{
-            collapsible: true,
-            onExpand: handleExpand,
-            expandable: true,
-            tooltipProps: { content: '点击展开' },
-          }}
-        >
-          {longTextString}
-        </Paragraph>,
-      );
+      it('code', async () => {
+        const { container } = render(<Text code>{shortText}</Text>);
+        expect(container.querySelector('code').innerHTML).toBe(shortText);
+      });
 
-      // 模拟鼠标进入
-      fireEvent.mouseEnter(container.querySelector('.t-trigger'));
-      await mockDelay(600);
-      expect(container.querySelector('.t-popup-open')).toBeTruthy();
-    });
+      it('copyable.suffix', async () => {
+        const { container } = render(
+          <Text
+            copyable={{
+              suffix: ({ copied }) => (copied ? <SmileIcon /> : <AngryIcon />),
+            }}
+          >
+            {shortText}
+          </Text>,
+        );
 
-    test('Text.strong with ellipsis', async () => {
-      const { container } = render(
-        <Text strong ellipsis>
-          {longTextString}
-        </Text>,
-      );
-      expect(container.querySelector('.t-typography-ellipsis-symbol-wrapper')).toHaveTextContent('...');
-      expect(container.querySelectorAll('strong')).toHaveLength(1);
+        expect(container.querySelector('.t-icon-angry')).toBeTruthy();
+        fireEvent.click(container.querySelector('.t-button'));
+        expect(container.querySelector('.t-icon-smile')).toBeTruthy();
+      });
+
+      it('strong and ellipsis', async () => {
+        const { container } = render(
+          <Text strong ellipsis>
+            {longTextString}
+          </Text>,
+        );
+        expect(container.querySelector('.t-typography-ellipsis-symbol-wrapper')).toHaveTextContent('...');
+        expect(container.querySelectorAll('strong')).toHaveLength(1);
+      });
     });
   });
 
   describe('events', () => {
-    test('ellipsis.onExpand', async () => {
+    it('ellipsis.onExpand', async () => {
       const handleExpand = vi.fn();
       const { container } = render(
         <Paragraph
@@ -125,7 +132,7 @@ describe('Typography', () => {
       expect(container.querySelector('.t-typography-ellipsis-symbol').innerHTML).toBe('收起');
     });
 
-    test('copyable.onCopy', async () => {
+    it('copyable.onCopy', async () => {
       const handleCopy = vi.fn();
       const { container } = render(<Text copyable={{ onCopy: handleCopy }}>{shortText}</Text>);
 
@@ -135,7 +142,7 @@ describe('Typography', () => {
   });
 
   describe('scenarios', () => {
-    test('ellipsis escapes HTML content', async () => {
+    it('ellipsis escapes HTML content', async () => {
       const htmlStrings = [
         { text: '<b>bold text</b>', tag: 'b' },
         { text: '<a href="https://example.com">link</a>', tag: 'a' },

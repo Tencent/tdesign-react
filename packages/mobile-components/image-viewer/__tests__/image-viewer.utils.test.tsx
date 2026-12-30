@@ -11,7 +11,7 @@ import type { TransformAction, TransformType } from '../transform';
 
 describe('ImageViewer utils', () => {
   describe('getClientSize', () => {
-    it(': reads viewport size from document/window', () => {
+    it('reads viewport size from document/window', () => {
       const originalInnerHeight = window.innerHeight;
       const originalClientWidth = document.documentElement.clientWidth;
 
@@ -38,7 +38,7 @@ describe('ImageViewer utils', () => {
       });
     });
 
-    it(': falls back to document.documentElement.clientHeight when innerHeight is 0', () => {
+    it('falls back to document.documentElement.clientHeight when innerHeight is 0', () => {
       const originalInnerHeight = window.innerHeight;
       Object.defineProperty(window, 'innerHeight', {
         configurable: true,
@@ -58,7 +58,7 @@ describe('ImageViewer utils', () => {
       });
     });
 
-    it(': falls back when innerHeight is undefined', () => {
+    it('falls back when innerHeight is undefined', () => {
       const originalInnerHeight = window.innerHeight;
       delete (window as any).innerHeight;
       Object.defineProperty(document.documentElement, 'clientHeight', {
@@ -75,7 +75,7 @@ describe('ImageViewer utils', () => {
       });
     });
 
-    it(': returns width from document.documentElement.clientWidth', () => {
+    it('returns width from document.documentElement.clientWidth', () => {
       const originalClientWidth = document.documentElement.clientWidth;
       Object.defineProperty(document.documentElement, 'clientWidth', {
         configurable: true,
@@ -93,35 +93,35 @@ describe('ImageViewer utils', () => {
   });
 
   describe('getFixScaleEleTransPosition', () => {
-    it(': returns {x:0,y:0} when element fits within viewport', () => {
+    it('returns {x:0,y:0} when element fits within viewport', () => {
       const spy = vi.spyOn(Util, 'getClientSize').mockReturnValue({ width: 375, height: 700 });
       const fix = getFixScaleEleTransPosition(300, 400, 0, 0);
       expect(fix).toEqual({ x: 0, y: 0 });
       spy.mockRestore();
     });
 
-    it(': returns {x:0,y:0} when element equals viewport size', () => {
+    it('returns {x:0,y:0} when element equals viewport size', () => {
       const spy = vi.spyOn(Util, 'getClientSize').mockReturnValue({ width: 375, height: 700 });
       const fix = getFixScaleEleTransPosition(375, 700, 0, 0);
       expect(fix).toEqual({ x: 0, y: 0 });
       spy.mockRestore();
     });
 
-    it(': fixes X when width > client and left > 0', () => {
+    it('fixes X when width > client and left > 0', () => {
       const spy = vi.spyOn(Util, 'getClientSize').mockReturnValue({ width: 375, height: 700 });
       const fix = getFixScaleEleTransPosition(500, 300, 10, 0);
       expect(fix).toMatchObject({ x: (500 - 375) / 2 });
       spy.mockRestore();
     });
 
-    it(': fixes X when width > client and left + width < client', () => {
+    it('fixes X when width > client and left + width < client', () => {
       const spy = vi.spyOn(Util, 'getClientSize').mockReturnValue({ width: 375, height: 700 });
       const fix = getFixScaleEleTransPosition(500, 300, -200, 0);
       expect(fix).toMatchObject({ x: -((500 - 375) / 2) });
       spy.mockRestore();
     });
 
-    it(': does not fix X when width > client and position is within bounds', () => {
+    it('does not fix X when width > client and position is within bounds', () => {
       const spy = vi.spyOn(Util, 'getClientSize').mockReturnValue({ width: 375, height: 700 });
       // width=500 > 375, left=-50 => startAddWidth=450>375, left<0 but within bounds
       const fix = getFixScaleEleTransPosition(500, 300, -50, 0);
@@ -129,21 +129,21 @@ describe('ImageViewer utils', () => {
       spy.mockRestore();
     });
 
-    it(': fixes Y when height > client and top > 0', () => {
+    it('fixes Y when height > client and top > 0', () => {
       const spy = vi.spyOn(Util, 'getClientSize').mockReturnValue({ width: 375, height: 700 });
       const fix = getFixScaleEleTransPosition(300, 800, 0, 10);
       expect(fix?.y).toBe(0); // offsetStart for y is 0
       spy.mockRestore();
     });
 
-    it(': fixes Y when height > client and top + height < client', () => {
+    it('fixes Y when height > client and top + height < client', () => {
       const spy = vi.spyOn(Util, 'getClientSize').mockReturnValue({ width: 375, height: 700 });
       const fix = getFixScaleEleTransPosition(300, 800, 0, -200);
       expect(Math.abs(fix?.y as number)).toBe(0); // offsetStart for y is 0 (negated -> -0)
       spy.mockRestore();
     });
 
-    it(': does not fix Y when height > client and position is within bounds', () => {
+    it('does not fix Y when height > client and position is within bounds', () => {
       const spy = vi.spyOn(Util, 'getClientSize').mockReturnValue({ width: 375, height: 700 });
       // height=800 > 700, top=-50 => startAddHeight=750>700, top<0 but within bounds
       const fix = getFixScaleEleTransPosition(300, 800, 0, -50);
@@ -151,21 +151,21 @@ describe('ImageViewer utils', () => {
       spy.mockRestore();
     });
 
-    it(': fixes X when width <= client but start < 0', () => {
+    it('fixes X when width <= client but start < 0', () => {
       const spy = vi.spyOn(Util, 'getClientSize').mockReturnValue({ width: 375, height: 700 });
       const fix = getFixScaleEleTransPosition(300, 800, -10, 0);
       expect(fix).toMatchObject({ x: (300 - 375) / 2 });
       spy.mockRestore();
     });
 
-    it(': fixes X when width <= client but startAddWidth > client', () => {
+    it('fixes X when width <= client but startAddWidth > client', () => {
       const spy = vi.spyOn(Util, 'getClientSize').mockReturnValue({ width: 375, height: 700 });
       const fix = getFixScaleEleTransPosition(300, 800, 100, 0);
       expect(fix).toMatchObject({ x: -((300 - 375) / 2) });
       spy.mockRestore();
     });
 
-    it(': returns null when dimensions equal and no overflow (boundary)', () => {
+    it('returns null when dimensions equal and no overflow (boundary)', () => {
       const spy = vi.spyOn(Util, 'getClientSize').mockReturnValue({ width: 375, height: 700 });
       // Both width and height <= client, positioned at origin
       const fix = getFixScaleEleTransPosition(375, 700, 0, 0);
@@ -173,7 +173,7 @@ describe('ImageViewer utils', () => {
       spy.mockRestore();
     });
 
-    it(': handles both width > client and height > client simultaneously', () => {
+    it('handles both width > client and height > client simultaneously', () => {
       const spy = vi.spyOn(Util, 'getClientSize').mockReturnValue({ width: 375, height: 700 });
       // Both overflow: width=500 > 375, height=800 > 700, left > 0, top > 0
       const fix = getFixScaleEleTransPosition(500, 800, 10, 10);
@@ -181,7 +181,7 @@ describe('ImageViewer utils', () => {
       spy.mockRestore();
     });
 
-    it(': handles width <= client and height <= client with negative start', () => {
+    it('handles width <= client and height <= client with negative start', () => {
       const spy = vi.spyOn(Util, 'getClientSize').mockReturnValue({ width: 375, height: 700 });
       // Both fit: width=300 <= 375, height=600 <= 700
       const fix = getFixScaleEleTransPosition(300, 600, -10, -10);
@@ -199,7 +199,7 @@ describe('ImageViewer utils', () => {
       vi.useRealTimers();
     });
 
-    it(': executes callback after specified times', () => {
+    it('executes callback after specified times', () => {
       const cb = vi.fn();
       wrapperRaf(cb, 3);
 
@@ -211,7 +211,7 @@ describe('ImageViewer utils', () => {
       expect(cb).toHaveBeenCalledTimes(1);
     });
 
-    it(': executes callback immediately when times=1 (default)', () => {
+    it('executes callback immediately when times=1 (default)', () => {
       const cb = vi.fn();
       wrapperRaf(cb);
 
@@ -219,7 +219,7 @@ describe('ImageViewer utils', () => {
       expect(cb).toHaveBeenCalledTimes(1);
     });
 
-    it(': executes callback with times=2', () => {
+    it('executes callback with times=2', () => {
       const cb = vi.fn();
       wrapperRaf(cb, 2);
 
@@ -229,7 +229,7 @@ describe('ImageViewer utils', () => {
       expect(cb).toHaveBeenCalledTimes(1);
     });
 
-    it(': cancel prevents callback execution', () => {
+    it('cancel prevents callback execution', () => {
       const cb = vi.fn();
       const id = wrapperRaf(cb, 2);
 
@@ -238,7 +238,7 @@ describe('ImageViewer utils', () => {
       expect(cb).not.toHaveBeenCalled();
     });
 
-    it(': cancel after first raf tick still prevents execution', () => {
+    it('cancel after first raf tick still prevents execution', () => {
       const cb = vi.fn();
       const id = wrapperRaf(cb, 3);
 
@@ -248,7 +248,7 @@ describe('ImageViewer utils', () => {
       expect(cb).not.toHaveBeenCalled();
     });
 
-    it(': multiple callbacks can run independently', () => {
+    it('multiple callbacks can run independently', () => {
       const cb1 = vi.fn();
       const cb2 = vi.fn();
 
@@ -263,7 +263,7 @@ describe('ImageViewer utils', () => {
       expect(cb2).toHaveBeenCalledTimes(1);
     });
 
-    it(': tracks ids during scheduling and clears after execution', () => {
+    it('tracks ids during scheduling and clears after execution', () => {
       const cb1 = vi.fn();
       const cb2 = vi.fn();
 
@@ -288,7 +288,7 @@ describe('ImageViewer utils', () => {
       }
     });
 
-    it(': cancel cleans up id from map', () => {
+    it('cancel cleans up id from map', () => {
       const cb = vi.fn();
       const id = wrapperRaf(cb, 2);
 
@@ -304,7 +304,7 @@ describe('ImageViewer utils', () => {
       }
     });
 
-    it(': returns unique incremental ids', () => {
+    it('returns unique incremental ids', () => {
       const id1 = wrapperRaf(() => {}, 1);
       const id2 = wrapperRaf(() => {}, 1);
       const id3 = wrapperRaf(() => {}, 1);
@@ -315,7 +315,7 @@ describe('ImageViewer utils', () => {
       vi.advanceTimersByTime(20);
     });
 
-    it(': ids function is available in non-production', () => {
+    it('ids function is available in non-production', () => {
       expect(typeof wrapperRaf.ids).toBe('function');
       const ids = wrapperRaf.ids();
       expect(ids).toBeInstanceOf(Map);
@@ -349,7 +349,7 @@ describe('ImageViewer utils', () => {
       return null;
     }
 
-    it(': initial transform state', () => {
+    it('initial transform state', () => {
       let api!: Api;
       render(<Harness onApi={(a) => (api = a)} />);
 
@@ -363,7 +363,7 @@ describe('ImageViewer utils', () => {
       });
     });
 
-    it(': dispatchZoomChange clamps to maxScale', () => {
+    it('dispatchZoomChange clamps to maxScale', () => {
       vi.useFakeTimers();
       let api!: Api;
       render(<Harness onApi={(a) => (api = a)} />);
@@ -376,7 +376,7 @@ describe('ImageViewer utils', () => {
       vi.useRealTimers();
     });
 
-    it(': dispatchZoomChange clamps to minScale when not touch', () => {
+    it('dispatchZoomChange clamps to minScale when not touch', () => {
       vi.useFakeTimers();
       let api!: Api;
       render(<Harness onApi={(a) => (api = a)} />);
@@ -389,7 +389,7 @@ describe('ImageViewer utils', () => {
       vi.useRealTimers();
     });
 
-    it(': dispatchZoomChange allows below minScale when isTouch=true', () => {
+    it('dispatchZoomChange allows below minScale when isTouch=true', () => {
       vi.useFakeTimers();
       let api!: Api;
       render(<Harness onApi={(a) => (api = a)} />);
@@ -402,7 +402,7 @@ describe('ImageViewer utils', () => {
       vi.useRealTimers();
     });
 
-    it(': dispatchZoomChange with ratio=1 keeps scale unchanged', () => {
+    it('dispatchZoomChange with ratio=1 keeps scale unchanged', () => {
       vi.useFakeTimers();
       let api!: Api;
       render(<Harness onApi={(a) => (api = a)} />);
@@ -415,7 +415,7 @@ describe('ImageViewer utils', () => {
       vi.useRealTimers();
     });
 
-    it(': resetTransform does not call onTransform when state unchanged', () => {
+    it('resetTransform does not call onTransform when state unchanged', () => {
       vi.useFakeTimers();
       const onTransform = vi.fn();
       let api!: Api;
@@ -429,7 +429,7 @@ describe('ImageViewer utils', () => {
       vi.useRealTimers();
     });
 
-    it(': resetTransform calls onTransform when state was changed', () => {
+    it('resetTransform calls onTransform when state was changed', () => {
       vi.useFakeTimers();
       const onTransform = vi.fn();
       let api!: Api;
@@ -457,7 +457,7 @@ describe('ImageViewer utils', () => {
       vi.useRealTimers();
     });
 
-    it(': updateTransform batches multiple updates via raf queue', () => {
+    it('updateTransform batches multiple updates via raf queue', () => {
       vi.useFakeTimers();
       const onTransform = vi.fn();
       let api!: Api;
@@ -475,7 +475,7 @@ describe('ImageViewer utils', () => {
       vi.useRealTimers();
     });
 
-    it(': updateTransform merges partial state correctly', () => {
+    it('updateTransform merges partial state correctly', () => {
       vi.useFakeTimers();
       let api!: Api;
       render(<Harness onApi={(a) => (api = a)} />);
@@ -496,7 +496,7 @@ describe('ImageViewer utils', () => {
       vi.useRealTimers();
     });
 
-    it(': onTransform receives correct action', () => {
+    it('onTransform receives correct action', () => {
       vi.useFakeTimers();
       const onTransform = vi.fn();
       let api!: Api;
@@ -511,7 +511,7 @@ describe('ImageViewer utils', () => {
       vi.useRealTimers();
     });
 
-    it(': dispatchZoomChange applies ratio to current scale', () => {
+    it('dispatchZoomChange applies ratio to current scale', () => {
       vi.useFakeTimers();
       let api!: Api;
       render(<Harness onApi={(a) => (api = a)} />);

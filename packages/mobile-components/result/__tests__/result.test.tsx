@@ -31,47 +31,18 @@ function getIconId(component: ComponentType) {
 
 describe('Result', () => {
   describe('props', () => {
-    it(':default', () => {
-      const { container } = render(<Result />);
-      const iconId = getIconId(InfoCircleIcon);
-      expect(container.querySelector(`.${iconId}`)).not.toBe(null);
-      expect(container.querySelector(`.t-result__title`)).toBe(null);
-    });
-
-    it(':description', () => {
+    it('description', () => {
       const { container } = render(<Result description="description" />);
       expect(container.querySelector(`.t-result__description`)).not.toBe(null);
     });
 
-    it(':theme', () => {
-      const themeMaps = ['success', 'warning', 'error', undefined, null] as const;
-      const iconMaps = {
-        default: InfoCircleIcon,
-        success: CheckCircleIcon,
-        warning: InfoCircleIcon,
-        error: CloseCircleIcon,
-      };
-
-      function checkTheme(theme?: (typeof themeMaps)[number]) {
-        const { container } = render(<Result theme={theme} />);
-        const iconId = getIconId(iconMaps[theme || 'default']);
-        if (theme === null) {
-          expect(container.querySelector(`.${iconId}`)).toBe(null);
-        } else {
-          expect(container.querySelector(`.${iconId}`)).not.toBe(null);
-        }
-      }
-
-      themeMaps.forEach(checkTheme);
-    });
-
-    it(':title', () => {
+    it('title', () => {
       const { container } = render(<Result title="title" />);
       expect(container.querySelector(`.t-result__title`)).not.toBe(null);
       expect(container.querySelector(`.t-result__title`).textContent).toBe('title');
     });
 
-    it(':image', () => {
+    it('image', () => {
       const imageTestCase = [null, () => <div>image slot</div>, imgUrl];
 
       const iconId = getIconId(InfoCircleIcon);
@@ -85,6 +56,37 @@ describe('Result', () => {
 
       expect(container2.querySelector('.t-result__thumb').textContent).toBe('image slot');
       expect(container3.querySelector('.t-result__thumb img').getAttribute('src')).toBe(imgUrl);
+    });
+
+    describe('theme', () => {
+      it('theme[default]', () => {
+        const { container } = render(<Result />);
+        const iconId = getIconId(InfoCircleIcon);
+        expect(container.querySelector(`.${iconId}`)).not.toBe(null);
+        expect(container.querySelector(`.t-result__title`)).toBe(null);
+      });
+
+      it('theme[success/warning/error] - default fallback', () => {
+        const themeMaps = ['success', 'warning', 'error', undefined, null] as const;
+        const iconMaps = {
+          default: InfoCircleIcon,
+          success: CheckCircleIcon,
+          warning: InfoCircleIcon,
+          error: CloseCircleIcon,
+        };
+
+        function checkTheme(theme?: (typeof themeMaps)[number]) {
+          const { container } = render(<Result theme={theme} />);
+          const iconId = getIconId(iconMaps[theme || 'default']);
+          if (theme === null) {
+            expect(container.querySelector(`.${iconId}`)).toBe(null);
+          } else {
+            expect(container.querySelector(`.${iconId}`)).not.toBe(null);
+          }
+        }
+
+        themeMaps.forEach(checkTheme);
+      });
     });
   });
 });

@@ -8,7 +8,7 @@ describe('useRowspanAndColspan', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  test('skips virtual placeholders while marking spans and still reports a missing row key', () => {
+  it('skips virtual placeholders while marking spans and still reports a missing row key', () => {
     const data = [
       { __VIRTUAL_FAKE_DATA: 'FIRST_FULL_ROW' },
       { id: 40 },
@@ -39,7 +39,7 @@ describe('useRowspanAndColspan', () => {
     expect(error).toHaveBeenCalledWith(expect.stringContaining(rowKeyError));
   });
 
-  test('keeps an empty span map ready after the full-row placeholder leaves the virtual window', () => {
+  it('keeps an empty span map ready after the full-row placeholder leaves the virtual window', () => {
     const callback = () => ({});
     const firstWindow = [{ __VIRTUAL_FAKE_DATA: 'FIRST_FULL_ROW' }, { id: 1 }];
     const nextWindow = [{ id: 30 }, { id: 31 }];

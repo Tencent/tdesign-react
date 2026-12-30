@@ -5,11 +5,9 @@ import TabNav from '../TabNav';
 import TabPanel from '../TabPanel';
 import Tabs from '../Tabs';
 
-import type { TdTabsProps } from '../type';
-
 describe('Tabs', () => {
   describe('props', () => {
-    test('list[array<TdTabPanelProps>]', async () => {
+    it('list[array<TdTabPanelProps>]', async () => {
       const testId = 'tab bar test id';
       const { getByTestId } = render(
         <div data-testid={testId}>
@@ -36,40 +34,7 @@ describe('Tabs', () => {
       expect(tabInstance.querySelector('.t-tabs__nav-wrap').children.length).toBe(4);
     });
 
-    test('placement[top/bottom/left/right]', async () => {
-      const testId = 'tab position test id';
-      const positions: TdTabsProps['placement'][] = ['top', 'bottom', 'left', 'right'];
-
-      const { getByTestId } = render(
-        <div data-testid={testId}>
-          {positions.map((position, index: number) => (
-            <Tabs placement={position} size={'medium'} key={index}>
-              <TabPanel value={'a'} label={'a'}>
-                <div>a</div>
-              </TabPanel>
-              <TabPanel value={'b'} label={'b'}>
-                <div>b</div>
-              </TabPanel>
-            </Tabs>
-          ))}
-        </div>,
-      );
-
-      const tabInstance = await waitFor(() => getByTestId(testId));
-
-      positions.forEach((position) => {
-        if (!position) {
-          return;
-        }
-        expect(() => tabInstance.querySelector(`.t-is-${position}`)).not.toBe(null);
-
-        if (['left', 'right'].includes(position)) {
-          expect(() => tabInstance.querySelector(`.t-is-vertical`)).not.toBe(null);
-        }
-      });
-    });
-
-    test('action[string]', () => {
+    it('action[string]', () => {
       const { container } = render(
         <Tabs
           action="Action"
@@ -90,10 +55,89 @@ describe('Tabs', () => {
       expect(container.querySelector('.t-tabs__nav-action')).not.toBeNull();
       expect(container.querySelector('.t-tabs__nav-action')).toBeInTheDocument();
     });
+
+    it('children - ignores non-panel elements', () => {
+      const { container } = render(
+        <Tabs>
+          <div />
+        </Tabs>,
+      );
+      expect(container.querySelector('.t-tabs__nav-item')).not.toBeInTheDocument();
+    });
+
+    it('theme[normal/card]', () => {
+      const { container, rerender } = render(
+        <Tabs>
+          <TabPanel value="a" label="a" />
+        </Tabs>,
+      );
+      expect(container.querySelector('.t-tabs__nav-container')).not.toHaveClass('t-tabs__nav--card');
+      rerender(
+        <Tabs theme="card">
+          <TabPanel value="a" label="a" />
+        </Tabs>,
+      );
+      expect(container.querySelector('.t-tabs__nav-container')).toHaveClass('t-tabs__nav--card');
+    });
+
+    it('disabled', async () => {
+      const testId = 'remove disabled tab test id';
+
+      const removeFn = vi.fn();
+
+      const { getByTestId } = render(
+        <div data-testid={testId}>
+          <Tabs placement={'top'} size={'medium'} onRemove={removeFn} disabled>
+            <TabPanel value={'a'} removable={true} label={'a'}>
+              <div>a</div>
+            </TabPanel>
+            <TabPanel value={'b'} removable={true} label={'b'}>
+              <div>b</div>
+            </TabPanel>
+          </Tabs>
+        </div>,
+      );
+
+      const tabInstance = await waitFor(() => getByTestId(testId));
+      expect(tabInstance.querySelector('.remove-btn')).toBeNull();
+    });
+
+    it('itemList[array<TabNavItem>]', async () => {
+      const testId = 'no tab item test id';
+
+      const { getByTestId } = render(
+        <div data-testid={testId}>
+          <TabNav
+            defaultValue={0}
+            activeValue={0}
+            itemList={[
+              {
+                value: 0,
+              },
+            ]}
+          ></TabNav>
+        </div>,
+      );
+
+      const tabInstance = await waitFor(() => getByTestId(testId));
+      expect(tabInstance.querySelector('.t-tabs__nav-item-wrapper')).not.toBe(null);
+    });
+
+    it.each(['top', 'bottom', 'left', 'right'] as const)('placement[%s]', (placement) => {
+      const { container } = render(
+        <Tabs placement={placement}>
+          <TabPanel value="a" label="a" />
+          <TabPanel value="b" label="b" />
+        </Tabs>,
+      );
+      expect(container.querySelector('.t-tabs__nav-container')).toHaveClass(`t-is-${placement}`);
+      expect(container.querySelectorAll('.t-tabs__nav-item')).toHaveLength(2);
+      expect(!!container.querySelector('.t-is-vertical')).toBe(['left', 'right'].includes(placement));
+    });
   });
 
   describe('events', () => {
-    test('onRemove', async () => {
+    it('onRemove', async () => {
       const testId = 'remove tab test id';
 
       const onTabRemoveFn = vi.fn();
@@ -134,7 +178,7 @@ describe('Tabs', () => {
       expect(tabPanelRemoveFnArg.e.nativeEvent).toBeInstanceOf(MouseEvent);
     });
 
-    test('onChange', async () => {
+    it('onChange', async () => {
       const testId = 'tab item test id';
 
       const clickFn = vi.fn();
@@ -157,7 +201,7 @@ describe('Tabs', () => {
       expect(clickFn).toHaveBeenCalledTimes(1);
     });
 
-    test('onAdd', async () => {
+    it('onAdd', async () => {
       const testId = 'add tab item test id';
 
       const addFn = vi.fn();
@@ -181,51 +225,10 @@ describe('Tabs', () => {
     });
   });
 
-  describe('props', () => {
-    test('children', async () => {
-      const testId = 'tab bar test id';
-      const { getByTestId } = render(
-        <div data-testid={testId}>
-          <Tabs placement={'top'} data-testid={testId} size={'medium'}>
-            <TabPanel value={'a'} label={'a'}>
-              <div>a</div>
-            </TabPanel>
-            <TabPanel value={'b'} label={'b'}>
-              <div>b</div>
-            </TabPanel>
-          </Tabs>
-        </div>,
-      );
-
-      const tabInstance = await waitFor(() => getByTestId(testId));
-
-      expect(() => tabInstance.querySelector('.t-tabs__nav')).not.toBe(null);
-    });
-
-    test('theme[normal]', async () => {
-      const testId = 'tab card theme test id';
-      const { getByTestId } = render(
-        <div data-testid={testId}>
-          <Tabs placement={'top'} size={'medium'}>
-            <TabPanel value={'a'} label={'a'}>
-              <div>a</div>
-            </TabPanel>
-            <TabPanel value={'b'} label={'b'}>
-              <div>b</div>
-            </TabPanel>
-          </Tabs>
-        </div>,
-      );
-
-      const tabInstance = await waitFor(() => getByTestId(testId));
-
-      expect(() => tabInstance.querySelector('.t-tabs__nav--card')).not.toBe(null);
-    });
-  });
-
   describe('scenarios', () => {
-    vi.useRealTimers();
-    test('children with async data updates active tab bar', async () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('children with async data updates active tab bar', async () => {
       const testId = 'tab bar test id';
 
       const getLists = vi.fn(
@@ -280,80 +283,16 @@ describe('Tabs', () => {
       // eslint-disable-next-line no-promise-executor-return
       await new Promise((resolve) => setTimeout(resolve, 1000));
       expect(getNavItems().length).toBe(2);
-      expect(() => tabInstance.querySelector('.t-tabs__bar')).not.toBe(null);
+
       const tabBar = tabInstance.querySelector('.t-tabs__bar');
       // 没有值是正常的，这个地方只是校验修改了 tabs 能触发 tab bar 更新 style 的信息
       expect(tabBar.getAttribute('style')).toBe('transform: translateX(0px); width: 0px;');
     });
-  });
 
-  describe('props', () => {
-    test('disabled', async () => {
-      const testId = 'remove disabled tab test id';
-
-      const removeFn = vi.fn();
-
-      const { getByTestId } = render(
-        <div data-testid={testId}>
-          <Tabs placement={'top'} size={'medium'} onRemove={removeFn} disabled>
-            <TabPanel value={'a'} removable={true} label={'a'}>
-              <div>a</div>
-            </TabPanel>
-            <TabPanel value={'b'} removable={true} label={'b'}>
-              <div>b</div>
-            </TabPanel>
-          </Tabs>
-        </div>,
-      );
-
-      const tabInstance = await waitFor(() => getByTestId(testId));
-      expect(tabInstance.querySelector('.remove-btn')).toBeNull();
-    });
-
-    test('children', async () => {
-      const testId = 'no tab item test id';
-
-      const { getByTestId } = render(
-        <div data-testid={testId}>
-          <Tabs placement={'top'} size={'medium'} value="b">
-            <div></div>
-          </Tabs>
-        </div>,
-      );
-
-      const tabInstance = await waitFor(() => getByTestId(testId));
-      expect(tabInstance.querySelector('.t-tabs__nav-item')).toBe(null);
-    });
-
-    test('itemList[array<TabNavItem>]', async () => {
-      const testId = 'no tab item test id';
-
-      const { getByTestId } = render(
-        <div data-testid={testId}>
-          <TabNav
-            defaultValue={0}
-            activeValue={0}
-            itemList={[
-              {
-                value: 0,
-              },
-            ]}
-          ></TabNav>
-        </div>,
-      );
-
-      const tabInstance = await waitFor(() => getByTestId(testId));
-      expect(tabInstance.querySelector('.t-tabs__nav-item-wrapper')).not.toBe(null);
-    });
-  });
-
-  describe('scenarios', () => {
-    const mockFn = vi.spyOn(HTMLDivElement.prototype, 'getBoundingClientRect');
-    mockFn.mockImplementation(() => ({ width: 20, x: 5, clientX: 5 }) as any);
-
-    test('dragSort with onDragSort reorders tab items', async () => {
+    it('dragSort with onDragSort reorders tab items', async () => {
+      const mockFn = vi.spyOn(HTMLDivElement.prototype, 'getBoundingClientRect');
+      mockFn.mockImplementation(() => ({ width: 20, x: 5, clientX: 5 }) as any);
       const onDragSort = vi.fn(() => {
-        console.log('888---999');
         // 模拟顺序交换
         const tagBox = document.querySelectorAll('.t-tabs__nav-wrap').item(0);
         const vueTag = document.querySelectorAll('.t-tabs__nav-item').item(0);
@@ -396,68 +335,70 @@ describe('Tabs', () => {
       );
     });
 
-    test('list with lazy preserves mounted panels after navigation', async () => {
-      const testId = 'tab bar test id';
-      const { getByTestId } = render(
-        <div data-testid={testId}>
-          <Tabs
-            defaultValue="a"
-            size={'medium'}
-            list={[
-              {
-                label: 'a',
-                value: 'a',
-                panel: <span>a</span>,
-                lazy: true,
-                destroyOnHide: false,
-              },
-              {
-                label: 'b',
-                value: 'b',
-                panel: <span>b</span>,
-                lazy: true,
-                destroyOnHide: false,
-              },
-            ]}
-          />
-        </div>,
-      );
+    describe('panel lifecycle', () => {
+      it('list with lazy preserves mounted panels after navigation', async () => {
+        const testId = 'tab bar test id';
+        const { getByTestId } = render(
+          <div data-testid={testId}>
+            <Tabs
+              defaultValue="a"
+              size={'medium'}
+              list={[
+                {
+                  label: 'a',
+                  value: 'a',
+                  panel: <span>a</span>,
+                  lazy: true,
+                  destroyOnHide: false,
+                },
+                {
+                  label: 'b',
+                  value: 'b',
+                  panel: <span>b</span>,
+                  lazy: true,
+                  destroyOnHide: false,
+                },
+              ]}
+            />
+          </div>,
+        );
 
-      const tabInstance = await waitFor(() => getByTestId(testId));
-      expect(tabInstance.querySelector('.t-tabs__content').children.length).toBe(1);
-      fireEvent.click(tabInstance.querySelectorAll('.t-tabs__nav-item')[1]);
-      expect(tabInstance.querySelector('.t-tabs__content').children.length).toBe(2);
-      fireEvent.click(tabInstance.querySelectorAll('.t-tabs__nav-item')[0]);
-      expect(tabInstance.querySelector('.t-tabs__content').children.length).toBe(2);
-    });
+        const tabInstance = await waitFor(() => getByTestId(testId));
+        expect(tabInstance.querySelector('.t-tabs__content').children.length).toBe(1);
+        fireEvent.click(tabInstance.querySelectorAll('.t-tabs__nav-item')[1]);
+        expect(tabInstance.querySelector('.t-tabs__content').children.length).toBe(2);
+        fireEvent.click(tabInstance.querySelectorAll('.t-tabs__nav-item')[0]);
+        expect(tabInstance.querySelector('.t-tabs__content').children.length).toBe(2);
+      });
 
-    test('list with destroyOnHide replaces hidden panel after navigation', async () => {
-      const testId = 'tab bar test id';
-      const { getByTestId } = render(
-        <div data-testid={testId}>
-          <Tabs
-            defaultValue="a"
-            size={'medium'}
-            list={[
-              {
-                label: 'a',
-                value: 'a',
-                panel: <span>a</span>,
-              },
-              {
-                label: 'b',
-                value: 'b',
-                panel: <span>b</span>,
-              },
-            ]}
-          />
-        </div>,
-      );
+      it('list with destroyOnHide replaces hidden panel after navigation', async () => {
+        const testId = 'tab bar test id';
+        const { getByTestId } = render(
+          <div data-testid={testId}>
+            <Tabs
+              defaultValue="a"
+              size={'medium'}
+              list={[
+                {
+                  label: 'a',
+                  value: 'a',
+                  panel: <span>a</span>,
+                },
+                {
+                  label: 'b',
+                  value: 'b',
+                  panel: <span>b</span>,
+                },
+              ]}
+            />
+          </div>,
+        );
 
-      const tabInstance = await waitFor(() => getByTestId(testId));
-      expect(tabInstance.querySelector('.t-tabs__content').children.length).toBe(1);
-      fireEvent.click(tabInstance.querySelectorAll('.t-tabs__nav-item')[1]);
-      expect(tabInstance.querySelector('.t-tabs__content').children.length).toBe(1);
+        const tabInstance = await waitFor(() => getByTestId(testId));
+        expect(tabInstance.querySelector('.t-tabs__content').children.length).toBe(1);
+        fireEvent.click(tabInstance.querySelectorAll('.t-tabs__nav-item')[1]);
+        expect(tabInstance.querySelector('.t-tabs__content').children.length).toBe(1);
+      });
     });
   });
 });

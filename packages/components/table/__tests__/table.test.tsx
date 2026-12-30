@@ -11,7 +11,7 @@ import {
   waitFor,
 } from '@tdesign/internal-tests';
 
-import { Table } from '..';
+import { BaseTable, Table } from '..';
 
 import type { BaseTableProps, PrimaryTableProps } from '../interface';
 import type { PrimaryTableCol, TableColumnFilter, TableRowData } from '../type';
@@ -124,6 +124,16 @@ const SIMPLE_COLUMNS = [
 
 describe('Table', () => {
   describe('props', () => {
+    it('showHeader[boolean]', () => {
+      const props = { rowKey: 'index', data, columns: SIMPLE_COLUMNS };
+      const { container, rerender } = render(<BaseTable {...props} showHeader />);
+      expect(container.querySelector('thead')).toHaveTextContent('Instance');
+
+      rerender(<BaseTable {...props} showHeader={false} />);
+      expect(container.querySelector('thead')).not.toBeInTheDocument();
+      expect(container.querySelector('tbody')).toHaveTextContent('JQTest1');
+    });
+
     it('bordered[boolean]', () => {
       const { container: container1 } = render(
         <Table rowKey="index" bordered data={data} columns={SIMPLE_COLUMNS}></Table>,
@@ -439,8 +449,23 @@ describe('Table', () => {
       expect(container.querySelector('.t-table__expanded-row')).toBeFalsy();
     });
 
+    it.each(['small', 'medium', 'large'] as const)('size[%s]', (size) => {
+      const { container } = render(<BaseTable rowKey="index" data={data} columns={SIMPLE_COLUMNS} size={size} />);
+      const table = container.firstElementChild;
+      expect(table).toHaveClass('t-table');
+      expect(table.classList.contains('t-size-s')).toBe(size === 'small');
+      expect(table.classList.contains('t-size-l')).toBe(size === 'large');
+    });
+
+    it.each(['auto', 'fixed'] as const)('tableLayout[%s]', (tableLayout) => {
+      const { getByRole } = render(
+        <BaseTable rowKey="index" data={data} columns={SIMPLE_COLUMNS} tableLayout={tableLayout} />,
+      );
+      expect(getByRole('table')).toHaveClass(`t-table--layout-${tableLayout}`);
+    });
+
     describe('pagination', () => {
-      it('pagination.current changed', () => {
+      it('current - page change', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -470,7 +495,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination.pageSize changed', () => {
+      it('pageSize - size change', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -499,7 +524,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(10);
       });
 
-      it('both pagination.pageSize and pagination.current changed', () => {
+      it('current and pageSize - simultaneous updates', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -529,7 +554,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(10);
       });
 
-      it('data changed, data length changed, pagination not changed', () => {
+      it('data - length changes with unchanged pagination', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -557,7 +582,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('data changed, while data length not changed, pagination not changed', () => {
+      it('data - content changes with unchanged pagination', () => {
         const { container, rerender } = render(
           paginationTable({
             pagination: {
@@ -585,108 +610,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(5);
       });
 
-      it('pagination.defaultCurrent', () => {
-        const { container } = render(
-          paginationTable({
-            pagination: {
-              defaultCurrent: 2,
-              defaultPageSize: 5,
-              total: 102,
-            },
-          }),
-        );
-        expect(container.querySelector('tbody tr td').textContent).toBe('6');
-        expect(container.querySelectorAll('tbody tr').length).toBe(5);
-      });
-
-      it('pagination.defaultCurrent stays when data length changes', () => {
-        const { container, rerender } = render(
-          paginationTable({
-            pagination: {
-              defaultCurrent: 2,
-              defaultPageSize: 5,
-              total: 102,
-            },
-          }),
-        );
-        expect(container.querySelector('tbody tr td').textContent).toBe('6');
-        expect(container.querySelectorAll('tbody tr').length).toBe(5);
-
-        rerender(
-          paginationTable({
-            className: 'default-pagination-data-not-change',
-            pagination: {
-              defaultCurrent: 2,
-              defaultPageSize: 5,
-              total: 90,
-            },
-          }),
-        );
-        const container1 = container.querySelector('.default-pagination-data-not-change');
-        expect(container1.querySelector('tbody tr td').textContent).toBe('6');
-        expect(container1.querySelectorAll('tbody tr').length).toBe(5);
-      });
-
-      it('pagination.defaultCurrent stays when data content changes', () => {
-        const { container, rerender } = render(
-          paginationTable({
-            pagination: {
-              defaultCurrent: 2,
-              defaultPageSize: 5,
-              total: 102,
-            },
-          }),
-        );
-        expect(container.querySelector('tbody tr td').textContent).toBe('6');
-        expect(container.querySelectorAll('tbody tr').length).toBe(5);
-
-        rerender(
-          paginationTable({
-            className: 'default-pagination-data-content-changed',
-            pagination: {
-              defaultCurrent: 2,
-              defaultPageSize: 5,
-              total: 102,
-            },
-          }),
-        );
-        const container1 = container.querySelector('.default-pagination-data-content-changed');
-        expect(container1.querySelector('tbody tr td').textContent).toBe('6');
-        expect(container1.querySelectorAll('tbody tr').length).toBe(5);
-      });
-
-      it('pagination.defaultCurrent ignores later default changes', () => {
-        const tableData = getTableData(102);
-        const { container, rerender } = render(
-          paginationTable({
-            data: tableData,
-            pagination: {
-              defaultCurrent: 2,
-              defaultPageSize: 5,
-              total: 102,
-            },
-          }),
-        );
-        expect(container.querySelector('tbody tr td').textContent).toBe('6');
-        expect(container.querySelectorAll('tbody tr').length).toBe(5);
-
-        rerender(
-          paginationTable({
-            className: 'default-pagination-changed',
-            data: tableData,
-            pagination: {
-              defaultCurrent: 3,
-              defaultPageSize: 10,
-              total: 102,
-            },
-          }),
-        );
-        const container1 = container.querySelector('.default-pagination-changed');
-        expect(container1.querySelector('tbody tr td').textContent).toBe('6');
-        expect(container1.querySelectorAll('tbody tr').length).toBe(5);
-      });
-
-      it('pagination.total is less than pagination.pageSize', () => {
+      it('total - less than pageSize', () => {
         const { container: container1 } = render(
           paginationTable({
             pagination: {
@@ -699,58 +623,7 @@ describe('Table', () => {
         expect(container1.querySelectorAll('tbody tr').length).toBe(2);
       });
 
-      it('pagination.defaultCurrent with remote data', () => {
-        const { container } = render(
-          paginationTable(
-            {
-              pagination: {
-                defaultCurrent: 2,
-                defaultPageSize: 5,
-                total: 102,
-              },
-            },
-            { remote: true },
-          ),
-        );
-        expect(container.querySelector('tbody tr td').textContent).toBe('1');
-        expect(container.querySelectorAll('tbody tr').length).toBe(5);
-      });
-
-      it('pagination.defaultCurrent stays when remote data content changes', () => {
-        const { container, rerender } = render(
-          paginationTable(
-            {
-              pagination: {
-                defaultCurrent: 2,
-                defaultPageSize: 5,
-                total: 102,
-              },
-            },
-            { remote: true },
-          ),
-        );
-        expect(container.querySelector('tbody tr td').textContent).toBe('1');
-        expect(container.querySelectorAll('tbody tr').length).toBe(5);
-
-        rerender(
-          paginationTable(
-            {
-              className: 'default-pagination-async-data-change',
-              pagination: {
-                defaultCurrent: 3,
-                defaultPageSize: 10,
-                total: 102,
-              },
-            },
-            { remote: true },
-          ),
-        );
-        const container1 = container.querySelector('.default-pagination-async-data-change');
-        expect(container1.querySelector('tbody tr td').textContent).toBe('1');
-        expect(container1.querySelectorAll('tbody tr').length).toBe(10);
-      });
-
-      it('pagination.current and pagination.pageSize change with remote data', () => {
+      it('current and pageSize - remote data', () => {
         const { container, rerender } = render(
           paginationTable(
             {
@@ -783,10 +656,219 @@ describe('Table', () => {
         expect(container1.querySelector('tbody tr td').textContent).toBe('1');
         expect(container1.querySelectorAll('tbody tr').length).toBe(10);
       });
+
+      describe('defaultCurrent', () => {
+        it('sets the initial page', () => {
+          const { container } = render(
+            paginationTable({
+              pagination: {
+                defaultCurrent: 2,
+                defaultPageSize: 5,
+                total: 102,
+              },
+            }),
+          );
+          expect(container.querySelector('tbody tr td').textContent).toBe('6');
+          expect(container.querySelectorAll('tbody tr').length).toBe(5);
+        });
+
+        it('keeps the page when data length changes', () => {
+          const { container, rerender } = render(
+            paginationTable({
+              pagination: {
+                defaultCurrent: 2,
+                defaultPageSize: 5,
+                total: 102,
+              },
+            }),
+          );
+          expect(container.querySelector('tbody tr td').textContent).toBe('6');
+          expect(container.querySelectorAll('tbody tr').length).toBe(5);
+
+          rerender(
+            paginationTable({
+              className: 'default-pagination-data-not-change',
+              pagination: {
+                defaultCurrent: 2,
+                defaultPageSize: 5,
+                total: 90,
+              },
+            }),
+          );
+          const container1 = container.querySelector('.default-pagination-data-not-change');
+          expect(container1.querySelector('tbody tr td').textContent).toBe('6');
+          expect(container1.querySelectorAll('tbody tr').length).toBe(5);
+        });
+
+        it('keeps the page when data content changes', () => {
+          const { container, rerender } = render(
+            paginationTable({
+              pagination: {
+                defaultCurrent: 2,
+                defaultPageSize: 5,
+                total: 102,
+              },
+            }),
+          );
+          expect(container.querySelector('tbody tr td').textContent).toBe('6');
+          expect(container.querySelectorAll('tbody tr').length).toBe(5);
+
+          rerender(
+            paginationTable({
+              className: 'default-pagination-data-content-changed',
+              pagination: {
+                defaultCurrent: 2,
+                defaultPageSize: 5,
+                total: 102,
+              },
+            }),
+          );
+          const container1 = container.querySelector('.default-pagination-data-content-changed');
+          expect(container1.querySelector('tbody tr td').textContent).toBe('6');
+          expect(container1.querySelectorAll('tbody tr').length).toBe(5);
+        });
+
+        it('ignores later default changes', () => {
+          const tableData = getTableData(102);
+          const { container, rerender } = render(
+            paginationTable({
+              data: tableData,
+              pagination: {
+                defaultCurrent: 2,
+                defaultPageSize: 5,
+                total: 102,
+              },
+            }),
+          );
+          expect(container.querySelector('tbody tr td').textContent).toBe('6');
+          expect(container.querySelectorAll('tbody tr').length).toBe(5);
+
+          rerender(
+            paginationTable({
+              className: 'default-pagination-changed',
+              data: tableData,
+              pagination: {
+                defaultCurrent: 3,
+                defaultPageSize: 10,
+                total: 102,
+              },
+            }),
+          );
+          const container1 = container.querySelector('.default-pagination-changed');
+          expect(container1.querySelector('tbody tr td').textContent).toBe('6');
+          expect(container1.querySelectorAll('tbody tr').length).toBe(5);
+        });
+
+        it('sets the initial page for remote data', () => {
+          const { container } = render(
+            paginationTable(
+              {
+                pagination: {
+                  defaultCurrent: 2,
+                  defaultPageSize: 5,
+                  total: 102,
+                },
+              },
+              { remote: true },
+            ),
+          );
+          expect(container.querySelector('tbody tr td').textContent).toBe('1');
+          expect(container.querySelectorAll('tbody tr').length).toBe(5);
+        });
+
+        it('keeps the page when remote data changes', () => {
+          const { container, rerender } = render(
+            paginationTable(
+              {
+                pagination: {
+                  defaultCurrent: 2,
+                  defaultPageSize: 5,
+                  total: 102,
+                },
+              },
+              { remote: true },
+            ),
+          );
+          expect(container.querySelector('tbody tr td').textContent).toBe('1');
+          expect(container.querySelectorAll('tbody tr').length).toBe(5);
+
+          rerender(
+            paginationTable(
+              {
+                className: 'default-pagination-async-data-change',
+                pagination: {
+                  defaultCurrent: 3,
+                  defaultPageSize: 10,
+                  total: 102,
+                },
+              },
+              { remote: true },
+            ),
+          );
+          const container1 = container.querySelector('.default-pagination-async-data-change');
+          expect(container1.querySelector('tbody tr td').textContent).toBe('1');
+          expect(container1.querySelectorAll('tbody tr').length).toBe(10);
+        });
+      });
     });
   });
 
   describe('events', () => {
+    it('onCellClick', () => {
+      const fn = vi.fn();
+      const { container } = render(
+        <Table rowKey="index" bordered data={data} onCellClick={fn} columns={SIMPLE_COLUMNS}></Table>,
+      );
+      fireEvent.click(container.querySelector('td'));
+      expect(fn).toHaveBeenCalled();
+    });
+
+    it('onExpandChange', async () => {
+      const expandedRowKeys = [101];
+      const fn = vi.fn();
+      const { container } = render(
+        <Table
+          expandedRowKeys={expandedRowKeys}
+          rowKey="index"
+          data={data}
+          columns={SIMPLE_COLUMNS}
+          onExpandChange={fn}
+          expandedRow={() => <div>expanded row</div>}
+        ></Table>,
+      );
+
+      const expandIcon = container.querySelector('.t-table__expand-box');
+      fireEvent.click(expandIcon);
+      expect(fn).toHaveBeenCalled();
+      expect(fn.mock.calls[0].length).toBe(2);
+      expect(fn.mock.calls[0][0]).toEqual([101, 100]);
+      expect(fn.mock.calls[0][1]).toEqual({
+        currentRowData: data[0],
+        expandedRowData: [data[0], data[1]],
+      });
+    });
+
+    (
+      [
+        { event: 'onRowClick', fire: 'click' },
+        { event: 'onRowDblclick', fire: 'doubleClick' },
+        { event: 'onRowMouseup', fire: 'mouseUp' },
+        { event: 'onRowMousedown', fire: 'mouseDown' },
+        { event: 'onRowMouseenter', fire: 'mouseEnter' },
+        { event: 'onRowMouseleave', fire: 'mouseLeave' },
+        { event: 'onRowMouseover', fire: 'mouseOver' },
+      ] as const
+    ).forEach(({ event, fire }) => {
+      it(event, () => {
+        const fn = vi.fn();
+        const { container } = render(
+          <Table rowKey="index" bordered data={data} {...{ [event]: fn }} columns={SIMPLE_COLUMNS}></Table>,
+        );
+        fireEvent[fire](container.querySelector('tbody').querySelector('tr'));
+        expect(fn).toHaveBeenCalled();
+      });
+    });
+
     describe('pagination', () => {
       it('onPageChange', async () => {
         const onPageChange = vi.fn();
@@ -837,7 +919,7 @@ describe('Table', () => {
         );
       });
 
-      it('onPageChange resets scroll position', async () => {
+      it('onPageChange - resets scroll position', async () => {
         const onPageChange = vi.fn();
         const pagination = {
           current: 1,
@@ -874,222 +956,174 @@ describe('Table', () => {
         expect(scrollElement.scrollTop).toBe(0);
       });
     });
-
-    it('onCellClick', () => {
-      const fn = vi.fn();
-      const { container } = render(
-        <Table rowKey="index" bordered data={data} onCellClick={fn} columns={SIMPLE_COLUMNS}></Table>,
-      );
-      fireEvent.click(container.querySelector('td'));
-      expect(fn).toHaveBeenCalled();
-    });
-
-    (
-      [
-        { event: 'onRowClick', fire: 'click' },
-        { event: 'onRowDblclick', fire: 'doubleClick' },
-        { event: 'onRowMouseup', fire: 'mouseUp' },
-        { event: 'onRowMousedown', fire: 'mouseDown' },
-        { event: 'onRowMouseenter', fire: 'mouseEnter' },
-        { event: 'onRowMouseleave', fire: 'mouseLeave' },
-        { event: 'onRowMouseover', fire: 'mouseOver' },
-      ] as const
-    ).forEach(({ event, fire }) => {
-      it(event, () => {
-        const fn = vi.fn();
-        const { container } = render(
-          <Table rowKey="index" bordered data={data} {...{ [event]: fn }} columns={SIMPLE_COLUMNS}></Table>,
-        );
-        fireEvent[fire](container.querySelector('tbody').querySelector('tr'));
-        expect(fn).toHaveBeenCalled();
-      });
-    });
-
-    it('onExpandChange', async () => {
-      const expandedRowKeys = [101];
-      const fn = vi.fn();
-      const { container } = render(
-        <Table
-          expandedRowKeys={expandedRowKeys}
-          rowKey="index"
-          data={data}
-          columns={SIMPLE_COLUMNS}
-          onExpandChange={fn}
-          expandedRow={() => <div>expanded row</div>}
-        ></Table>,
-      );
-
-      const expandIcon = container.querySelector('.t-table__expand-box');
-      fireEvent.click(expandIcon);
-      expect(fn).toHaveBeenCalled();
-      expect(fn.mock.calls[0].length).toBe(2);
-      expect(fn.mock.calls[0][0]).toEqual([101, 100]);
-      expect(fn.mock.calls[0][1]).toEqual({
-        currentRowData: data[0],
-        expandedRowData: [data[0], data[1]],
-      });
-    });
   });
 
   describe('scenarios', () => {
-    test('resizable fixed columns recalculate offsets after widening and narrowing', async () => {
-      const defaultWidths: Record<string, number> = {
-        name: 120,
-        status: 100,
-        email: 180,
-        detail: 200,
-      };
-      const getColumnWidth = (element: HTMLElement) => {
-        const width = parseFloat(element.style.width || '');
-        return Number.isNaN(width) ? defaultWidths[element.dataset.colkey] || 100 : width;
-      };
-      const resetElementMock = mockElementSizes([
-        {
-          selector: '.t-table__content',
-          width: 300,
-          height: 200,
-          clientWidth: 300,
-          clientHeight: 200,
-          scrollWidth: 600,
-          scrollHeight: 200,
-        },
-        { selector: 'th', width: getColumnWidth, height: 40 },
-        { selector: '*', width: 600, height: 200 },
-      ]);
+    describe('fixed column offsets', () => {
+      it('resizable fixed columns recalculate offsets after widening and narrowing', async () => {
+        const defaultWidths: Record<string, number> = {
+          name: 120,
+          status: 100,
+          email: 180,
+          detail: 200,
+        };
+        const getColumnWidth = (element: HTMLElement) => {
+          const width = parseFloat(element.style.width || '');
+          return Number.isNaN(width) ? defaultWidths[element.dataset.colkey] || 100 : width;
+        };
+        const resetElementMock = mockElementSizes([
+          {
+            selector: '.t-table__content',
+            width: 300,
+            height: 200,
+            clientWidth: 300,
+            clientHeight: 200,
+            scrollWidth: 600,
+            scrollHeight: 200,
+          },
+          { selector: 'th', width: getColumnWidth, height: 40 },
+          { selector: '*', width: 600, height: 200 },
+        ]);
 
-      try {
-        const { container } = render(
-          <Table
-            rowKey="id"
-            data={[
-              {
-                id: 1,
-                name: 'Name',
-                status: 'Status',
-                email: 'name@example.com',
-                detail: 'Detail',
-              },
-            ]}
-            columns={[
-              { colKey: 'name', title: 'Name', fixed: 'left', width: 120 },
-              { colKey: 'status', title: 'Status', fixed: 'left', width: 100 },
-              { colKey: 'email', title: 'Email', width: 180 },
-              { colKey: 'detail', title: 'Detail', width: 200 },
-            ]}
-            bordered
-            resizable
-            tableLayout="fixed"
-          />,
+        try {
+          const { container } = render(
+            <Table
+              rowKey="id"
+              data={[
+                {
+                  id: 1,
+                  name: 'Name',
+                  status: 'Status',
+                  email: 'name@example.com',
+                  detail: 'Detail',
+                },
+              ]}
+              columns={[
+                { colKey: 'name', title: 'Name', fixed: 'left', width: 120 },
+                {
+                  colKey: 'status',
+                  title: 'Status',
+                  fixed: 'left',
+                  width: 100,
+                },
+                { colKey: 'email', title: 'Email', width: 180 },
+                { colKey: 'detail', title: 'Detail', width: 200 },
+              ]}
+              bordered
+              resizable
+              tableLayout="fixed"
+            />,
+          );
+
+          const getNameTh = () => container.querySelector('th[data-colkey="name"]') as HTMLElement;
+          const getStatusTh = () => container.querySelector('th[data-colkey="status"]') as HTMLElement;
+          const dragNameColumn = async (startX: number, endX: number) => {
+            const nameTh = getNameTh();
+            fireEvent.mouseMove(nameTh, { clientX: startX });
+            fireEvent.mouseDown(nameTh, { clientX: startX, button: 0 });
+            await act(async () => {
+              document.dispatchEvent(
+                new MouseEvent('mousemove', {
+                  clientX: endX,
+                  buttons: 1,
+                  bubbles: true,
+                }),
+              );
+              document.dispatchEvent(new MouseEvent('mouseup', { clientX: endX, bubbles: true }));
+            });
+            await mockDelay(20);
+          };
+
+          await dragNameColumn(116, 196);
+          await waitFor(() => {
+            expect(getNameTh()).toHaveStyle({ width: '200px' });
+            expect(getStatusTh()).toHaveStyle({ left: '200px' });
+          });
+
+          await dragNameColumn(196, 116);
+          await waitFor(() => {
+            expect(getNameTh()).toHaveStyle({ width: '120px' });
+            expect(getStatusTh()).toHaveStyle({ left: '120px' });
+          });
+        } finally {
+          resetElementMock();
+        }
+      });
+
+      it('fixed columns recalculate offsets after ancestor animationend and ResizeObserver resize', async () => {
+        const columns: PrimaryTableCol[] = [
+          { colKey: 'row-select', type: 'multiple', fixed: 'left', width: 46 },
+          { colKey: 'name', title: 'Name', fixed: 'left', width: 120 },
+          { colKey: 'status', title: 'Status', width: 200 },
+          { colKey: 'detail', title: 'Detail', fixed: 'right', width: 120 },
+          { colKey: 'action', title: 'Action', fixed: 'right', width: 80 },
+        ];
+        const fixedData = [
+          {
+            id: 1,
+            name: 'Name',
+            status: 'Status',
+            detail: 'Detail',
+            action: 'Edit',
+          },
+        ];
+
+        let scale = 0.5;
+        const resetElementMock = mockElementSizes([
+          {
+            selector: '.t-table__content',
+            width: 300,
+            height: 200,
+            clientWidth: 300,
+            clientHeight: 200,
+            scrollWidth: 600,
+            scrollHeight: 200,
+          },
+          {
+            selector: 'th',
+            width: (element: HTMLElement) =>
+              (columns.find((col) => col.colKey === element.dataset.colkey).width as number) * scale,
+            height: 40,
+          },
+          { selector: '*', width: 600, height: 200 },
+        ]);
+        let onResize: () => void;
+        const restoreResizeObserver = mockResizeObserver(
+          {},
+          {
+            observe: (_element: HTMLElement, callback: () => void) => {
+              onResize = callback;
+            },
+          },
+        );
+        const { container, getByTestId, unmount } = render(
+          <div data-testid="dialog-wrapper">
+            <Table rowKey="id" data={fixedData} columns={columns} tableLayout="fixed" />
+          </div>,
         );
 
-        const getNameTh = () => container.querySelector('th[data-colkey="name"]') as HTMLElement;
-        const getStatusTh = () => container.querySelector('th[data-colkey="status"]') as HTMLElement;
-        const dragNameColumn = async (startX: number, endX: number) => {
-          const nameTh = getNameTh();
-          fireEvent.mouseMove(nameTh, { clientX: startX });
-          fireEvent.mouseDown(nameTh, { clientX: startX, button: 0 });
-          await act(async () => {
-            document.dispatchEvent(
-              new MouseEvent('mousemove', {
-                clientX: endX,
-                buttons: 1,
-                bubbles: true,
-              }),
-            );
-            document.dispatchEvent(new MouseEvent('mouseup', { clientX: endX, bubbles: true }));
-          });
-          await mockDelay(20);
-        };
+        try {
+          const expectOffsets = (left: string, right: string) =>
+            waitFor(() => {
+              expect(container.querySelector('th[data-colkey="name"]')).toHaveStyle({ left });
+              expect(container.querySelector('tbody tr td:nth-child(2)')).toHaveStyle({ left });
+              expect(container.querySelector('th[data-colkey="detail"]')).toHaveStyle({ right });
+            });
+          await expectOffsets('23px', '40px');
 
-        await dragNameColumn(116, 196);
-        await waitFor(() => {
-          expect(getNameTh()).toHaveStyle({ width: '200px' });
-          expect(getStatusTh()).toHaveStyle({ left: '200px' });
-        });
+          scale = 1;
+          fireEvent.animationEnd(getByTestId('dialog-wrapper'));
+          await expectOffsets('46px', '80px');
 
-        await dragNameColumn(196, 116);
-        await waitFor(() => {
-          expect(getNameTh()).toHaveStyle({ width: '120px' });
-          expect(getStatusTh()).toHaveStyle({ left: '120px' });
-        });
-      } finally {
-        resetElementMock();
-      }
-    });
-
-    test('fixed columns recalculate offsets after ancestor animationend and ResizeObserver resize', async () => {
-      const columns: PrimaryTableCol[] = [
-        { colKey: 'row-select', type: 'multiple', fixed: 'left', width: 46 },
-        { colKey: 'name', title: 'Name', fixed: 'left', width: 120 },
-        { colKey: 'status', title: 'Status', width: 200 },
-        { colKey: 'detail', title: 'Detail', fixed: 'right', width: 120 },
-        { colKey: 'action', title: 'Action', fixed: 'right', width: 80 },
-      ];
-      const fixedData = [
-        {
-          id: 1,
-          name: 'Name',
-          status: 'Status',
-          detail: 'Detail',
-          action: 'Edit',
-        },
-      ];
-
-      let scale = 0.5;
-      const resetElementMock = mockElementSizes([
-        {
-          selector: '.t-table__content',
-          width: 300,
-          height: 200,
-          clientWidth: 300,
-          clientHeight: 200,
-          scrollWidth: 600,
-          scrollHeight: 200,
-        },
-        {
-          selector: 'th',
-          width: (element: HTMLElement) =>
-            (columns.find((col) => col.colKey === element.dataset.colkey).width as number) * scale,
-          height: 40,
-        },
-        { selector: '*', width: 600, height: 200 },
-      ]);
-      let onResize: () => void;
-      const restoreResizeObserver = mockResizeObserver(
-        {},
-        {
-          observe: (_element: HTMLElement, callback: () => void) => {
-            onResize = callback;
-          },
-        },
-      );
-      const { container, getByTestId, unmount } = render(
-        <div data-testid="dialog-wrapper">
-          <Table rowKey="id" data={fixedData} columns={columns} tableLayout="fixed" />
-        </div>,
-      );
-
-      try {
-        const expectOffsets = (left: string, right: string) =>
-          waitFor(() => {
-            expect(container.querySelector('th[data-colkey="name"]')).toHaveStyle({ left });
-            expect(container.querySelector('tbody tr td:nth-child(2)')).toHaveStyle({ left });
-            expect(container.querySelector('th[data-colkey="detail"]')).toHaveStyle({ right });
-          });
-        await expectOffsets('23px', '40px');
-
-        scale = 1;
-        fireEvent.animationEnd(getByTestId('dialog-wrapper'));
-        await expectOffsets('46px', '80px');
-
-        scale = 1.5;
-        act(() => onResize());
-        await expectOffsets('69px', '120px');
-      } finally {
-        unmount();
-        restoreResizeObserver();
-        resetElementMock();
-      }
+          scale = 1.5;
+          act(() => onResize());
+          await expectOffsets('69px', '120px');
+        } finally {
+          unmount();
+          restoreResizeObserver();
+          resetElementMock();
+        }
+      });
     });
 
     describe('columns[row-select] with selectedRowKeys state', () => {
@@ -1590,8 +1624,71 @@ describe('Table', () => {
         restoreSizes();
       });
 
+      it('preserves custom cursor on group header', () => {
+        const { container } = render(
+          <Table
+            rowKey="id"
+            columns={[
+              RESIZE_GROUP_COLUMNS[0],
+              {
+                ...RESIZE_GROUP_COLUMNS[1],
+                attrs: { style: { cursor: 'pointer' } },
+              },
+            ]}
+            data={RESIZE_GROUP_DATA}
+            resizable
+          />,
+        );
+        const leaf = container.querySelector('th[data-colkey="category"]');
+        const group = container.querySelector('th[data-colkey="metrics"]');
+        expect(group).toHaveStyle({ cursor: 'pointer' });
+        fireColumnResizeMouseEvent(leaf, 'mouseMove', 99);
+        fireColumnResizeMouseEvent(group, 'mouseMove', 101);
+        expect(group).toHaveStyle({ cursor: 'pointer' });
+      });
+
+      it('resizes from left edge when right fixed column shadow is active', () => {
+        vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
+        vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(400);
+        const onColumnResizeChange = vi.fn();
+        const { container } = render(
+          <Table
+            rowKey="id"
+            columns={[
+              RESIZE_GROUP_COLUMNS[0],
+              {
+                ...RESIZE_GROUP_COLUMNS[1],
+                children: [
+                  RESIZE_GROUP_COLUMNS[1].children[0],
+                  { ...RESIZE_GROUP_COLUMNS[1].children[1], fixed: 'right' },
+                ],
+              },
+            ]}
+            data={RESIZE_GROUP_DATA}
+            resizable
+            onColumnResizeChange={onColumnResizeChange}
+          />,
+        );
+        const fixed = container.querySelector('th[data-colkey="valueB"]');
+
+        fireColumnResizeMouseEvent(fixed, 'mouseMove', 201);
+        fireColumnResizeMouseEvent(fixed, 'mouseDown', 201, 1);
+        fireColumnResizeMouseEvent(document, 'mouseMove', 181, 1);
+        fireColumnResizeMouseEvent(document, 'mouseUp', 181);
+
+        expect(onColumnResizeChange).toHaveBeenCalledTimes(1);
+        expect(onColumnResizeChange).toHaveBeenCalledWith({
+          columnsWidth: {
+            category: 100,
+            metrics: 200,
+            valueA: 100,
+            valueB: 120,
+          },
+        });
+      });
+
       it.each([true, false])(
-        'should not start resize drag on adjacent group header (mousemove: %s)',
+        'does not resize an adjacent group header on drag (mousemove: %s)',
         (shouldMoveOverGroup) => {
           const onColumnResizeChange = vi.fn();
           const { container } = render(
@@ -1635,29 +1732,6 @@ describe('Table', () => {
         },
       );
 
-      it('should preserve custom cursor on group header', () => {
-        const { container } = render(
-          <Table
-            rowKey="id"
-            columns={[
-              RESIZE_GROUP_COLUMNS[0],
-              {
-                ...RESIZE_GROUP_COLUMNS[1],
-                attrs: { style: { cursor: 'pointer' } },
-              },
-            ]}
-            data={RESIZE_GROUP_DATA}
-            resizable
-          />,
-        );
-        const leaf = container.querySelector('th[data-colkey="category"]');
-        const group = container.querySelector('th[data-colkey="metrics"]');
-        expect(group).toHaveStyle({ cursor: 'pointer' });
-        fireColumnResizeMouseEvent(leaf, 'mouseMove', 99);
-        fireColumnResizeMouseEvent(group, 'mouseMove', 101);
-        expect(group).toHaveStyle({ cursor: 'pointer' });
-      });
-
       it.each([
         {
           name: 'from right edge',
@@ -1683,7 +1757,7 @@ describe('Table', () => {
           moveOverGroup: true,
           widths: { category: 120, metrics: 200, valueA: 80, valueB: 100 },
         },
-      ])('should resize column width $name', ({ colKey, start, end, moveOverGroup, widths }) => {
+      ])('resizes column width $name', ({ colKey, start, end, moveOverGroup, widths }) => {
         const onColumnResizeChange = vi.fn();
         const { container } = render(
           <Table
@@ -1705,46 +1779,6 @@ describe('Table', () => {
         expect(onColumnResizeChange).toHaveBeenCalledTimes(1);
         expect(onColumnResizeChange).toHaveBeenCalledWith({
           columnsWidth: widths,
-        });
-      });
-
-      it('should resize from left edge when right fixed column shadow is active', () => {
-        vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
-        vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(400);
-        const onColumnResizeChange = vi.fn();
-        const { container } = render(
-          <Table
-            rowKey="id"
-            columns={[
-              RESIZE_GROUP_COLUMNS[0],
-              {
-                ...RESIZE_GROUP_COLUMNS[1],
-                children: [
-                  RESIZE_GROUP_COLUMNS[1].children[0],
-                  { ...RESIZE_GROUP_COLUMNS[1].children[1], fixed: 'right' },
-                ],
-              },
-            ]}
-            data={RESIZE_GROUP_DATA}
-            resizable
-            onColumnResizeChange={onColumnResizeChange}
-          />,
-        );
-        const fixed = container.querySelector('th[data-colkey="valueB"]');
-
-        fireColumnResizeMouseEvent(fixed, 'mouseMove', 201);
-        fireColumnResizeMouseEvent(fixed, 'mouseDown', 201, 1);
-        fireColumnResizeMouseEvent(document, 'mouseMove', 181, 1);
-        fireColumnResizeMouseEvent(document, 'mouseUp', 181);
-
-        expect(onColumnResizeChange).toHaveBeenCalledTimes(1);
-        expect(onColumnResizeChange).toHaveBeenCalledWith({
-          columnsWidth: {
-            category: 100,
-            metrics: 200,
-            valueA: 100,
-            valueB: 120,
-          },
         });
       });
     });
@@ -1878,7 +1912,10 @@ describe('Table', () => {
         const table = (round: number) => (
           <Table
             rowKey="id"
-            data={Array.from({ length: 200 }, (_, id) => ({ id, name: `row ${id} @${round}` }))}
+            data={Array.from({ length: 200 }, (_, id) => ({
+              id,
+              name: `row ${id} @${round}`,
+            }))}
             columns={[{ colKey: 'name', title: 'Name' }]}
             scroll={{ type: 'virtual', rowHeight: 36, isFixedRowHeight: true }}
             maxHeight={300}

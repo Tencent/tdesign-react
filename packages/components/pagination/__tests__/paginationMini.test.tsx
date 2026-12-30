@@ -5,7 +5,7 @@ import PaginationMini from '../PaginationMini';
 
 describe('PaginationMini', () => {
   describe('props', () => {
-    test('disabled[object]', () => {
+    it('disabled[object]', () => {
       const disabledPrev = {
         prev: true,
         current: false,
@@ -33,7 +33,7 @@ describe('PaginationMini', () => {
       expect(next).toHaveClass('t-is-disabled');
     });
 
-    test('tips', () => {
+    it('tips', () => {
       const { container } = render(<PaginationMini tips />);
       const prev = container.querySelector('.t-pagination-mini__prev');
       const current = container.querySelector('.t-pagination-mini__current');
@@ -44,23 +44,25 @@ describe('PaginationMini', () => {
       expect(next.getAttribute('title')).toBe('下一页');
     });
 
-    test('size[small]', () => {
-      const { container } = render(<PaginationMini size="small" />);
-      container.querySelectorAll('.t-button').forEach((item) => {
-        expect(item).toHaveClass('t-size-s');
+    describe('size', () => {
+      it('size[small]', () => {
+        const { container } = render(<PaginationMini size="small" />);
+        container.querySelectorAll('.t-button').forEach((item) => {
+          expect(item).toHaveClass('t-size-s');
+        });
+
+        expect(container.querySelectorAll('.t-button').length).toBe(3);
       });
 
-      expect(container.querySelectorAll('.t-button').length).toBe(3);
-    });
-
-    test('size[medium]', () => {
-      const wrapper = render(<PaginationMini />);
-      expect(() => wrapper.unmount()).not.toThrow();
+      it('size[medium]', () => {
+        const wrapper = render(<PaginationMini />);
+        expect(() => wrapper.unmount()).not.toThrow();
+      });
     });
   });
 
   describe('events', () => {
-    test('onChange', () => {
+    it('onChange', () => {
       const onChange = vi.fn();
       const { container } = render(<PaginationMini onChange={onChange} />);
       const prev = container.querySelector('.t-pagination-mini__prev');

@@ -45,7 +45,7 @@ describe('Dialog', () => {
   const user = userEvent.setup();
 
   describe('props', () => {
-    test('header[false]', async () => {
+    it('header[false]', async () => {
       const { container } = render(
         <Dialog header={false} visible>
           <p>This is a dialog</p>
@@ -55,7 +55,7 @@ describe('Dialog', () => {
       expect(container.querySelector('.t-dialog__header')).toBeNull();
     });
 
-    test('lazy[boolean]', () => {
+    it('lazy[boolean]', () => {
       const { unmount } = render(
         <Dialog visible={false}>
           <p>This is a dialog</p>
@@ -77,7 +77,7 @@ describe('Dialog', () => {
       });
     });
 
-    test('mode[normal]', () => {
+    it('mode[normal]', () => {
       const { container, rerender } = render(<Dialog mode="normal" visible={false} body="This is a dialog" />);
       expect(container.querySelector('.t-dialog__normal')).not.toBeInTheDocument();
 
@@ -92,16 +92,7 @@ describe('Dialog', () => {
     });
 
     describe('focusable', () => {
-      (['confirm-button', 'cancel-button'] as const).forEach((defaultFocus) => {
-        test(`defaultFocus[${defaultFocus}]`, () => {
-          render(<Dialog visible focusable={{ defaultFocus, focusTriggerAfterClose: false }} />);
-
-          const className = defaultFocus === 'confirm-button' ? 't-dialog__confirm' : 't-dialog__cancel';
-          expect(document.activeElement).toHaveClass(className);
-        });
-      });
-
-      test('defaultFocus[function]', () => {
+      it('defaultFocus[function]', () => {
         render(
           <Dialog
             visible
@@ -117,7 +108,7 @@ describe('Dialog', () => {
         expect(document.activeElement).toHaveAttribute('id', 'custom-dialog-focus');
       });
 
-      test('defaultFocus[null]', () => {
+      it('defaultFocus[null]', () => {
         const opener = document.createElement('button');
         document.body.appendChild(opener);
         opener.focus();
@@ -128,7 +119,7 @@ describe('Dialog', () => {
         opener.remove();
       });
 
-      test('focusTrap', async () => {
+      it('focusTrap[boolean]', async () => {
         render(
           <>
             <button data-testid="outside-focus">Outside</button>
@@ -154,7 +145,7 @@ describe('Dialog', () => {
         expect(document.querySelector('.t-dialog')).toContainElement(document.activeElement as HTMLElement);
       });
 
-      test('focusTriggerAfterClose', async () => {
+      it('focusTriggerAfterClose[boolean]', async () => {
         function FocusRestoreDemo() {
           const [visible, setVisible] = useState(false);
           return (
@@ -180,11 +171,20 @@ describe('Dialog', () => {
         fireEvent.click(document.querySelector('.t-dialog__close'));
         await mockTimeout(() => expect(document.activeElement).toBe(opener), 400);
       });
+
+      (['confirm-button', 'cancel-button'] as const).forEach((defaultFocus) => {
+        it(`defaultFocus[${defaultFocus}]`, () => {
+          render(<Dialog visible focusable={{ defaultFocus, focusTriggerAfterClose: false }} />);
+
+          const className = defaultFocus === 'confirm-button' ? 't-dialog__confirm' : 't-dialog__cancel';
+          expect(document.activeElement).toHaveClass(className);
+        });
+      });
     });
   });
 
   describe('events', () => {
-    test('onEscKeydown', async () => {
+    it('onEscKeydown', async () => {
       const onEscKeydown = vi.fn();
       const { getByText } = render(<DialogDemo mode="modal" draggable={false} onEscKeydown={onEscKeydown} />);
 
@@ -194,7 +194,7 @@ describe('Dialog', () => {
     });
 
     describe('onConfirm', () => {
-      test('triggers on Enter', async () => {
+      it('triggers on Enter', async () => {
         const onConfirm = vi.fn();
         const { getByText } = render(<DialogDemo mode="modal" draggable={false} onConfirm={onConfirm} />);
 
@@ -203,7 +203,7 @@ describe('Dialog', () => {
         expect(onConfirm).toHaveBeenCalled();
       });
 
-      test('confirmOnEnter should ignore textarea, contentEditable, IME and confirmLoading', () => {
+      it('ignores textarea, contentEditable, IME and confirmLoading', () => {
         const onConfirm = vi.fn();
         const { getByPlaceholderText, rerender } = render(
           <Dialog header="Confirm" visible confirmOnEnter onConfirm={onConfirm}>
@@ -247,8 +247,109 @@ describe('Dialog', () => {
   });
 
   describe('scenarios', () => {
+    it('visible opens the modal through controlled state', () => {
+      const { getByText } = render(<DialogDemo mode="modal" draggable={false} />);
+      expect(document.querySelector('.t-dialog__modal')).not.toBeInTheDocument();
+      fireEvent.click(getByText('Open Dialog Modal'));
+      expect(document.querySelector('.t-dialog__modal')).toBeInTheDocument();
+    });
+
+    it('keyboard open uses the trigger center as the dialog transform origin', async () => {
+      function KeyboardOpenDemo() {
+        const [visible, setVisible] = useState(false);
+        return (
+          <>
+            <button onClick={() => setVisible(true)}>Open by keyboard</button>
+            <Dialog visible={visible} onClose={() => setVisible(false)} />
+          </>
+        );
+      }
+
+      const { getByText } = render(<KeyboardOpenDemo />);
+      const trigger = getByText('Open by keyboard');
+      vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
+        x: 100,
+        y: 200,
+        left: 100,
+        top: 200,
+        right: 180,
+        bottom: 240,
+        width: 80,
+        height: 40,
+        toJSON: () => ({}),
+      });
+      trigger.focus();
+      await user.keyboard('{Enter}');
+
+      expect(document.querySelector('.t-dialog')).toHaveStyle({
+        transformOrigin: '140px 220px',
+      });
+    });
+
+    it('close button hides the visible modal', async () => {
+      const { getByText } = render(<DialogDemo mode="modal" draggable={false} />);
+      fireEvent.click(getByText('Open Dialog Modal'));
+      expect(document.querySelector('.t-dialog__modal')).toBeInTheDocument();
+      fireEvent.click(document.querySelector('.t-dialog__close'));
+      await mockTimeout(() => expect(document.querySelector('.t-dialog__modal')).not.toBeInTheDocument(), 400);
+    });
+
+    it('onConfirm uses the latest closure', async () => {
+      function ClosureDemo() {
+        const [visible, setVisible] = useState(true);
+        const [count, setCount] = useState(0);
+        const [captured, setCaptured] = useState<number | null>(null);
+
+        // 每次渲染都是一个新的函数引用，但源码字符串完全一致
+        const onConfirm = () => {
+          setCaptured(count);
+          setVisible(false);
+        };
+
+        return (
+          <>
+            <div onClick={() => setCount((c) => c + 1)}>Increment</div>
+            <div data-testid="captured">{captured}</div>
+            <Dialog header="Basic Modal" visible={visible} onClose={() => setVisible(false)} onConfirm={onConfirm}>
+              <p>This is a dialog</p>
+            </Dialog>
+          </>
+        );
+      }
+
+      const { getByText, getByTestId } = render(<ClosureDemo />);
+      expect(document.querySelector('.t-dialog__modal')).toBeInTheDocument();
+
+      // 弹窗保持打开，多次改变闭包捕获的数据
+      fireEvent.click(getByText('Increment'));
+      fireEvent.click(getByText('Increment'));
+      fireEvent.click(getByText('Increment'));
+
+      fireEvent.click(document.querySelector('.t-dialog__confirm'));
+
+      expect(getByTestId('captured').textContent).toBe('3');
+    });
+
+    it('draggable updates the modeless dialog position', () => {
+      const { getByText } = render(<DialogDemo mode="modeless" draggable={true} />);
+      fireEvent.click(getByText('Open Dialog Modal'));
+      expect(document.querySelector('.t-dialog__modeless')).toBeInTheDocument();
+      fireEvent.mouseDown(document.querySelector('.t-dialog'));
+      fireEvent.mouseMove(document.querySelector('.t-dialog'));
+      expect(document.querySelector('.t-dialog')).toHaveStyle({
+        cursor: 'move',
+        position: 'absolute',
+      });
+      fireEvent.mouseUp(document.querySelector('.t-dialog'));
+      userEvent.keyboard('{esc}');
+      expect(document.querySelector('.t-dialog')).toHaveStyle({
+        left: '0px',
+        top: '0px',
+      });
+    });
+
     describe('ConfigContext', () => {
-      test('placement and zIndex', () => {
+      it('placement and zIndex', () => {
         const globalConfig = {
           ...defaultGlobalConfig,
           dialog: {
@@ -282,7 +383,7 @@ describe('Dialog', () => {
         });
       });
 
-      test('confirmBtnTheme', () => {
+      it('confirmBtnTheme', () => {
         const { unmount } = render(<Dialog header="Danger" theme="danger" visible />);
         expect(document.querySelector('.t-dialog__confirm')).toHaveClass('t-button--theme-primary');
         unmount();
@@ -329,7 +430,7 @@ describe('Dialog', () => {
         expect(document.querySelector('.t-dialog__confirm')).toHaveClass('t-button--theme-warning');
       });
 
-      test('confirmOnEnter', () => {
+      it('confirmOnEnter', () => {
         const onConfirm = vi.fn();
         const globalConfig = {
           ...defaultGlobalConfig,
@@ -360,7 +461,7 @@ describe('Dialog', () => {
         expect(onConfirm).toHaveBeenCalledTimes(1);
       });
 
-      test('focusable', () => {
+      it('focusable', () => {
         const globalConfig = {
           ...defaultGlobalConfig,
           dialog: {
@@ -401,111 +502,10 @@ describe('Dialog', () => {
         outside.remove();
       });
     });
-
-    test('visible opens the modal through controlled state', () => {
-      const { getByText } = render(<DialogDemo mode="modal" draggable={false} />);
-      expect(document.querySelector('.t-dialog__modal')).not.toBeInTheDocument();
-      fireEvent.click(getByText('Open Dialog Modal'));
-      expect(document.querySelector('.t-dialog__modal')).toBeInTheDocument();
-    });
-
-    test('keyboard open uses the trigger center as the dialog transform origin', async () => {
-      function KeyboardOpenDemo() {
-        const [visible, setVisible] = useState(false);
-        return (
-          <>
-            <button onClick={() => setVisible(true)}>Open by keyboard</button>
-            <Dialog visible={visible} onClose={() => setVisible(false)} />
-          </>
-        );
-      }
-
-      const { getByText } = render(<KeyboardOpenDemo />);
-      const trigger = getByText('Open by keyboard');
-      vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
-        x: 100,
-        y: 200,
-        left: 100,
-        top: 200,
-        right: 180,
-        bottom: 240,
-        width: 80,
-        height: 40,
-        toJSON: () => ({}),
-      });
-      trigger.focus();
-      await user.keyboard('{Enter}');
-
-      expect(document.querySelector('.t-dialog')).toHaveStyle({
-        transformOrigin: '140px 220px',
-      });
-    });
-
-    test('close button hides the visible modal', async () => {
-      const { getByText } = render(<DialogDemo mode="modal" draggable={false} />);
-      fireEvent.click(getByText('Open Dialog Modal'));
-      expect(document.querySelector('.t-dialog__modal')).toBeInTheDocument();
-      fireEvent.click(document.querySelector('.t-dialog__close'));
-      await mockTimeout(() => expect(document.querySelector('.t-dialog__modal')).not.toBeInTheDocument(), 400);
-    });
-
-    test('onConfirm uses the latest closure', async () => {
-      function ClosureDemo() {
-        const [visible, setVisible] = useState(true);
-        const [count, setCount] = useState(0);
-        const [captured, setCaptured] = useState<number | null>(null);
-
-        // 每次渲染都是一个新的函数引用，但源码字符串完全一致
-        const onConfirm = () => {
-          setCaptured(count);
-          setVisible(false);
-        };
-
-        return (
-          <>
-            <div onClick={() => setCount((c) => c + 1)}>Increment</div>
-            <div data-testid="captured">{captured}</div>
-            <Dialog header="Basic Modal" visible={visible} onClose={() => setVisible(false)} onConfirm={onConfirm}>
-              <p>This is a dialog</p>
-            </Dialog>
-          </>
-        );
-      }
-
-      const { getByText, getByTestId } = render(<ClosureDemo />);
-      expect(document.querySelector('.t-dialog__modal')).toBeInTheDocument();
-
-      // 弹窗保持打开，多次改变闭包捕获的数据
-      fireEvent.click(getByText('Increment'));
-      fireEvent.click(getByText('Increment'));
-      fireEvent.click(getByText('Increment'));
-
-      fireEvent.click(document.querySelector('.t-dialog__confirm'));
-
-      expect(getByTestId('captured').textContent).toBe('3');
-    });
-
-    test('draggable updates the modeless dialog position', () => {
-      const { getByText } = render(<DialogDemo mode="modeless" draggable={true} />);
-      fireEvent.click(getByText('Open Dialog Modal'));
-      expect(document.querySelector('.t-dialog__modeless')).toBeInTheDocument();
-      fireEvent.mouseDown(document.querySelector('.t-dialog'));
-      fireEvent.mouseMove(document.querySelector('.t-dialog'));
-      expect(document.querySelector('.t-dialog')).toHaveStyle({
-        cursor: 'move',
-        position: 'absolute',
-      });
-      fireEvent.mouseUp(document.querySelector('.t-dialog'));
-      userEvent.keyboard('{esc}');
-      expect(document.querySelector('.t-dialog')).toHaveStyle({
-        left: '0px',
-        top: '0px',
-      });
-    });
   });
 
   describe('instanceFunctions', () => {
-    test('DialogPlugin.focusable', async () => {
+    it('confirm focuses the confirm button and restores focus after hide', async () => {
       const trigger = document.createElement('button');
       document.body.appendChild(trigger);
       trigger.focus();
@@ -525,7 +525,7 @@ describe('Dialog', () => {
       trigger.remove();
     });
 
-    test('DialogPlugin', async () => {
+    it('opens, updates and dismisses dialogs', async () => {
       const showDialog = () => {
         const myDialog = DialogPlugin({
           header: 'Dialog-Plugin',

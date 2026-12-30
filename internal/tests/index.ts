@@ -42,22 +42,20 @@ export function normalizeIconMaskIds(container: ParentNode) {
 }
 
 // 延迟判断
-export function mockTimeout(callback, timeout = 300) {
+export function mockTimeout(callback?: () => unknown, timeout = 300) {
   return new Promise((resolve) => {
-    setTimeout(() => resolve(callback && callback()), timeout);
+    setTimeout(() => resolve(callback?.()), timeout);
   });
 }
 
-export async function mockDelay(timeout) {
+export async function mockDelay(timeout = 0) {
   if (!timeout) {
     await act(() => {
       //
     });
   } else {
     await act(async () => {
-      await mockTimeout(() => {
-        //
-      }, timeout);
+      await mockTimeout(undefined, timeout);
     });
   }
 }

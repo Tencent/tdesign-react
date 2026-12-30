@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Table > props > pagination > both pagination.pageSize and pagination.current changed 1`] = `
+exports[`Table > props > pagination > current - page change 1`] = `
 NodeList [
   <tr>
     <td
@@ -68,75 +68,7 @@ NodeList [
 ]
 `;
 
-exports[`Table > props > pagination > pagination.current changed 1`] = `
-NodeList [
-  <tr>
-    <td
-      class="table-test-column-index"
-    >
-      6
-    </td>
-    <td>
-      王芳
-    </td>
-    <td>
-      2022-02-01
-    </td>
-  </tr>,
-  <tr>
-    <td
-      class="table-test-column-index"
-    >
-      7
-    </td>
-    <td>
-      贾明
-    </td>
-    <td>
-      2022-03-01
-    </td>
-  </tr>,
-  <tr>
-    <td
-      class="table-test-column-index"
-    >
-      8
-    </td>
-    <td>
-      张三
-    </td>
-    <td>
-      2022-04-01
-    </td>
-  </tr>,
-  <tr>
-    <td
-      class="table-test-column-index"
-    >
-      9
-    </td>
-    <td>
-      王芳
-    </td>
-    <td />
-  </tr>,
-  <tr>
-    <td
-      class="table-test-column-index"
-    >
-      10
-    </td>
-    <td>
-      贾明
-    </td>
-    <td>
-      2022-02-01
-    </td>
-  </tr>,
-]
-`;
-
-exports[`Table > props > pagination > pagination.current changed 2`] = `
+exports[`Table > props > pagination > current - page change 2`] = `
 <div
   class="t-table pagination-current-changed"
   style="position: relative;"
@@ -479,7 +411,75 @@ exports[`Table > props > pagination > pagination.current changed 2`] = `
 </div>
 `;
 
-exports[`Table > props > pagination > pagination.pageSize changed 1`] = `
+exports[`Table > props > pagination > current and pageSize - simultaneous updates 1`] = `
+NodeList [
+  <tr>
+    <td
+      class="table-test-column-index"
+    >
+      6
+    </td>
+    <td>
+      王芳
+    </td>
+    <td>
+      2022-02-01
+    </td>
+  </tr>,
+  <tr>
+    <td
+      class="table-test-column-index"
+    >
+      7
+    </td>
+    <td>
+      贾明
+    </td>
+    <td>
+      2022-03-01
+    </td>
+  </tr>,
+  <tr>
+    <td
+      class="table-test-column-index"
+    >
+      8
+    </td>
+    <td>
+      张三
+    </td>
+    <td>
+      2022-04-01
+    </td>
+  </tr>,
+  <tr>
+    <td
+      class="table-test-column-index"
+    >
+      9
+    </td>
+    <td>
+      王芳
+    </td>
+    <td />
+  </tr>,
+  <tr>
+    <td
+      class="table-test-column-index"
+    >
+      10
+    </td>
+    <td>
+      贾明
+    </td>
+    <td>
+      2022-02-01
+    </td>
+  </tr>,
+]
+`;
+
+exports[`Table > props > pagination > pageSize - size change 1`] = `
 NodeList [
   <tr>
     <td

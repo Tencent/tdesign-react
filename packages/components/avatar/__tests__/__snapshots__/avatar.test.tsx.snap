@@ -36,7 +36,7 @@ exports[`Avatar > props > content and children 2`] = `
 </div>
 `;
 
-exports[`Avatar > props > shape[circle] 1`] = `
+exports[`Avatar > props > shape > shape[circle] 1`] = `
 <div>
   <div
     class="t-avatar t-avatar--circle"
@@ -48,7 +48,7 @@ exports[`Avatar > props > shape[circle] 1`] = `
 </div>
 `;
 
-exports[`Avatar > props > shape[round] 1`] = `
+exports[`Avatar > props > shape > shape[round] 1`] = `
 <div>
   <div
     class="t-avatar t-avatar--round"

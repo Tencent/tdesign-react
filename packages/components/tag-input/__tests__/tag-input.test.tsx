@@ -24,7 +24,13 @@ function getTagInputValueMount(props?: Record<string, any>, events?: Record<stri
 
 describe('TagInput', () => {
   describe('props', () => {
-    test('clearable', async () => {
+    const excessTagsDisplayTypeClassNameList = [{ 't-tag-input--break-line': false }, 't-tag-input--break-line'];
+
+    const sizeClassNameList = ['t-size-s', { 't-size-m': false }, 't-size-l'];
+
+    const statusClassNameList = [{ 't-is-default': false }, 't-is-success', 't-is-warning', 't-is-error'];
+
+    it('clearable', async () => {
       const { container: emptyContainer } = render(<TagInput clearable={true}></TagInput>);
       fireEvent.mouseEnter(emptyContainer.querySelector('.t-input'));
       await mockDelay();
@@ -54,7 +60,7 @@ describe('TagInput', () => {
       expect(readonlyClearContainer.querySelector('.t-input__suffix-clear')).toBeFalsy();
     });
 
-    test('disabled', async () => {
+    it('disabled[boolean]', async () => {
       // disabled default value is
       const wrapper1 = render(<TagInput></TagInput>);
       const container1 = wrapper1.container.querySelector('.t-input');
@@ -76,34 +82,19 @@ describe('TagInput', () => {
       expect(disabledClearContainer.querySelector('.t-tag-input__suffix-clear')).toBeFalsy();
     });
 
-    const excessTagsDisplayTypeClassNameList = [{ 't-tag-input--break-line': false }, 't-tag-input--break-line'];
-    (['scroll', 'break-line'] as TdTagInputProps['excessTagsDisplayType'][]).forEach((item, index) => {
-      test(`excessTagsDisplayType[${item}]`, () => {
-        const { container } = getTagInputValueMount({
-          excessTagsDisplayType: item,
-        });
-        if (typeof excessTagsDisplayTypeClassNameList[index] === 'string') {
-          expect(container.firstChild).toHaveClass(excessTagsDisplayTypeClassNameList[index]);
-        } else if (typeof excessTagsDisplayTypeClassNameList[index] === 'object') {
-          const classNameKey = Object.keys(excessTagsDisplayTypeClassNameList[index])[0];
-          expect(container.querySelector(`.${classNameKey}`)).toBeFalsy();
-        }
-      });
-    });
-
-    test('inputProps.size', () => {
+    it('inputProps.size', () => {
       const { container } = render(<TagInput inputProps={{ size: 'small' }}></TagInput>);
       const domWrapper = container.querySelector('.t-input');
       expect(domWrapper).toHaveClass('t-size-s');
     });
 
-    test('inputValue', () => {
+    it('inputValue', () => {
       const { container } = render(<TagInput inputValue={'input value text'}></TagInput>);
       const domWrapper = container.querySelector('input');
       expect(domWrapper.value).toBe('input value text');
     });
 
-    test('max', () => {
+    it('max', () => {
       const { container } = getTagInputDefaultMount({ max: 1 });
       fireEvent.focus(container.querySelector('input'));
       const inputDom1 = container.querySelector('input');
@@ -118,18 +109,18 @@ describe('TagInput', () => {
       expect(container.querySelectorAll('.t-tag').length).toBe(1);
     });
 
-    test('minCollapsedNum', () => {
+    it('minCollapsedNum', () => {
       const { container } = getTagInputValueMount({ minCollapsedNum: 3 });
       expect(container.querySelectorAll('.t-tag').length).toBe(4);
     });
 
-    test('placeholder', () => {
+    it('placeholder', () => {
       const wrapper = render(<TagInput placeholder={'This is TagInput placeholder'}></TagInput>);
       const container = wrapper.container.querySelector('input');
       expect(container.getAttribute('placeholder')).toBe('This is TagInput placeholder');
     });
 
-    test('readOnly', async () => {
+    it('readOnly[boolean]', async () => {
       const wrapper1 = render(<TagInput></TagInput>);
       expect(wrapper1.container.querySelector('.t-input').querySelector(`.${'t-is-readonly'}`)).toBeFalsy();
 
@@ -167,35 +158,7 @@ describe('TagInput', () => {
       expect(onFocusFn).toHaveBeenCalled();
     });
 
-    const sizeClassNameList = ['t-size-s', { 't-size-m': false }, 't-size-l'];
-    (['small', 'medium', 'large'] as TdTagInputProps['size'][]).forEach((item, index) => {
-      test(`size[${item}]`, () => {
-        const wrapper = render(<TagInput size={item}></TagInput>);
-        const container = wrapper.container.querySelector('.t-input');
-        if (typeof sizeClassNameList[index] === 'string') {
-          expect(container).toHaveClass(sizeClassNameList[index]);
-        } else if (typeof sizeClassNameList[index] === 'object') {
-          const classNameKey = Object.keys(sizeClassNameList[index])[0];
-          expect(container.querySelector(`.${classNameKey}`)).toBeFalsy();
-        }
-      });
-    });
-
-    const statusClassNameList = [{ 't-is-default': false }, 't-is-success', 't-is-warning', 't-is-error'];
-    (['default', 'success', 'warning', 'error'] as TdTagInputProps['status'][]).forEach((item, index) => {
-      test(`status[${item}]`, () => {
-        const wrapper = render(<TagInput status={item}></TagInput>);
-        const container = wrapper.container.querySelector('.t-input');
-        if (typeof statusClassNameList[index] === 'string') {
-          expect(container).toHaveClass(statusClassNameList[index]);
-        } else if (typeof statusClassNameList[index] === 'object') {
-          const classNameKey = Object.keys(statusClassNameList[index])[0];
-          expect(container.querySelector(`.${classNameKey}`)).toBeFalsy();
-        }
-      });
-    });
-
-    test('tagProps', () => {
+    it('tagProps', () => {
       const { container: themeContainer } = getTagInputValueMount({
         tagProps: { theme: 'warning' },
         multiple: true,
@@ -214,12 +177,12 @@ describe('TagInput', () => {
       expect(sizeContainer.querySelectorAll('.t-tag')[1]).toHaveClass('t-size-s');
     });
 
-    test('tips[string]', () => {
+    it('tips[string]', () => {
       const { container } = render(<TagInput tips={'this is a tip'}></TagInput>);
       expect(container.querySelectorAll('.t-input__tips').length).toBe(1);
     });
 
-    test('value', () => {
+    it('value', () => {
       const { container: controlledContainer } = getTagInputDefaultMount({
         value: [],
       });
@@ -235,7 +198,7 @@ describe('TagInput', () => {
       expect(uncontrolledContainer.querySelectorAll('.t-tag').length).toBe(1);
     });
 
-    test('collapsedItems', () => {
+    it('collapsedItems', () => {
       const { container } = getTagInputValueMount({
         collapsedItems: <span className="custom-node">TNode</span>,
         minCollapsedNum: 3,
@@ -243,29 +206,7 @@ describe('TagInput', () => {
       expect(container.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('label[TNode]', () => {
-      const { container } = render(<TagInput label={<span className="custom-node">TNode</span>}></TagInput>);
-      expect(container.querySelector('.custom-node')).toBeTruthy();
-    });
-
-    test('label[string]', async () => {
-      const text = 'test-label';
-      const { getByText } = await render(<TagInput label={text} />);
-      act(() => {
-        expect(getByText(text)).toBeTruthy();
-      });
-
-      const { container: withTagsContainer } = render(<TagInput value={['Vue', 'React']} label="Controlled: " />);
-      const wrapper = withTagsContainer.querySelector('.t-tag-input');
-      const inputPrefix = withTagsContainer.querySelector('.t-input__prefix');
-      const label = withTagsContainer.querySelector('.t-tag-input__prefix');
-      expect(wrapper).toHaveClass('t-tag-input--break-line');
-      expect(wrapper).toHaveClass('t-tag-input--with-tag');
-      expect(inputPrefix).toContainElement(label as HTMLElement);
-      expect(inputPrefix.querySelectorAll('.t-tag')).toHaveLength(2);
-    });
-
-    test('prefixIcon[TNode]', async () => {
+    it('prefixIcon[TNode]', async () => {
       const text = 'test-prefixIcon';
       const { getByText } = await render(<TagInput prefixIcon={<span>{text}</span>} />);
       act(() => {
@@ -273,54 +214,122 @@ describe('TagInput', () => {
       });
     });
 
-    test('suffix', () => {
+    it('suffix', () => {
       const { container } = render(<TagInput suffix={<span className="custom-node">TNode</span>}></TagInput>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('suffixIcon', () => {
+    it('suffixIcon', () => {
       const { container } = render(<TagInput suffixIcon={<span className="custom-node">TNode</span>}></TagInput>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('tag[TNode]', () => {
-      const { container } = getTagInputValueMount({
-        tag: <span className="custom-node">TNode</span>,
-        value: ['tdesign-vue'],
+    (['scroll', 'break-line'] as TdTagInputProps['excessTagsDisplayType'][]).forEach((item, index) => {
+      it(`excessTagsDisplayType[${item}]`, () => {
+        const { container } = getTagInputValueMount({
+          excessTagsDisplayType: item,
+        });
+        if (typeof excessTagsDisplayTypeClassNameList[index] === 'string') {
+          expect(container.firstChild).toHaveClass(excessTagsDisplayTypeClassNameList[index]);
+        } else if (typeof excessTagsDisplayTypeClassNameList[index] === 'object') {
+          const classNameKey = Object.keys(excessTagsDisplayTypeClassNameList[index])[0];
+          expect(container.querySelector(`.${classNameKey}`)).toBeFalsy();
+        }
       });
-      expect(container.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('tag[function]', () => {
-      const fn = vi.fn();
-      getTagInputValueMount({ tag: fn, value: ['tdesign-vue'] });
-      expect(fn).toHaveBeenCalled();
-      expect(fn.mock.calls[0][0].value).toBe('tdesign-vue');
-    });
-
-    test('valueDisplay[TNode]', () => {
-      const { container } = getTagInputValueMount({
-        valueDisplay: <span className="custom-node">TNode</span>,
+    (['small', 'medium', 'large'] as TdTagInputProps['size'][]).forEach((item, index) => {
+      it(`size[${item}]`, () => {
+        const wrapper = render(<TagInput size={item}></TagInput>);
+        const container = wrapper.container.querySelector('.t-input');
+        if (typeof sizeClassNameList[index] === 'string') {
+          expect(container).toHaveClass(sizeClassNameList[index]);
+        } else if (typeof sizeClassNameList[index] === 'object') {
+          const classNameKey = Object.keys(sizeClassNameList[index])[0];
+          expect(container.querySelector(`.${classNameKey}`)).toBeFalsy();
+        }
       });
-      expect(container.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('valueDisplay[function]', () => {
-      const fn = vi.fn();
-      getTagInputValueMount({ valueDisplay: fn });
-      expect(fn).toHaveBeenCalled();
-      expect(fn.mock.calls[0][0].value).toEqual([
-        'tdesign-vue',
-        'tdesign-react',
-        'tdesign-miniprogram',
-        'tdesign-mobile-vue',
-        'tdesign-mobile-react',
-      ]);
+    (['default', 'success', 'warning', 'error'] as TdTagInputProps['status'][]).forEach((item, index) => {
+      it(`status[${item}]`, () => {
+        const wrapper = render(<TagInput status={item}></TagInput>);
+        const container = wrapper.container.querySelector('.t-input');
+        if (typeof statusClassNameList[index] === 'string') {
+          expect(container).toHaveClass(statusClassNameList[index]);
+        } else if (typeof statusClassNameList[index] === 'object') {
+          const classNameKey = Object.keys(statusClassNameList[index])[0];
+          expect(container.querySelector(`.${classNameKey}`)).toBeFalsy();
+        }
+      });
+    });
+
+    describe('label', () => {
+      it('label[TNode]', () => {
+        const { container } = render(<TagInput label={<span className="custom-node">TNode</span>}></TagInput>);
+        expect(container.querySelector('.custom-node')).toBeTruthy();
+      });
+
+      it('label[string]', async () => {
+        const text = 'test-label';
+        const { getByText } = await render(<TagInput label={text} />);
+        act(() => {
+          expect(getByText(text)).toBeTruthy();
+        });
+
+        const { container: withTagsContainer } = render(<TagInput value={['Vue', 'React']} label="Controlled: " />);
+        const wrapper = withTagsContainer.querySelector('.t-tag-input');
+        const inputPrefix = withTagsContainer.querySelector('.t-input__prefix');
+        const label = withTagsContainer.querySelector('.t-tag-input__prefix');
+        expect(wrapper).toHaveClass('t-tag-input--break-line');
+        expect(wrapper).toHaveClass('t-tag-input--with-tag');
+        expect(inputPrefix).toContainElement(label as HTMLElement);
+        expect(inputPrefix.querySelectorAll('.t-tag')).toHaveLength(2);
+      });
+    });
+
+    describe('tag', () => {
+      it('tag[TNode]', () => {
+        const { container } = getTagInputValueMount({
+          tag: <span className="custom-node">TNode</span>,
+          value: ['tdesign-vue'],
+        });
+        expect(container.querySelector('.custom-node')).toBeTruthy();
+      });
+
+      it('tag[function]', () => {
+        const fn = vi.fn();
+        getTagInputValueMount({ tag: fn, value: ['tdesign-vue'] });
+        expect(fn).toHaveBeenCalled();
+        expect(fn.mock.calls[0][0].value).toBe('tdesign-vue');
+      });
+    });
+
+    describe('valueDisplay', () => {
+      it('valueDisplay[TNode]', () => {
+        const { container } = getTagInputValueMount({
+          valueDisplay: <span className="custom-node">TNode</span>,
+        });
+        expect(container.querySelector('.custom-node')).toBeTruthy();
+      });
+
+      it('valueDisplay[function]', () => {
+        const fn = vi.fn();
+        getTagInputValueMount({ valueDisplay: fn });
+        expect(fn).toHaveBeenCalled();
+        expect(fn.mock.calls[0][0].value).toEqual([
+          'tdesign-vue',
+          'tdesign-react',
+          'tdesign-miniprogram',
+          'tdesign-mobile-vue',
+          'tdesign-mobile-react',
+        ]);
+      });
     });
   });
 
   describe('events', () => {
-    test('blur', () => {
+    it('blur', () => {
       const onBlurFn2 = vi.fn();
       const onInputChangeFn2 = vi.fn();
       const { container } = render(<TagInput onBlur={onBlurFn2} onInputChange={onInputChangeFn2}></TagInput>);
@@ -342,7 +351,7 @@ describe('TagInput', () => {
       expect(onInputChangeFn2.mock.calls[1][1].trigger).toBe('blur');
     });
 
-    test('clear', async () => {
+    it('clear', async () => {
       const onClearFn1 = vi.fn();
       const onChangeFn1 = vi.fn();
       const { container } = getTagInputValueMount({ clearable: true }, { onClear: onClearFn1, onChange: onChangeFn1 });
@@ -356,7 +365,7 @@ describe('TagInput', () => {
       expect(onChangeFn1.mock.calls[0][1].trigger).toBe('clear');
     });
 
-    test('click', () => {
+    it('click', () => {
       const fn = vi.fn();
       const { container } = render(<TagInput onClick={fn}></TagInput>);
       fireEvent.click(container.querySelector('.t-input'));
@@ -364,7 +373,7 @@ describe('TagInput', () => {
       expect(fn.mock.calls[0][0].e.type).toBe('click');
     });
 
-    test('enter', () => {
+    it('enter', () => {
       const onEnterFn = vi.fn();
       const { container: callbackContainer } = getTagInputDefaultMount({ value: ['tag'] }, { onEnter: onEnterFn });
       simulateInputEnter(callbackContainer.querySelector('input'));
@@ -378,7 +387,7 @@ describe('TagInput', () => {
       expect(addTagContainer.querySelectorAll('.t-tag').length).toBe(1);
     });
 
-    test('focus', () => {
+    it('focus', () => {
       const onFocusFn = vi.fn();
       const { container: emptyInputContainer } = getTagInputDefaultMount({}, { onFocus: onFocusFn });
       fireEvent.focus(emptyInputContainer.querySelector('input'));
@@ -399,7 +408,7 @@ describe('TagInput', () => {
       expect(disabledFocusFn).not.toHaveBeenCalled();
     });
 
-    test('mouseenter', async () => {
+    it('mouseenter', async () => {
       const onMouseenterFn = vi.fn();
       const { container } = render(<TagInput onMouseenter={onMouseenterFn}></TagInput>);
       fireEvent.mouseEnter(container.querySelector('.t-input'));
@@ -408,7 +417,7 @@ describe('TagInput', () => {
       expect(onMouseenterFn.mock.calls[0][0].e.type).toBe('mouseenter');
     });
 
-    test('mouseleave', async () => {
+    it('mouseleave', async () => {
       const onMouseleaveFn = vi.fn();
       const { container } = render(<TagInput onMouseleave={onMouseleaveFn}></TagInput>);
       fireEvent.mouseLeave(container.querySelector('.t-input'));
@@ -417,7 +426,7 @@ describe('TagInput', () => {
       expect(onMouseleaveFn.mock.calls[0][0].e.type).toBe('mouseleave');
     });
 
-    test('paste', () => {
+    it('paste', () => {
       const onPasteFn = vi.fn();
       const { container } = render(<TagInput onPaste={onPasteFn}></TagInput>);
       fireEvent.paste(container.querySelector('input'));
@@ -425,7 +434,7 @@ describe('TagInput', () => {
       expect(onPasteFn.mock.calls[0][0].e.type).toBe('paste');
     });
 
-    test('remove', () => {
+    it('remove', () => {
       const onRemoveBackspace = vi.fn();
       const { container: backspaceContainer } = getTagInputValueMount({}, { onRemove: onRemoveBackspace });
       fireEvent.keyDown(backspaceContainer.querySelector('input'), {
@@ -443,7 +452,7 @@ describe('TagInput', () => {
       expect(onRemoveClick.mock.calls[0][0].trigger).toBe('tag-remove');
     });
 
-    test('dragSort', () => {
+    it('dragSort', () => {
       const defaultValue = ['Vue', 'React', 'Angular'];
       const onDragSort = vi.fn(() => {
         const tagBox = document.querySelectorAll('.t-input__prefix').item(0);

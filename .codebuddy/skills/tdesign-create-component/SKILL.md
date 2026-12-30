@@ -45,7 +45,7 @@ packages/components/example-component/
 ├── _usage/                    # Live Demo 配置（可选）
 │   └── props.json
 └── __tests__/
-    └── vitest-example-component.test.tsx
+    └── example-component.test.tsx
 ```
 
 ### Step 3: 编写组件入口文件 (index.ts)
@@ -172,23 +172,22 @@ export default function ExampleComponentBase() {
 }
 ```
 
-### Step 9: 编写测试文件
+### Step 9: 编写组件测试
 
-位置: `__tests__/vitest-example-component.test.tsx`
+根据 [tdesign-component-test](../tdesign-component-test/SKILL.md) 查找并复用已有单测。全新组件的首份单测放在 `__tests__/example-component.test.tsx`。
 
 ```tsx
-import { render } from '@testing-library/react';
+import React from 'react';
+import { describe, expect, it, render } from '@tdesign/internal-tests';
+
 import ExampleComponent from '../ExampleComponent';
 
 describe('ExampleComponent', () => {
-  it('renders correctly', () => {
-    const { container } = render(<ExampleComponent />);
-    expect(container.firstChild).toHaveClass('t-example-component');
-  });
-
-  it('supports disabled state', () => {
-    const { container } = render(<ExampleComponent disabled />);
-    expect(container.firstChild).toHaveClass('t-is-disabled');
+  describe('props', () => {
+    it('disabled', () => {
+      const { container } = render(<ExampleComponent disabled />);
+      expect(container.firstChild).toHaveClass('t-is-disabled');
+    });
   });
 });
 ```

@@ -26,31 +26,6 @@ describe('DateRangePicker', () => {
       expect(clearElement).not.toBeNull();
     });
 
-    it('disabled', () => {
-      const { container } = render(<DateRangePicker disabled />);
-      const inputElement = container.querySelector('.t-input__inner');
-      expect((inputElement as HTMLInputElement).disabled).toBe(true);
-    });
-
-    it('disabled[array<boolean>]', () => {
-      const { container: startDisabled } = render(<DateRangePicker disabled={[true, false]} />);
-      const startInputs = startDisabled.querySelectorAll('input');
-      expect(startInputs[0]).toBeDisabled();
-      expect(startInputs[1]).not.toBeDisabled();
-      expect(startDisabled.querySelector('.t-range-input')).not.toHaveClass('t-is-disabled');
-
-      const { container: endDisabled } = render(<DateRangePicker disabled={[false, true]} />);
-      const endInputs = endDisabled.querySelectorAll('input');
-      expect(endInputs[0]).not.toBeDisabled();
-      expect(endInputs[1]).toBeDisabled();
-
-      const { container: bothDisabled } = render(<DateRangePicker disabled={[true, true]} />);
-      const bothInputs = bothDisabled.querySelectorAll('input');
-      expect(bothInputs[0]).toBeDisabled();
-      expect(bothInputs[1]).toBeDisabled();
-      expect(bothDisabled.querySelector('.t-range-input')).toHaveClass('t-is-disabled');
-    });
-
     it('enableTimePicker', async () => {
       const { container } = render(<DateRangePicker enableTimePicker={true} />);
       act(() => {
@@ -134,7 +109,7 @@ describe('DateRangePicker', () => {
       expect(tInput.classList.contains('t-is-warning')).toBeTruthy();
     });
 
-    it('timePickerProps[object]', async () => {
+    it('timePickerProps.value[string]', async () => {
       const { container } = render(<DateRangePicker enableTimePicker={true} timePickerProps={{ value: '13:01:01' }} />);
       act(() => {
         fireEvent.mouseDown(container.querySelector('input'));
@@ -178,10 +153,42 @@ describe('DateRangePicker', () => {
       const inputElement2 = container2.querySelector('.t-input__inner');
       expect((inputElement2 as HTMLInputElement).value).toEqual('2022-09-14');
     });
+
+    describe('disabled', () => {
+      it('disabled[boolean]', () => {
+        const { container, rerender } = render(<DateRangePicker disabled />);
+        const [start, end] = container.querySelectorAll('input');
+        expect(start).toBeDisabled();
+        expect(end).toBeDisabled();
+
+        rerender(<DateRangePicker disabled={false} />);
+        expect(start).not.toBeDisabled();
+        expect(end).not.toBeDisabled();
+      });
+
+      it('disabled[array<boolean>]', () => {
+        const { container: startDisabled } = render(<DateRangePicker disabled={[true, false]} />);
+        const startInputs = startDisabled.querySelectorAll('input');
+        expect(startInputs[0]).toBeDisabled();
+        expect(startInputs[1]).not.toBeDisabled();
+        expect(startDisabled.querySelector('.t-range-input')).not.toHaveClass('t-is-disabled');
+
+        const { container: endDisabled } = render(<DateRangePicker disabled={[false, true]} />);
+        const endInputs = endDisabled.querySelectorAll('input');
+        expect(endInputs[0]).not.toBeDisabled();
+        expect(endInputs[1]).toBeDisabled();
+
+        const { container: bothDisabled } = render(<DateRangePicker disabled={[true, true]} />);
+        const bothInputs = bothDisabled.querySelectorAll('input');
+        expect(bothInputs[0]).toBeDisabled();
+        expect(bothInputs[1]).toBeDisabled();
+        expect(bothDisabled.querySelector('.t-range-input')).toHaveClass('t-is-disabled');
+      });
+    });
   });
 
   describe('events', () => {
-    it('onBlur onFocus', async () => {
+    it('onBlur and onFocus', async () => {
       const blurFn = vi.fn();
       const focusFn = vi.fn();
 
@@ -193,7 +200,7 @@ describe('DateRangePicker', () => {
       expect(blurFn).toHaveBeenCalledTimes(1);
     });
 
-    it('onChange onPick onInput', async () => {
+    it('onChange, onPick and onInput', async () => {
       const changeFn = vi.fn();
       const pickFn = vi.fn();
       const { container } = render(
@@ -243,7 +250,7 @@ describe('DateRangePicker', () => {
       expect((inputEle as HTMLInputElement).value).toEqual('2022-09-10');
     });
 
-    test('presets update value after selection', async () => {
+    it('presets update value after selection', async () => {
       const { container } = render(
         <DateRangePicker
           presets={{
@@ -282,38 +289,7 @@ describe('DateRangePicker', () => {
       expect((yearInput as HTMLInputElement).value).toEqual('2023');
     });
 
-    test('range input coordinates calendar cell hover preview', async () => {
-      const { container } = render(<DateRangePicker />);
-      const inputEle = container.querySelector('.t-input__inner');
-      fireEvent.mouseDown(inputEle);
-
-      fireEvent.mouseEnter(document.querySelector('.t-date-picker__cell'));
-      fireEvent.mouseLeave(document.querySelector('.t-date-picker__cell'));
-    });
-
-    test('range input coordinates start and end calendar selection', async () => {
-      const { container } = render(<DateRangePicker />);
-      const inputEle = container.querySelector('.t-input__inner');
-      fireEvent.mouseDown(inputEle);
-
-      fireEvent.click(document.querySelector('.t-date-picker__cell-inner'));
-      fireEvent.click(document.querySelector('.t-date-picker__cell-inner'));
-    });
-
-    test('range panel coordinates previous next and current pagination controls', async () => {
-      const { container } = render(<DateRangePicker />);
-      const inputEle = container.querySelector('.t-input__inner');
-      fireEvent.mouseDown(inputEle);
-
-      const jumperPrev = document.querySelector('.t-pagination-mini__prev');
-      fireEvent.click(jumperPrev);
-      const jumperNext = document.querySelector('.t-pagination-mini__next');
-      fireEvent.click(jumperNext);
-      const jumperCurrent = document.querySelector('.t-pagination-mini__current');
-      fireEvent.click(jumperCurrent);
-    });
-
-    test('enableTimePicker commits a time selection through confirmation', async () => {
+    it('enableTimePicker commits a time selection through confirmation', async () => {
       const { container, getByText } = render(<DateRangePicker enableTimePicker />);
       fireEvent.mouseDown(container.querySelector('input'));
 
@@ -323,16 +299,49 @@ describe('DateRangePicker', () => {
       fireEvent.click(confirmBtn);
     });
 
-    test('range panel coordinates year and month header controls', async () => {
-      const { container } = render(<DateRangePicker />);
-      const inputEle = container.querySelector('.t-input__inner');
-      fireEvent.mouseDown(inputEle);
+    describe('range selection', () => {
+      it('range input coordinates calendar cell hover preview', async () => {
+        const { container } = render(<DateRangePicker />);
+        const inputEle = container.querySelector('.t-input__inner');
+        fireEvent.mouseDown(inputEle);
 
-      const yearSelect = document.querySelector('.t-date-picker__header-controller-year');
-      fireEvent.click(yearSelect);
+        fireEvent.mouseEnter(document.querySelector('.t-date-picker__cell'));
+        fireEvent.mouseLeave(document.querySelector('.t-date-picker__cell'));
+      });
 
-      const monthSelect = document.querySelector('.t-date-picker__header-controller-month');
-      fireEvent.click(monthSelect);
+      it('range input coordinates start and end calendar selection', async () => {
+        const { container } = render(<DateRangePicker />);
+        const inputEle = container.querySelector('.t-input__inner');
+        fireEvent.mouseDown(inputEle);
+
+        fireEvent.click(document.querySelector('.t-date-picker__cell-inner'));
+        fireEvent.click(document.querySelector('.t-date-picker__cell-inner'));
+      });
+
+      it('range panel coordinates previous next and current pagination controls', async () => {
+        const { container } = render(<DateRangePicker />);
+        const inputEle = container.querySelector('.t-input__inner');
+        fireEvent.mouseDown(inputEle);
+
+        const jumperPrev = document.querySelector('.t-pagination-mini__prev');
+        fireEvent.click(jumperPrev);
+        const jumperNext = document.querySelector('.t-pagination-mini__next');
+        fireEvent.click(jumperNext);
+        const jumperCurrent = document.querySelector('.t-pagination-mini__current');
+        fireEvent.click(jumperCurrent);
+      });
+
+      it('range panel coordinates year and month header controls', async () => {
+        const { container } = render(<DateRangePicker />);
+        const inputEle = container.querySelector('.t-input__inner');
+        fireEvent.mouseDown(inputEle);
+
+        const yearSelect = document.querySelector('.t-date-picker__header-controller-year');
+        fireEvent.click(yearSelect);
+
+        const monthSelect = document.querySelector('.t-date-picker__header-controller-month');
+        fireEvent.click(monthSelect);
+      });
     });
   });
 });

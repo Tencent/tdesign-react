@@ -82,7 +82,7 @@ const popupSelector = '.t-popup';
 // TODO
 describe('Cascader', () => {
   describe('props', () => {
-    test('value', async () => {
+    it('value', async () => {
       const views = [0, 0n, 42n].map((value) =>
         render(<Cascader value={value} options={[{ value, label: 'target' }]} />),
       );
@@ -93,7 +93,7 @@ describe('Cascader', () => {
       });
     });
 
-    test('valueType[full]', async () => {
+    it('valueType[full]', async () => {
       const nestedOptions = [
         {
           value: 1n,
@@ -126,7 +126,7 @@ describe('Cascader', () => {
       });
     });
 
-    test('filterable', async () => {
+    it('filterable', async () => {
       const placeholder = 'filter';
       const filterContent = '子选项一';
       const { getByPlaceholderText, getByText } = render(
@@ -152,13 +152,13 @@ describe('Cascader', () => {
       await mockTimeout(() => expect(getByText('暂无数据')).toBeInTheDocument());
     });
 
-    test('label[string]', async () => {
+    it('label[string]', async () => {
       const label = '单选:';
       const { getByText } = render(<Cascader label={label} value={'1.1'} options={optionsData} clearable />);
       expect(getByText(label)).toBeInTheDocument();
     });
 
-    test('valueDisplay[TNode]', async () => {
+    it('valueDisplay[TNode]', async () => {
       const SingleValueDisplay = ({ value, selectedOptions }: any) =>
         value && (
           <div className="valueDisplay">
@@ -188,7 +188,7 @@ describe('Cascader', () => {
       expect(container.querySelector('.valueDisplay')).toBeInTheDocument();
     });
 
-    test('panelTopContent[string]', async () => {
+    it('panelTopContent[string]', async () => {
       const panelTopContent = 'panelTopContent';
       const { getByText } = render(
         <Cascader value={'1.1'} options={optionsData} panelTopContent={panelTopContent} clearable />,
@@ -198,7 +198,7 @@ describe('Cascader', () => {
       expect(getByText(panelTopContent)).toBeInTheDocument();
     });
 
-    test('panelBottomContent[string]', async () => {
+    it('panelBottomContent[string]', async () => {
       const panelBottomContent = 'panelBottomContent';
       const { getByText } = render(
         <Cascader value={'1.1'} options={optionsData} panelBottomContent={panelBottomContent} clearable />,
@@ -210,7 +210,7 @@ describe('Cascader', () => {
   });
 
   describe('events', () => {
-    test('onChange returns a zero bigint', async () => {
+    it('onChange - zero bigint', async () => {
       const onChange = vi.fn();
       const { container, getByText } = render(
         <Cascader options={[{ value: 0n, label: 'target' }]} onChange={onChange} />,
@@ -221,7 +221,7 @@ describe('Cascader', () => {
       expect(onChange.mock.calls[0][0]).toBe(0n);
     });
 
-    test('onBlur', async () => {
+    it('onBlur', async () => {
       const onBlur = vi.fn();
       const { container } = render(<Cascader options={options} onBlur={onBlur} filterable />);
       // 模拟 blur 时触发 onBlur
@@ -231,134 +231,7 @@ describe('Cascader', () => {
       expect(onBlur).toHaveBeenCalled();
     });
 
-    test('selectInputProps.onInputChange', async () => {
-      const selectInputProps = {
-        onInputChange: () => 1,
-      };
-      const enterText = 'test';
-      const spy = vi.spyOn(selectInputProps, 'onInputChange');
-      render(<Cascader options={options} selectInputProps={selectInputProps} filterable />);
-      // 模拟用户键盘输入 "test" ，一共会触发四次 onInputChange
-      await userEvent.type(document.querySelector('input'), enterText);
-      await mockTimeout(() => expect(spy).toHaveBeenCalledTimes(enterText.length));
-    });
-
-    test('selectInputProps.onTagChange', async () => {
-      const selectInputProps = {
-        onTagChange: () => 1,
-        allowInput: true,
-      };
-      const TextComponent = (props) => {
-        const [value, setValue] = useState(['1.1', '1.2']);
-        const onChange = (val) => {
-          setValue(val);
-        };
-
-        return (
-          <Cascader
-            options={options}
-            value={value}
-            onChange={onChange}
-            selectInputProps={props.selectInputProps}
-            multiple
-          />
-        );
-      };
-
-      const spy = vi.spyOn(selectInputProps, 'onTagChange');
-      const { container } = render(<TextComponent selectInputProps={selectInputProps} />);
-      const wrapper = container.querySelector('.t-input__prefix');
-      // 初始时有两个 tag
-      expect(wrapper.querySelectorAll('.t-tag').length).toBe(2);
-      fireEvent.click(container.querySelector('.t-icon-close'));
-      expect(spy).toHaveBeenCalledTimes(1);
-      fireEvent.click(container.querySelector('.t-icon-close'));
-      // 删除两次后清空全部 tag，触发两次 onTagChange
-      expect(wrapper.querySelectorAll('.t-tag').length).toBe(0);
-      expect(spy).toHaveBeenCalledTimes(2);
-      // trigger 为 'enter' 时不执行，调用次数依然为 2
-      const input = container.querySelector('input');
-      await userEvent.type(input, 'abc{enter}');
-      expect(input).toHaveValue('abc');
-      expect(spy).toHaveBeenCalledTimes(2);
-    });
-
-    test('selectInputProps.onClear', () => {
-      const selectInputProps = {
-        onClear: () => 1,
-      };
-      const TextComponent = (props) => {
-        const [value, setValue] = useState(['1.1', '1.2']);
-        const onChange = (val) => {
-          setValue(val);
-        };
-
-        return (
-          <Cascader
-            options={options}
-            value={value}
-            onChange={onChange}
-            selectInputProps={props.selectInputProps}
-            multiple
-            clearable
-          />
-        );
-      };
-      const spy = vi.spyOn(selectInputProps, 'onClear');
-      const { container } = render(<TextComponent selectInputProps={selectInputProps} />);
-      const wrapper = container.querySelector('.t-input__prefix');
-      fireEvent.mouseOver(wrapper);
-      fireEvent.click(container.querySelector('.t-input__suffix').querySelector('.t-icon'));
-      expect(wrapper.querySelectorAll('.t-tag').length).toBe(0);
-      expect(spy).toHaveBeenCalled();
-    });
-
-    test('selectInputProps.onPopupVisibleChange', async () => {
-      const selectInputProps = {
-        onPopupVisibleChange: () => 1,
-      };
-      const placeholderId = 'placeholder-id';
-      const btnText = 'change';
-      const TextComponent = (props) => {
-        const [disabled, setDisabled] = useState(false);
-        const onClick = () => {
-          setDisabled(!disabled);
-        };
-        return (
-          <>
-            <button onClick={onClick}>{btnText}</button>
-            <Cascader
-              options={options}
-              selectInputProps={props.selectInputProps}
-              disabled={disabled}
-              placeholder={placeholderId}
-            />
-          </>
-        );
-      };
-      const spy = vi.spyOn(selectInputProps, 'onPopupVisibleChange');
-      const { getByPlaceholderText, getByText } = render(<TextComponent selectInputProps={selectInputProps} />);
-      // 展开收起一共触发 onPopupVisibleChange 2次
-      fireEvent.click(getByPlaceholderText(placeholderId));
-      expect(spy).toHaveBeenCalled();
-      fireEvent.click(getByPlaceholderText(placeholderId));
-      expect(spy).toHaveBeenCalledTimes(2);
-      await mockTimeout(() =>
-        expect(document.querySelector(popupSelector)).toHaveStyle({
-          display: 'none',
-        }),
-      );
-
-      // disabled 不会展开 popup，且不执行 onPopupVisibleChange
-      fireEvent.click(getByText(btnText));
-      fireEvent.click(getByPlaceholderText(placeholderId));
-      expect(document.querySelector(popupSelector)).toHaveStyle({
-        display: 'none',
-      });
-      expect(spy).toHaveBeenCalledTimes(2);
-    });
-
-    test('onChange and onRemove', async () => {
+    it('onChange and onRemove', async () => {
       const onChange = vi.fn();
       const onRemove = vi.fn();
       const { container } = render(
@@ -376,10 +249,139 @@ describe('Cascader', () => {
       expect(onRemove).toHaveBeenCalledTimes(1);
       expect(onChange).toHaveBeenCalledTimes(2);
     });
+
+    describe('selectInputProps', () => {
+      it('onInputChange', async () => {
+        const selectInputProps = {
+          onInputChange: () => 1,
+        };
+        const enterText = 'test';
+        const spy = vi.spyOn(selectInputProps, 'onInputChange');
+        render(<Cascader options={options} selectInputProps={selectInputProps} filterable />);
+        // 模拟用户键盘输入 "test" ，一共会触发四次 onInputChange
+        await userEvent.type(document.querySelector('input'), enterText);
+        await mockTimeout(() => expect(spy).toHaveBeenCalledTimes(enterText.length));
+      });
+
+      it('onTagChange', async () => {
+        const selectInputProps = {
+          onTagChange: () => 1,
+          allowInput: true,
+        };
+        const TextComponent = (props) => {
+          const [value, setValue] = useState(['1.1', '1.2']);
+          const onChange = (val) => {
+            setValue(val);
+          };
+
+          return (
+            <Cascader
+              options={options}
+              value={value}
+              onChange={onChange}
+              selectInputProps={props.selectInputProps}
+              multiple
+            />
+          );
+        };
+
+        const spy = vi.spyOn(selectInputProps, 'onTagChange');
+        const { container } = render(<TextComponent selectInputProps={selectInputProps} />);
+        const wrapper = container.querySelector('.t-input__prefix');
+        // 初始时有两个 tag
+        expect(wrapper.querySelectorAll('.t-tag').length).toBe(2);
+        fireEvent.click(container.querySelector('.t-icon-close'));
+        expect(spy).toHaveBeenCalledTimes(1);
+        fireEvent.click(container.querySelector('.t-icon-close'));
+        // 删除两次后清空全部 tag，触发两次 onTagChange
+        expect(wrapper.querySelectorAll('.t-tag').length).toBe(0);
+        expect(spy).toHaveBeenCalledTimes(2);
+        // trigger 为 'enter' 时不执行，调用次数依然为 2
+        const input = container.querySelector('input');
+        await userEvent.type(input, 'abc{enter}');
+        expect(input).toHaveValue('abc');
+        expect(spy).toHaveBeenCalledTimes(2);
+      });
+
+      it('onClear', () => {
+        const selectInputProps = {
+          onClear: () => 1,
+        };
+        const TextComponent = (props) => {
+          const [value, setValue] = useState(['1.1', '1.2']);
+          const onChange = (val) => {
+            setValue(val);
+          };
+
+          return (
+            <Cascader
+              options={options}
+              value={value}
+              onChange={onChange}
+              selectInputProps={props.selectInputProps}
+              multiple
+              clearable
+            />
+          );
+        };
+        const spy = vi.spyOn(selectInputProps, 'onClear');
+        const { container } = render(<TextComponent selectInputProps={selectInputProps} />);
+        const wrapper = container.querySelector('.t-input__prefix');
+        fireEvent.mouseOver(wrapper);
+        fireEvent.click(container.querySelector('.t-input__suffix').querySelector('.t-icon'));
+        expect(wrapper.querySelectorAll('.t-tag').length).toBe(0);
+        expect(spy).toHaveBeenCalled();
+      });
+
+      it('onPopupVisibleChange', async () => {
+        const selectInputProps = {
+          onPopupVisibleChange: () => 1,
+        };
+        const placeholderId = 'placeholder-id';
+        const btnText = 'change';
+        const TextComponent = (props) => {
+          const [disabled, setDisabled] = useState(false);
+          const onClick = () => {
+            setDisabled(!disabled);
+          };
+          return (
+            <>
+              <button onClick={onClick}>{btnText}</button>
+              <Cascader
+                options={options}
+                selectInputProps={props.selectInputProps}
+                disabled={disabled}
+                placeholder={placeholderId}
+              />
+            </>
+          );
+        };
+        const spy = vi.spyOn(selectInputProps, 'onPopupVisibleChange');
+        const { getByPlaceholderText, getByText } = render(<TextComponent selectInputProps={selectInputProps} />);
+        // 展开收起一共触发 onPopupVisibleChange 2次
+        fireEvent.click(getByPlaceholderText(placeholderId));
+        expect(spy).toHaveBeenCalled();
+        fireEvent.click(getByPlaceholderText(placeholderId));
+        expect(spy).toHaveBeenCalledTimes(2);
+        await mockTimeout(() =>
+          expect(document.querySelector(popupSelector)).toHaveStyle({
+            display: 'none',
+          }),
+        );
+
+        // disabled 不会展开 popup，且不执行 onPopupVisibleChange
+        fireEvent.click(getByText(btnText));
+        fireEvent.click(getByPlaceholderText(placeholderId));
+        expect(document.querySelector(popupSelector)).toHaveStyle({
+          display: 'none',
+        });
+        expect(spy).toHaveBeenCalledTimes(2);
+      });
+    });
   });
 
   describe('scenarios', () => {
-    test('checkStrictly switches selection behavior dynamically', async () => {
+    it('checkStrictly switches selection behavior dynamically', async () => {
       const btnText = 'change';
       const TestComponent = () => {
         const [strict, setStrict] = useState(false);
@@ -404,7 +406,7 @@ describe('Cascader', () => {
       expect(document.querySelector('.t-input__inner')).toHaveValue('选项一');
     });
 
-    test('options and value support controlled numeric selection', async () => {
+    it('options and value support controlled numeric selection', async () => {
       const popupSelector = '.t-popup';
       const labelText = 'my value is 0 that typeof number';
       const TestComponent = () => {
@@ -428,7 +430,7 @@ describe('Cascader', () => {
       expect(document.querySelector('.t-input__inner')).toHaveValue(labelText);
     });
 
-    test('valueDisplay and multiple preserve linked selection state', async () => {
+    it('valueDisplay and multiple preserve linked selection state', async () => {
       const MultipleValueDisplay = ({ value, selectedOptions, onClose }: any) =>
         value && value.length
           ? selectedOptions.map((option, index) => (
@@ -468,93 +470,95 @@ describe('Cascader', () => {
       expect(document.querySelectorAll('.t-is-checked')[1].children[0]).toHaveAttribute('checked');
     });
 
-    test('multiple preserves user selection order', async () => {
-      const onChange = vi.fn();
-      const TestComponent = () => {
-        const [value, setValue] = useState<any[]>([]);
-        return (
-          <Cascader
-            options={options}
-            value={value}
-            multiple
-            checkStrictly
-            onChange={(val, ctx) => {
-              onChange(val, ctx);
-              setValue(val as any[]);
-            }}
-          />
+    describe('multiple', () => {
+      it('multiple preserves user selection order', async () => {
+        const onChange = vi.fn();
+        const TestComponent = () => {
+          const [value, setValue] = useState<any[]>([]);
+          return (
+            <Cascader
+              options={options}
+              value={value}
+              multiple
+              checkStrictly
+              onChange={(val, ctx) => {
+                onChange(val, ctx);
+                setValue(val as any[]);
+              }}
+            />
+          );
+        };
+        const { getByText } = render(<TestComponent />);
+        fireEvent.click(document.querySelector('input'));
+        await mockDelay();
+
+        // 切到「选项二」面板，勾选 2.1
+        fireEvent.click(getByText('选项二'));
+        fireEvent.click(document.querySelector('.t-checkbox input[name="2.1"]'));
+        expect(onChange).toHaveBeenLastCalledWith(['2.1'], expect.any(Object));
+
+        // 切到「选项一」面板，勾选 1.1（最新点击的项应排在末尾）
+        fireEvent.click(getByText('选项一'));
+        fireEvent.click(document.querySelector('.t-checkbox input[name="1.1"]'));
+        expect(onChange).toHaveBeenLastCalledWith(['2.1', '1.1'], expect.any(Object));
+
+        // 继续切到「选项二」勾选 2.2
+        fireEvent.click(getByText('选项二'));
+        fireEvent.click(document.querySelector('.t-checkbox input[name="2.2"]'));
+        expect(onChange).toHaveBeenLastCalledWith(['2.1', '1.1', '2.2'], expect.any(Object));
+
+        // 取消勾选 2.1，已有项的相对顺序应保留
+        fireEvent.click(document.querySelector('.t-checkbox input[name="2.1"]'));
+        expect(onChange).toHaveBeenLastCalledWith(['1.1', '2.2'], expect.any(Object));
+      });
+
+      it('multiple with valueType[full] preserves user selection order', async () => {
+        const onChange = vi.fn();
+        const TestComponent = () => {
+          const [value, setValue] = useState<any[]>([]);
+          return (
+            <Cascader
+              options={options}
+              value={value}
+              multiple
+              checkStrictly
+              valueType="full"
+              onChange={(val, ctx) => {
+                onChange(val, ctx);
+                setValue(val as any[]);
+              }}
+            />
+          );
+        };
+        const { getByText } = render(<TestComponent />);
+        fireEvent.click(document.querySelector('input'));
+        await mockDelay();
+
+        fireEvent.click(getByText('选项二'));
+        fireEvent.click(document.querySelector('.t-checkbox input[name="2.1"]'));
+        expect(onChange).toHaveBeenLastCalledWith([['2', '2.1']], expect.any(Object));
+
+        fireEvent.click(getByText('选项一'));
+        fireEvent.click(document.querySelector('.t-checkbox input[name="1.1"]'));
+        expect(onChange).toHaveBeenLastCalledWith(
+          [
+            ['2', '2.1'],
+            ['1', '1.1'],
+          ],
+          expect.any(Object),
         );
-      };
-      const { getByText } = render(<TestComponent />);
-      fireEvent.click(document.querySelector('input'));
-      await mockDelay();
 
-      // 切到「选项二」面板，勾选 2.1
-      fireEvent.click(getByText('选项二'));
-      fireEvent.click(document.querySelector('.t-checkbox input[name="2.1"]'));
-      expect(onChange).toHaveBeenLastCalledWith(['2.1'], expect.any(Object));
-
-      // 切到「选项一」面板，勾选 1.1（最新点击的项应排在末尾）
-      fireEvent.click(getByText('选项一'));
-      fireEvent.click(document.querySelector('.t-checkbox input[name="1.1"]'));
-      expect(onChange).toHaveBeenLastCalledWith(['2.1', '1.1'], expect.any(Object));
-
-      // 继续切到「选项二」勾选 2.2
-      fireEvent.click(getByText('选项二'));
-      fireEvent.click(document.querySelector('.t-checkbox input[name="2.2"]'));
-      expect(onChange).toHaveBeenLastCalledWith(['2.1', '1.1', '2.2'], expect.any(Object));
-
-      // 取消勾选 2.1，已有项的相对顺序应保留
-      fireEvent.click(document.querySelector('.t-checkbox input[name="2.1"]'));
-      expect(onChange).toHaveBeenLastCalledWith(['1.1', '2.2'], expect.any(Object));
-    });
-
-    test('multiple with valueType[full] preserves user selection order', async () => {
-      const onChange = vi.fn();
-      const TestComponent = () => {
-        const [value, setValue] = useState<any[]>([]);
-        return (
-          <Cascader
-            options={options}
-            value={value}
-            multiple
-            checkStrictly
-            valueType="full"
-            onChange={(val, ctx) => {
-              onChange(val, ctx);
-              setValue(val as any[]);
-            }}
-          />
+        fireEvent.click(getByText('选项二'));
+        fireEvent.click(document.querySelector('.t-checkbox input[name="2.2"]'));
+        expect(onChange).toHaveBeenLastCalledWith(
+          [
+            ['2', '2.1'],
+            ['1', '1.1'],
+            ['2', '2.2'],
+          ],
+          expect.any(Object),
         );
-      };
-      const { getByText } = render(<TestComponent />);
-      fireEvent.click(document.querySelector('input'));
-      await mockDelay();
-
-      fireEvent.click(getByText('选项二'));
-      fireEvent.click(document.querySelector('.t-checkbox input[name="2.1"]'));
-      expect(onChange).toHaveBeenLastCalledWith([['2', '2.1']], expect.any(Object));
-
-      fireEvent.click(getByText('选项一'));
-      fireEvent.click(document.querySelector('.t-checkbox input[name="1.1"]'));
-      expect(onChange).toHaveBeenLastCalledWith(
-        [
-          ['2', '2.1'],
-          ['1', '1.1'],
-        ],
-        expect.any(Object),
-      );
-
-      fireEvent.click(getByText('选项二'));
-      fireEvent.click(document.querySelector('.t-checkbox input[name="2.2"]'));
-      expect(onChange).toHaveBeenLastCalledWith(
-        [
-          ['2', '2.1'],
-          ['1', '1.1'],
-          ['2', '2.2'],
-        ],
-        expect.any(Object),
-      );
+      });
     });
   });
 });

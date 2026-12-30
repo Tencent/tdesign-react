@@ -44,6 +44,100 @@ describe('EnhancedTable', () => {
   });
 
   describe('scenarios', () => {
+    it('expandedTreeNodes and virtual scroll reveal children without changing scroll position', async () => {
+      const VIRTUAL_ROW_HEIGHT = 40;
+      const TABLE_HEIGHT = 400;
+      const ROOT_COUNT = 150;
+      const BUFFER_SIZE = 5;
+
+      function getVirtualTreeData(rootCount = 150, childrenPerRoot = 3) {
+        return Array.from({ length: rootCount }, (_, i) => ({
+          key: `${i}`,
+          name: `root-${i}`,
+          children: Array.from({ length: childrenPerRoot }, (_, j) => ({
+            key: `${i}-${j}`,
+            name: `child-${i}-${j}`,
+          })),
+        }));
+      }
+
+      function ControlledVirtualTreeTable() {
+        const [expandedTreeNodes, setExpandedTreeNodes] = useState<Array<string | number>>([]);
+        const [data] = useState(() => getVirtualTreeData(ROOT_COUNT));
+
+        return (
+          <EnhancedTable
+            rowKey="key"
+            data={data}
+            columns={[{ colKey: 'name', title: 'Name' }]}
+            height={TABLE_HEIGHT}
+            scroll={{
+              type: 'virtual',
+              rowHeight: VIRTUAL_ROW_HEIGHT,
+              bufferSize: BUFFER_SIZE,
+              threshold: 20,
+            }}
+            tree={{ treeNodeColumnIndex: 0 }}
+            expandedTreeNodes={expandedTreeNodes}
+            onExpandedTreeNodesChange={setExpandedTreeNodes}
+          />
+        );
+      }
+
+      const restoreMock = mockElementSizes([
+        {
+          selector: '.t-table__content',
+          height: TABLE_HEIGHT,
+          width: 800,
+          clientHeight: TABLE_HEIGHT,
+          scrollHeight: ROOT_COUNT * VIRTUAL_ROW_HEIGHT,
+        },
+        { selector: 'tr', height: VIRTUAL_ROW_HEIGHT, width: 800 },
+      ]);
+
+      try {
+        const { container } = render(<ControlledVirtualTreeTable />);
+        const scrollElement = container.querySelector('.t-table__content') as HTMLElement;
+        scrollElement.scrollTop = 0;
+
+        await act(async () => {
+          await mockDelay(20);
+        });
+
+        const scrollTop = VIRTUAL_ROW_HEIGHT * 20;
+        await act(async () => {
+          scrollElement.scrollTop = scrollTop;
+          fireEvent.scroll(scrollElement);
+          await mockDelay(20);
+        });
+
+        const visibleRoots = Array.from(container.querySelectorAll('tr.t-table-tr--level-0'));
+        expect(visibleRoots.length).toBeGreaterThan(1);
+
+        const targetRoot =
+          visibleRoots.find((row) => row.textContent?.includes('root-29')) || visibleRoots[visibleRoots.length - 2];
+        const rootKey = targetRoot.textContent?.match(/root-(\d+)/)?.[1];
+        expect(rootKey).toBeTruthy();
+
+        const expandIcon = targetRoot.querySelector('.t-table__tree-op-icon');
+        expect(expandIcon).toBeTruthy();
+
+        await act(async () => {
+          fireEvent.click(expandIcon);
+          await mockDelay(20);
+          scrollElement.scrollTop = scrollTop + 1;
+          fireEvent.scroll(scrollElement);
+          await mockDelay(20);
+        });
+
+        expect(container.querySelectorAll('tr.t-table-tr--level-1').length).toBeGreaterThan(0);
+        expect(container.textContent).toContain(`child-${rootKey}-0`);
+        expect(scrollElement.scrollTop).toBe(scrollTop + 1);
+      } finally {
+        restoreMock();
+      }
+    });
+
     describe('select', () => {
       const TEnhancedTable = ({
         checkStrictly = false,
@@ -211,100 +305,6 @@ describe('EnhancedTable', () => {
           expect.any(Object),
         );
       });
-    });
-
-    it('expandedTreeNodes and virtual scroll reveal children without changing scroll position', async () => {
-      const VIRTUAL_ROW_HEIGHT = 40;
-      const TABLE_HEIGHT = 400;
-      const ROOT_COUNT = 150;
-      const BUFFER_SIZE = 5;
-
-      function getVirtualTreeData(rootCount = 150, childrenPerRoot = 3) {
-        return Array.from({ length: rootCount }, (_, i) => ({
-          key: `${i}`,
-          name: `root-${i}`,
-          children: Array.from({ length: childrenPerRoot }, (_, j) => ({
-            key: `${i}-${j}`,
-            name: `child-${i}-${j}`,
-          })),
-        }));
-      }
-
-      function ControlledVirtualTreeTable() {
-        const [expandedTreeNodes, setExpandedTreeNodes] = useState<Array<string | number>>([]);
-        const [data] = useState(() => getVirtualTreeData(ROOT_COUNT));
-
-        return (
-          <EnhancedTable
-            rowKey="key"
-            data={data}
-            columns={[{ colKey: 'name', title: 'Name' }]}
-            height={TABLE_HEIGHT}
-            scroll={{
-              type: 'virtual',
-              rowHeight: VIRTUAL_ROW_HEIGHT,
-              bufferSize: BUFFER_SIZE,
-              threshold: 20,
-            }}
-            tree={{ treeNodeColumnIndex: 0 }}
-            expandedTreeNodes={expandedTreeNodes}
-            onExpandedTreeNodesChange={setExpandedTreeNodes}
-          />
-        );
-      }
-
-      const restoreMock = mockElementSizes([
-        {
-          selector: '.t-table__content',
-          height: TABLE_HEIGHT,
-          width: 800,
-          clientHeight: TABLE_HEIGHT,
-          scrollHeight: ROOT_COUNT * VIRTUAL_ROW_HEIGHT,
-        },
-        { selector: 'tr', height: VIRTUAL_ROW_HEIGHT, width: 800 },
-      ]);
-
-      try {
-        const { container } = render(<ControlledVirtualTreeTable />);
-        const scrollElement = container.querySelector('.t-table__content') as HTMLElement;
-        scrollElement.scrollTop = 0;
-
-        await act(async () => {
-          await mockDelay(20);
-        });
-
-        const scrollTop = VIRTUAL_ROW_HEIGHT * 20;
-        await act(async () => {
-          scrollElement.scrollTop = scrollTop;
-          fireEvent.scroll(scrollElement);
-          await mockDelay(20);
-        });
-
-        const visibleRoots = Array.from(container.querySelectorAll('tr.t-table-tr--level-0'));
-        expect(visibleRoots.length).toBeGreaterThan(1);
-
-        const targetRoot =
-          visibleRoots.find((row) => row.textContent?.includes('root-29')) || visibleRoots[visibleRoots.length - 2];
-        const rootKey = targetRoot.textContent?.match(/root-(\d+)/)?.[1];
-        expect(rootKey).toBeTruthy();
-
-        const expandIcon = targetRoot.querySelector('.t-table__tree-op-icon');
-        expect(expandIcon).toBeTruthy();
-
-        await act(async () => {
-          fireEvent.click(expandIcon);
-          await mockDelay(20);
-          scrollElement.scrollTop = scrollTop + 1;
-          fireEvent.scroll(scrollElement);
-          await mockDelay(20);
-        });
-
-        expect(container.querySelectorAll('tr.t-table-tr--level-1').length).toBeGreaterThan(0);
-        expect(container.textContent).toContain(`child-${rootKey}-0`);
-        expect(scrollElement.scrollTop).toBe(scrollTop + 1);
-      } finally {
-        restoreMock();
-      }
     });
   });
 });

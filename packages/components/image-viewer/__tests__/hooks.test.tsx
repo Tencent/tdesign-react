@@ -24,12 +24,12 @@ import useViewerScale from '../hooks/useViewerScale';
 import type React from 'react';
 
 describe('useMirror', () => {
-  test('initial state', () => {
+  it('initial state', () => {
     const { result } = renderHook(() => useMirror());
     expect(result.current.mirror).toBe(1);
   });
 
-  test('onMirror', () => {
+  it('onMirror', () => {
     const { result } = renderHook(() => useMirror());
 
     act(() => result.current.onMirror());
@@ -42,7 +42,7 @@ describe('useMirror', () => {
     expect(result.current.mirror).toBe(-1);
   });
 
-  test('onResetMirror', () => {
+  it('onResetMirror', () => {
     const { result } = renderHook(() => useMirror());
 
     act(() => result.current.onMirror());
@@ -54,7 +54,7 @@ describe('useMirror', () => {
     expect(result.current.mirror).toBe(1);
   });
 
-  test('repeated toggles', () => {
+  it('repeated toggles', () => {
     const { result } = renderHook(() => useMirror());
 
     act(() => {
@@ -65,7 +65,7 @@ describe('useMirror', () => {
     expect(result.current.mirror).toBe(1);
   });
 
-  test('onResetMirror idempotency', () => {
+  it('onResetMirror idempotency', () => {
     const { result } = renderHook(() => useMirror());
 
     act(() => result.current.onMirror());
@@ -78,12 +78,12 @@ describe('useMirror', () => {
 
 // ─── useRotate ───────────────────────────────────────────────────────────
 describe('useRotate', () => {
-  test('initial state', () => {
+  it('initial state', () => {
     const { result } = renderHook(() => useRotate());
     expect(result.current.rotateZ).toBe(0);
   });
 
-  test('onRotate', () => {
+  it('onRotate', () => {
     const { result } = renderHook(() => useRotate());
 
     act(() => result.current.onRotate());
@@ -99,7 +99,7 @@ describe('useRotate', () => {
     expect(result.current.rotateZ).toBe(-360);
   });
 
-  test('rotation overflow', () => {
+  it('rotation overflow', () => {
     const { result } = renderHook(() => useRotate());
 
     act(() => {
@@ -111,7 +111,7 @@ describe('useRotate', () => {
   });
 
   describe('onResetRotate', () => {
-    test('normalizes reflex angles', () => {
+    it('normalizes reflex angles', () => {
       const { result } = renderHook(() => useRotate());
 
       act(() => {
@@ -125,7 +125,7 @@ describe('useRotate', () => {
       expect(result.current.rotateZ).toBe(-360);
     });
 
-    test('handles the half-turn boundary', () => {
+    it('handles the half-turn boundary', () => {
       const { result } = renderHook(() => useRotate());
 
       act(() => {
@@ -138,14 +138,14 @@ describe('useRotate', () => {
       expect(result.current.rotateZ).toBe(0);
     });
 
-    test('preserves the initial state', () => {
+    it('preserves the initial state', () => {
       const { result } = renderHook(() => useRotate());
 
       act(() => result.current.onResetRotate());
       expect(result.current.rotateZ).toBe(0);
     });
 
-    test('resets before the next rotation', () => {
+    it('resets before the next rotation', () => {
       const { result } = renderHook(() => useRotate());
 
       act(() => {
@@ -164,7 +164,7 @@ describe('useRotate', () => {
 
 // ─── useImageScale ───────────────────────────────────────────────────────
 describe('useImageScale', () => {
-  test('options[undefined]', () => {
+  it('options[undefined]', () => {
     const { result } = renderHook(() => useImageScale());
     expect(result.current.max).toBe(DEFAULT_IMAGE_SCALE.max);
     expect(result.current.min).toBe(DEFAULT_IMAGE_SCALE.min);
@@ -172,7 +172,7 @@ describe('useImageScale', () => {
     expect(result.current.defaultScale).toBe(DEFAULT_IMAGE_SCALE.defaultScale);
   });
 
-  test('options accept partial fields', () => {
+  it('options accept partial fields', () => {
     const { result } = renderHook(() => useImageScale({ max: 5 }));
     expect(result.current.max).toBe(5);
     expect(result.current.min).toBe(DEFAULT_IMAGE_SCALE.min);
@@ -180,32 +180,32 @@ describe('useImageScale', () => {
     expect(result.current.defaultScale).toBe(DEFAULT_IMAGE_SCALE.defaultScale);
   });
 
-  test('defaultScale clamps values above the maximum', () => {
+  it('defaultScale clamps values above the maximum', () => {
     const { result } = renderHook(() => useImageScale({ max: 3, defaultScale: 5 }));
     expect(result.current.defaultScale).toBe(3);
   });
 
-  test('defaultScale clamps values below the minimum', () => {
+  it('defaultScale clamps values below the minimum', () => {
     const { result } = renderHook(() => useImageScale({ min: 2, defaultScale: 1 }));
     expect(result.current.defaultScale).toBe(2);
   });
 
-  test('defaultScale preserves values within range', () => {
+  it('defaultScale preserves values within range', () => {
     const { result } = renderHook(() => useImageScale({ max: 5, min: 0.1, step: 0.5, defaultScale: 2 }));
     expect(result.current.defaultScale).toBe(2);
   });
 
-  test('defaultScale[undefined]', () => {
+  it('defaultScale[undefined]', () => {
     const { result } = renderHook(() => useImageScale({ max: 3, min: 0.5, step: 0.1 }));
     expect(result.current.defaultScale).toBe(DEFAULT_IMAGE_SCALE.defaultScale);
   });
 
-  test('defaultScale applies the maximum', () => {
+  it('defaultScale applies the maximum', () => {
     const { result } = renderHook(() => useImageScale({ max: 2, defaultScale: 2 }));
     expect(result.current.defaultScale).toBe(2);
   });
 
-  test('defaultScale applies the minimum', () => {
+  it('defaultScale applies the minimum', () => {
     const { result } = renderHook(() => useImageScale({ min: 0.5, defaultScale: 0.5 }));
     expect(result.current.defaultScale).toBe(0.5);
   });
@@ -221,27 +221,27 @@ describe('useScale', () => {
     vi.useRealTimers();
   });
 
-  test('defaultScale', () => {
+  it('defaultScale', () => {
     const { result } = renderHook(() => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 1 }, true));
     expect(result.current.scale).toBe(1);
   });
 
-  test('defaultScale applies a custom value', () => {
+  it('defaultScale applies a custom value', () => {
     const { result } = renderHook(() => useScale({ max: 3, min: 0.5, step: 0.1, defaultScale: 1.5 }, true));
     expect(result.current.scale).toBe(1.5);
   });
 
-  test('defaultScale clamps values above the maximum', () => {
+  it('defaultScale clamps values above the maximum', () => {
     const { result } = renderHook(() => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 5 }, true));
     expect(result.current.scale).toBe(2);
   });
 
-  test('defaultScale clamps values below the minimum', () => {
+  it('defaultScale clamps values below the minimum', () => {
     const { result } = renderHook(() => useScale({ max: 2, min: 1.5, step: 0.2, defaultScale: 0.5 }, true));
     expect(result.current.scale).toBe(1.5);
   });
 
-  test('onZoomIn', () => {
+  it('onZoomIn', () => {
     const { result } = renderHook(() => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 1 }, true));
 
     act(() => {
@@ -250,7 +250,7 @@ describe('useScale', () => {
     expect(result.current.scale).toBeCloseTo(1.2);
   });
 
-  test('onZoomOut', () => {
+  it('onZoomOut', () => {
     const { result } = renderHook(() => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 1 }, true));
 
     act(() => {
@@ -259,7 +259,7 @@ describe('useScale', () => {
     expect(result.current.scale).toBeCloseTo(0.8);
   });
 
-  test('onZoomIn stops at the maximum', () => {
+  it('onZoomIn stops at the maximum', () => {
     const { result } = renderHook(() => useScale({ max: 1.5, min: 0.5, step: 0.5, defaultScale: 1 }, true));
 
     act(() => {
@@ -275,7 +275,7 @@ describe('useScale', () => {
     expect(result.current.scale).toBe(1.5);
   });
 
-  test('onZoomOut stops at the minimum', () => {
+  it('onZoomOut stops at the minimum', () => {
     const { result } = renderHook(() => useScale({ max: 2, min: 0.5, step: 0.3, defaultScale: 0.6 }, true));
 
     act(() => {
@@ -285,7 +285,7 @@ describe('useScale', () => {
     expect(result.current.scale).toBe(0.5);
   });
 
-  test('onResetScale', () => {
+  it('onResetScale', () => {
     const { result } = renderHook(() => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 1 }, true));
 
     act(() => {
@@ -300,7 +300,7 @@ describe('useScale', () => {
     expect(result.current.scale).toBe(1);
   });
 
-  test('step applies a small increment', () => {
+  it('step applies a small increment', () => {
     const { result } = renderHook(() => useScale({ max: 2, min: 0.5, step: 0.05, defaultScale: 1 }, true));
 
     act(() => {
@@ -310,7 +310,7 @@ describe('useScale', () => {
     expect(result.current.scale).toBeCloseTo(1.05);
   });
 
-  test('scale supports a wide range', () => {
+  it('scale supports a wide range', () => {
     const { result } = renderHook(() => useScale({ max: 10, min: 0.1, step: 1, defaultScale: 5 }, true));
     expect(result.current.scale).toBe(5);
 
@@ -329,7 +329,7 @@ describe('useScale', () => {
 
   // ─── ZoomOptions（中心缩放）──────────────────────────────────────────
   describe('zoom options', () => {
-    test('onZoomIn updates centered translation', () => {
+    it('onZoomIn updates centered translation', () => {
       const { result } = renderHook(() => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 1 }, true));
 
       let zoomResult;
@@ -348,7 +348,7 @@ describe('useScale', () => {
       });
     });
 
-    test('onZoomIn applies the pointer offset', () => {
+    it('onZoomIn applies the pointer offset', () => {
       const { result } = renderHook(() => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 1 }, true));
 
       let zoomResult;
@@ -365,7 +365,7 @@ describe('useScale', () => {
       expect(zoomResult.newTranslate.translateY).toBeCloseTo(-10);
     });
 
-    test('onZoomOut updates translation', () => {
+    it('onZoomOut updates translation', () => {
       const { result } = renderHook(() => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 1 }, true));
 
       let zoomResult;
@@ -384,7 +384,7 @@ describe('useScale', () => {
       });
     });
 
-    test('mouseOffset accepts partial coordinates', () => {
+    it('mouseOffset accepts partial coordinates', () => {
       const { result } = renderHook(() => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 1 }, true));
 
       let zoomResult;
@@ -397,7 +397,7 @@ describe('useScale', () => {
       expect(zoomResult.newTranslate).toBeUndefined();
     });
 
-    test('onZoomIn stops at the maximum', () => {
+    it('onZoomIn stops at the maximum', () => {
       const { result } = renderHook(() => useScale({ max: 1.2, min: 0.5, step: 0.2, defaultScale: 1 }, true));
 
       act(() => {
@@ -417,7 +417,7 @@ describe('useScale', () => {
       expect(zoomResult).toEqual({});
     });
 
-    test('onZoomIn preserves the existing translation', () => {
+    it('onZoomIn preserves the existing translation', () => {
       const { result } = renderHook(() => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 1 }, true));
 
       let zoomResult;
@@ -433,7 +433,7 @@ describe('useScale', () => {
       expect(zoomResult.newTranslate.translateY).toBeCloseTo(40);
     });
 
-    test('onZoomOut handles viewport overflow', () => {
+    it('onZoomOut handles viewport overflow', () => {
       const { result } = renderHook(() => useScale({ max: 2, min: 0.5, step: 0.5, defaultScale: 1 }, true));
 
       act(() => {
@@ -456,7 +456,7 @@ describe('useScale', () => {
       expect(zoomResult.newTranslate.translateY).toBeCloseTo(300);
     });
 
-    test('onZoomOut handles repeated viewport overflow', () => {
+    it('onZoomOut handles repeated viewport overflow', () => {
       const { result } = renderHook(() => useScale({ max: 2, min: 0.5, step: 0.5, defaultScale: 1 }, true));
 
       act(() => {
@@ -494,7 +494,7 @@ describe('useScale', () => {
 
   // 无节流，每次调用都直接生效
   describe('rapid zoom', () => {
-    test('onZoomIn', () => {
+    it('onZoomIn', () => {
       const { result } = renderHook(() => useScale({ max: 5, min: 0.5, step: 0.2, defaultScale: 1 }, true));
 
       act(() => {
@@ -505,7 +505,7 @@ describe('useScale', () => {
       expect(result.current.scale).toBeCloseTo(1.6);
     });
 
-    test('onZoomOut', () => {
+    it('onZoomOut', () => {
       const { result } = renderHook(() => useScale({ max: 5, min: 0.1, step: 0.2, defaultScale: 1 }, true));
 
       act(() => {
@@ -518,7 +518,7 @@ describe('useScale', () => {
   });
 
   describe('wheel listener', () => {
-    test('visible[false]', () => {
+    it('visible[false]', () => {
       const { result } = renderHook(() => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 1 }, false));
 
       const wheelEvent = new WheelEvent('wheel', {
@@ -533,7 +533,7 @@ describe('useScale', () => {
       expect(result.current.scale).toBe(1);
     });
 
-    test('visible[boolean]', () => {
+    it('visible[boolean]', () => {
       const onWheel = vi.fn();
       const { rerender } = renderHook(
         ({ visible }) => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 1 }, visible, onWheel),
@@ -566,18 +566,18 @@ describe('usePosition', () => {
     return renderHook(() => usePosition(ref as React.RefObject<HTMLDivElement>, { initPosition }));
   };
 
-  test('initial position', () => {
+  it('initial position', () => {
     const { result } = createHook();
     expect(result.current.position).toEqual([0, 0]);
     expect(result.current.isDragging).toBe(false);
   });
 
-  test('initPosition', () => {
+  it('initPosition', () => {
     const { result } = createHook([100, 200]);
     expect(result.current.position).toEqual([100, 200]);
   });
 
-  test('resetPosition', () => {
+  it('resetPosition', () => {
     const { result } = createHook([50, 80]);
 
     act(() => {
@@ -591,7 +591,7 @@ describe('usePosition', () => {
     expect(result.current.position).toEqual([50, 80]);
   });
 
-  test('resetPosition restores the default coordinates', () => {
+  it('resetPosition restores the default coordinates', () => {
     const { result } = createHook();
 
     act(() => {
@@ -603,7 +603,7 @@ describe('usePosition', () => {
     expect(result.current.position).toEqual([0, 0]);
   });
 
-  test('setPosition', () => {
+  it('setPosition', () => {
     const { result } = createHook();
 
     act(() => {
@@ -612,7 +612,7 @@ describe('usePosition', () => {
     expect(result.current.position).toEqual([42, 99]);
   });
 
-  test('mousedown', () => {
+  it('mousedown', () => {
     const divEl = document.createElement('div');
     document.body.appendChild(divEl);
     const ref = { current: divEl };
@@ -632,7 +632,7 @@ describe('usePosition', () => {
     document.body.removeChild(divEl);
   });
 
-  test('mouseup', () => {
+  it('mouseup', () => {
     const divEl = document.createElement('div');
     document.body.appendChild(divEl);
     const ref = { current: divEl };
@@ -657,7 +657,7 @@ describe('usePosition', () => {
     document.body.removeChild(divEl);
   });
 
-  test('drag', () => {
+  it('drag', () => {
     const divEl = document.createElement('div');
     document.body.appendChild(divEl);
     const ref = { current: divEl };
@@ -688,7 +688,7 @@ describe('usePosition', () => {
     document.body.removeChild(divEl);
   });
 
-  test('repeated drag', () => {
+  it('repeated drag', () => {
     const divEl = document.createElement('div');
     document.body.appendChild(divEl);
     const ref = { current: divEl };
@@ -747,32 +747,32 @@ describe('usePosition', () => {
 
 // ─── useViewerScale ───────────────────────────────────────────────────────
 describe('useViewerScale', () => {
-  test('options[undefined]', () => {
+  it('options[undefined]', () => {
     const { result } = renderHook(() => useViewerScale(undefined));
     expect(result.current).toEqual({ minWidth: 1000, minHeight: 1000 });
   });
 
-  test('options accept an empty object', () => {
+  it('options accept an empty object', () => {
     const { result } = renderHook(() => useViewerScale({}));
     expect(result.current).toEqual({ minWidth: 1000, minHeight: 1000 });
   });
 
-  test('minWidth', () => {
+  it('minWidth', () => {
     const { result } = renderHook(() => useViewerScale({ minWidth: 800 }));
     expect(result.current).toEqual({ minWidth: 800, minHeight: 1000 });
   });
 
-  test('minHeight', () => {
+  it('minHeight', () => {
     const { result } = renderHook(() => useViewerScale({ minHeight: 600 }));
     expect(result.current).toEqual({ minWidth: 1000, minHeight: 600 });
   });
 
-  test('minWidth and minHeight', () => {
+  it('minWidth and minHeight', () => {
     const { result } = renderHook(() => useViewerScale({ minWidth: 500, minHeight: 400 }));
     expect(result.current).toEqual({ minWidth: 500, minHeight: 400 });
   });
 
-  test('dimensions handle zero bounds', () => {
+  it('dimensions handle zero bounds', () => {
     const { result } = renderHook(() => useViewerScale({ minWidth: 0, minHeight: 0 }));
     expect(result.current).toEqual({ minWidth: 0, minHeight: 0 });
   });
@@ -793,7 +793,7 @@ describe('useScaleTouch', () => {
     return new TouchEvent(type, { touches: [t1, t2], cancelable: true });
   };
 
-  test('touchstart initializes a multi-touch gesture', () => {
+  it('touchstart initializes a multi-touch gesture', () => {
     const { result } = renderHook(() => useScale({ max: 3, min: 0.5, step: 0.2, defaultScale: 1 }, true));
     act(() => {
       document.dispatchEvent(createTouchEvent(0, 0, 100, 0, 'touchstart'));
@@ -801,7 +801,7 @@ describe('useScaleTouch', () => {
     expect(result.current.scale).toBe(1);
   });
 
-  test('touchstart ignores a single-touch gesture', () => {
+  it('touchstart ignores a single-touch gesture', () => {
     const { result } = renderHook(() => useScale({ max: 3, min: 0.5, step: 0.2, defaultScale: 1 }, true));
     const touchStart = new TouchEvent('touchstart', {
       touches: [{ pageX: 0, pageY: 0 } as Touch],
@@ -813,7 +813,7 @@ describe('useScaleTouch', () => {
     expect(result.current.scale).toBe(1);
   });
 
-  test('touchmove handles pinch-out gestures', () => {
+  it('touchmove handles pinch-out gestures', () => {
     const { result } = renderHook(() => useScale({ max: 3, min: 0.5, step: 0.2, defaultScale: 1 }, true));
 
     act(() => {
@@ -827,7 +827,7 @@ describe('useScaleTouch', () => {
     expect(result.current.scale).toBeCloseTo(1.2);
   });
 
-  test('touchmove handles pinch-in gestures', () => {
+  it('touchmove handles pinch-in gestures', () => {
     const { result } = renderHook(() => useScale({ max: 3, min: 0.5, step: 0.2, defaultScale: 1 }, true));
 
     act(() => {
@@ -841,7 +841,7 @@ describe('useScaleTouch', () => {
     expect(result.current.scale).toBeCloseTo(0.8);
   });
 
-  test('touchmove ignores a single-touch gesture', () => {
+  it('touchmove ignores a single-touch gesture', () => {
     const { result } = renderHook(() => useScale({ max: 3, min: 0.5, step: 0.2, defaultScale: 1 }, true));
     const touchMove = new TouchEvent('touchmove', {
       touches: [{ pageX: 100, pageY: 0 } as Touch],
@@ -853,7 +853,7 @@ describe('useScaleTouch', () => {
     expect(result.current.scale).toBe(1);
   });
 
-  test('touchend', () => {
+  it('touchend', () => {
     const { result } = renderHook(() => useScale({ max: 3, min: 0.5, step: 0.2, defaultScale: 1 }, true));
 
     act(() => {
@@ -873,17 +873,17 @@ describe('useScaleTouch', () => {
 describe('useIndex', () => {
   const createImages = (count: number) => Array.from({ length: count }, (_, i) => `img-${i}.jpg`);
 
-  test('defaultIndex', () => {
+  it('defaultIndex', () => {
     const { result } = renderHook(() => useIndex({ defaultIndex: 0 }, createImages(3)));
     expect(result.current.index).toBe(0);
   });
 
-  test('defaultIndex applies a custom index', () => {
+  it('defaultIndex applies a custom index', () => {
     const { result } = renderHook(() => useIndex({ defaultIndex: 2 }, createImages(5)));
     expect(result.current.index).toBe(2);
   });
 
-  test('next', () => {
+  it('next', () => {
     const { result } = renderHook(() => useIndex({ defaultIndex: 0 }, createImages(5)));
     act(() => result.current.next());
     expect(result.current.index).toBe(1);
@@ -891,7 +891,7 @@ describe('useIndex', () => {
     expect(result.current.index).toBe(2);
   });
 
-  test('prev', () => {
+  it('prev', () => {
     const { result } = renderHook(() => useIndex({ defaultIndex: 2 }, createImages(5)));
     act(() => result.current.prev());
     expect(result.current.index).toBe(1);
@@ -899,20 +899,45 @@ describe('useIndex', () => {
     expect(result.current.index).toBe(0);
   });
 
-  test('next handles the last image boundary', () => {
+  it('next handles the last image boundary', () => {
     const { result } = renderHook(() => useIndex({ defaultIndex: 2 }, createImages(3)));
     act(() => result.current.next());
     expect(result.current.index).toBe(2);
   });
 
-  test('prev handles the first image boundary', () => {
+  it('prev handles the first image boundary', () => {
     const { result } = renderHook(() => useIndex({ defaultIndex: 0 }, createImages(3)));
     act(() => result.current.prev());
     expect(result.current.index).toBe(0);
   });
 
+  it('setIndex', () => {
+    const onIndexChange = vi.fn();
+    const { result } = renderHook(() => useIndex({ defaultIndex: 0, onIndexChange }, createImages(5)));
+    act(() => result.current.setIndex(3, { trigger: 'current' }));
+    expect(result.current.index).toBe(3);
+  });
+
+  it('index follows controlled updates', () => {
+    const { result, rerender } = renderHook(
+      ({ index }) => useIndex({ index, onIndexChange: vi.fn() }, createImages(5)),
+      { initialProps: { index: 0 } },
+    );
+    expect(result.current.index).toBe(0);
+    rerender({ index: 3 });
+    expect(result.current.index).toBe(3);
+  });
+
+  it('navigation handles a single image', () => {
+    const { result } = renderHook(() => useIndex({ defaultIndex: 0 }, createImages(1)));
+    act(() => result.current.next());
+    expect(result.current.index).toBe(0);
+    act(() => result.current.prev());
+    expect(result.current.index).toBe(0);
+  });
+
   describe('onIndexChange', () => {
-    test('reports the previous boundary', () => {
+    it('reports the previous boundary', () => {
       const onIndexChange = vi.fn();
       const { result } = renderHook(() => useIndex({ defaultIndex: 0, onIndexChange }, createImages(3)));
       act(() => result.current.prev());
@@ -920,7 +945,7 @@ describe('useIndex', () => {
       expect(onIndexChange).not.toHaveBeenCalled();
     });
 
-    test('reports the next boundary', () => {
+    it('reports the next boundary', () => {
       const onIndexChange = vi.fn();
       const { result } = renderHook(() => useIndex({ defaultIndex: 2, onIndexChange }, createImages(3)));
       act(() => result.current.next());
@@ -928,7 +953,7 @@ describe('useIndex', () => {
       expect(onIndexChange).not.toHaveBeenCalled();
     });
 
-    test('trigger', () => {
+    it('trigger', () => {
       const onNext = vi.fn();
       const { result: nextResult } = renderHook(() =>
         useIndex({ defaultIndex: 0, onIndexChange: onNext }, createImages(3)),
@@ -951,36 +976,11 @@ describe('useIndex', () => {
       expect(onSetIndex).toHaveBeenCalledWith(3, { trigger: 'current' });
     });
   });
-
-  test('setIndex', () => {
-    const onIndexChange = vi.fn();
-    const { result } = renderHook(() => useIndex({ defaultIndex: 0, onIndexChange }, createImages(5)));
-    act(() => result.current.setIndex(3, { trigger: 'current' }));
-    expect(result.current.index).toBe(3);
-  });
-
-  test('index follows controlled updates', () => {
-    const { result, rerender } = renderHook(
-      ({ index }) => useIndex({ index, onIndexChange: vi.fn() }, createImages(5)),
-      { initialProps: { index: 0 } },
-    );
-    expect(result.current.index).toBe(0);
-    rerender({ index: 3 });
-    expect(result.current.index).toBe(3);
-  });
-
-  test('navigation handles a single image', () => {
-    const { result } = renderHook(() => useIndex({ defaultIndex: 0 }, createImages(1)));
-    act(() => result.current.next());
-    expect(result.current.index).toBe(0);
-    act(() => result.current.prev());
-    expect(result.current.index).toBe(0);
-  });
 });
 
 // ─── Hooks 组合 ──────────────────────────────────────────────────────────
 describe('hooks integration', () => {
-  test('image transforms', () => {
+  it('image transforms', () => {
     vi.useFakeTimers();
 
     const { result: mirrorResult } = renderHook(() => useMirror());
@@ -1011,7 +1011,7 @@ describe('hooks integration', () => {
     vi.useRealTimers();
   });
 
-  test('rapid transforms', () => {
+  it('rapid transforms', () => {
     vi.useFakeTimers();
 
     const { result: scaleResult } = renderHook(() => useScale({ max: 3, min: 0.5, step: 0.1, defaultScale: 1 }, true));
@@ -1037,7 +1037,7 @@ describe('hooks integration', () => {
 
 // ─── usePosition 右键和非左键不触发拖拽 ──────────────────────────────────
 describe('usePosition mouse button', () => {
-  test('mousedown ignores the right mouse button', () => {
+  it('mousedown ignores the right mouse button', () => {
     const divEl = document.createElement('div');
     document.body.appendChild(divEl);
     const ref = { current: divEl };
@@ -1067,14 +1067,14 @@ describe('useScale limits', () => {
     vi.useRealTimers();
   });
 
-  test('onZoomOut stops at the minimum', () => {
+  it('onZoomOut stops at the minimum', () => {
     const { result } = renderHook(() => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 0.5 }, true));
     const ret = result.current.onZoomOut();
     expect(ret).toEqual({});
     expect(result.current.scale).toBe(0.5);
   });
 
-  test('onZoomIn stops at the maximum', () => {
+  it('onZoomIn stops at the maximum', () => {
     const { result } = renderHook(() => useScale({ max: 1.2, min: 0.5, step: 0.2, defaultScale: 1.2 }, true));
     const ret = result.current.onZoomIn();
     expect(ret).toEqual({});
@@ -1091,33 +1091,28 @@ describe('useScale onWheel', () => {
     vi.useRealTimers();
   });
 
-  test('visible', () => {
+  it('visible[boolean]', () => {
     const onWheel = vi.fn();
-    renderHook(() => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 1 }, true, onWheel));
-
-    const wheelEvent = new WheelEvent('wheel', {
-      deltaY: -120,
-      bubbles: true,
-      cancelable: true,
-    });
-    act(() => {
-      document.dispatchEvent(wheelEvent);
-    });
-    expect(onWheel).toHaveBeenCalledTimes(1);
-  });
-
-  test('visible[false]', () => {
-    const onWheel = vi.fn();
-    renderHook(() => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 1 }, false, onWheel));
-
-    const wheelEvent = new WheelEvent('wheel', {
-      deltaY: -120,
-      bubbles: true,
-      cancelable: true,
-    });
-    act(() => {
-      document.dispatchEvent(wheelEvent);
-    });
+    const { rerender } = renderHook(
+      (visible: boolean) => useScale({ max: 2, min: 0.5, step: 0.2, defaultScale: 1 }, visible, onWheel),
+      { initialProps: false },
+    );
+    const wheel = () => {
+      act(() => {
+        document.dispatchEvent(
+          new WheelEvent('wheel', {
+            deltaY: -120,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      });
+    };
+    wheel();
     expect(onWheel).not.toHaveBeenCalled();
+
+    rerender(true);
+    wheel();
+    expect(onWheel).toHaveBeenCalledTimes(1);
   });
 });

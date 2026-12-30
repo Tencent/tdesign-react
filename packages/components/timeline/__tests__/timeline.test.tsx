@@ -36,49 +36,52 @@ describe('Timeline', () => {
       alternate: 't-timeline-alternate',
       right: 't-timeline-right',
     };
-    Object.entries(labelAlignClassNameMap).forEach(([enumValue, expectedClassName]) => {
-      test(`labelAlign[${enumValue}]`, () => {
-        let propValue: any = { true: true, false: false }[enumValue];
-        propValue = propValue === undefined ? enumValue : propValue;
-        const { container } = getTimelineDefaultMount({
-          labelAlign: propValue,
-        });
-        expect(container.firstChild).toHaveClass(expectedClassName);
-      });
+
+    it('reverse', () => {
+      const { container } = getTimelineDefaultMount({ reverse: true });
+      expect(container.querySelector('.t-timeline-item__content').textContent).toBe('Event4');
     });
 
-    (['top', 'bottom'] as const).forEach((item) => {
-      test(`labelAlign[${item}]`, () => {
-        const { container } = getTimelineDefaultMount({
-          layout: 'horizontal',
-          labelAlign: item,
-        });
-        expect(container.querySelector('.t-timeline')).toHaveClass(`t-timeline-${item}`);
-      });
+    it('theme[dot]', () => {
+      const { container } = getTimelineDefaultMount({ theme: 'dot' });
+      expect(container.querySelectorAll('.t-timeline-item__tail--theme-dot').length).toBe(4);
     });
 
     (['horizontal', 'vertical'] as const).forEach((item) => {
-      test(`layout[${item}]`, () => {
+      it(`layout[${item}]`, () => {
         const { container } = getTimelineDefaultMount({ layout: item });
         expect(container.firstChild).toHaveClass(`t-timeline-${item}`);
       });
     });
 
     (['alternate', 'same'] as const).forEach((item) => {
-      test(`mode[${item}]`, () => {
+      it(`mode[${item}]`, () => {
         const { container } = render(<Timeline mode={item}></Timeline>);
         expect(container.firstChild).toHaveClass(`t-timeline-label--${item}`);
       });
     });
 
-    test('reverse', () => {
-      const { container } = getTimelineDefaultMount({ reverse: true });
-      expect(container.querySelector('.t-timeline-item__content').textContent).toBe('Event4');
-    });
+    describe('labelAlign', () => {
+      Object.entries(labelAlignClassNameMap).forEach(([enumValue, expectedClassName]) => {
+        it(`labelAlign[${enumValue}]`, () => {
+          let propValue: any = { true: true, false: false }[enumValue];
+          propValue = propValue === undefined ? enumValue : propValue;
+          const { container } = getTimelineDefaultMount({
+            labelAlign: propValue,
+          });
+          expect(container.firstChild).toHaveClass(expectedClassName);
+        });
+      });
 
-    test('theme[dot]', () => {
-      const { container } = getTimelineDefaultMount({ theme: 'dot' });
-      expect(container.querySelectorAll('.t-timeline-item__tail--theme-dot').length).toBe(4);
+      (['top', 'bottom'] as const).forEach((item) => {
+        it(`labelAlign[${item}]`, () => {
+          const { container } = getTimelineDefaultMount({
+            layout: 'horizontal',
+            labelAlign: item,
+          });
+          expect(container.querySelector('.t-timeline')).toHaveClass(`t-timeline-${item}`);
+        });
+      });
     });
   });
 });
@@ -91,28 +94,13 @@ describe('TimelineItem', () => {
       error: 't-timeline-item__dot--error',
       default: 't-timeline-item__dot--default',
     };
-    Object.entries(dotColorClassNameMap).forEach(([enumValue, expectedClassName]) => {
-      test(`dotColor[${enumValue}]`, () => {
-        let propValue: any = { true: true, false: false }[enumValue];
-        propValue = propValue === undefined ? enumValue : propValue;
-        const wrapper = render(<TimelineItem dotColor={propValue}></TimelineItem>);
-        const container = wrapper.container.querySelector('.t-timeline-item__dot');
-        expect(container).toHaveClass(expectedClassName);
-      });
-    });
 
-    test('dotColor[yellowgreen]', () => {
-      const { container } = render(<TimelineItem dotColor="yellowgreen"></TimelineItem>);
-      const domWrapper = container.querySelector('.t-timeline-item__dot') as HTMLElement;
-      expect(domWrapper.style.borderColor).toBe('yellowgreen');
-    });
-
-    test.skip('labelAlign[left]', () => {
+    it.skip('labelAlign[left]', () => {
       const { container } = getTimelineItemMount({ labelAlign: 'left' });
       expect(container.querySelectorAll('.t-timeline-item:first-child .t-timeline-item-left').length).toBe(1);
     });
 
-    test('loading', () => {
+    it('loading[boolean]', () => {
       // loading default value is
       const { container } = render(<TimelineItem></TimelineItem>);
       expect(container.querySelector('.t-timeline-item__dot .t-loading')).toBeFalsy();
@@ -124,7 +112,7 @@ describe('TimelineItem', () => {
       expect(container2.querySelector('.t-timeline-item__dot .t-loading')).toBeTruthy();
     });
 
-    test('content and children', () => {
+    it('content and children', () => {
       const node = <span className="custom-node">TNode</span>;
       const contentWrapper = render(<TimelineItem content={node} />);
       const childrenWrapper = render(<TimelineItem>{node}</TimelineItem>);
@@ -135,15 +123,33 @@ describe('TimelineItem', () => {
       });
     });
 
-    test('dot', () => {
+    it('dot', () => {
       const { container } = render(<TimelineItem dot={<span className="custom-node">TNode</span>}></TimelineItem>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
     });
 
-    test('label', () => {
+    it('label', () => {
       const { container } = render(<TimelineItem label={<span className="custom-node">TNode</span>}></TimelineItem>);
       expect(container.querySelector('.custom-node')).toBeTruthy();
       expect(container).toMatchSnapshot();
+    });
+
+    describe('dotColor', () => {
+      it('dotColor[yellowgreen]', () => {
+        const { container } = render(<TimelineItem dotColor="yellowgreen"></TimelineItem>);
+        const domWrapper = container.querySelector('.t-timeline-item__dot') as HTMLElement;
+        expect(domWrapper.style.borderColor).toBe('yellowgreen');
+      });
+
+      Object.entries(dotColorClassNameMap).forEach(([enumValue, expectedClassName]) => {
+        it(`dotColor[${enumValue}]`, () => {
+          let propValue: any = { true: true, false: false }[enumValue];
+          propValue = propValue === undefined ? enumValue : propValue;
+          const wrapper = render(<TimelineItem dotColor={propValue}></TimelineItem>);
+          const container = wrapper.container.querySelector('.t-timeline-item__dot');
+          expect(container).toHaveClass(expectedClassName);
+        });
+      });
     });
   });
 });

@@ -1,6 +1,7 @@
 import React from 'react';
-import { act, beforeEach, describe, expect, fireEvent, render, test, vi } from '@tdesign/internal-tests';
+import { act, afterEach, beforeEach, describe, expect, fireEvent, it, render, vi } from '@tdesign/internal-tests';
 
+import * as reactRender from '../../_util/react-render';
 import Message from '../index';
 
 import type { MessageProps } from 'tdesign-mobile-react/message/Message';
@@ -19,20 +20,24 @@ describe('Message', () => {
     vi.useFakeTimers();
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   describe('props', () => {
-    test('className', () => {
+    it('className', () => {
       const customClassName = 'custom-className';
       const { container } = render(<Message className={customClassName} visible={true} />);
       expect(container.querySelector(querySelectorName)).toHaveClass(customClassName);
     });
 
-    test('style', () => {
+    it('style', () => {
       const customStyle = { color: 'rgb(255, 0, 0)' };
       const { container } = render(<Message style={customStyle} visible={true} />);
       expect(container.querySelector(querySelectorName)).toHaveStyle(customStyle);
     });
 
-    test('align', () => {
+    it('align[left/center]', () => {
       const defaultAlign = 'left';
       {
         // defaultAlign
@@ -61,7 +66,7 @@ describe('Message', () => {
       }
     });
 
-    test('closeBtn', () => {
+    it('closeBtn', () => {
       const closeBtnClassNameSelector = `.${getClassNameWithPrefix(`message--close-btn`)}`;
       // Default closeBtn is undefined
       {
@@ -105,7 +110,7 @@ describe('Message', () => {
       }
     });
 
-    test('content', () => {
+    it('content', () => {
       // string
       {
         const content = 'content';
@@ -137,7 +142,7 @@ describe('Message', () => {
       }
     });
 
-    test('duration', async () => {
+    it('duration', async () => {
       const defaultDuration = 3000;
 
       {
@@ -174,7 +179,7 @@ describe('Message', () => {
       }
     });
 
-    test('link', () => {
+    it('link', () => {
       {
         // string
         const linkContent = '链接';
@@ -239,7 +244,7 @@ describe('Message', () => {
       }
     });
 
-    test('marquee', async () => {
+    it('marquee', async () => {
       const textWrapRect = { width: 200 } as DOMRect;
       const textRect = { width: 300 } as DOMRect;
 
@@ -311,7 +316,7 @@ describe('Message', () => {
       Element.prototype.getBoundingClientRect = originalGetBoundingClientRect;
     });
 
-    test('offset', () => {
+    it('offset', () => {
       const { container } = render(<Message visible={true} offset={[-100, 100]} />);
       expect(container.querySelector(querySelectorName)).toHaveStyle({
         top: '-100px',
@@ -319,7 +324,7 @@ describe('Message', () => {
       });
     });
 
-    test('theme', () => {
+    it('theme[info/success/warning/error] - invalid theme fallback', () => {
       {
         // Default theme
         const { container } = render(<Message visible={true} />);
@@ -345,7 +350,7 @@ describe('Message', () => {
       }
     });
 
-    test('visible', async () => {
+    it('visible[boolean]', async () => {
       // Default visible: false
       {
         const { container } = render(<Message />);
@@ -371,7 +376,7 @@ describe('Message', () => {
       }
     });
 
-    test('defaultVisible', async () => {
+    it('defaultVisible[boolean]', async () => {
       {
         // True
         const { container } = render(<Message defaultVisible={true} />);
@@ -416,7 +421,7 @@ describe('Message', () => {
       }
     });
 
-    test('zIndex', () => {
+    it('zIndex', () => {
       // todo PM fix this: zIndex default should be 5000
       // const defaultZIndex = '5000';
       // {
@@ -431,7 +436,41 @@ describe('Message', () => {
       });
     });
 
-    test('onCloseBtnClick', async () => {
+    it('children', () => {
+      // string
+      {
+        const content = 'content';
+        const { container } = render(<Message visible={true}>{content}</Message>);
+        expect(container.querySelector(`.${getClassNameWithPrefix('message__text')}`).textContent).toBe(content);
+      }
+
+      // TNode
+      {
+        const customContentName = 'custom-content';
+        const customContent = 'customContent';
+        const clickHandler = vi.fn();
+
+        const { container } = render(
+          <Message
+            content={
+              <div className={customContentName} onClick={clickHandler}>
+                {customContent}
+              </div>
+            }
+            visible={true}
+          />,
+        );
+        const customContentDiv = container.querySelector(`.${customContentName}`);
+        expect(customContentDiv.textContent).toBe(customContent);
+
+        fireEvent.click(customContentDiv);
+        expect(clickHandler).toBeCalledTimes(1);
+      }
+    });
+  });
+
+  describe('events', () => {
+    it('onCloseBtnClick', async () => {
       {
         // When closeBtn is TNode
         const closeBtnClickHandler = vi.fn();
@@ -486,7 +525,7 @@ describe('Message', () => {
       }
     });
 
-    test('onDurationEnd', async () => {
+    it('onDurationEnd', async () => {
       const durationTime = 3000;
       const onDurationEnd = vi.fn();
 
@@ -505,7 +544,7 @@ describe('Message', () => {
       expect(onDurationEnd).toBeCalledTimes(1);
     });
 
-    test('onLinkClick', async () => {
+    it('onLinkClick', async () => {
       {
         // When link is string
         const linkClickHandler = vi.fn();
@@ -571,37 +610,62 @@ describe('Message', () => {
         expect((syntheticEvent as any).nativeEvent).toBeInstanceOf(MouseEvent);
       }
     });
+  });
 
-    test('children', () => {
-      // string
-      {
-        const content = 'content';
-        const { container } = render(<Message visible={true}>{content}</Message>);
-        expect(container.querySelector(`.${getClassNameWithPrefix('message__text')}`).textContent).toBe(content);
-      }
+  describe('instanceFunctions', () => {
+    afterEach(() => {
+      Message.closeAll();
+      vi.restoreAllMocks();
+    });
 
-      // TNode
-      {
-        const customContentName = 'custom-content';
-        const customContent = 'customContent';
-        const clickHandler = vi.fn();
+    it('supports theme: success/warning/error', () => {
+      const renderSpy = vi.spyOn(reactRender, 'render').mockImplementation(() => {});
+      Message.success({ content: 'ok' });
+      Message.warning({ content: 'warn' });
+      Message.error({ content: 'err' });
 
-        const { container } = render(
-          <Message
-            content={
-              <div className={customContentName} onClick={clickHandler}>
-                {customContent}
-              </div>
-            }
-            visible={true}
-          />,
-        );
-        const customContentDiv = container.querySelector(`.${customContentName}`);
-        expect(customContentDiv.textContent).toBe(customContent);
+      expect(renderSpy).toHaveBeenCalledTimes(3);
+      const themes = renderSpy.mock.calls.map(([element]) => element.props.theme);
+      expect(themes).toEqual(['success', 'warning', 'error']);
+    });
 
-        fireEvent.click(customContentDiv);
-        expect(clickHandler).toBeCalledTimes(1);
-      }
+    it('closeAll removes all appended instances', () => {
+      const renderSpy = vi.spyOn(reactRender, 'render').mockImplementation(() => {});
+      Message.info({ content: 'a' });
+      Message.success({ content: 'b' });
+
+      expect(renderSpy).toHaveBeenCalledTimes(2);
+      const containers = renderSpy.mock.calls.map(([, container]) => container);
+      containers.forEach((el) => expect(document.body.contains(el)).toBe(true));
+
+      Message.closeAll();
+      containers.forEach((el) => expect(document.body.contains(el)).toBe(false));
+    });
+
+    describe('info', () => {
+      it('renders the message in a container appended to the body', () => {
+        const renderSpy = vi.spyOn(reactRender, 'render').mockImplementation(() => {});
+
+        Message.info({ content: 'hello' });
+
+        expect(renderSpy).toHaveBeenCalledTimes(1);
+        const [element, container] = renderSpy.mock.calls[0];
+        expect(document.body.contains(container)).toBe(true);
+
+        expect(element.props).toMatchObject({
+          theme: 'info',
+          visible: true,
+          container,
+        });
+      });
+
+      it('reports a missing context without rendering', () => {
+        const renderSpy = vi.spyOn(reactRender, 'render').mockImplementation(() => {});
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+        Message.info({ content: 'x', context: null });
+        expect(renderSpy).not.toHaveBeenCalled();
+        expect(error).toHaveBeenCalled();
+      });
     });
   });
 });

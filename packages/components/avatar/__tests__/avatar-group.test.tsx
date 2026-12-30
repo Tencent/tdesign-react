@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@tdesign/internal-tests';
+import { normalizeIconMaskIds, render } from '@tdesign/internal-tests';
 
 import { Avatar, AvatarGroup } from '..';
 
@@ -33,20 +33,6 @@ function getAvatarGroupDefaultMount(props?: Partial<TdAvatarGroupProps>, events?
 describe('AvatarGroup', () => {
   describe('props', () => {
     const cascadingClassNameList = ['t-avatar--offset-left', 't-avatar--offset-right'];
-    (['left-up', 'right-up'] as TdAvatarGroupProps['cascading'][]).forEach((item, index) => {
-      test(`cascading[${item}]`, () => {
-        const { container } = render(<AvatarGroup cascading={item}></AvatarGroup>);
-        expect(container.firstChild).toHaveClass(cascadingClassNameList[index]);
-        expect(container).toMatchSnapshot();
-      });
-    });
-
-    test('max[number]', () => {
-      const { container } = getAvatarGroupDefaultMount({ max: 3 });
-      expect(container.querySelectorAll('.t-avatar').length).toBe(4);
-      expect(container.querySelectorAll('.t-avatar__collapse').length).toBe(1);
-      expect(container.querySelector('.t-avatar__collapse > span').textContent).toBe('+2');
-    });
 
     const sizeCases: SizeCase[] = [
       {
@@ -73,8 +59,36 @@ describe('AvatarGroup', () => {
         },
       },
     ];
+
+    it('max[number]', () => {
+      const { container } = getAvatarGroupDefaultMount({ max: 3 });
+      expect(container.querySelectorAll('.t-avatar').length).toBe(4);
+      expect(container.querySelectorAll('.t-avatar__collapse').length).toBe(1);
+      expect(container.querySelector('.t-avatar__collapse > span').textContent).toBe('+2');
+    });
+
+    it('collapseAvatar[TNode]', () => {
+      const { container } = getAvatarGroupDefaultMount({
+        collapseAvatar: <span className="custom-node">TNode</span>,
+        max: 3,
+      });
+      expect(container.querySelector('.t-avatar__collapse .custom-node')).toHaveTextContent('TNode');
+
+      const snapshot = container.cloneNode(true) as HTMLElement;
+      normalizeIconMaskIds(snapshot);
+      expect(snapshot).toMatchSnapshot();
+    });
+
+    (['left-up', 'right-up'] as TdAvatarGroupProps['cascading'][]).forEach((item, index) => {
+      it(`cascading[${item}]`, () => {
+        const { container } = render(<AvatarGroup cascading={item}></AvatarGroup>);
+        expect(container.firstChild).toHaveClass(cascadingClassNameList[index]);
+        expect(container).toMatchSnapshot();
+      });
+    });
+
     sizeCases.forEach(({ caseName, size, expectedClassName, childSelector, childClassName, expectedStyle }) => {
-      test(`size[${caseName}]`, () => {
+      it(`size[${caseName}]`, () => {
         const { container } = getAvatarGroupDefaultMount({ size });
         const domWrapper = container.querySelector('.t-avatar') as HTMLElement;
         if (expectedClassName) {
@@ -89,15 +103,6 @@ describe('AvatarGroup', () => {
           expect(domWrapper.style.fontSize).toBe(expectedStyle.fontSize);
         }
       });
-    });
-
-    test('collapseAvatar[TNode]', () => {
-      const { container } = getAvatarGroupDefaultMount({
-        collapseAvatar: <span className="custom-node">TNode</span>,
-        max: 3,
-      });
-      expect(container.querySelector('.custom-node')).toBeTruthy();
-      expect(container).toMatchSnapshot();
     });
   });
 });

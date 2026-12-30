@@ -60,7 +60,7 @@ exports[`Divider > props > content and children 1`] = `
 </div>
 `;
 
-exports[`Divider > props > layout[horizontal] 1`] = `
+exports[`Divider > props > layout > layout[horizontal] 1`] = `
 <div>
   <div
     class="t-divider t-divider--horizontal"
@@ -68,7 +68,7 @@ exports[`Divider > props > layout[horizontal] 1`] = `
 </div>
 `;
 
-exports[`Divider > props > layout[vertical] 1`] = `
+exports[`Divider > props > layout > layout[vertical] 1`] = `
 <div>
   <div
     class="t-divider t-divider--vertical"
