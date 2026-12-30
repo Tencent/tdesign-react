@@ -45,7 +45,7 @@ packages/pro-components/chat/**/docs/
 
 # IDE
 .idea
-.codebuddy
+.codebuddy/*
 !.codebuddy/skills/
 !.codebuddy/specs/
 
