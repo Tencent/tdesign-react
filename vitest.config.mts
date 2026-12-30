@@ -15,6 +15,7 @@ const testConfig: InlineConfig = {
           'packages/components/**/__tests__/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
           'packages/pro-components/**/__tests__/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
           'packages/mobile-components/**/__tests__/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
+          'packages/atomic/**/__test__/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
         ],
   globals: true,
   environment: 'jsdom',

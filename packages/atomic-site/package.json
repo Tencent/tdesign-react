@@ -1,0 +1,24 @@
+{
+  "name": "@tdesign/atomic-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@tdesign/react": "workspace:*",
+    "react": "catalog:deps",
+    "react-dom": "catalog:deps"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "catalog:atomic",
+    "@tdesign/preset-tailwind": "file:../common/preset/tailwind",
+    "@types/react": "catalog:types",
+    "@types/react-dom": "catalog:types",
+    "@vitejs/plugin-react": "catalog:bundle",
+    "tailwindcss": "catalog:atomic",
+    "typescript": "catalog:types",
+    "vite": "catalog:bundle"
+  }
+}

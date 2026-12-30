@@ -1,0 +1,65 @@
+{
+  "name": "@tdesign/react",
+  "version": "1.0.0-alpha.0",
+  "title": "@tdesign/react",
+  "description": "TDesign atomic components for React",
+  "keywords": [
+    "react",
+    "tdesign",
+    "atomic",
+    "tailwindcss"
+  ],
+  "license": "MIT",
+  "author": "tdesign",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tencent/tdesign-react.git",
+    "directory": "packages/atomic"
+  },
+  "homepage": "https://github.com/Tencent/tdesign-react/blob/develop/packages/atomic/README.md",
+  "bugs": {
+    "url": "https://github.com/Tencent/tdesign-react/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "components",
+    "shared",
+    "index.ts",
+    "env.d.ts",
+    "README.md"
+  ],
+  "main": "./index.ts",
+  "module": "./index.ts",
+  "types": "./index.ts",
+  "exports": {
+    ".": {
+      "types": "./index.ts",
+      "development": "./index.ts",
+      "default": "./index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@reactuses/core": "catalog:deps",
+    "@tdesign/atomic-shared": "file:../common/atomic-shared",
+    "class-variance-authority": "catalog:atomic",
+    "radix-ui": "catalog:atomic",
+    "tdesign-icons-react": "catalog:deps"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "catalog:atomic",
+    "@types/react": "catalog:types",
+    "@types/react-dom": "catalog:types",
+    "@vitejs/plugin-react": "catalog:bundle",
+    "react": "catalog:deps",
+    "react-dom": "catalog:deps",
+    "tailwindcss": "catalog:atomic",
+    "typescript": "catalog:types",
+    "vite": "catalog:bundle"
+  }
+}
