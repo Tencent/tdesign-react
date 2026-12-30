@@ -177,8 +177,9 @@ const Textarea = forwardRef<TextareaRefInterface, TextareaProps>((originalProps,
     }
   }
 
-  function handleCompositionStart() {
+  function handleCompositionStart(e: React.CompositionEvent<HTMLTextAreaElement>) {
     composingRef.current = true;
+    setComposingValue(e.currentTarget.value);
   }
 
   function handleCompositionEnd(e: React.FormEvent<HTMLTextAreaElement>) {

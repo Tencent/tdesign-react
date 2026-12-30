@@ -288,7 +288,8 @@ const Select = forwardRefWithStatics(
       }
     };
 
-    const { hoverIndex, handleKeyDown } = useKeyboardControl({
+    const { hoverIndex, keyboardProps, isComposingKey } = useKeyboardControl({
+      inputProps,
       displayOptions: flattenedOptions as TdOptionProps[],
       keys,
       innerPopupVisible,
@@ -539,6 +540,7 @@ const Select = forwardRefWithStatics(
     const { onMouseEnter, onMouseLeave } = props;
 
     const handleEnter = (_, context: { inputValue: string; e: React.KeyboardEvent<HTMLDivElement> }) => {
+      if (isComposingKey(context.e)) return;
       onEnter?.({ ...context, value });
     };
 
@@ -594,7 +596,7 @@ const Select = forwardRefWithStatics(
           inputProps={{
             size,
             ...inputProps,
-            onKeydown: handleKeyDown,
+            ...keyboardProps,
           }}
           minCollapsedNum={minCollapsedNum}
           collapsedItems={collapsedItems}

@@ -4,6 +4,7 @@ import { isArray, isObject } from 'lodash-es';
 import { CalendarIcon as TdCalendarIcon } from 'tdesign-icons-react';
 import { formatDate, getDefaultFormat, isValidDate, parseToDayjs } from '@tdesign/common-js/date-picker/format';
 
+import useComposition from '../../hooks/useComposition';
 import useConfig from '../../hooks/useConfig';
 import useGlobalIcon from '../../hooks/useGlobalIcon';
 import useInnerPopupVisible from '../../hooks/useInnerPopupVisible';
@@ -22,6 +23,8 @@ export default function useRange(props: TdDateRangePickerProps) {
   const { classPrefix, datePicker: globalDatePickerConfig } = useConfig();
   const { CalendarIcon } = useGlobalIcon({ CalendarIcon: TdCalendarIcon });
   const name = `${classPrefix}-date-range-picker`;
+
+  const { compositionProps, isComposingKey } = useComposition();
 
   const isMountedRef = useRef(false);
   const inputRef = useRef<RangeInputRefInterface>(null);
@@ -135,7 +138,8 @@ export default function useRange(props: TdDateRangePickerProps) {
       setMonth(newMonth);
       setTime(newTime);
     },
-    onEnter: (newVal: string[]) => {
+    onEnter: (newVal: string[], { e }) => {
+      if (isComposingKey(e.nativeEvent as KeyboardEvent)) return;
       if (!isValidDate(newVal, format) && !isValidDate(value, format)) return;
 
       handlePopupInvisible();
@@ -214,6 +218,7 @@ export default function useRange(props: TdDateRangePickerProps) {
     inputValue,
     popupVisible,
     rangeInputProps,
+    compositionProps,
     popupProps,
     isHoverCell,
     onChange,

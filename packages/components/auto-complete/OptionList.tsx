@@ -5,6 +5,7 @@ import log from '@tdesign/common-js/log/index';
 
 import { off, on } from '../_util/listener';
 import useConfig from '../hooks/useConfig';
+import { usePersistFn } from '../hooks/usePersistFn';
 import { useLocaleReceiver } from '../locale/LocalReceiver';
 import HighlightOption from './HighlightOption';
 
@@ -22,6 +23,7 @@ export interface OptionsListProps {
   filterable: boolean;
   filter: TdAutoCompleteProps['filter'];
   empty: TdAutoCompleteProps['empty'];
+  isComposingKey: (e: KeyboardEvent) => boolean;
   onSelect: (keyword: string, context: { e: MouseEvent<HTMLLIElement> | KeyboardEvent | any }) => void;
 }
 
@@ -78,7 +80,7 @@ const OptionsList = forwardRef<OptionsListRef, OptionsListProps>((props: Options
 
     return options;
     // eslint-disable-next-line
-  }, [props.options, value, props.filterable]);
+    }, [props.options, value, props.filterable]);
 
   const onOptionClick = (e: MouseEvent<HTMLLIElement>) => {
     let liNode = e.target as HTMLElement;
@@ -91,7 +93,9 @@ const OptionsList = forwardRef<OptionsListRef, OptionsListProps>((props: Options
   };
 
   // 键盘事件，上下选择
-  const onKeyInnerPress = (e: KeyboardEvent) => {
+  const onKeyInnerPress = usePersistFn((e: KeyboardEvent) => {
+    if (props.isComposingKey(e)) return;
+
     if (e.code === 'Enter' || e.key === 'Enter') {
       const currentIndex = activeIndexRef.current;
 
@@ -110,7 +114,7 @@ const OptionsList = forwardRef<OptionsListRef, OptionsListProps>((props: Options
       }
       setActive(tOptions[newIndex]?.text);
     }
-  };
+  });
 
   const addKeyboardListener = () => {
     on(document, 'keydown', onKeyInnerPress);
@@ -135,7 +139,7 @@ const OptionsList = forwardRef<OptionsListRef, OptionsListProps>((props: Options
       removeKeyboardListener();
     };
     // eslint-disable-next-line
-  }, [popupVisible]);
+    }, [popupVisible]);
 
   useEffect(() => {
     if (!value) {

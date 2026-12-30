@@ -2,6 +2,7 @@ import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import classNames from 'classnames';
 
 import useCommonClassName from '../hooks/useCommonClassName';
+import useComposition from '../hooks/useComposition';
 import useControlled from '../hooks/useControlled';
 import useDefaultProps from '../hooks/useDefaultProps';
 import useIsFirstRender from '../hooks/useIsFirstRender';
@@ -38,6 +39,8 @@ const AutoComplete = forwardRef<AutoCompleteRef, AutoCompleteProps>((originalPro
 
   const [popupVisible, setPopupVisible] = useState(false);
   const optionListRef = useRef(null);
+
+  const { compositionProps, isComposingKey } = useComposition();
   const isFirstRender = useIsFirstRender();
 
   useImperativeHandle(ref, () => ({
@@ -101,6 +104,7 @@ const AutoComplete = forwardRef<AutoCompleteRef, AutoCompleteProps>((originalPro
   };
 
   const onInnerEnter: InputProps['onEnter'] = (value, context) => {
+    if (isComposingKey(context.e.nativeEvent)) return;
     props.onEnter?.({ ...context, value });
   };
 
@@ -163,6 +167,7 @@ const AutoComplete = forwardRef<AutoCompleteRef, AutoCompleteProps>((originalPro
       size={props.size}
       sizeClassNames={sizeClassNames}
       onSelect={onInnerSelect}
+      isComposingKey={isComposingKey}
       popupVisible={popupVisible}
       highlightKeyword={props.highlightKeyword}
       filterable={props.filterable}
@@ -188,7 +193,7 @@ const AutoComplete = forwardRef<AutoCompleteRef, AutoCompleteProps>((originalPro
     overlayClassName: popupClasses,
   };
   return (
-    <div className={classNames(classes)} style={props.style}>
+    <div className={classNames(classes)} style={props.style} {...compositionProps}>
       <Popup
         ref={popupRef}
         disabled={props.disabled || readOnly}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { useInputComposition } from '../../hooks/useComposition';
 import useConfig from '../../hooks/useConfig';
 import { getCheckAllState, getKeyMapping, getSelectValueArr } from '../util/helper';
 
@@ -9,6 +10,7 @@ export type useKeyboardControlType = {
   max: number;
   multiple: boolean;
   keys: TdSelectProps['keys'];
+  inputProps?: TdSelectProps['inputProps'];
   value: SelectValue<SelectOption>;
   valueType: TdSelectProps['valueType'];
   handleChange: (
@@ -36,6 +38,7 @@ export default function useKeyboardControl({
   max,
   multiple,
   keys,
+  inputProps,
   value,
   valueType,
   handleChange,
@@ -50,6 +53,7 @@ export default function useKeyboardControl({
   onReachBottom,
 }: useKeyboardControlType) {
   const { classPrefix } = useConfig();
+  const { onCompositionstart, onCompositionend, isComposingKey } = useInputComposition(inputProps);
 
   const isCheckAll = useRef(false);
   const [hoverIndex, changeHoverIndex] = useState(-1);
@@ -128,7 +132,7 @@ export default function useKeyboardControl({
   handleKeyboardScrollRef.current = handleKeyboardScroll;
 
   const handleKeyDown = (_value: string, { e }: { e: React.KeyboardEvent<HTMLInputElement> }) => {
-    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
+    if (isComposingKey(e)) return;
 
     const optionsListLength = displayOptions.length;
 
@@ -227,6 +231,11 @@ export default function useKeyboardControl({
 
   return {
     hoverIndex,
-    handleKeyDown,
+    isComposingKey,
+    keyboardProps: {
+      onCompositionstart,
+      onCompositionend,
+      onKeydown: handleKeyDown,
+    },
   };
 }

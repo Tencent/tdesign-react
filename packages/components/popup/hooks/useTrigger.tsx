@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { canUseDocument } from '../../_util/dom';
+import { isIMEEvent } from '../../_util/event';
 import { off, on } from '../../_util/listener';
 import { composeRefs, getNodeRef, getRefDom, supportNodeRef } from '../../_util/ref';
 import useConfig from '../../hooks/useConfig';
@@ -249,7 +250,7 @@ export default function useTrigger({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (isEventFromDisabledElement(e, element)) return;
-      if (e?.key === ESC_KEY) {
+      if (e?.key === ESC_KEY && !isIMEEvent(e)) {
         callFuncWithDelay({
           delay: exitDelay,
           callback: () => onVisibleChange(false, { e, trigger: 'keydown-esc' }),
