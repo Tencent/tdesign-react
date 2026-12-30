@@ -1,0 +1,150 @@
+import {
+  Avatar,
+  AvatarGroup,
+  Badge,
+  Button,
+  Divider,
+  Link,
+  Spinner,
+  Tag,
+  TagCheck,
+  TagCheckGroup,
+} from '@tdesign/react';
+
+const tagOptions = [
+  { label: '标签一', value: '1' },
+  { label: '标签二', value: '2' },
+  { label: '标签三', value: '3' },
+];
+
+const tagMultipleOptions = [
+  { label: '多选一', value: 'a' },
+  { label: '多选二', value: 'b' },
+  { label: '多选三', value: 'c' },
+];
+
+export default function App() {
+  return (
+    <main className="flex flex-col gap-6 p-8">
+      <section className="flex flex-wrap items-center gap-4">
+        <Button theme="primary">填充按钮</Button>
+        <Button variant="outline">描边按钮</Button>
+        <Button variant="dashed">虚框按钮</Button>
+        <Button variant="text">文字按钮</Button>
+        <Button theme="danger" variant="outline" ghost>
+          幽灵按钮
+        </Button>
+      </section>
+
+      <section className="flex flex-wrap items-center gap-4">
+        <Button size="small">小按钮</Button>
+        <Button>中按钮</Button>
+        <Button size="large">大按钮</Button>
+        <Button shape="round" theme="primary">
+          圆角按钮
+        </Button>
+        <Button block theme="primary">
+          块级按钮
+        </Button>
+      </section>
+
+      <section className="flex flex-wrap items-center gap-4">
+        <Button disabled>禁用按钮</Button>
+        <Button loading theme="primary">
+          加载按钮
+        </Button>
+        <Button href="https://tdesign.tencent.com" tag="a">
+          链接按钮
+        </Button>
+      </section>
+
+      <section className="flex items-center gap-4">
+        <span>Spinner：</span>
+        <Spinner />
+        <Spinner label="后台处理中" />
+      </section>
+
+      <section className="flex flex-wrap items-center gap-4">
+        <Tag>灰标签</Tag>
+        <Tag theme="primary">标签一</Tag>
+        <Tag theme="success" variant="light">
+          标签二
+        </Tag>
+        <Tag theme="warning" variant="outline">
+          标签三
+        </Tag>
+        <Tag theme="danger" variant="light-outline" closable>
+          标签四
+        </Tag>
+        <Tag color="#0052d9">自定义颜色</Tag>
+      </section>
+
+      <section className="flex flex-wrap items-center gap-4">
+        <TagCheck defaultChecked>可选标签</TagCheck>
+        <TagCheck checked disabled>
+          选中禁用
+        </TagCheck>
+        <TagCheckGroup defaultValue={['1']} options={tagOptions} />
+        <TagCheckGroup defaultValue={['a']} options={tagMultipleOptions} multiple />
+      </section>
+
+      <section className="flex flex-wrap items-center gap-4">
+        <span>Avatar：</span>
+        <Avatar>W</Avatar>
+        <Avatar size="small" shape="round">
+          W
+        </Avatar>
+        <Avatar size="large">W</Avatar>
+        <Avatar size="64px">W</Avatar>
+        <AvatarGroup max={2}>
+          <Avatar>A</Avatar>
+          <Avatar>B</Avatar>
+          <Avatar>C</Avatar>
+        </AvatarGroup>
+      </section>
+
+      <section className="flex flex-wrap items-center gap-6">
+        <span>Badge：</span>
+        <Badge count={2}>
+          <div className="size-10 rounded border border-gray-300 bg-gray-200" />
+        </Badge>
+        <Badge count={0} showZero>
+          <div className="size-10 rounded border border-gray-300 bg-gray-200" />
+        </Badge>
+        <Badge count={100}>
+          <div className="size-10 rounded border border-gray-300 bg-gray-200" />
+        </Badge>
+        <Badge dot>
+          <div className="size-10 rounded border border-gray-300 bg-gray-200" />
+        </Badge>
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <span>Divider：</span>
+        <Divider />
+        <Divider dashed />
+        <Divider align="left">TDesign</Divider>
+        <div className="flex items-center">
+          <span>正直</span>
+          <Divider layout="vertical" />
+          <span>进取</span>
+        </div>
+      </section>
+
+      <section className="flex flex-wrap items-center gap-4">
+        <span>Link：</span>
+        <Link theme="default">跳转链接</Link>
+        <Link theme="primary" underline href="https://tdesign.tencent.com/" target="_blank">
+          跳转链接
+        </Link>
+        <Link theme="danger" hover="color">
+          跳转链接
+        </Link>
+        <Link theme="warning" disabled>
+          禁用链接
+        </Link>
+        <Link theme="success">跳转链接</Link>
+      </section>
+    </main>
+  );
+}

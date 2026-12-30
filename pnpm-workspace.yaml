@@ -10,3 +10,22 @@ packages:
 
 # 提升依赖项到根目录，以避免重复安装相同的包
 shamefullyHoist: true
+
+catalogs:
+  atomic:
+    '@tailwindcss/vite': ^4.3.5
+    class-variance-authority: ^0.7.1
+    radix-ui: ^1.9.1
+    tailwindcss: ^4.3.5
+  bundle:
+    '@vitejs/plugin-react': ^5.1.1
+    vite: ^6.2.0
+  deps:
+    '@reactuses/core': ^6.7.0
+    react: ^18.2.0
+    react-dom: ^18.2.0
+    tdesign-icons-react: ^0.6.12
+  types:
+    '@types/react': ^18.2.0
+    '@types/react-dom': ^18.2.0
+    typescript: ^6.0.3
