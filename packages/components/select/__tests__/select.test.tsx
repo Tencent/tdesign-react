@@ -998,6 +998,31 @@ describe('Select', () => {
       );
     });
 
+    test.each([{ isComposing: true }, { keyCode: 229 }])(
+      'does not select the highlighted option on IME confirmation with %o',
+      (ime) => {
+        const onChange = vi.fn();
+        const { getByRole } = render(
+          <Select
+            defaultPopupVisible
+            multiple
+            filterable
+            options={[{ label: 'First', value: 'first' }]}
+            onChange={onChange}
+          />,
+        );
+        const input = getByRole('textbox');
+        act(() => input.focus());
+        fireEvent.keyDown(input, { key: 'ArrowDown', code: 'ArrowDown' });
+        fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', ...ime });
+        expect(onChange).not.toHaveBeenCalled();
+
+        fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(onChange).toHaveBeenCalledWith(['first'], expect.objectContaining({ trigger: 'check' }));
+      },
+    );
+
     describe('disabled popup interaction', () => {
       const keyboardOptions = [
         { label: 'First', value: 'first' },

@@ -128,6 +128,8 @@ export default function useKeyboardControl({
   handleKeyboardScrollRef.current = handleKeyboardScroll;
 
   const handleKeyDown = (_value: string, { e }: { e: React.KeyboardEvent<HTMLInputElement> }) => {
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
+
     const optionsListLength = displayOptions.length;
 
     const findEnabledIndex = (start: number, direction: -1 | 1) => {
