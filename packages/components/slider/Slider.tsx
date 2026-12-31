@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import { isEqual, isFunction, isNumber, isString } from 'lodash-es';
 import { largeNumberToFixed } from '@tdesign/common-js/input-number/large-number';
 
-import { accAdd, numberToPercent } from '../_util/number';
+import { accAdd, getNumberPrecision, numberToPercent } from '../_util/number';
 import useConfig from '../hooks/useConfig';
 import useControlled from '../hooks/useControlled';
 import useDefaultProps from '../hooks/useDefaultProps';
@@ -74,7 +74,7 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>((originalProps, ref
   const end = start + width;
 
   const precision = useMemo(() => {
-    if (!Number.isInteger(step)) return step.toString().split('.')[1].length;
+    if (!Number.isInteger(step)) return getNumberPrecision(step);
     return undefined;
   }, [step]);
 

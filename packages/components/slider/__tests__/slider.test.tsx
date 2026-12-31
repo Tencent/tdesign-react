@@ -517,6 +517,11 @@ describe('Slider', () => {
         expect(onChange).toHaveBeenLastCalledWith(60);
         expectThumbPositions(container, [0, 60]);
       });
+
+      test('renders with a step in scientific notation', () => {
+        const { container } = render(<Slider label={false} min={0} max={0.000001} step={0.0000001} showStep />);
+        expect(container.querySelectorAll('.t-slider__stop')).toHaveLength(9);
+      });
     });
   });
 });
