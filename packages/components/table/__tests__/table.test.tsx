@@ -746,6 +746,8 @@ describe('Table', () => {
           ),
         );
         const container1 = container.querySelector('.default-pagination-async-data-change');
+        expect(container1.querySelector('.t-pagination__number.t-is-current')).toHaveTextContent('2');
+        expect(container1.querySelector('.t-pagination__select input')).toHaveValue('5 条/页');
         expect(container1.querySelector('tbody tr td').textContent).toBe('1');
         expect(container1.querySelectorAll('tbody tr').length).toBe(10);
       });
@@ -782,6 +784,39 @@ describe('Table', () => {
         const container1 = container.querySelector('.default-pagination-async-data-change');
         expect(container1.querySelector('tbody tr td').textContent).toBe('1');
         expect(container1.querySelectorAll('tbody tr').length).toBe(10);
+      });
+
+      it('falls back to the last available page and restores the chosen page when data returns', () => {
+        const table = (total: number) =>
+          paginationTable({
+            pagination: { defaultCurrent: 2, defaultPageSize: 2, total },
+          });
+        const { container, rerender } = render(table(6));
+        fireEvent.click(container.querySelector('.t-pagination__btn-next'));
+
+        rerender(table(4));
+        expect(container.querySelector('.t-pagination__number.t-is-current')).toHaveTextContent('2');
+        expect(container.querySelector('tbody tr td')).toHaveTextContent('3');
+
+        rerender(table(6));
+        expect(container.querySelector('.t-pagination__number.t-is-current')).toHaveTextContent('3');
+        expect(container.querySelector('tbody tr td')).toHaveTextContent('5');
+      });
+
+      it('keeps remote rows intact while waiting for a smaller page size', () => {
+        const data = getTableData(10);
+        const table = (total: number) =>
+          paginationTable({
+            data,
+            pagination: { defaultCurrent: 5, defaultPageSize: 10, total },
+          });
+        const { container, rerender, getByDisplayValue, getByText } = render(table(100));
+        fireEvent.click(getByDisplayValue('10 条/页'));
+        fireEvent.click(getByText('5 条/页'));
+
+        rerender(table(101));
+        expect(container.querySelector('.t-pagination__number.t-is-current')).toHaveTextContent('5');
+        expect(container.querySelectorAll('tbody tr')).toHaveLength(10);
       });
     });
   });
@@ -1267,6 +1302,27 @@ describe('Table', () => {
           await fireEvent.click(container.querySelector('.t-pagination__btn-next'));
           await fireEvent.click(selectAllBox(container));
           expectSelection(onSelectChange, [3, 4]);
+        });
+
+        it('keeps rows, serial numbers and select-all on the chosen page after sorting', () => {
+          const onSelectChange = vi.fn();
+          const pageColumns = [...columns, { colKey: 'serial-number' }];
+          const table = (data: typeof rows) => (
+            <PageTable data={data} columns={pageColumns} onSelectChange={onSelectChange} />
+          );
+          const { container, rerender } = render(table(rows));
+          fireEvent.click(container.querySelector('.t-pagination__btn-next'));
+          fireEvent.click(container.querySelector('.t-pagination__btn-next'));
+
+          rerender(table([...rows].reverse()));
+          const cells = (nth: number) =>
+            [...container.querySelectorAll(`tbody tr td:nth-child(${nth})`)].map((td) => Number(td.textContent));
+          expect(container.querySelector('.t-pagination__number.t-is-current')).toHaveTextContent('3');
+          expect(cells(2)).toEqual([2, 1]);
+          expect(cells(3)).toEqual([5, 6]);
+
+          fireEvent.click(selectAllBox(container));
+          expectSelection(onSelectChange, [2, 1]);
         });
 
         it('keeps the accepted page while controlled pagination is pending', async () => {
@@ -1878,7 +1934,10 @@ describe('Table', () => {
         const table = (round: number) => (
           <Table
             rowKey="id"
-            data={Array.from({ length: 200 }, (_, id) => ({ id, name: `row ${id} @${round}` }))}
+            data={Array.from({ length: 200 }, (_, id) => ({
+              id,
+              name: `row ${id} @${round}`,
+            }))}
             columns={[{ colKey: 'name', title: 'Name' }]}
             scroll={{ type: 'virtual', rowHeight: 36, isFixedRowHeight: true }}
             maxHeight={300}

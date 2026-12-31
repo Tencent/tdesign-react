@@ -26,7 +26,7 @@ export function getPaginationPageSize(pagination?: PaginationProps, isControlled
   if (controlled) {
     return pagination.pageSize ?? TABLE_DEFAULT_PAGE_SIZE;
   }
-  return pagination.defaultPageSize ?? TABLE_DEFAULT_PAGE_SIZE;
+  return pagination.pageSize ?? pagination.defaultPageSize ?? TABLE_DEFAULT_PAGE_SIZE;
 }
 
 /**
@@ -104,6 +104,15 @@ export function getLocalPaginatedData(
     return { newData: [...data.slice(start, end)], shouldPaginate: true };
   }
   return { newData: data, shouldPaginate: false };
+}
+
+/**
+ * 本地数据减少后，超出范围的页码回退到最后一页。
+ * 解析当前页码，确保其在有效范围内
+ */
+export function resolvePageCurrent(current: number, pageSize: number, total: number) {
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  return Math.min(current, pageCount);
 }
 
 /**
