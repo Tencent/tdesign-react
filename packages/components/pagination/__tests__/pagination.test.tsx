@@ -14,6 +14,12 @@ describe('Pagination', () => {
       expect(totalContentFn).toHaveBeenCalled();
     });
 
+    test('totalContent function receives an empty range when total is 0', () => {
+      const totalContentFn = vi.fn(() => null);
+      render(<Pagination total={0} defaultPageSize={5} totalContent={totalContentFn as any} />);
+      expect(totalContentFn).toHaveBeenCalledWith(0, [0, 0]);
+    });
+
     test('defaultPageSize[number]', () => {
       const { getByText, container, getByDisplayValue } = render(<Pagination total={100} defaultPageSize={5} />);
       const pager = container.querySelector('.t-pagination__pager');

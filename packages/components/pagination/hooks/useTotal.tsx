@@ -23,7 +23,7 @@ export default function useTotal(props) {
     if (typeof totalContent === 'function') {
       const start = (current - 1) * pageSize;
       const end = Math.min(total, start + pageSize);
-      return totalContent(total, [start + 1, end]);
+      return totalContent(total, [Math.min(start + 1, end), end]);
     }
     return totalContent;
   };
