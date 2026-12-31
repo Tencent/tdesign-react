@@ -5,21 +5,6 @@ import Pagination from '../index';
 
 describe('Pagination', () => {
   describe('props', () => {
-    test('totalContent[string/function]', () => {
-      const { getByText, rerender } = render(<Pagination total={100} defaultPageSize={5} totalContent="总条数" />);
-      expect(getByText('总条数')).toBeInTheDocument();
-
-      const totalContentFn = vi.fn() as unknown as React.ReactNode;
-      rerender(<Pagination total={100} defaultPageSize={5} totalContent={totalContentFn} />);
-      expect(totalContentFn).toHaveBeenCalled();
-    });
-
-    test('totalContent function receives an empty range when total is 0', () => {
-      const totalContentFn = vi.fn(() => null);
-      render(<Pagination total={0} defaultPageSize={5} totalContent={totalContentFn as any} />);
-      expect(totalContentFn).toHaveBeenCalledWith(0, [0, 0]);
-    });
-
     test('defaultPageSize[number]', () => {
       const { getByText, container, getByDisplayValue } = render(<Pagination total={100} defaultPageSize={5} />);
       const pager = container.querySelector('.t-pagination__pager');
@@ -74,6 +59,38 @@ describe('Pagination', () => {
     test('total[number]', () => {
       const wrapper = render(<Pagination total={0} />);
       expect(() => wrapper.unmount()).not.toThrow();
+    });
+
+    describe('totalContent', () => {
+      it('[string/function] - switches to a renderer after the total shrinks', () => {
+        const props = { defaultCurrent: 3, defaultPageSize: 10 };
+        const { getByText, rerender } = render(<Pagination {...props} total={25} totalContent="总条数" />);
+        expect(getByText('总条数')).toBeInTheDocument();
+
+        const totalContent = vi.fn(() => null);
+        rerender(<Pagination {...props} total={15} totalContent={totalContent as unknown as React.ReactNode} />);
+        expect(totalContent).toHaveBeenLastCalledWith(15, [0, 0]);
+      });
+
+      it.each([
+        { total: 0, current: 1, range: [0, 0] },
+        { total: 25, current: 1, range: [1, 10] },
+        { total: 25, current: 3, range: [21, 25] },
+        { total: 21, current: 3, range: [21, 21] },
+        { total: 20, current: 3, range: [0, 0] },
+        { total: 15, current: 3, range: [0, 0] },
+      ])('[function] - total=$total, current=$current', ({ total, current, range }) => {
+        const totalContent = vi.fn(() => null);
+        render(
+          <Pagination
+            total={total}
+            current={current}
+            pageSize={10}
+            totalContent={totalContent as unknown as React.ReactNode}
+          />,
+        );
+        expect(totalContent).toHaveBeenLastCalledWith(total, range);
+      });
     });
   });
 

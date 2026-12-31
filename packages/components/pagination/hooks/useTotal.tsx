@@ -21,9 +21,9 @@ export default function useTotal(props) {
       return totalContent ? t(locale.total, total) : null;
     }
     if (typeof totalContent === 'function') {
-      const start = (current - 1) * pageSize;
-      const end = Math.min(total, start + pageSize);
-      return totalContent(total, [Math.min(start + 1, end), end]);
+      const offset = (current - 1) * pageSize;
+      if (offset >= total) return totalContent(total, [0, 0]);
+      return totalContent(total, [offset + 1, Math.min(total, offset + pageSize)]);
     }
     return totalContent;
   };
