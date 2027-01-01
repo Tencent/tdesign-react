@@ -1,5 +1,13 @@
 import React from 'react';
-import { fireEvent, mockDelay, render, simulateInputChange, vi } from '@tdesign/internal-tests';
+import {
+  fireEvent,
+  mockDelay,
+  mockElementSizes,
+  mockResizeObserver,
+  render,
+  simulateInputChange,
+  vi,
+} from '@tdesign/internal-tests';
 import userEvent from '@testing-library/user-event';
 
 import { ConfigProvider } from '../../config-provider';
@@ -473,6 +481,82 @@ describe('Input', () => {
   });
 
   describe('scenarios', () => {
+    test('autoWidth updates synchronously when the value or placeholder changes', () => {
+      const restoreSizes = mockElementSizes([
+        {
+          selector: 'span',
+          width: (element) => element.textContent.length * 10,
+        },
+      ]);
+      try {
+        const { getByRole, rerender } = render(<Input autoWidth placeholder="abc" value="" />);
+        const input = getByRole('textbox');
+        expect(input.style.width).toBe('30px');
+
+        rerender(<Input autoWidth placeholder="abc" value="ab" />);
+        expect(input.style.width).toBe('20px');
+
+        rerender(<Input autoWidth placeholder="abc" value="" />);
+        expect(input.style.width).toBe('30px');
+
+        rerender(<Input autoWidth placeholder="" value="" />);
+        expect(input.style.width).toBe('0px');
+      } finally {
+        restoreSizes();
+      }
+    });
+
+    test('autoWidth defers external resizes and cancels pending updates when disabled or unmounted', () => {
+      vi.useFakeTimers({
+        toFake: ['requestAnimationFrame', 'cancelAnimationFrame'],
+      });
+      let textWidth = 80;
+      const restoreSizes = mockElementSizes([{ selector: 'span', width: () => textWidth }]);
+      let notifyResize: () => void;
+      const restoreObserver = mockResizeObserver(
+        {},
+        {
+          observe: (target, callback) => {
+            notifyResize = () => callback([{ target, contentRect: target.getBoundingClientRect() }]);
+          },
+        },
+      );
+
+      try {
+        const { getByRole, rerender, unmount } = render(<Input autoWidth defaultValue="text" />);
+        const input = getByRole('textbox');
+        notifyResize();
+        expect(vi.getTimerCount()).toBe(0);
+        expect(input.style.width).toBe('80px');
+
+        textWidth = 40;
+        notifyResize();
+        textWidth = 50;
+        notifyResize();
+        expect(vi.getTimerCount()).toBe(1);
+        expect(input.style.width).toBe('80px');
+        vi.advanceTimersToNextFrame();
+        expect(input.style.width).toBe('50px');
+
+        textWidth = 60;
+        notifyResize();
+        rerender(<Input autoWidth={false} defaultValue="text" />);
+        expect(vi.getTimerCount()).toBe(0);
+        expect(input.style.width).toBe('');
+
+        rerender(<Input autoWidth defaultValue="text" />);
+        expect(input.style.width).toBe('60px');
+        textWidth = 70;
+        notifyResize();
+        unmount();
+        expect(vi.getTimerCount()).toBe(0);
+      } finally {
+        restoreObserver();
+        restoreSizes();
+        vi.useRealTimers();
+      }
+    });
+
     test('hides the clear icon when a hovered input becomes read-only', () => {
       const { container, rerender } = render(<Input defaultValue={InputValue} clearable />);
       const input = container.querySelector('.t-input');
