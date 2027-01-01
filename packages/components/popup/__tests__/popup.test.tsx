@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { act, fireEvent, mockTimeout, render, vi, waitFor } from '@tdesign/internal-tests';
 
+import Dialog from '../../dialog';
 import Input from '../../input';
 import Popup from '../Popup';
 
@@ -124,6 +125,18 @@ describe('Popup', () => {
         visible: false,
         trigger: 'trigger-element-hover',
       });
+
+      fireEvent.mouseDown(popupRoot);
+      fireEvent.blur(window);
+      fireEvent.mouseUp(document.body);
+      fireEvent.mouseDown(popupRoot);
+      fireEvent.mouseLeave(popupRoot, { buttons: 1 });
+      expect(onVisibleChange).not.toHaveBeenCalled();
+      fireEvent.mouseUp(document.body);
+      expect(onVisibleChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ trigger: 'trigger-element-hover' }),
+      );
     });
   });
 
@@ -187,6 +200,9 @@ describe('Popup', () => {
       // 点击浮层
       act(() => {
         fireEvent.mouseDown(queryByTestId(popupTestId));
+        fireEvent.mouseUp(getByText(triggerElement));
+        fireEvent.touchStart(popupElement2);
+        fireEvent.touchCancel(popupElement2);
       });
 
       // 点击浮层也不隐藏
@@ -200,6 +216,7 @@ describe('Popup', () => {
 
       // 鼠标离开，style 的 display 应该为 none
       expect(queryByTestId(popupTestId)).not.toBeNull();
+      expect(popupElement3.parentNode.parentNode).toHaveClass('t-popup--animation-leave-active');
     });
 
     test('trigger[focus] follows the input focus state', async () => {
@@ -384,6 +401,33 @@ describe('Popup', () => {
       });
     });
 
+    test('keeps a nested Dialog open when the triggerElement selector changes', async () => {
+      const onChange = vi.fn();
+      const content = <Dialog visible>弹窗正文</Dialog>;
+      const popup = (selector: string) => (
+        <>
+          <button id="first">First</button>
+          <button id="second">Second</button>
+          <Popup visible trigger="click" triggerElement={selector} content={content} onVisibleChange={onChange} />
+        </>
+      );
+      const { getByText, findByText, rerender } = render(popup('#first'));
+      const body = await findByText('弹窗正文');
+      fireEvent.mouseDown(body);
+      fireEvent.mouseUp(body);
+      expect(onChange).not.toHaveBeenCalled();
+
+      fireEvent.touchStart(body);
+      rerender(popup('#second'));
+      fireEvent.touchEnd(body);
+      fireEvent.click(getByText('First'));
+      fireEvent.mouseDown(body);
+      fireEvent.mouseUp(getByText('Second'));
+      expect(onChange).not.toHaveBeenCalled();
+      fireEvent.click(getByText('Second'));
+      expect(onChange).toHaveBeenCalledWith(false, expect.objectContaining({ trigger: 'trigger-element-click' }));
+    });
+
     describe('nested popup', () => {
       const popupTestId = 'popup-test-id';
       const wrappedPopupTestId = 'wrapped-popup-test-id';
@@ -437,11 +481,21 @@ describe('Popup', () => {
         // mouseDown 内层内容不关闭
         act(() => {
           fireEvent.mouseDown(queryByTestId(wrappedPopupTestId) as HTMLElement);
+          fireEvent.mouseUp(wrappedPopupElement);
         });
         await waitFor(() => {
           expect(popupElement).not.toBeNull();
           expect(wrappedPopupElement).not.toBeNull();
         });
+
+        fireEvent.mouseDown(popupElement);
+        fireEvent.mouseUp(wrappedPopupElement);
+        expect(popupElement.parentNode.parentNode).toHaveClass('t-popup--animation-enter-active');
+
+        const other = render(<Popup visible content="其他浮层" />);
+        fireEvent.mouseDown(popupElement);
+        fireEvent.mouseUp(await other.findByText('其他浮层'));
+        await waitFor(() => expect(queryByTestId(popupTestId)).toBeNull());
       });
 
       test('nested trigger[hover] closes popups by level', async () => {

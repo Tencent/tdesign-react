@@ -4,6 +4,7 @@ import { canUseDocument } from '../../_util/dom';
 import { off, on } from '../../_util/listener';
 import { composeRefs, getNodeRef, getRefDom, supportNodeRef } from '../../_util/ref';
 import useConfig from '../../hooks/useConfig';
+import useEventCallback from '../../hooks/useEventCallback';
 import useLatest from '../../hooks/useLatest';
 
 const ESC_KEY = 'Escape';
@@ -19,6 +20,10 @@ const isEventFromDisabledElement = (e: Event | React.SyntheticEvent, container: 
 
 const isNodeInside = (container: Element | null | undefined, node: EventTarget | null) => {
   return !!(container && node instanceof Node && (container === node || container.contains(node)));
+};
+
+const isEventInside = (container: Element | null, event: Event) => {
+  return isNodeInside(container, event.target) || !!(container && event.composedPath?.().includes(container));
 };
 
 const hasLayoutRect = (rect: DOMRect) => rect.width > 0 || rect.height > 0;
@@ -56,8 +61,12 @@ export default function useTrigger({
   const triggerRef = useRef<HTMLElement>(null);
   const hasPopupMouseDown = useRef(false);
   const visibleTimer = useRef(null);
+  const removeListenersFrame = useRef<number>(null);
+
   const popupElementRef = useLatest(popupElement);
   const visibleRef = useLatest(visible);
+
+  const popupEvents = useMemo(() => new WeakSet<Event>(), []);
 
   // 禁用和无内容时不展示
   const shouldToggle = useMemo(() => {
@@ -137,41 +146,45 @@ export default function useTrigger({
     });
   };
 
-  const resetPopupMouseDown = (e?: MouseEvent | TouchEvent) => {
-    hasPopupMouseDown.current = false;
-    if (!e) return;
+  // Portal 子组件可能挂载在浮层 DOM 外，通过 React 捕获阶段标记属于当前浮层的原生事件
+  const capturePopupEvent = (e: React.SyntheticEvent) => {
+    popupEvents.add(e.nativeEvent);
+    // 子组件可能阻止冒泡，不能只依赖 document 更新拖拽状态
+    if (e.type === 'mousedown') hasPopupMouseDown.current = true;
+    if (e.type === 'mouseup') hasPopupMouseDown.current = false;
+  };
 
-    const target = e.target as Element | null;
-    const insideAnyPopup = target?.closest?.(`.${classPrefix}-popup`);
+  const handleDocumentInteraction = useEventCallback((e: MouseEvent | TouchEvent) => {
+    if (!visible || !shouldToggle || popupEvents.has(e)) return;
 
-    // 鼠标抬起时仍在 Popup、trigger 或任意子 Popup 内，保持打开
-    if (insideAnyPopup) return;
+    // 只有从浮层内开始的拖拽才需要在松开时补偿关闭
+    if (e.type === 'mouseup') {
+      if (!hasPopupMouseDown.current) return;
+      hasPopupMouseDown.current = false;
+    }
 
-    // 鼠标抬起时已经在外部，补偿一次关闭
+    const insidePopup = isEventInside(popupElement, e);
+    if (e.type === 'mousedown') hasPopupMouseDown.current = insidePopup;
+    if (insidePopup || isEventInside(getTriggerElement(), e)) return;
+
+    if (e.type !== 'mouseup') {
+      onVisibleChange(false, { e, trigger: 'document' });
+      return;
+    }
+
     callFuncWithDelay({
       delay: exitDelay,
-      callback: () =>
+      callback: () => {
+        if (!visibleRef.current) return;
         onVisibleChange(false, {
           e,
           trigger: trigger === 'hover' ? 'trigger-element-hover' : 'document',
-        }),
+        });
+      },
     });
-  };
+  });
 
-  const handlePopupMouseDown = () => {
-    hasPopupMouseDown.current = true;
-    // 监听全局事件，避免用户在 Popup 内按下鼠标后拖拽到外部释放
-    // 导致 Popup 收不到 mouseup，标记无法重置
-    const handleDocumentEnd = (e: MouseEvent | TouchEvent) => {
-      off(document, 'mouseup', handleDocumentEnd);
-      off(document, 'touchend', handleDocumentEnd);
-      resetPopupMouseDown(e);
-    };
-    on(document, 'mouseup', handleDocumentEnd);
-    on(document, 'touchend', handleDocumentEnd);
-  };
-
-  useEffect(() => clearTimeout(visibleTimer.current), []);
+  useEffect(() => () => clearTimeout(visibleTimer.current), [visible, shouldToggle]);
 
   useEffect(() => {
     if (!shouldToggle) return;
@@ -278,29 +291,46 @@ export default function useTrigger({
       off(element, 'keydown', handleKeyDown);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [classPrefix, shouldToggle, appearDelay, exitDelay, trigger, visible, onVisibleChange, popupElement]);
+  }, [
+    classPrefix,
+    shouldToggle,
+    appearDelay,
+    exitDelay,
+    trigger,
+    visible,
+    onVisibleChange,
+    popupElement,
+    getTriggerElement,
+  ]);
 
   useEffect(() => {
-    if (!shouldToggle) return;
+    // 等浮层挂载后再监听，确保 React 在 document 上委托的事件先执行
+    if (!shouldToggle || !visible || !popupElement) return;
 
-    const handleDocumentClick = (e: any) => {
-      if (!visible || getTriggerElement()?.contains?.(e.target) || hasPopupMouseDown.current) return;
-      onVisibleChange(false, { e, trigger: 'document' });
+    const resetMouseDown = () => {
+      hasPopupMouseDown.current = false;
     };
 
-    on(document, 'mousedown', handleDocumentClick);
-    on(document, 'touchend', handleDocumentClick, { passive: true });
+    if (removeListenersFrame.current != null) {
+      cancelAnimationFrame(removeListenersFrame.current);
+    }
+
+    on(document, 'mousedown', handleDocumentInteraction);
+    on(document, 'mouseup', handleDocumentInteraction);
+    on(document, 'touchend', handleDocumentInteraction, { passive: true });
+    on(window, 'blur', resetMouseDown);
 
     return () => {
-      // 嵌套使用，父 Popup 关闭时，子 Popup 也要关闭
-      // 针对父 Popup 关闭时，trigger 元素直接从 DOM 移除的场景
-      // 避免监听器提早被销毁无法触发
-      requestAnimationFrame(() => {
-        off(document, 'mousedown', handleDocumentClick);
-        off(document, 'touchend', handleDocumentClick, { passive: true });
+      resetMouseDown();
+      off(window, 'blur', resetMouseDown);
+      off(document, 'mouseup', handleDocumentInteraction);
+      // 父浮层关闭时，子浮层的触发元素可能已被移除，保留当前事件的外部点击处理
+      removeListenersFrame.current = requestAnimationFrame(() => {
+        off(document, 'mousedown', handleDocumentInteraction);
+        off(document, 'touchend', handleDocumentInteraction, { passive: true });
       });
     };
-  }, [classPrefix, shouldToggle, visible, onVisibleChange, getTriggerElement]);
+  }, [shouldToggle, visible, popupElement, handleDocumentInteraction]);
 
   useEffect(() => {
     const element = getTriggerElement();
@@ -334,8 +364,9 @@ export default function useTrigger({
     return {
       onMouseEnter: handlePopupMouseEnter,
       onMouseLeave: handleMouseLeave,
-      onMouseDown: handlePopupMouseDown,
-      onTouchStart: handlePopupMouseDown,
+      onMouseDownCapture: capturePopupEvent,
+      onMouseUpCapture: capturePopupEvent,
+      onTouchEndCapture: capturePopupEvent,
     };
   }
 
