@@ -53,7 +53,7 @@ function useMenuContext({
     value: {
       onExpand: handleExpandChange,
       onChange,
-      active: value || state.active,
+      active: value ?? state.active,
       expanded: expanded || state.expanded,
       collapsed: collapsed || state.collapsed,
       setState: setStateValue,

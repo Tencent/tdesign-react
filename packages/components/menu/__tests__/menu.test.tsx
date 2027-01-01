@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { UserIcon } from 'tdesign-icons-react';
 import { fireEvent, render, vi, waitFor } from '@tdesign/internal-tests';
 
 import Menu from '../index';
+
+import type { MenuValue } from '../type';
 
 describe('Menu', () => {
   const { HeadMenu, SubMenu, MenuItem, MenuGroup } = Menu;
@@ -51,6 +53,46 @@ describe('Menu', () => {
       expect(container.querySelectorAll('.t-submenu.t-is-opened').length).toBe(1);
       expect(queryByText('菜单二').parentElement.parentElement.parentElement.style.maxHeight).not.toBe('0');
       expect(queryByText('二级菜单-1').parentElement.parentElement.parentElement.style.maxHeight).toBe('0');
+    });
+
+    test.each([
+      ['Menu', Menu],
+      ['HeadMenu', HeadMenu],
+    ])('%s.value accepts 0', (_, Component) => {
+      const { container } = render(
+        <Component value={0}>
+          <MenuItem value={0}>仪表盘</MenuItem>
+          <MenuItem value={1}>资源列表</MenuItem>
+        </Component>,
+      );
+      expect(container.querySelectorAll('.t-is-active').length).toBe(1);
+      expect(container.querySelector('.t-is-active')).toHaveTextContent('仪表盘');
+    });
+
+    test.each([
+      ['0', 0, ['仪表盘']],
+      ['an empty string', '', []],
+    ])('value changes to %s after an item is clicked', (_, nextValue, activeItems) => {
+      const Demo = () => {
+        const [value, setValue] = useState<MenuValue>(1);
+        return (
+          <>
+            <button onClick={() => setValue(nextValue)}>切换</button>
+            <Menu value={value} onChange={setValue}>
+              <MenuItem value={0}>仪表盘</MenuItem>
+              <MenuItem value={1}>资源列表</MenuItem>
+              <MenuItem value={2}>调度平台</MenuItem>
+            </Menu>
+          </>
+        );
+      };
+      const { container, getByText } = render(<Demo />);
+      const getActiveItems = () => Array.from(container.querySelectorAll('.t-is-active')).map((n) => n.textContent);
+
+      fireEvent.click(getByText('调度平台'));
+      expect(getActiveItems()).toEqual(['调度平台']);
+      fireEvent.click(getByText('切换'));
+      expect(getActiveItems()).toEqual(activeItems);
     });
 
     test('SubMenu.icon[TNode]', async () => {
