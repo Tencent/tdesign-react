@@ -49,13 +49,10 @@ const PrimaryTable = forwardRef<PrimaryTableRef, InternalPrimaryTableProps>((ori
   // 排序功能
   const { renderSortIcon } = useSorter(props);
   // 行选中功能
-  const {
-    selectedRowClassNames,
-    setCurrentPaginateData,
-    formatToRowSelectColumn,
-    setTSelectedRowKeys,
-    onInnerSelectRowClick,
-  } = useRowSelect(props, tableSelectedClasses);
+  const { selectedRowClassNames, formatToRowSelectColumn, setTSelectedRowKeys, onInnerSelectRowClick } = useRowSelect(
+    props,
+    tableSelectedClasses,
+  );
   // 过滤功能
   const { hasEmptyCondition, isTableOverflowHidden, renderFilterIcon, renderFirstFilterRow } = useFilter(
     props,
@@ -206,7 +203,6 @@ const PrimaryTable = forwardRef<PrimaryTableRef, InternalPrimaryTableProps>((ori
 
   const onInnerPageChange = (pageInfo: PageInfo, newData: Array<TableRowData>) => {
     innerPagination.current = { ...innerPagination, ...pageInfo };
-    setCurrentPaginateData(newData);
     props.onPageChange?.(pageInfo, newData);
     const changeParams: Parameters<TdPrimaryTableProps['onChange']> = [
       { pagination: pageInfo },

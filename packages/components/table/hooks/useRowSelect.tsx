@@ -6,7 +6,7 @@ import { isRowSelectedDisabled } from '@tdesign/common-js/table/utils';
 import Checkbox from '../../checkbox';
 import useControlled from '../../hooks/useControlled';
 import Radio from '../../radio';
-import { getLocalPaginatedData, isControlledPagination, resolvePaginationPageInfo } from '../utils';
+import { PageRowsContext } from './usePagination';
 
 import type { MouseEvent } from 'react';
 import type { ClassName } from '../../common';
@@ -40,7 +40,6 @@ export default function useRowSelect(
 
   const selectedRowDataMapRef = useRef<Map<string | number, TableRowData>>(new Map());
 
-  const [currentPaginateData, setCurrentPaginateData] = useState<TableRowData[]>(data);
   const [selectedRowClassNames, setSelectedRowClassNames] = useState<TdBaseTableProps['rowClassName']>();
 
   const [tSelectedRowKeys, setTSelectedRowKeys] = useControlled(props, 'selectedRowKeys', props.onSelectChange as any, {
@@ -60,49 +59,6 @@ export default function useRowSelect(
     return treeRows;
   }, [data, treeDataMap]);
 
-  const hasPagination = Boolean(pagination);
-
-  // 树形数据或跨页选择时使用所有行，否则使用当前页数据
-  const currentRows = useMemo(
-    () =>
-      treeDataMap?.size || reserveSelectedRowOnPaginate || !hasPagination || disableDataPage
-        ? allTreeRows
-        : currentPaginateData,
-    [allTreeRows, currentPaginateData, reserveSelectedRowOnPaginate, treeDataMap, hasPagination, disableDataPage],
-  );
-
-  // 未禁用的行（过滤掉 disabled 行，全选和半选逻辑只针对可选行）
-  const enabledRows = useMemo(
-    () => currentRows?.filter((row, rowIndex) => !isRowSelectedDisabled(selectColumn as any, row, rowIndex)) || [],
-    [currentRows, selectColumn],
-  );
-
-  // 已选中且未禁用的行 key 列表（用于判断全选状态）
-  const selectedEnabledKeys = useMemo(() => {
-    const selectableRowKeys = new Set(enabledRows.map((t) => get(t, safeRowKey)));
-    return (tSelectedRowKeys ?? []).filter((key) => selectableRowKeys.has(key));
-  }, [tSelectedRowKeys, enabledRows, safeRowKey]);
-
-  const isControlled = isControlledPagination(pagination);
-  const paginationCurrent = isControlled ? pagination?.current : undefined;
-  const paginationPageSize = isControlled ? pagination?.pageSize : undefined;
-
-  useEffect(() => {
-    const { current, pageSize } = resolvePaginationPageInfo(pagination);
-    const { newData } = getLocalPaginatedData(data, current, pageSize, {
-      disableDataPage,
-      requirePagination: true,
-      pagination,
-    });
-    setCurrentPaginateData(newData);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, disableDataPage, paginationCurrent, paginationPageSize]);
-
-  // 取消分页时，缓存也应恢复为完整数据
-  useEffect(() => {
-    if (!hasPagination) setCurrentPaginateData(data);
-  }, [data, hasPagination]);
-
   useEffect(() => {
     if (!selectColumn && !tSelectedRowKeys?.length) return;
     const disabledRowFunc = (p: RowClassNameParams<TableRowData>): ClassName =>
@@ -117,27 +73,13 @@ export default function useRowSelect(
     setSelectedRowClassNames([disabledRowClass, selectedRowClass]);
   }, [selectColumn, tSelectedRowKeys, selectedRowKeysSet, safeRowKey, tableSelectedClasses]);
 
-  function handleSelectAll(checked: boolean) {
-    const enabledRowKeys = enabledRows.map((record) => get(record, safeRowKey));
+  function handleSelectAll(shouldSelectAll: boolean, enabledRowKeys: Array<string | number>) {
     const enabledRowKeysSet = new Set(enabledRowKeys);
 
     // 保留已选中的禁用行 key（禁用行不受全选和取消全选影响）
     const selectedDisabledRowKeys = (tSelectedRowKeys ?? []).filter((id) => !enabledRowKeysSet.has(id));
     // 保留半选状态中已被选中的 key（半选行在全选时也需要包含）
     const indeterminateKeysInSelected = indeterminateSelectedRowKeys?.filter((id) => selectedRowKeysSet.has(id)) || [];
-
-    const selectedEnabledKeysSet = new Set(selectedEnabledKeys);
-    // 判断当前所有未禁用行是否已全部选中
-    const allEnabledRowsSelected = enabledRowKeys.every((key) => selectedEnabledKeysSet.has(key));
-
-    // 是否存在禁用行
-    const hasDisabledRows = enabledRows.length < currentRows.length;
-
-    // 半选状态下的全选逻辑：
-    // - 若存在禁用行且所有可选行已全选 → 点击应取消全选（uncheck）
-    // - 否则按 checked 参数决定（check）
-    // 这样可以保证 全选 → 取消全选 → 全选 的状态循环正确
-    const shouldSelectAll = hasDisabledRows && allEnabledRowsSelected ? false : checked;
 
     const keys = shouldSelectAll
       ? [...selectedDisabledRowKeys, ...enabledRowKeys, ...indeterminateKeysInSelected]
@@ -151,7 +93,7 @@ export default function useRowSelect(
   }
 
   function renderCheckAll() {
-    return () => {
+    const renderCheckbox = (currentRows: TableRowData[]) => {
       const allCurrentRowKeys = currentRows?.map((row) => get(row, safeRowKey)) || [];
       const allCurrentRowKeysSet = new Set(allCurrentRowKeys);
 
@@ -163,16 +105,19 @@ export default function useRowSelect(
         ? 0
         : (tSelectedRowKeys ?? []).length - selectedInCurrentData.length;
 
-      const disabledRows =
-        currentRows?.filter((row, rowIndex) => isRowSelectedDisabled(selectColumn as any, row, rowIndex)) || [];
-      const disabledRowKeys = disabledRows.map((row) => get(row, safeRowKey));
-      const selectedDisabledKeys = disabledRowKeys.filter((key) => selectedRowKeysSet.has(key));
-
+      const enabledRowKeys: Array<string | number> = [];
+      const disabledRowKeys: Array<string | number> = [];
+      currentRows.forEach((row, rowIndex) => {
+        const keys = isRowSelectedDisabled(selectColumn, row, rowIndex) ? disabledRowKeys : enabledRowKeys;
+        keys.push(allCurrentRowKeys[rowIndex]);
+      });
       // 全选条件：所有未禁用行都已选中
-      const allEnabledSelected = enabledRows.length > 0 && selectedEnabledKeys.length === enabledRows.length;
+      const allEnabledSelected =
+        enabledRowKeys.length > 0 && enabledRowKeys.every((key) => selectedRowKeysSet.has(key));
       // 禁用行全选条件：无禁用行，或所有禁用行都已选中
-      const allDisabledSelected =
-        disabledRowKeys.length === 0 || selectedDisabledKeys.length === disabledRowKeys.length;
+      const allDisabledSelected = disabledRowKeys.every((key) => selectedRowKeysSet.has(key));
+      // 禁用行使表头保持半选时，再次点击应取消已全选的可选行
+      const uncheckEnabled = disabledRowKeys.length > 0 && allEnabledSelected;
 
       // 全选框 checked 状态：当前页有数据 + 可选行全选 + 禁用行全选 + 无跨页选中
       const isChecked =
@@ -185,11 +130,16 @@ export default function useRowSelect(
         <Checkbox
           checked={isChecked}
           indeterminate={isIndeterminate}
-          disabled={!enabledRows.length}
-          onChange={handleSelectAll}
+          disabled={!enabledRowKeys.length}
+          onChange={(checked) => handleSelectAll(checked && !uncheckEnabled, enabledRowKeys)}
         />
       );
     };
+    // 树形数据和跨页全选沿用全量数据，仅当前页全选需要订阅分页结果
+    if (treeDataMap?.size || reserveSelectedRowOnPaginate || !pagination || disableDataPage) {
+      return () => renderCheckbox(allTreeRows);
+    }
+    return () => <PageRowsContext.Consumer>{renderCheckbox}</PageRowsContext.Consumer>;
   }
 
   function getRowSelectDisabledData(p: PrimaryTableCellParams<TableRowData>) {
@@ -298,11 +248,6 @@ export default function useRowSelect(
 
   return {
     selectedRowClassNames,
-    currentPaginateData,
-    setCurrentPaginateData: (newData: TableRowData[]) => {
-      // 受控分页以 props 为准，避免未被接受的翻页请求覆盖当前页数据
-      if (!isControlled) setCurrentPaginateData(newData);
-    },
     setTSelectedRowKeys,
     formatToRowSelectColumn,
     onInnerSelectRowClick,

@@ -15,7 +15,7 @@ import useAffix from './hooks/useAffix';
 import useClassName from './hooks/useClassName';
 import useColumnResize from './hooks/useColumnResize';
 import useFixed from './hooks/useFixed';
-import usePagination from './hooks/usePagination';
+import usePagination, { PageRowsContext } from './hooks/usePagination';
 import useStyle, { formatCSSUnit } from './hooks/useStyle';
 import useTableHeader from './hooks/useTableHeader';
 import TBody, { extendTableProps } from './TBody';
@@ -797,7 +797,7 @@ const BaseTable = forwardRef<BaseTableRef, BaseTableProps>((originalProps, ref) 
 
   return (
     <div ref={tableRef} className={classNames(dynamicBaseTableClasses)} style={{ position: 'relative', ...style }}>
-      {tableElements}
+      <PageRowsContext.Provider value={newData}>{tableElements}</PageRowsContext.Provider>
     </div>
   );
 });
