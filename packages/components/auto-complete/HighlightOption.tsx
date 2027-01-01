@@ -14,28 +14,24 @@ const HighlightOption: React.FC<TdHighlightOptionProps> = (props) => {
   const { classPrefix } = useConfig();
   const { content, keyword } = props;
 
-  const words = useMemo<{ list: string[]; keyword?: string }>(() => {
-    if (!content) return { list: [] };
-    if (typeof content !== 'string' || !keyword) return { list: [content] };
-    const regExp = new RegExp(escapeRegExp(keyword), 'i');
-    const splitKeyword = content.match(regExp)?.[0];
-    return {
-      list: content.split(splitKeyword),
-      keyword: splitKeyword,
-    };
+  const words = useMemo<string[]>(() => {
+    if (!content) return [];
+    if (typeof content !== 'string' || !keyword) return [content];
+    // 捕获组会保留匹配到的原文，奇数下标即为需要高亮的部分
+    return content.split(new RegExp(`(${escapeRegExp(keyword)})`, 'i'));
   }, [content, keyword]);
 
   return (
     <div className={`${classPrefix}-select-option__highlight-item`}>
-      {words.list.map((item, index) => {
-        if (!index) return item;
-        return [
-          <b className={`${classPrefix}-is-highlight`} key={item + words.keyword}>
-            {words.keyword}
-          </b>,
-          item,
-        ];
-      })}
+      {words.map((word, index) =>
+        index % 2 ? (
+          <b className={`${classPrefix}-is-highlight`} key={index}>
+            {word}
+          </b>
+        ) : (
+          word
+        ),
+      )}
     </div>
   );
 };

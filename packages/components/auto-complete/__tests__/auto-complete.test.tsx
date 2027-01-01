@@ -130,6 +130,17 @@ describe('AutoComplete', () => {
       expect(document.querySelector('.t-is-highlight')).toBeFalsy();
     });
 
+    test('highlightKeyword: every match in any letter case', () => {
+      const { container } = render(
+        <AutoComplete value="apple" options={['Apple pineapple APPLE']} highlightKeyword filterable />,
+      );
+      fireEvent.focus(container.querySelector('input'));
+      const option = document.querySelector('.t-select-option');
+      expect(option).toHaveTextContent('Apple pineapple APPLE');
+      const highlights = Array.from(option.querySelectorAll('.t-is-highlight'), (item) => item.textContent);
+      expect(highlights).toEqual(['Apple', 'apple', 'APPLE']);
+    });
+
     test('filterable[false]', () => {
       const { container } = getNormalAutoCompleteMount({
         value: 'zzz-no-match',
