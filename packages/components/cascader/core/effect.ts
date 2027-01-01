@@ -2,7 +2,7 @@ import { cloneDeep, isFunction, isNumber } from 'lodash-es';
 import { pathToKey } from '@tdesign/common-js/tree-v1/tree-node-model';
 
 import { preserveSelectionOrder } from '../../_util/helper';
-import { getFullPathLabel, getTreeValue } from './helper';
+import { getFullPathLabel, getNodeOfValue, getTreeValue } from './helper';
 
 import type { CascaderContextType, TdCascaderProps, TreeNode, TreeNodeModel, TreeNodeValue } from '../interface';
 
@@ -165,24 +165,25 @@ export function closeIconClickEffect(cascaderContext: CascaderContextType) {
 /**
  * tag 关闭按钮点击副作用
  * @param cascaderContext
+ * @param index 被移除项在 value 中的下标
  */
 export function handleRemoveTagEffect(
   cascaderContext: CascaderContextType,
   index: number,
   onRemove: TdCascaderProps['onRemove'],
 ) {
-  const { disabled, setValue, value, treeStore } = cascaderContext;
+  const { disabled, setValue, value } = cascaderContext;
 
   if (disabled) return;
-  const newValue = cloneDeep(value) as [];
-  const res = newValue.splice(index, 1);
-  const node = treeStore.getNodes(res[0])[0];
-  const checked = node.setChecked(!node.isChecked());
+  const newValue = cloneDeep(value) as TreeNodeValue[];
+  const [removed] = newValue.splice(index, 1);
+  // 选项中可能不存在该值，此时仍需将其移除
+  const node = getNodeOfValue(removed, cascaderContext);
 
-  setValue(newValue, 'uncheck', node.getModel());
+  setValue(newValue, 'uncheck', node?.getModel());
 
   if (isFunction(onRemove)) {
-    onRemove({ value: checked, node: node as any });
+    onRemove({ value: newValue, node: node as any });
   }
 }
 

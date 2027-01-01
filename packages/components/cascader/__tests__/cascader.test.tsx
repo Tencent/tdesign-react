@@ -376,6 +376,75 @@ describe('Cascader', () => {
       expect(onRemove).toHaveBeenCalledTimes(1);
       expect(onChange).toHaveBeenCalledTimes(2);
     });
+
+    test('closing a tag removes that tag when some values are not in the options', () => {
+      const onChange = vi.fn();
+      const onRemove = vi.fn();
+      const { container } = render(
+        <Cascader value={['x', '1.1', '2.2']} options={options} multiple onChange={onChange} onRemove={onRemove} />,
+      );
+      const closeIcons = container.querySelectorAll('.t-tag__icon-close');
+      expect(closeIcons).toHaveLength(2);
+
+      fireEvent.click(closeIcons[0]);
+      expect(onChange).toHaveBeenLastCalledWith(['x', '2.2'], {
+        source: 'uncheck',
+        node: expect.objectContaining({ value: '1.1' }),
+      });
+      expect(onRemove).toHaveBeenLastCalledWith({
+        value: ['x', '2.2'],
+        node: expect.objectContaining({ value: '1.1' }),
+      });
+
+      fireEvent.click(closeIcons[1]);
+      expect(onChange).toHaveBeenLastCalledWith(['x', '1.1'], {
+        source: 'uncheck',
+        node: expect.objectContaining({ value: '2.2' }),
+      });
+    });
+
+    test('closing a tag with valueType[full] reports the removed node', () => {
+      const onChange = vi.fn();
+      const onRemove = vi.fn();
+      const { container } = render(
+        <Cascader
+          value={[
+            ['1', '1.1'],
+            ['2', '2.2'],
+          ]}
+          options={options}
+          multiple
+          valueType="full"
+          onChange={onChange}
+          onRemove={onRemove}
+        />,
+      );
+      fireEvent.click(container.querySelectorAll('.t-tag__icon-close')[1]);
+      const node = expect.objectContaining({ value: '2.2' });
+      expect(onChange).toHaveBeenLastCalledWith([['1', '1.1']], { source: 'uncheck', node });
+      expect(onRemove).toHaveBeenLastCalledWith({ value: [['1', '1.1']], node });
+    });
+
+    test('valueDisplay can remove a value that is not in the options', () => {
+      const onChange = vi.fn();
+      const { getByText } = render(
+        <Cascader
+          value={['1.1', 'x']}
+          options={options}
+          multiple
+          onChange={onChange}
+          valueDisplay={({ value, onClose }) =>
+            (value as unknown as string[]).map((item, index) => (
+              <span key={item} onClick={() => onClose(index)}>
+                {`remove ${item}`}
+              </span>
+            ))
+          }
+        />,
+      );
+      fireEvent.click(getByText('remove x'));
+      expect(onChange).toHaveBeenLastCalledWith(['1.1'], { source: 'uncheck', node: undefined });
+    });
   });
 
   describe('scenarios', () => {

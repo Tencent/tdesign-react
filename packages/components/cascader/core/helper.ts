@@ -49,31 +49,45 @@ export function getSingleContent(cascaderContext: CascaderContextType): string {
 }
 
 /**
+ * 获取多选值中某一项对应的节点
+ */
+export function getNodeOfValue(
+  item: TreeNodeValue | TreeNodeValue[],
+  cascaderContext: Pick<CascaderContextType, 'treeStore' | 'valueType'>,
+): TreeNode | undefined {
+  const { treeStore, valueType } = cascaderContext;
+  // valueType='full' 时，item 是路径数组，使用 getNode 获取节点
+  if (valueType === 'full' && Array.isArray(item)) {
+    return treeStore?.getNode(item) ?? undefined;
+  }
+  return treeStore?.getNodes(item as TreeNodeValue)?.[0];
+}
+
+/**
+ * 多选状态下展示的标签，index 为该标签在 value 中的下标
+ * 选项中不存在的值（如懒加载尚未加载的节点）不会展示标签，因此标签的下标与 value 的下标可能不一致
+ */
+export function getMultipleTags(cascaderContext: CascaderContextType) {
+  const { value, multiple, showAllLevels } = cascaderContext;
+
+  if (!multiple || !Array.isArray(value)) return [];
+
+  return (value as TreeNodeValue[])
+    .map((item, index) => {
+      const node = getNodeOfValue(item, cascaderContext);
+      return { index, label: node && (showAllLevels ? getFullPathLabel(node) : node.label) };
+    })
+    .filter(({ label }) => !!label);
+}
+
+/**
  * 多选状态下选中内容
  * @param isHover
  * @param cascaderContext
  * @returns
  */
 export function getMultipleContent(cascaderContext: CascaderContextType) {
-  const { value, multiple, treeStore, showAllLevels, valueType } = cascaderContext;
-
-  if (!multiple) return [];
-  if (multiple && !Array.isArray(value)) return [];
-
-  return (value as TreeNodeValue[])
-    .map((item: TreeNodeValue) => {
-      let node: TreeNode | undefined;
-      // valueType='full' 时，item 是路径数组，使用 getNode 获取节点
-      if (valueType === 'full' && Array.isArray(item)) {
-        node = treeStore?.getNode(item as string[]);
-      } else {
-        const nodes = treeStore?.getNodes(item);
-        node = nodes?.[0];
-      }
-      if (!node) return undefined;
-      return showAllLevels ? getFullPathLabel(node) : node?.label;
-    })
-    .filter((item) => !!item);
+  return getMultipleTags(cascaderContext).map(({ label }) => label);
 }
 
 /**
