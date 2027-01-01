@@ -3,7 +3,7 @@
  */
 import React, { useEffect, useRef } from 'react';
 import classNames from 'classnames';
-import { intersection, xorWith } from 'lodash-es';
+import { difference, intersection, isEqual, union, xorWith } from 'lodash-es';
 import { SettingIcon as TdSettingIcon } from 'tdesign-icons-react';
 
 import TButton from '../../button';
@@ -41,7 +41,7 @@ export default function useColumnController(
 ) {
   const { classPrefix, table } = useConfig();
   const { SettingIcon } = useGlobalIcon({ SettingIcon: TdSettingIcon });
-  const { columns, columnController, displayColumns = [], columnControllerVisible } = props;
+  const { columns, columnController, columnControllerVisible } = props;
   const dialogInstance = useRef<DialogInstance>(null);
 
   const enabledColKeys = (() => {
@@ -53,16 +53,35 @@ export default function useColumnController(
 
   // 确认后的列配置
   const [tDisplayColumns, setTDisplayColumns] = useControlled(props, 'displayColumns', props.onDisplayColumnsChange);
-  // 弹框内的多选
-  const defaultColumnCheckboxKeys = displayColumns || props.defaultDisplayColumns || keys;
+  // 当前显示的列，未设置时为全部列
+  const currentDisplayColumns: CheckboxGroupValue = tDisplayColumns || keys;
   // 内部选中的列配置，确认前
-  const columnCheckboxKeys = useRef<CheckboxGroupValue>(defaultColumnCheckboxKeys);
+  const columnCheckboxKeys = useRef<CheckboxGroupValue>(currentDisplayColumns);
+
+  const lastColumns = useRef({ displayColumns: tDisplayColumns, keys });
 
   useEffect(() => {
-    columnCheckboxKeys.current = [...(displayColumns || props.defaultDisplayColumns || keys)];
-    dialogInstance.current?.update({ body: getDialogContent() });
+    const last = lastColumns.current;
+    lastColumns.current = { displayColumns: tDisplayColumns, keys };
+    if (!isEqual(last.displayColumns, tDisplayColumns)) {
+      columnCheckboxKeys.current = [...currentDisplayColumns];
+    } else if (!tDisplayColumns) {
+      // 未设置显示列时，新增的列默认勾选
+      columnCheckboxKeys.current = union(columnCheckboxKeys.current, difference(keys, last.keys));
+    }
+    // 弹窗使用最新的列、语言和回调，保留未确认的勾选
+    dialogInstance.current?.update(getDialogOptions());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [displayColumns]);
+  }, [
+    tDisplayColumns,
+    columns,
+    columnController,
+    columnControllerVisible,
+    table,
+    props.onColumnChange,
+    props.onDisplayColumnsChange,
+    props.onColumnControllerVisibleChange,
+  ]);
 
   function getCheckboxOptions(columns: PrimaryTableCol[], arr: CheckboxOptionObj[] = []) {
     // 减少循环次数
@@ -105,7 +124,11 @@ export default function useColumnController(
         .filter((t) => t.disabled)
         .map((t) => t.value);
       columnCheckboxKeys.current = disabledColKeys;
-      props.onColumnChange?.({ type: 'uncheck', columns: disabledColKeys, e: ctx.e });
+      props.onColumnChange?.({
+        type: 'uncheck',
+        columns: disabledColKeys,
+        e: ctx.e,
+      });
     }
     dialogInstance.current.update({ body: getDialogContent() });
   };
@@ -145,16 +168,16 @@ export default function useColumnController(
     );
   }
 
-  const handleToggleColumnController = () => {
-    dialogInstance.current = DialogPlugin.confirm({
+  function getDialogOptions() {
+    return {
       header: table.columnConfigTitleText,
       body: getDialogContent(),
       confirmBtn: table.confirmText,
       cancelBtn: table.cancelText,
       width: 612,
       onConfirm: () => {
-        if (columnCheckboxKeys.current.length < displayColumns.length) {
-          const reduceKeys = xorWith(displayColumns, columnCheckboxKeys.current);
+        if (columnCheckboxKeys.current.length < currentDisplayColumns.length) {
+          const reduceKeys = xorWith(currentDisplayColumns, columnCheckboxKeys.current);
           extra?.onColumnReduce?.(reduceKeys);
         }
         setTDisplayColumns([...columnCheckboxKeys.current]);
@@ -166,16 +189,28 @@ export default function useColumnController(
         }
       },
       onClose: () => {
-        columnCheckboxKeys.current = tDisplayColumns;
+        columnCheckboxKeys.current = currentDisplayColumns;
         // 此处逻辑不要随意改动，涉及到 内置列配置按钮 和 不包含列配置按钮等场景
         if (columnControllerVisible === undefined) {
           dialogInstance.current.hide();
         } else {
-          props.onColumnControllerVisibleChange?.(false, { trigger: 'confirm' });
+          props.onColumnControllerVisibleChange?.(false, {
+            trigger: 'confirm',
+          });
         }
       },
       ...(columnController?.dialogProps || {}),
-    });
+    };
+  }
+
+  // 每次打开都从当前显示的列开始，丢弃上次未确认的改动
+  const resetCheckedColumns = () => {
+    columnCheckboxKeys.current = [...currentDisplayColumns];
+  };
+
+  const handleToggleColumnController = () => {
+    resetCheckedColumns();
+    dialogInstance.current = DialogPlugin.confirm(getDialogOptions());
   };
 
   // columnControllerVisible 一般应用于不包含列配置按钮的场景，有外部直接控制弹框的显示或隐藏
@@ -183,7 +218,13 @@ export default function useColumnController(
     () => {
       if (columnControllerVisible === undefined) return;
       if (dialogInstance.current) {
-        columnControllerVisible ? dialogInstance.current.show() : dialogInstance.current.hide();
+        if (columnControllerVisible) {
+          resetCheckedColumns();
+          dialogInstance.current.update(getDialogOptions());
+          dialogInstance.current.show();
+        } else {
+          dialogInstance.current.hide();
+        }
       } else {
         columnControllerVisible && handleToggleColumnController();
       }
