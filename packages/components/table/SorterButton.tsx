@@ -13,7 +13,8 @@ import type { TNode } from '../common';
 import type { TooltipProps } from '../tooltip';
 import type { SortType } from './type';
 
-type SortTypeEnums = Array<'desc' | 'asc'>;
+export type SortOrder = 'desc' | 'asc';
+type SortTypeEnums = Array<SortOrder>;
 
 export interface SorterButtonProps {
   sortType: SortType;
@@ -21,11 +22,13 @@ export interface SorterButtonProps {
   sortIcon: TNode;
   tooltipProps?: TooltipProps;
   hideSortTips?: boolean;
+  /** 切换排序方向的模式下，下一次点击的排序方向 */
+  nextSortOrder?: SortOrder;
   onSortIconClick: (e: MouseEvent<HTMLSpanElement>, p: { descending: boolean }) => void;
 }
 
 export default function SorterButton(props: SorterButtonProps) {
-  const { sortType = 'all' } = props;
+  const { sortType = 'all', nextSortOrder } = props;
   const { ChevronDownIcon } = useGlobalIcon({
     ChevronDownIcon: TdChevronDownIcon,
   });
@@ -35,8 +38,13 @@ export default function SorterButton(props: SorterButtonProps) {
   const allowSortTypes: SortTypeEnums = sortType === 'all' ? ['asc', 'desc'] : [sortType];
 
   const onSortIconClick = (e: MouseEvent<HTMLSpanElement>, direction: string) => {
-    props?.onSortIconClick(e, { descending: direction === 'desc' });
+    props?.onSortIconClick(e, {
+      descending: (nextSortOrder || direction) === 'desc',
+    });
   };
+
+  // 切换排序方向时复用同一个图标元素，避免文本提示被重新挂载
+  const getKey = (direction: string) => (nextSortOrder ? 'toggle' : direction);
 
   function getSortIcon(direction: string, activeClass: string) {
     const defaultIcon = parseTNode(locale.sortIcon, undefined, <ChevronDownIcon />);
@@ -49,7 +57,7 @@ export default function SorterButton(props: SorterButtonProps) {
     ];
     return (
       <span
-        key={direction}
+        key={getKey(direction)}
         className={classNames(sortClassName)}
         onClick={(e: MouseEvent<HTMLSpanElement>) => onSortIconClick(e, direction)}
       >
@@ -66,10 +74,11 @@ export default function SorterButton(props: SorterButtonProps) {
   const sortButton = allowSortTypes.map((direction: string) => {
     const activeClass = direction === props.sortOrder ? tableSortClasses.iconActive : tableSortClasses.iconDefault;
     const cancelTips = locale.sortCancelOperationText;
-    const tips = direction === props.sortOrder ? cancelTips : tooltips[direction];
+    const defaultTips = direction === props.sortOrder ? cancelTips : tooltips[direction];
+    const tips = nextSortOrder ? tooltips[nextSortOrder] : defaultTips;
     if (props.hideSortTips ?? locale.hideSortTips) return getSortIcon(direction, activeClass);
     return (
-      <Tooltip content={tips} key={direction} placement="right" {...props.tooltipProps} showArrow={false}>
+      <Tooltip content={tips} key={getKey(direction)} placement="right" {...props.tooltipProps} showArrow={false}>
         {getSortIcon(direction, activeClass)}
       </Tooltip>
     );
