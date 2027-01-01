@@ -65,6 +65,7 @@ const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>((origin
     inputValue,
     popupVisible,
     rangeInputProps,
+    compositionProps,
     popupProps,
     value,
     year,
@@ -621,7 +622,12 @@ const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>((origin
   };
 
   return (
-    <div className={classNames(`${classPrefix}-date-range-picker`, className)} style={style} ref={ref}>
+    <div
+      className={classNames(`${classPrefix}-date-range-picker`, className)}
+      style={style}
+      ref={ref}
+      {...compositionProps}
+    >
       <RangeInputPopup
         disabled={disabled}
         status={props.status}

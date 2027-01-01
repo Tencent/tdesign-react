@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import { isUndefined, omit } from 'lodash-es';
 import { pxCompat } from '@tdesign/common-js/utils/helper';
 
+import { isIMEEvent } from '../_util/event';
 import Portal from '../common/Portal';
 import useAttach from '../hooks/useAttach';
 import useConfig from '../hooks/useConfig';
@@ -22,9 +23,7 @@ import type { StyledProps } from '../common';
 import type { DialogInstance, TdDialogProps } from './type';
 
 function shouldSkipConfirmOnEnter(event: React.KeyboardEvent, confirmLoading?: boolean) {
-  if (confirmLoading) return true;
-  const { nativeEvent } = event;
-  if (nativeEvent.isComposing || nativeEvent.keyCode === 229) return true;
+  if (confirmLoading || isIMEEvent(event.nativeEvent)) return true;
   const { target } = event;
   if (!(target instanceof HTMLElement)) return false;
   if (target.tagName === 'TEXTAREA') return true;
@@ -199,9 +198,9 @@ const Dialog = forwardRef<DialogInstance, DialogProps>((originalProps, ref) => {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (!isTopOverlay()) return;
 
-    // https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/keyCode
     if (e.key === 'Escape') {
       e.stopPropagation();
+      if (isIMEEvent(e.nativeEvent)) return;
       onEscKeydown?.({ e });
       if (closeOnEscKeydown ?? local.closeOnEscKeydown) {
         onClose?.({ e, trigger: 'esc' });

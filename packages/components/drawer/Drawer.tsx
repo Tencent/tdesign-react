@@ -4,6 +4,7 @@ import classnames from 'classnames';
 import { isFunction, isObject, isString, isUndefined } from 'lodash-es';
 import { CloseIcon as TdCloseIcon } from 'tdesign-icons-react';
 
+import { isIMEEvent } from '../_util/event';
 import parseTNode from '../_util/parseTNode';
 import Button from '../button';
 import Portal from '../common/Portal';
@@ -135,7 +136,7 @@ const Drawer = forwardRef<DrawerInstance, DrawerProps>((originalProps, ref) => {
     onClose?.({ e, trigger: CloseTriggerType.CLICK_CLOSE_BTN });
   }
   function onKeyDownEsc(e: React.KeyboardEvent<HTMLDivElement>) {
-    if (e.key !== 'Escape' || !isTopOverlay()) return;
+    if (e.key !== 'Escape' || !isTopOverlay() || isIMEEvent(e.nativeEvent)) return;
 
     onEscKeydown?.({ e });
     (closeOnEscKeydown ?? local.closeOnEscKeydown) && onClose?.({ e, trigger: CloseTriggerType.KEYDOWN_ESC });

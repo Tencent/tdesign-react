@@ -11,6 +11,7 @@ import {
   parseToDayjs,
 } from '@tdesign/common-js/date-picker/format';
 
+import { useInputComposition } from '../../hooks/useComposition';
 import useConfig from '../../hooks/useConfig';
 import useGlobalIcon from '../../hooks/useGlobalIcon';
 import useInnerPopupVisible from '../../hooks/useInnerPopupVisible';
@@ -25,6 +26,8 @@ export default function useSingleInput(props: TdDatePickerProps) {
   const { classPrefix, datePicker: globalDatePickerConfig } = useConfig();
   const { CalendarIcon } = useGlobalIcon({ CalendarIcon: TdCalendarIcon });
   const name = `${classPrefix}-date-picker`;
+
+  const { onCompositionstart, onCompositionend, isComposingKey } = useInputComposition(props.inputProps);
 
   const { format, valueType, timeFormat } = getDefaultFormat({
     mode: props.mode,
@@ -60,6 +63,8 @@ export default function useSingleInput(props: TdDatePickerProps) {
     ref?: React.MutableRefObject<HTMLInputElement>;
   } = {
     ...props.inputProps,
+    onCompositionstart,
+    onCompositionend,
     ref: inputRef,
     size: props.size,
     clearable: props.clearable,
@@ -96,7 +101,8 @@ export default function useSingleInput(props: TdDatePickerProps) {
       !Number.isNaN(newMonth) && setMonth(newMonth);
       !Number.isNaN(newTime) && setTime(newTime);
     },
-    onEnter: (val: string) => {
+    onEnter: (val: string, { e }) => {
+      if (isComposingKey(e)) return;
       if (!val) {
         onChange('', { dayjsValue: dayjs(), trigger: 'enter' });
         handlePopupInvisible();

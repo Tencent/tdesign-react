@@ -4,6 +4,7 @@ import { isFunction, noop } from 'lodash-es';
 
 import { preserveSelectionOrder } from '../_util/helper';
 import parseTNode from '../_util/parseTNode';
+import { useInputComposition } from '../hooks/useComposition';
 import useConfig from '../hooks/useConfig';
 import useControlled from '../hooks/useControlled';
 import useDefaultProps from '../hooks/useDefaultProps';
@@ -82,6 +83,7 @@ const TreeSelect = forwardRef<TreeSelectRefType, TreeSelectProps>((originalProps
   const showLoading = !disabled && loading;
 
   const selectInputProps = useTreeSelectPassThroughProps(props);
+  const { onCompositionstart, onCompositionend, isComposingKey } = useInputComposition(inputProps);
   const [value, onChange] = useControlled(props, 'value', props.onChange);
   const [popupVisible, setPopupVisible] = useControlled(props, 'popupVisible', props.onPopupVisibleChange);
   const [hover, hoverAction] = useSwitch();
@@ -265,6 +267,7 @@ const TreeSelect = forwardRef<TreeSelectRefType, TreeSelectProps>((originalProps
   });
 
   const handleEnter = usePersistFn<SelectInputProps['onEnter']>((_, ctx) => {
+    if (isComposingKey(ctx.e)) return;
     onSearch?.(ctx.inputValue, { e: ctx.e });
     onEnter?.({
       inputValue: ctx.inputValue,
@@ -328,7 +331,12 @@ const TreeSelect = forwardRef<TreeSelectRefType, TreeSelectProps>((originalProps
       inputValue={filterInput}
       panel={renderTree()}
       allowInput={filterable}
-      inputProps={{ ...inputProps, size }}
+      inputProps={{
+        ...inputProps,
+        size,
+        onCompositionstart,
+        onCompositionend,
+      }}
       tagInputProps={{
         size,
         excessTagsDisplayType: 'break-line',

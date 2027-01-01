@@ -3,6 +3,7 @@ import classnames from 'classnames';
 import { isFunction } from 'lodash-es';
 import { CloseCircleFilledIcon as TdCloseCircleFilledIcon } from 'tdesign-icons-react';
 
+import { useInputComposition } from '../hooks/useComposition';
 import useConfig from '../hooks/useConfig';
 import useControlled from '../hooks/useControlled';
 import useDefaultProps from '../hooks/useDefaultProps';
@@ -15,7 +16,7 @@ import useHover from './useHover';
 import useTagList from './useTagList';
 import useTagScroll from './useTagScroll';
 
-import type { CompositionEvent, KeyboardEvent, MouseEvent } from 'react';
+import type { KeyboardEvent, MouseEvent } from 'react';
 import type { StyledProps } from '../common';
 import type { InputRef, InputValue } from '../input';
 import type { TdTagInputProps } from './type';
@@ -70,7 +71,7 @@ const TagInput = forwardRef<InputRef, TagInputProps>((originalProps, ref) => {
 
   const suffixWidthRef = useRef<number>(0);
   const suffixIconWidthRef = useRef<number>(0);
-  const isCompositionRef = useRef(false);
+  const { onCompositionstart, onCompositionend, isComposingKey } = useInputComposition(inputProps);
 
   const { scrollToRight, onWheel, scrollToRightOnEnter, scrollToLeftOnLeave, tagInputRef } = useTagScroll(props);
 
@@ -138,22 +139,11 @@ const TagInput = forwardRef<InputRef, TagInputProps>((originalProps, ref) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [excessTagsDisplayType, suffix, suffixIcon, showClearIcon, prefix, tagInputRef, isBreakLine]);
 
-  const onInputCompositionstart = (value: InputValue, context: { e: CompositionEvent<HTMLInputElement> }) => {
-    isCompositionRef.current = true;
-    inputProps?.onCompositionstart?.(value, context);
-  };
-
-  const onInputCompositionend = (value: InputValue, context: { e: CompositionEvent<HTMLInputElement> }) => {
-    isCompositionRef.current = false;
-    inputProps?.onCompositionend?.(value, context);
-  };
-
   const onInputEnter = (value: InputValue, context: { e: KeyboardEvent<HTMLInputElement> }) => {
+    if (isComposingKey(context.e)) return;
     context.e?.preventDefault?.();
     setTInputValue('', { e: context.e, trigger: 'enter' });
-    if (!isCompositionRef.current) {
-      onInnerEnter(value, context);
-    }
+    onInnerEnter(value, context);
   };
 
   const onInnerClick = (context: { e: MouseEvent<HTMLDivElement> }) => {
@@ -170,7 +160,9 @@ const TagInput = forwardRef<InputRef, TagInputProps>((originalProps, ref) => {
   };
 
   const onKeydown = (value: string, context: { e: React.KeyboardEvent<HTMLInputElement> }) => {
-    onInputBackspaceKeyDown(value, context);
+    if (!isComposingKey(context.e)) {
+      onInputBackspaceKeyDown(value, context);
+    }
     inputProps?.onKeydown?.(value, context);
   };
 
@@ -267,8 +259,8 @@ const TagInput = forwardRef<InputRef, TagInputProps>((originalProps, ref) => {
         onBlur?.(tagValue, { e: context.e, inputValue });
       }}
       {...inputProps}
-      onCompositionstart={onInputCompositionstart}
-      onCompositionend={onInputCompositionend}
+      onCompositionstart={onCompositionstart}
+      onCompositionend={onCompositionend}
       onKeydown={onKeydown}
       onKeyup={onKeyup}
       className={classnames(classes, inputProps?.className)}

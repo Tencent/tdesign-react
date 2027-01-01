@@ -998,6 +998,51 @@ describe('Select', () => {
       );
     });
 
+    describe.each([false, true])('IME confirmation (multiple=%s)', (multiple) => {
+      test.each([
+        { signal: 'composition events', flags: null },
+        { signal: 'isComposing', flags: { isComposing: true } },
+        { signal: 'keyCode 229', flags: { keyCode: 229 } },
+      ])('ignores Enter with $signal and selects on the next Enter', async ({ flags }) => {
+        const onChange = vi.fn();
+        const onCompositionstart = vi.fn();
+        const onCompositionend = vi.fn();
+        const { getByRole } = render(
+          <Select
+            defaultPopupVisible
+            multiple={multiple}
+            filterable
+            options={[{ label: '苹果', value: 'apple' }]}
+            inputProps={{ onCompositionstart, onCompositionend }}
+            onChange={onChange}
+          />,
+        );
+        const input = getByRole('textbox');
+        const enter = { key: 'Enter', code: 'Enter' };
+        await act(async () => input.focus());
+        fireEvent.keyDown(input, { key: 'ArrowDown', code: 'ArrowDown' });
+
+        if (flags) {
+          fireEvent.keyDown(input, { ...enter, ...flags });
+        } else {
+          fireEvent.compositionStart(input);
+          fireEvent.change(input, { target: { value: 'ping' } });
+          fireEvent.keyDown(input, enter);
+          fireEvent.compositionEnd(input, { target: { value: '苹' } });
+          expect(onCompositionstart).toHaveBeenCalledTimes(1);
+          expect(onCompositionend).toHaveBeenCalledTimes(1);
+        }
+        expect(onChange).not.toHaveBeenCalled();
+
+        fireEvent.keyDown(input, enter);
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(onChange).toHaveBeenCalledWith(
+          multiple ? ['apple'] : 'apple',
+          expect.objectContaining({ trigger: 'check' }),
+        );
+      });
+    });
+
     describe('disabled popup interaction', () => {
       const keyboardOptions = [
         { label: 'First', value: 'first' },
@@ -1011,7 +1056,10 @@ describe('Select', () => {
         {
           field: 'nested keys.disabled',
           keys: { disabled: 'meta.disabled' },
-          options: keyboardOptions.map(({ disabled, ...option }) => ({ ...option, meta: { disabled } })),
+          options: keyboardOptions.map(({ disabled, ...option }) => ({
+            ...option,
+            meta: { disabled },
+          })),
         },
       ])(
         'skips consecutive options disabled by $field when navigating with the keyboard',
@@ -1032,7 +1080,11 @@ describe('Select', () => {
         const onChange = vi.fn();
         const user = userEvent.setup();
         const option = { label: 'First', value: 'first' };
-        const props = { defaultPopupVisible: true, keys: { disabled: 'meta.disabled' }, onChange };
+        const props = {
+          defaultPopupVisible: true,
+          keys: { disabled: 'meta.disabled' },
+          onChange,
+        };
         const { getByRole, rerender } = render(<Select {...props} options={[option]} />);
 
         act(() => getByRole('textbox').focus());
