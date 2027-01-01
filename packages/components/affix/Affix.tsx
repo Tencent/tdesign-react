@@ -35,6 +35,8 @@ const Affix = forwardRef<AffixRef, AffixProps>((props, ref) => {
   const handleScroll = useCallback(() => {
     if (!ticking.current) {
       requestAnimationFrame(() => {
+        // 需先于提前返回重置，否则容器未就绪时调用一次后，后续滚动都会被忽略
+        ticking.current = false;
         if (!scrollContainer.current || !placeholderEL.current || !affixWrapRef.current) return;
         // top = 节点到页面顶部的距离，包含 scroll 中的高度
         const {
@@ -124,8 +126,6 @@ const Affix = forwardRef<AffixRef, AffixProps>((props, ref) => {
             onFixedChange(affixed, { top: +fixedTop });
           }
         }
-
-        ticking.current = false;
       });
     }
     ticking.current = true;

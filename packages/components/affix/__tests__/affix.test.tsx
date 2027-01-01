@@ -1,7 +1,9 @@
-import React from 'react';
-import { describe, mockTimeout, render, vi } from '@tdesign/internal-tests';
+import React, { createRef } from 'react';
+import { act, describe, mockTimeout, render, vi, waitFor } from '@tdesign/internal-tests';
 
 import Affix from '../index';
+
+import type { AffixRef } from '../index';
 
 describe('Affix', () => {
   const mockFn = vi.spyOn(HTMLDivElement.prototype, 'getBoundingClientRect');
@@ -143,6 +145,30 @@ describe('Affix', () => {
 
       expect(getByText('固钉').parentNode).toHaveClass('t-affix');
       expect(getByText('固钉').parentElement?.style.zIndex).toBe('2');
+    });
+
+    test('handleScroll called before container is ready should not block later affixing', async () => {
+      const ref = createRef<AffixRef>();
+      let scrollContainer: HTMLElement | null = null;
+
+      const { getByText } = render(
+        <Affix ref={ref} container={() => scrollContainer}>
+          <div>固钉</div>
+        </Affix>,
+      );
+
+      // 容器未就绪时触发计算（如 Table 在挂载阶段主动调用），不应影响后续固定
+      ref.current?.handleScroll();
+      await mockTimeout(() => false, 50);
+      expect(getByText('固钉').parentNode).not.toHaveClass('t-affix');
+
+      scrollContainer = document.createElement('div');
+      act(() => {
+        document.body.appendChild(scrollContainer);
+      });
+      await waitFor(() => expect(getByText('固钉').parentNode).toHaveClass('t-affix'));
+
+      scrollContainer.remove();
     });
   });
 });
