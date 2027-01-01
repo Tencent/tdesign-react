@@ -5,12 +5,22 @@ import { ChevronLeftIcon as TdChevronLeftIcon, ChevronRightIcon as TdChevronRigh
 
 import Button from '../button';
 import useConfig from '../hooks/useConfig';
+import useControlled from '../hooks/useControlled';
 import useDefaultProps from '../hooks/useDefaultProps';
 import useGlobalIcon from '../hooks/useGlobalIcon';
 import { useLocaleReceiver } from '../locale/LocalReceiver';
 import { transferDefaultProps } from './defaultProps';
 import TransferList from './TransferList';
-import { filterCheckedTreeNodes, getDefaultValue, getJSX, getLeafNodes, getTargetNodes } from './utils';
+import {
+  filterCheckedTreeNodes,
+  getDefaultValue,
+  getJSX,
+  getLeafNodes,
+  getMovedLeafValues,
+  getTargetNodes,
+  keepExistingValues,
+  splitData,
+} from './utils';
 
 import type { StyledProps, TNode } from '../common';
 import type { DataOption, TdTransferProps, TransferListType, TransferValue } from './type';
@@ -37,9 +47,6 @@ const Transfer: React.FunctionComponent<TransferProps> = (originalProps) => {
     checked,
     defaultChecked,
     onCheckedChange,
-    value,
-    defaultValue,
-    onChange,
     empty,
     disabled,
     pagination,
@@ -52,10 +59,8 @@ const Transfer: React.FunctionComponent<TransferProps> = (originalProps) => {
     showCheckAll,
     direction = 'both',
   } = props;
-  const [state, setState] = useState<StateInterface>(() => ({
-    source: data.filter((item) => !defaultValue.includes(item.value)),
-    target: data.filter((item) => defaultValue.includes(item.value)),
-  }));
+  const [value, setValue] = useControlled(props, 'value', props.onChange);
+  const [state, setState] = useState<StateInterface>(() => splitData(data, value ?? [], !!tree));
   const [checkeds, setCheckeds] = useState<CheckedInterface>(() => ({
     source: state.source
       .filter((item) => !item.disabled && defaultChecked.includes(item.value))
@@ -66,7 +71,6 @@ const Transfer: React.FunctionComponent<TransferProps> = (originalProps) => {
   }));
   const [searchState, setSearchState] = useState<{ source: string; target: string }>({ source: '', target: '' });
 
-  const isTargetControlled = 'value' in props;
   const isCheckedControlled = 'checked' in props;
 
   const { classPrefix } = useConfig();
@@ -110,48 +114,30 @@ const Transfer: React.FunctionComponent<TransferProps> = (originalProps) => {
   const transformSource = () => {
     const { source, target } = state;
     const sourceCheckeds = source.filter((item) => checkeds.source.includes(item.value));
-    let newSource = difference(source, sourceCheckeds);
-    let newTarget = [...target, ...sourceCheckeds];
-    let newTargetValue = newTarget.map((t) => t.value);
+    let newTargetValue = [...target, ...sourceCheckeds].map((t) => t.value);
+    let movedValue = sourceCheckeds.map((s) => s.value);
 
     // 树结构处理 source/target 节点数据
     if (tree) {
-      newSource = filterCheckedTreeNodes(source, checkeds.source);
-      newTarget = getTargetNodes(newSource, data);
-      newTargetValue = getLeafNodes(newTarget).map((t) => t.value);
+      const newSource = filterCheckedTreeNodes(source, checkeds.source);
+      newTargetValue = getLeafNodes(getTargetNodes(newSource, data)).map((t) => t.value);
+      movedValue = getMovedLeafValues(source, newSource);
     }
-    if (isTargetControlled) {
-      onChange?.(newTargetValue, {
-        type: 'source',
-        movedValue: sourceCheckeds.map((s) => s.value),
-      });
-    } else {
-      setState({ ...state, source: newSource, target: [...newTarget] });
-      setCheckeds({ ...checkeds, source: [] });
-    }
+    setValue(newTargetValue, { type: 'source', movedValue });
   };
   const transformTarget = () => {
-    const { source, target } = state;
+    const { target } = state;
     const targetCheckeds = target.filter((item) => checkeds.target.includes(item.value));
-    let newSource = [...source, ...targetCheckeds];
-    let newTarget = difference(target, targetCheckeds);
-    let newTargetValue = newTarget.map((t) => t.value);
+    let newTargetValue = difference(target, targetCheckeds).map((t) => t.value);
+    let movedValue = targetCheckeds.map((s) => s.value);
 
     // 树结构处理 source/target 节点数据
     if (tree) {
-      newTarget = filterCheckedTreeNodes(target, checkeds.target);
-      newSource = getTargetNodes(newTarget, data);
+      const newTarget = filterCheckedTreeNodes(target, checkeds.target);
       newTargetValue = getLeafNodes(newTarget).map((t) => t.value);
+      movedValue = getMovedLeafValues(target, newTarget);
     }
-    if (isTargetControlled) {
-      onChange?.(newTargetValue, {
-        type: 'target',
-        movedValue: targetCheckeds.map((s) => s.value),
-      });
-    } else {
-      setState({ ...state, source: newSource, target: newTarget });
-      setCheckeds({ ...checkeds, target: [] });
-    }
+    setValue(newTargetValue, { type: 'target', movedValue });
   };
 
   const OperationsCmp = () => {
@@ -201,20 +187,16 @@ const Transfer: React.FunctionComponent<TransferProps> = (originalProps) => {
       : setCheckeds(nextChecked);
   };
 
-  // value 受控
+  // value 或 data 变化时，重新划分两侧列表，并保留仍在原列表中的选中项
+  const isTree = !!tree;
   useEffect(() => {
-    if (isTargetControlled && Array.isArray(value)) {
-      let newTarget = data.filter((item) => value.includes(item.value));
-      let newSource = difference(data, newTarget);
-      // 树结构处理 source/target 节点数据
-      if (tree) {
-        newSource = filterCheckedTreeNodes(data, value);
-        newTarget = getTargetNodes(newSource, data);
-      }
-      setState({ source: [...newSource], target: [...newTarget] });
-      setCheckeds({ source: [], target: [] });
-    }
-  }, [value, data, isTargetControlled, tree]);
+    const newState = splitData(data, value ?? [], isTree);
+    setState(newState);
+    setCheckeds((prev) => ({
+      source: keepExistingValues(prev.source, newState.source),
+      target: keepExistingValues(prev.target, newState.target),
+    }));
+  }, [value, data, isTree]);
 
   // checked 受控
   useEffect(() => {

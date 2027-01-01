@@ -200,4 +200,82 @@ describe('Transfer', () => {
       // expect(document.querySelector('.t-transfer__list-target')).toHaveTextContent('test2.1');
     });
   });
+
+  describe('uncontrolled', () => {
+    const list = ['0', '1', '2', '3'].map((value) => ({ value, label: `item${value}` }));
+    const treeData = [
+      {
+        value: 'a',
+        label: 'A',
+        children: [
+          { value: 'a1', label: 'A1' },
+          { value: 'a2', label: 'A2' },
+        ],
+      },
+      { value: 'b', label: 'B', children: [{ value: 'b1', label: 'B1' }] },
+    ];
+    const renderTree = (props) => <Tree {...props} checkable expandAll transition={false} />;
+    const getLists = (container: HTMLElement) =>
+      Array.from(container.querySelectorAll('.t-transfer__list-content')).map((content) =>
+        Array.from(content.querySelectorAll('.t-transfer__list-item, .t-tree__label')).map((item) => item.textContent),
+      );
+    const getButtons = (container: HTMLElement) => container.querySelectorAll('.t-transfer__operations .t-button');
+
+    test('onChange is triggered in both directions', () => {
+      const onChange = vi.fn();
+      const { container } = render(
+        <Transfer data={list} defaultValue={['1']} defaultChecked={['0', '1']} onChange={onChange} />,
+      );
+      expect(getLists(container)).toEqual([['item0', 'item2', 'item3'], ['item1']]);
+
+      fireEvent.click(getButtons(container)[0]);
+      expect(onChange).toHaveBeenLastCalledWith(['1', '0'], { type: 'source', movedValue: ['0'] });
+      expect(getLists(container)).toEqual([
+        ['item2', 'item3'],
+        ['item0', 'item1'],
+      ]);
+
+      fireEvent.click(getButtons(container)[1]);
+      expect(onChange).toHaveBeenLastCalledWith(['0'], { type: 'target', movedValue: ['1'] });
+      expect(getLists(container)).toEqual([['item1', 'item2', 'item3'], ['item0']]);
+      expect(onChange).toHaveBeenCalledTimes(2);
+    });
+
+    test('shows data that is loaded later', () => {
+      const { container, rerender } = render(<Transfer data={[]} defaultValue={['1']} />);
+      rerender(<Transfer data={list} defaultValue={['1']} />);
+      expect(getLists(container)).toEqual([['item0', 'item2', 'item3'], ['item1']]);
+    });
+
+    test('keeps the checked items when data gets a new reference', () => {
+      const onChange = vi.fn();
+      const { container, rerender } = render(<Transfer data={list} onChange={onChange} />);
+      fireEvent.click(container.querySelectorAll('.t-transfer__list-item input')[0]);
+      rerender(<Transfer data={[...list]} onChange={onChange} />);
+      fireEvent.click(getButtons(container)[0]);
+      expect(onChange).toHaveBeenLastCalledWith(['0'], { type: 'source', movedValue: ['0'] });
+    });
+
+    test('tree supports nested defaultValue and reports the moved leaves', async () => {
+      const onChange = vi.fn();
+      const { container } = render(
+        <Transfer data={treeData} defaultValue={['a1']} tree={renderTree} onChange={onChange} />,
+      );
+      await waitFor(() =>
+        expect(getLists(container)).toEqual([
+          ['A', 'A2', 'B', 'B1'],
+          ['A', 'A1'],
+        ]),
+      );
+
+      // 选中 B 下的所有节点
+      fireEvent.click(container.querySelectorAll('.t-transfer__list-source .t-tree input')[2]);
+      fireEvent.click(getButtons(container)[0]);
+      expect(onChange).toHaveBeenLastCalledWith(['a1', 'b1'], { type: 'source', movedValue: ['b1'] });
+
+      fireEvent.click(container.querySelectorAll('.t-transfer__list-target .t-tree input')[1]);
+      fireEvent.click(getButtons(container)[1]);
+      expect(onChange).toHaveBeenLastCalledWith(['b1'], { type: 'target', movedValue: ['a1'] });
+    });
+  });
 });
