@@ -13,7 +13,7 @@ const BaseSlider = () => {
         value={value}
         onChange={setValue}
       ></Slider>
-      <Slider<number[]> value={rangeValue} onChange={setRangeValue} range></Slider>
+      <Slider<number[]> value={rangeValue} onChange={setRangeValue} range rangeDraggable></Slider>
     </>
   );
 };

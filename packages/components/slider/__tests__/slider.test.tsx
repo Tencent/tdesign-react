@@ -204,6 +204,147 @@ describe('Slider', () => {
   });
 
   describe('scenarios', () => {
+    describe('rangeDraggable', () => {
+      function setup(props: SliderProps = {}) {
+        const onChange = vi.fn();
+        const onChangeEnd = vi.fn();
+        const options = {
+          range: true,
+          rangeDraggable: true,
+          label: false,
+          defaultValue: [20, 40],
+          ...props,
+          onChange,
+          onChangeEnd,
+        };
+        const { container, rerender } = render(<Slider {...options} />);
+        const rail = container.querySelector<HTMLElement>('.t-slider__rail');
+        const track = container.querySelector<HTMLElement>('.t-slider__track');
+        vi.spyOn(rail, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 100));
+        track.setPointerCapture = vi.fn();
+        const pointer = (type: string, pos: number, pointerId = 1) => {
+          const event = new MouseEvent(type, {
+            bubbles: true,
+            clientX: pos,
+            clientY: pos,
+          });
+          fireEvent(container.querySelector('.t-slider__track'), Object.assign(event, { pointerId }));
+        };
+        return {
+          container,
+          track,
+          pointer,
+          onChange,
+          onChangeEnd,
+          rerender,
+          options,
+        };
+      }
+
+      test('moves both handles by the same step and ignores the click after release', () => {
+        const { container, track, pointer, onChange, onChangeEnd } = setup({
+          min: 8,
+          max: 18,
+          step: 0.5,
+          defaultValue: [9, 11],
+        });
+        mockSliderRect(container);
+        pointer('pointerdown', 20);
+        pointer('pointermove', 69);
+        pointer('pointermove', 71);
+        expect(onChange.mock.calls).toEqual([[[14, 16]]]);
+        expect(onChangeEnd).not.toHaveBeenCalled();
+        pointer('pointerup', 71);
+        fireEvent.click(track, { clientX: 71 });
+        expectThumbPositions(container, [60, 80]);
+        expect(onChangeEnd.mock.calls).toEqual([[[14, 16]]]);
+        expect(onChange).toHaveBeenCalledTimes(1);
+      });
+
+      test('preserves the vertical range at both bounds and when moving back', () => {
+        const { pointer, onChange, onChangeEnd } = setup({
+          layout: 'vertical',
+          min: -1,
+          max: 1,
+          step: 0.1,
+          defaultValue: [-0.4, 0.2],
+        });
+        pointer('pointerdown', 55);
+        pointer('pointermove', -20);
+        pointer('pointermove', 160);
+        pointer('pointermove', 40);
+        pointer('pointerup', 40);
+        expect(onChange.mock.calls).toEqual([[[0.4, 1]], [[-1, -0.4]], [[-0.1, 0.5]]]);
+        expect(onChangeEnd.mock.calls).toEqual([[[-0.1, 0.5]]]);
+      });
+
+      test('keeps normal track clicks and does not commit a blocked drag', () => {
+        const { container, track, pointer, onChange, onChangeEnd } = setup({
+          defaultValue: [0, 40],
+        });
+        mockSliderRect(container);
+        pointer('pointerdown', 20);
+        pointer('pointermove', 5);
+        pointer('pointerup', 5);
+        fireEvent.click(track, { clientX: 5 });
+        expect(onChange).not.toHaveBeenCalled();
+        expect(onChangeEnd).not.toHaveBeenCalled();
+        pointer('pointerdown', 25);
+        pointer('pointerup', 25);
+        fireEvent.click(track, { clientX: 25 });
+        expect(onChange).toHaveBeenCalledWith([0, 25]);
+      });
+
+      test.each(['pointercancel', 'lostpointercapture'])('ignores other pointers and stops on %s', (type) => {
+        const { pointer, onChange, onChangeEnd } = setup();
+        pointer('pointerdown', 30);
+        pointer('pointermove', 60, 2);
+        pointer('pointermove', 40);
+        pointer(type, 40);
+        pointer('pointermove', 50);
+        pointer('pointerup', 50);
+        expect(onChange.mock.calls).toEqual([[[30, 50]]]);
+        expect(onChangeEnd).not.toHaveBeenCalled();
+      });
+
+      test('does not commit a change rejected by the parent', () => {
+        const { container, pointer, onChange, onChangeEnd } = setup({
+          value: [20, 40],
+        });
+        pointer('pointerdown', 30);
+        pointer('pointermove', 40);
+        pointer('pointerup', 40);
+        expect(onChange).toHaveBeenCalledWith([30, 50]);
+        expectThumbPositions(container, [20, 40]);
+        expect(onChangeEnd).not.toHaveBeenCalled();
+      });
+
+      test('stops tracking when disabled', () => {
+        const { pointer, onChange, onChangeEnd, rerender, options } = setup();
+        pointer('pointerdown', 30);
+        rerender(<Slider {...options} disabled />);
+        rerender(<Slider {...options} />);
+        pointer('pointermove', 70);
+        pointer('pointerup', 70);
+        expect(onChange).not.toHaveBeenCalled();
+        expect(onChangeEnd).not.toHaveBeenCalled();
+      });
+
+      test.each([
+        { rangeDraggable: undefined },
+        { disabled: true },
+        { range: false, defaultValue: 30 },
+        { range: true, defaultValue: 30 },
+      ])('does not drag the track with %o', (props) => {
+        const { pointer, onChange, onChangeEnd } = setup(props);
+        pointer('pointerdown', 30);
+        pointer('pointermove', 50);
+        pointer('pointerup', 50);
+        expect(onChange).not.toHaveBeenCalled();
+        expect(onChangeEnd).not.toHaveBeenCalled();
+      });
+    });
+
     test('layout and value preserve tooltip visibility across pointer interactions', async () => {
       render(<Slider layout="horizontal" value={50} />);
 

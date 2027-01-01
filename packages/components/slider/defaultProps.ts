@@ -12,6 +12,7 @@ export const sliderDefaultProps: TdSliderProps = {
   max: 100,
   min: 0,
   range: false,
+  rangeDraggable: false,
   showStep: false,
   step: 1,
   defaultValue: 0,
