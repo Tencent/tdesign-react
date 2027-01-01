@@ -1482,4 +1482,110 @@ describe('FormList', () => {
       expect(readInner).toHaveBeenCalledWith('App_A');
     });
   });
+
+  describe('operation, setFieldsValue and reset', () => {
+    const renderList = (initialUsers: { name: string }[], onValuesChange?: FormProps['onValuesChange']) => {
+      let form: FormInstanceFunctions;
+      let operation: FormListFieldOperation;
+      const TestComponent = () => {
+        [form] = Form.useForm();
+        return (
+          <Form form={form} initialData={{ users: initialUsers }} resetType="initial" onValuesChange={onValuesChange}>
+            <FormList name="users">
+              {(fields, listOperation) => {
+                operation = listOperation;
+                return fields.map(({ key, name }) => (
+                  <FormItem key={key} name={[name, 'name']}>
+                    <Input />
+                  </FormItem>
+                ));
+              }}
+            </FormList>
+          </Form>
+        );
+      };
+      const { container } = render(<TestComponent />);
+      return {
+        container,
+        getForm: () => form,
+        getOperation: () => operation,
+        getNames: () => Array.from(container.querySelectorAll('input')).map((input) => input.value),
+      };
+    };
+    const toUsers = (names: string[]) => names.map((name) => ({ name }));
+
+    test('add keeps all items that are added in one handler', async () => {
+      const onValuesChange = vi.fn();
+      const { getForm, getOperation, getNames } = renderList(toUsers(['a']), onValuesChange);
+
+      await act(async () => {
+        const { add } = getOperation();
+        ['b', 'c', 'd'].forEach((name) => add({ name }));
+      });
+      expect(getNames()).toEqual(['a', 'b', 'c', 'd']);
+      expect(getForm().getFieldsValue(true)).toEqual({ users: toUsers(['a', 'b', 'c', 'd']) });
+      expect(onValuesChange).toHaveBeenLastCalledWith(
+        { users: toUsers(['a', 'b', 'c', 'd']) },
+        { users: toUsers(['a', 'b', 'c', 'd']) },
+      );
+    });
+
+    test('remove, move and add use the result of the previous operation', async () => {
+      const { getForm, getOperation, getNames } = renderList(toUsers(['a', 'b', 'c', 'd']));
+
+      await act(async () => {
+        const { add, move, remove } = getOperation();
+        remove(0);
+        remove(0);
+        move(0, 1);
+        add({ name: 'e' }, 1);
+      });
+      expect(getNames()).toEqual(['d', 'e', 'c']);
+      expect(getForm().getFieldsValue(true)).toEqual({ users: toUsers(['d', 'e', 'c']) });
+    });
+
+    test('add after setFieldsValue and reset in one handler', async () => {
+      const { getForm, getOperation, getNames } = renderList(toUsers(['a']));
+
+      await act(async () => {
+        getForm().setFieldsValue({ users: toUsers(['x', 'y']) });
+        getOperation().add({ name: 'z' });
+      });
+      expect(getNames()).toEqual(['x', 'y', 'z']);
+
+      await act(async () => {
+        getForm().reset();
+        getOperation().add({ name: 'b' });
+      });
+      expect(getNames()).toEqual(['a', 'b']);
+      expect(getForm().getFieldsValue(true)).toEqual({ users: toUsers(['a', 'b']) });
+    });
+
+    test('reset restores the initial value after an item is edited', async () => {
+      const { container, getForm, getNames } = renderList(toUsers(['a', 'b']));
+
+      const editAndReset = async (value: string) => {
+        fireEvent.change(container.querySelector('input'), { target: { value } });
+        expect(getForm().getFieldsValue(true)).toEqual({ users: toUsers([value, 'b']) });
+        await act(async () => {
+          getForm().reset();
+        });
+        expect(getNames()).toEqual(['a', 'b']);
+        expect(getForm().getFieldsValue(true)).toEqual({ users: toUsers(['a', 'b']) });
+      };
+      await editAndReset('x');
+      // 重置后再次编辑，初始值仍应保留
+      await editAndReset('y');
+    });
+
+    test.each([null, undefined])('setFieldsValue clears the list with %s', async (users) => {
+      const { getForm, getNames } = renderList(toUsers(['a']));
+
+      await act(async () => {
+        getForm().setFieldsValue({ users });
+      });
+      expect(getNames()).toEqual([]);
+      expect(getForm().getFieldsValue(true)).toEqual({ users: [] });
+    });
+  });
 });
