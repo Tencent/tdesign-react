@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useRef } from 'react';
+import React, { createContext, useCallback, useContext, useRef, useSyncExternalStore } from 'react';
 import { evaluateVisibility } from '@json-render/core';
 
 import { useDataStore } from './data';
@@ -37,10 +37,7 @@ export interface VisibilityProviderProps {
  * - isVisible 函数在调用时才读取最新 data（延迟读取）
  * - Context value 保持稳定引用
  *
- * 设计说明：
- * - Visibility 判断通常在渲染时执行，不需要触发重渲染
- * - 当 data 变化时，ElementRenderer 会因其他原因重渲染，然后调用 isVisible
- * - 此时 isVisible 读取最新的 data 进行判断
+ * data 变化由 useIsVisible 订阅，只有判断结果改变时对应组件才会重渲染
  */
 export function VisibilityProvider({ children }: VisibilityProviderProps) {
   // 获取 DataStore 实例，不订阅状态变化
@@ -88,6 +85,9 @@ export function useVisibility(): VisibilityContextValue {
  * Hook to check if a condition is visible
  */
 export function useIsVisible(condition: VisibilityCondition | undefined): boolean {
+  const dataStore = useDataStore();
   const { isVisible } = useVisibility();
-  return isVisible(condition);
+  const getSnapshot = useCallback(() => isVisible(condition), [isVisible, condition]);
+
+  return useSyncExternalStore(dataStore.subscribe, getSnapshot, getSnapshot);
 }
