@@ -11,6 +11,7 @@ import {
   waitFor,
 } from '@tdesign/internal-tests';
 
+import Dialog from '../../dialog';
 import { Table } from '..';
 
 import type { BaseTableProps, PrimaryTableProps } from '../interface';
@@ -1878,7 +1879,10 @@ describe('Table', () => {
         const table = (round: number) => (
           <Table
             rowKey="id"
-            data={Array.from({ length: 200 }, (_, id) => ({ id, name: `row ${id} @${round}` }))}
+            data={Array.from({ length: 200 }, (_, id) => ({
+              id,
+              name: `row ${id} @${round}`,
+            }))}
             columns={[{ colKey: 'name', title: 'Name' }]}
             scroll={{ type: 'virtual', rowHeight: 36, isFixedRowHeight: true }}
             maxHeight={300}
@@ -1963,6 +1967,689 @@ describe('Table', () => {
           rerender(table(1));
           expect(renderedIds()).toEqual(rows.slice(0, 10).map((row) => row.id));
         });
+      });
+    });
+
+    describe('virtual scroll container height synchronization', () => {
+      const ROW_HEIGHT = 32;
+      const HEADER_HEIGHT = 38;
+      const virtualColumns: PrimaryTableCol[] = [
+        { colKey: 'id', title: 'ID', width: 80 },
+        { colKey: 'name', title: 'Name' },
+      ];
+      const createRows = (count = 150) =>
+        Array.from({ length: count }, (_, index) => ({
+          id: index + 1,
+          name: `Row ${index + 1}`,
+        }));
+
+      test('recovers full visible rows after hidden initial mount and scaled open animation', async () => {
+        let isHidden = true;
+        let maxHeight = 500;
+        const scale = 0.05;
+        const getLayoutHeight = (element: HTMLElement) => {
+          if (isHidden) return 0;
+          const renderedRows = element.querySelectorAll('tbody tr').length;
+          return Math.min(maxHeight, HEADER_HEIGHT + renderedRows * ROW_HEIGHT);
+        };
+
+        const resetElementMock = mockElementSizes([
+          {
+            selector: '.t-table__content',
+            width: 600,
+            height: (element: HTMLElement) => getLayoutHeight(element) * scale,
+            clientWidth: 600,
+            clientHeight: (element: HTMLElement) => getLayoutHeight(element),
+            scrollWidth: 600,
+            scrollHeight: 150 * ROW_HEIGHT,
+          },
+          {
+            selector: 'tbody tr',
+            width: 600,
+            height: () => (isHidden ? 0 : ROW_HEIGHT),
+          },
+          {
+            selector: 'thead tr',
+            width: 600,
+            height: () => (isHidden ? 0 : HEADER_HEIGHT),
+          },
+        ]);
+
+        const resizeCallbacks = new Map<HTMLElement, () => void>();
+        const disconnectSpy = vi.fn();
+        const restoreResizeObserver = mockResizeObserver(
+          {},
+          {
+            observe: (element: HTMLElement, callback: () => void) => {
+              resizeCallbacks.set(element, callback);
+            },
+            disconnect: disconnectSpy,
+          },
+        );
+
+        const data = createRows();
+        const { container, unmount } = render(
+          <Table
+            rowKey="id"
+            size="small"
+            data={data}
+            columns={virtualColumns}
+            maxHeight={maxHeight}
+            scroll={{ type: 'virtual' }}
+          />,
+        );
+
+        try {
+          const tableContent = container.querySelector('.t-table__content') as HTMLElement;
+          const triggerResize = () => {
+            resizeCallbacks.forEach((cb) => cb());
+          };
+
+          // 隐藏挂载阶段不应按 0 高度将初始 30 行裁减为仅剩 bufferSize（10 行）
+          expect(container.querySelectorAll('tbody tr').length).toBe(30);
+
+          // 模拟 Dialog 从 display: none 切换为 display: block 并处于 scale(0.05) 动画初期
+          isHidden = false;
+          act(() => {
+            triggerResize();
+          });
+          await mockDelay(20);
+
+          // 按布局高度 500px 与实测行高 32px 计算：lastIndex = 15，endIndex = 15 + 10 = 25
+          expect(tableContent.clientHeight).toBe(500);
+          expect(container.querySelectorAll('tbody tr').length).toBe(25);
+
+          // 模拟容器进一步增高（如弹窗切换全屏），无需滚动即应自动扩展渲染行数
+          maxHeight = 800;
+          act(() => {
+            triggerResize();
+          });
+          await waitFor(() => {
+            expect(tableContent.clientHeight).toBe(800);
+            expect(container.querySelectorAll('tbody tr').length).toBeGreaterThanOrEqual(30);
+          });
+
+          // 模拟非销毁弹窗关闭再重新打开
+          isHidden = true;
+          act(() => {
+            triggerResize();
+          });
+          isHidden = false;
+          maxHeight = 500;
+          act(() => {
+            triggerResize();
+          });
+          await waitFor(() => {
+            expect(tableContent.clientHeight).toBe(500);
+            expect(container.querySelectorAll('tbody tr').length).toBe(25);
+          });
+
+          unmount();
+          expect(disconnectSpy).toHaveBeenCalled();
+        } finally {
+          restoreResizeObserver();
+          resetElementMock();
+        }
+      });
+
+      test('keeps full maxHeight when rendered inside Dialog during zoom-in animation', async () => {
+        const maxHeight = 500;
+        const scale = 0.05;
+        const isInsideHiddenDialog = (element: HTMLElement) => {
+          const dialogEl = element.closest<HTMLElement>('.t-dialog');
+          return dialogEl?.style.display === 'none';
+        };
+        const getLayoutHeight = (element: HTMLElement) => {
+          if (isInsideHiddenDialog(element)) return 0;
+          const renderedRows = element.querySelectorAll('tbody tr').length;
+          return Math.min(maxHeight, HEADER_HEIGHT + renderedRows * ROW_HEIGHT);
+        };
+
+        const resetElementMock = mockElementSizes([
+          {
+            selector: '.t-table__content',
+            width: 600,
+            height: (element: HTMLElement) => getLayoutHeight(element) * scale,
+            clientWidth: 600,
+            clientHeight: (element: HTMLElement) => getLayoutHeight(element),
+            scrollWidth: 600,
+            scrollHeight: 150 * ROW_HEIGHT,
+          },
+          {
+            selector: 'tbody tr',
+            width: 600,
+            height: (element: HTMLElement) => (isInsideHiddenDialog(element) ? 0 : ROW_HEIGHT),
+          },
+          {
+            selector: 'thead tr',
+            width: 600,
+            height: (element: HTMLElement) => (isInsideHiddenDialog(element) ? 0 : HEADER_HEIGHT),
+          },
+        ]);
+
+        const restoreResizeObserver = mockResizeObserver();
+
+        const { unmount } = render(
+          <Dialog visible header="Virtual Table">
+            <Table
+              rowKey="id"
+              size="small"
+              data={createRows()}
+              columns={virtualColumns}
+              maxHeight={maxHeight}
+              scroll={{ type: 'virtual' }}
+            />
+          </Dialog>,
+        );
+
+        try {
+          await mockDelay(20);
+
+          const tableContent = document.querySelector('.t-dialog .t-table__content') as HTMLElement;
+          expect(tableContent).not.toBeNull();
+          expect(tableContent.clientHeight).toBe(500);
+          expect(document.querySelectorAll('.t-dialog tbody tr').length).toBeGreaterThanOrEqual(20);
+        } finally {
+          unmount();
+          restoreResizeObserver();
+          resetElementMock();
+        }
+      });
+
+      test('keeps full visible rows when async data arrives during scaled open animation', async () => {
+        const maxHeight = 500;
+        const scale = 0.05;
+        const getLayoutHeight = (element: HTMLElement) => {
+          const renderedRows = element.querySelectorAll('tbody tr').length;
+          return Math.min(maxHeight, HEADER_HEIGHT + renderedRows * ROW_HEIGHT);
+        };
+
+        const resetElementMock = mockElementSizes([
+          {
+            selector: '.t-table__content',
+            width: 600,
+            height: (element: HTMLElement) => getLayoutHeight(element) * scale,
+            clientWidth: 600,
+            clientHeight: (element: HTMLElement) => getLayoutHeight(element),
+            scrollWidth: 600,
+            scrollHeight: 150 * ROW_HEIGHT,
+          },
+          {
+            selector: 'tbody tr',
+            width: 600,
+            height: ROW_HEIGHT,
+          },
+          {
+            selector: 'thead tr',
+            width: 600,
+            height: HEADER_HEIGHT,
+          },
+        ]);
+
+        const restoreResizeObserver = mockResizeObserver();
+
+        const { container, rerender, unmount } = render(
+          <Table
+            rowKey="id"
+            size="small"
+            data={[]}
+            columns={virtualColumns}
+            maxHeight={maxHeight}
+            scroll={{ type: 'virtual' }}
+          />,
+        );
+
+        try {
+          const asyncData = createRows();
+          rerender(
+            <Table
+              rowKey="id"
+              size="small"
+              data={asyncData}
+              columns={virtualColumns}
+              maxHeight={maxHeight}
+              scroll={{ type: 'virtual' }}
+            />,
+          );
+          await mockDelay(20);
+
+          const tableContent = container.querySelector('.t-table__content') as HTMLElement;
+          expect(tableContent.clientHeight).toBe(500);
+          expect(container.querySelectorAll('tbody tr').length).toBeGreaterThanOrEqual(20);
+        } finally {
+          unmount();
+          restoreResizeObserver();
+          resetElementMock();
+        }
+      });
+
+      test('recovers visible rows after hidden mount without ResizeObserver', async () => {
+        let isHidden = true;
+        const maxHeight = 500;
+        const scale = 0.05;
+        const getLayoutHeight = (element: HTMLElement) => {
+          if (isHidden) return 0;
+          const renderedRows = element.querySelectorAll('tbody tr').length;
+          return Math.min(maxHeight, HEADER_HEIGHT + renderedRows * ROW_HEIGHT);
+        };
+
+        const resetElementMock = mockElementSizes([
+          {
+            selector: '.t-table__content',
+            width: 600,
+            height: (element: HTMLElement) => getLayoutHeight(element) * scale,
+            clientWidth: 600,
+            clientHeight: (element: HTMLElement) => getLayoutHeight(element),
+            scrollWidth: 600,
+            scrollHeight: 150 * ROW_HEIGHT,
+          },
+          {
+            selector: 'tbody tr',
+            width: 600,
+            height: () => (isHidden ? 0 : ROW_HEIGHT),
+          },
+        ]);
+
+        const OriginResizeObserver = window.ResizeObserver;
+        // 模拟无 ResizeObserver 环境，验证 setTimeout 兜底路径
+        Object.defineProperty(window, 'ResizeObserver', {
+          configurable: true,
+          writable: true,
+          value: undefined,
+        });
+
+        const { container, unmount } = render(
+          <Table
+            rowKey="id"
+            size="small"
+            data={createRows()}
+            columns={virtualColumns}
+            maxHeight={maxHeight}
+            scroll={{ type: 'virtual' }}
+          />,
+        );
+
+        try {
+          expect(container.querySelectorAll('tbody tr').length).toBe(30);
+
+          isHidden = false;
+          await mockDelay(20);
+
+          const tableContent = container.querySelector('.t-table__content') as HTMLElement;
+          expect(tableContent.clientHeight).toBe(500);
+          expect(container.querySelectorAll('tbody tr').length).toBe(25);
+        } finally {
+          unmount();
+          Object.defineProperty(window, 'ResizeObserver', {
+            configurable: true,
+            writable: true,
+            value: OriginResizeObserver,
+          });
+          resetElementMock();
+        }
+      });
+    });
+
+    test('virtual scroll keeps measured heights of all rows mounted in the same commit', async () => {
+      const ROW_HEIGHT = 47;
+      const TALL_ROW_HEIGHT = 113;
+      const data = Array.from({ length: 200 }, (_, index) => ({
+        id: index,
+        tall: index % 7 === 3,
+      }));
+      const resetElementMock = mockElementSizes([
+        { selector: '.t-table__content', clientHeight: 400 },
+        {
+          selector: 'tbody tr',
+          height: (element: HTMLElement) => (element.querySelector('.tall-cell') ? TALL_ROW_HEIGHT : ROW_HEIGHT),
+        },
+      ]);
+      const restoreResizeObserver = mockResizeObserver();
+
+      const { container, unmount } = render(
+        <Table
+          rowKey="id"
+          data={data}
+          columns={[
+            {
+              colKey: 'id',
+              cell: ({ row }) => <span className={row.tall ? 'tall-cell' : undefined}>{row.id}</span>,
+            },
+          ]}
+          maxHeight={400}
+          scroll={{ type: 'virtual' }}
+        />,
+      );
+
+      try {
+        await mockDelay(20);
+
+        // 首屏挂载 30 行，其中第 3、10、17、24 行为高行，其余行按默认行高计算
+        const cursor = container.querySelector<HTMLElement>('.t-table__virtual-scroll-cursor');
+        const expectedHeight = data.length * ROW_HEIGHT + 4 * (TALL_ROW_HEIGHT - ROW_HEIGHT);
+        expect(cursor?.style.transform).toBe(`translate(0, ${expectedHeight}px)`);
+      } finally {
+        unmount();
+        restoreResizeObserver();
+        resetElementMock();
+      }
+    });
+
+    describe('virtual scroll keeps rows and scroll height in sync after updates', () => {
+      const CONTAINER_HEIGHT = 400;
+      const createRows = (count: number, height: number) =>
+        Array.from({ length: count }, (_, id) => ({
+          id,
+          height,
+          name: `row ${id}`,
+        }));
+      const getScrollHeight = (container: HTMLElement) => {
+        const cursor = container.querySelector<HTMLElement>('.t-table__virtual-scroll-cursor');
+        return Number(cursor?.style.transform.match(/, (\d+)px/)?.[1]);
+      };
+      const getRowIds = (container: HTMLElement) =>
+        Array.from(container.querySelectorAll('tbody [data-row-id]')).map((el) =>
+          Number(el.getAttribute('data-row-id')),
+        );
+      const columns: PrimaryTableCol[] = [
+        {
+          colKey: 'id',
+          cell: ({ row }) => (
+            <span data-row-id={row.id} data-row-height={row.height}>
+              {row.name}
+            </span>
+          ),
+        },
+      ];
+      const renderTable = (props: Partial<PrimaryTableProps>) => (
+        <Table
+          rowKey="id"
+          data={[]}
+          columns={columns}
+          maxHeight={CONTAINER_HEIGHT}
+          scroll={{ type: 'virtual' }}
+          {...props}
+        />
+      );
+      const scrollTo = async (container: HTMLElement, scrollTop: number) => {
+        const content = container.querySelector('.t-table__content') as HTMLElement;
+        content.scrollTop = scrollTop;
+        fireEvent.scroll(content);
+        await mockDelay(20);
+      };
+
+      let resetElementMock: () => void;
+      let restoreResizeObserver: () => void;
+
+      beforeEach(() => {
+        resetElementMock = mockElementSizes([
+          { selector: '.t-table__content', clientHeight: CONTAINER_HEIGHT },
+          {
+            selector: 'tbody tr',
+            height: (element: HTMLElement) =>
+              Number(element.querySelector('[data-row-height]')?.getAttribute('data-row-height')) || 0,
+          },
+        ]);
+        restoreResizeObserver = mockResizeObserver();
+      });
+
+      afterEach(() => {
+        restoreResizeObserver();
+        resetElementMock();
+      });
+
+      test('renders the last rows when data shrinks far below the scrolled position', async () => {
+        const data = createRows(400, 60);
+        const { container, rerender } = render(renderTable({ data }));
+        await mockDelay(20);
+        await scrollTo(container, 390 * 47);
+
+        rerender(renderTable({ data: data.slice(0, 200) }));
+        await mockDelay(20);
+
+        expect(getRowIds(container)).toContain(199);
+      });
+
+      test('rebuilds row positions when rowHeight changes', async () => {
+        const data = createRows(200, 40);
+        const getScroll = (rowHeight: number) => ({
+          type: 'virtual' as const,
+          isFixedRowHeight: true,
+          rowHeight,
+        });
+        const { container, rerender } = render(renderTable({ data, scroll: getScroll(40) }));
+        await mockDelay(20);
+        expect(getScrollHeight(container)).toBe(8000);
+
+        rerender(renderTable({ data, scroll: getScroll(80) }));
+        await mockDelay(20);
+        expect(getScrollHeight(container)).toBe(16000);
+
+        // 3000 / 80 = 37.5，可视首行为第 37 行，向前保留 10 行
+        await scrollTo(container, 3000);
+        expect(getRowIds(container)[0]).toBe(27);
+      });
+
+      test.each([true, false])(
+        'renders the last rows when rowHeight decreases at the bottom (isFixedRowHeight: %s)',
+        async (isFixedRowHeight) => {
+          const getProps = (rowHeight: number) => ({
+            // 行数据每次重新生成，行会先于同步重新测量
+            data: createRows(200, rowHeight),
+            scroll: { type: 'virtual' as const, isFixedRowHeight, rowHeight },
+          });
+          const { container, rerender } = render(renderTable(getProps(80)));
+          await mockDelay(20);
+          await scrollTo(container, 200 * 80 - CONTAINER_HEIGHT);
+
+          rerender(renderTable(getProps(40)));
+          await mockDelay(20);
+          // 可视区末行为第 199 行，向前保留 10 行
+          expect(getRowIds(container)[0]).toBe(189);
+
+          // 浏览器按新的总高度收回滚动位置后，继续向上滚动
+          const scrollTop = getScrollHeight(container) - CONTAINER_HEIGHT;
+          await scrollTo(container, scrollTop - 2000);
+          expect(getRowIds(container)[0]).toBeLessThan(150);
+        },
+      );
+
+      test('updates the offset when row heights change but the rendered range does not', async () => {
+        const data = createRows(200, 40);
+        const getScroll = (rowHeight: number) => ({
+          type: 'virtual' as const,
+          isFixedRowHeight: true,
+          rowHeight,
+        });
+        const { container, rerender } = render(renderTable({ data, scroll: getScroll(80) }));
+        await mockDelay(20);
+        await scrollTo(container, 200 * 80 - CONTAINER_HEIGHT);
+
+        rerender(renderTable({ data, scroll: getScroll(40) }));
+        await mockDelay(20);
+        expect(getRowIds(container)[0]).toBe(189);
+
+        // 再次变小后仍渲染末尾 11 行，范围不变，但前 189 行的总高变小
+        rerender(renderTable({ data, scroll: getScroll(30) }));
+        await mockDelay(20);
+        expect(getRowIds(container)[0]).toBe(189);
+        expect(container.querySelector('tbody').style.transform).toBe(`translateY(${189 * 30}px)`);
+      });
+
+      test('does not measure rows at the index written by another table sharing the same data', async () => {
+        const resizeCallbacks = new Map<HTMLElement, () => void>();
+        const restoreRowObserver = mockResizeObserver(
+          {},
+          {
+            observe: (element: HTMLElement, callback: () => void) => resizeCallbacks.set(element, callback),
+          },
+        );
+        try {
+          const data = createRows(300, 60);
+          const { container } = render(renderTable({ data: data.filter((row) => row.id % 2 === 0) }));
+          await mockDelay(20);
+          const scrollHeight = getScrollHeight(container);
+
+          // 另一张表使用全部数据，改写了共用行数据上的下标
+          data.forEach((row, index) => Reflect.set(row, '__VIRTUAL_SCROLL_INDEX', index));
+          act(() => resizeCallbacks.get(container.querySelector<HTMLElement>('tbody tr'))?.());
+          await mockDelay(40);
+          expect(getScrollHeight(container)).toBe(scrollHeight);
+        } finally {
+          restoreRowObserver();
+        }
+      });
+
+      test('keeps measured scroll height when a row is edited at the bottom', async () => {
+        const data = createRows(200, 60);
+        const { container, rerender } = render(renderTable({ data }));
+        await mockDelay(20);
+        // 首次滚到底时才测得尾部行高，再滚一次对齐到实际底部
+        await scrollTo(container, getScrollHeight(container) - CONTAINER_HEIGHT);
+        await scrollTo(container, getScrollHeight(container) - CONTAINER_HEIGHT);
+        const measuredHeight = getScrollHeight(container);
+        expect(measuredHeight).toBeGreaterThan(200 * 47);
+
+        rerender(
+          renderTable({
+            data: data.map((row) => (row.id === 197 ? { ...row, name: 'edited' } : row)),
+          }),
+        );
+        // 更新后总高度不能短暂变小，否则滚动位置会被浏览器收回
+        expect(getScrollHeight(container)).toBe(measuredHeight);
+        await mockDelay(20);
+        expect(getScrollHeight(container)).toBe(measuredHeight);
+      });
+
+      test('measures mounted rows again when their index changes', async () => {
+        const data = createRows(200, 60).map((row) => (row.id < 5 ? { ...row, height: 200 } : row));
+        const { container, rerender } = render(renderTable({ data }));
+        await mockDelay(20);
+
+        // 移除 5 个高行后，仍挂载的行沿用原有数据引用，只有下标变化
+        rerender(renderTable({ data: data.slice(5) }));
+        await mockDelay(20);
+
+        // 首屏 30 行按 60px 记录，其余按默认 47px 估算，不应残留旧下标上的 200px
+        expect(getScrollHeight(container)).toBe(195 * 47 + 30 * (60 - 47));
+      });
+
+      test('measures mounted rows again when they are resized', async () => {
+        const resizeCallbacks = new Map<HTMLElement, () => void>();
+        const restoreRowObserver = mockResizeObserver(
+          {},
+          {
+            observe: (element: HTMLElement, callback: () => void) => resizeCallbacks.set(element, callback),
+          },
+        );
+        try {
+          const { container } = render(renderTable({ data: createRows(200, 120) }));
+          await mockDelay(20);
+          const scrollHeight = getScrollHeight(container);
+          const mountedCount = getRowIds(container).length;
+
+          // 行自身变矮（如容器变宽后不再换行），数据与渲染范围都不变
+          const row = container.querySelector<HTMLElement>('tbody tr');
+          container.querySelectorAll('[data-row-height]').forEach((el) => el.setAttribute('data-row-height', '60'));
+          act(() => resizeCallbacks.get(row)?.());
+          await mockDelay(40);
+
+          expect(getScrollHeight(container)).toBe(scrollHeight - mountedCount * (120 - 60));
+        } finally {
+          restoreRowObserver();
+        }
+      });
+
+      test('does not jump back when expanded rows make content higher than the estimated height', async () => {
+        const data = createRows(200, 47);
+        const { container } = render(
+          renderTable({
+            data,
+            expandedRowKeys: data.map(({ id }) => id),
+            expandedRow: () => 'detail',
+          }),
+        );
+        await mockDelay(20);
+        await scrollTo(container, 200 * 47 - 20);
+        const [firstRowId] = getRowIds(container);
+        expect(firstRowId).toBe(189);
+
+        // 展开行不计入估算总高，scrollTop 可以超出 200 * 47
+        await scrollTo(container, 200 * 47 + 20);
+        expect(getRowIds(container)[0]).toBe(firstRowId);
+      });
+
+      test('measures mounted rows when data length grows beyond the threshold', async () => {
+        const data = createRows(110, 60);
+        const { container, rerender } = render(renderTable({ data: data.slice(0, 100) }));
+        await mockDelay(20);
+        expect(container.querySelector('.t-table__virtual-scroll-cursor')).toBeNull();
+
+        // 前 100 行一直挂载且数据引用不变，开启虚拟滚动时下标尚未写入
+        rerender(renderTable({ data }));
+        await mockDelay(20);
+
+        // 首屏 30 行按 60px 记录，其余按默认 47px 估算
+        expect(getScrollHeight(container)).toBe(110 * 47 + 30 * (60 - 47));
+      });
+
+      test('fills the container when maxHeight is a percentage', async () => {
+        const getContentHeight = (element: HTMLElement) => element.querySelectorAll('tbody tr').length * 47;
+        const resetContentMock = mockElementSizes([
+          // 父元素高 600px，首屏 9 行不足以撑满
+          {
+            selector: '.t-table__content',
+            height: (element: HTMLElement) => Math.min(600, getContentHeight(element)),
+          },
+          { selector: '.t-table__content > table', height: getContentHeight },
+          { selector: 'tbody tr', height: 47 },
+        ]);
+        try {
+          const { container } = render(
+            renderTable({
+              data: createRows(200, 47),
+              maxHeight: '100%',
+              scroll: { type: 'virtual', bufferSize: 3 },
+            }),
+          );
+          await mockDelay(200);
+          expect(container.querySelector('.t-table__content').clientHeight).toBe(600);
+          expect(getRowIds(container).length).toBeLessThanOrEqual(20);
+        } finally {
+          resetContentMock();
+        }
+      });
+
+      test('does not keep adding rows when the container height is not limited', async () => {
+        const getContentHeight = (element: HTMLElement) => element.querySelectorAll('tbody tr').length * 47;
+        const resetContentMock = mockElementSizes([
+          {
+            selector: '.t-table__content',
+            height: getContentHeight,
+            // 滚动高度由占位元素撑开，更新前只有内容高度
+            scrollHeight: (element: HTMLElement) => Math.max(getScrollHeight(element) || 0, getContentHeight(element)),
+          },
+          { selector: '.t-table__content > table', height: getContentHeight },
+          { selector: 'tbody tr', height: 47 },
+        ]);
+        try {
+          const { container } = render(renderTable({ data: createRows(1000, 47), maxHeight: undefined }));
+          await mockDelay(200);
+
+          // 首屏 30 行撑高容器后，只多渲染 bufferSize（10 行）
+          expect(getRowIds(container).length).toBeGreaterThanOrEqual(30);
+          expect(getRowIds(container).length).toBeLessThanOrEqual(41);
+
+          // 滚到底时能看到最后一行，且行数同样不增长
+          const content = container.querySelector('.t-table__content') as HTMLElement;
+          await scrollTo(container, 1000 * 47 - content.clientHeight);
+          await scrollTo(container, 1000 * 47 - content.clientHeight);
+          await mockDelay(100);
+          expect(getRowIds(container)).toContain(999);
+          expect(getRowIds(container).length).toBeLessThanOrEqual(41);
+        } finally {
+          resetContentMock();
+        }
       });
     });
   });
