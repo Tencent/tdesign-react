@@ -14,7 +14,27 @@ import type {
   TdPrimaryTableProps,
 } from './type';
 
-export interface BaseTableProps<T extends TableRowData = TableRowData> extends TdBaseTableProps<T>, StyledProps {
+/**
+ * TODO: 待 tdesign-api 同步后，由 type.ts 中的类型替换
+ */
+export interface TableResizableConfig {
+  /**
+   * 列宽调整模式。`adjacent` 表示没有横向滚动条时，同时调整相邻列的宽度；`independent` 表示仅调整当前列，其余列宽度保持不变，表格总宽度允许大于或小于容器宽度
+   * @default 'adjacent'
+   */
+  mode?: 'adjacent' | 'independent';
+}
+
+type WithResizableConfig<T> = Omit<T, 'resizable'> & {
+  /**
+   * 是否允许调整列宽。值类型为 Object 时，可通过 `mode` 设置列宽调整模式
+   * @default false
+   */
+  resizable?: boolean | TableResizableConfig;
+};
+
+export interface BaseTableProps<T extends TableRowData = TableRowData>
+  extends WithResizableConfig<TdBaseTableProps<T>>, StyledProps {
   /**
    * 渲染展开行。非公开属性，请勿在业务中使用
    */
@@ -34,10 +54,11 @@ export interface BaseTableProps<T extends TableRowData = TableRowData> extends T
  */
 export type SimpleTableProps<T extends TableRowData = TableRowData> = BaseTableProps<T>;
 
-export interface PrimaryTableProps<T extends TableRowData = TableRowData> extends TdPrimaryTableProps<T>, StyledProps {}
+export interface PrimaryTableProps<T extends TableRowData = TableRowData>
+  extends WithResizableConfig<TdPrimaryTableProps<T>>, StyledProps {}
 
 export interface EnhancedTableProps<T extends TableRowData = TableRowData>
-  extends TdEnhancedTableProps<T>, StyledProps {}
+  extends WithResizableConfig<TdEnhancedTableProps<T>>, StyledProps {}
 export type TableProps<T extends TableRowData = TableRowData> = PrimaryTableProps<T>;
 
 export interface BaseTableRef {
