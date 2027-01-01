@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, mockDelay, render, vi } from '@tdesign/internal-tests';
+import { act, fireEvent, mockDelay, render, vi } from '@tdesign/internal-tests';
 
 import Button from '../../button';
 import { Row } from '../../grid';
@@ -201,18 +201,15 @@ describe('Guide', () => {
       expect(domWrapper).toHaveClass('t-button--theme-warning');
     });
 
-    test('showOverlay', async () => {
-      getGuideDefaultMount({ showOverlay: true });
+    test('showOverlay[boolean]', async () => {
+      const { unmount } = getGuideDefaultMount({ showOverlay: true });
       await mockDelay(60);
-      const tGuideHighlightMaskDom = document.querySelectorAll('.t-guide__highlight--mask');
-      expect(tGuideHighlightMaskDom.length).toBe(1);
-    });
+      expect(document.querySelectorAll('.t-guide__highlight--mask')).toHaveLength(1);
+      unmount();
 
-    test('showOverlay[false]', async () => {
       getGuideDefaultMount({ showOverlay: false });
       await mockDelay(60);
-      const tGuideHighlightMaskDom = document.querySelector('.t-guide__highlight--mask');
-      expect(tGuideHighlightMaskDom).toBeFalsy();
+      expect(document.querySelector('.t-guide__highlight--mask')).toBeNull();
     });
 
     test('skipButtonProps[object]', async () => {
@@ -289,15 +286,17 @@ describe('Guide', () => {
         expect(domWrapper1.style.left).toBe('-32px');
       });
 
-      const modeExpectedDom = ['.t-popup', '.t-guide__dialog'];
-      (['popup', 'dialog'] as const).forEach((item, index) => {
-        test(`mode[${item}]`, async () => {
-          const { container } = getCustomGuideStepMount({ mode: item });
-          await mockDelay(60);
-          const modeExpectedDomIndexDom = document.querySelector(modeExpectedDom[index]);
-          expect(modeExpectedDomIndexDom).toBeTruthy();
-          expect(container).toMatchSnapshot();
-        });
+      test('mode[popup/dialog]', async () => {
+        const popup = getCustomGuideStepMount({ mode: 'popup' });
+        await mockDelay(60);
+        expect(document.querySelector('.t-popup')).toBeInTheDocument();
+        expect(popup.container).toMatchSnapshot('popup');
+        popup.unmount();
+
+        const dialog = getCustomGuideStepMount({ mode: 'dialog' });
+        await mockDelay(60);
+        expect(document.querySelector('.t-guide__dialog')).toBeInTheDocument();
+        expect(dialog.container).toMatchSnapshot('dialog');
       });
 
       test('nextButtonProps[object]', async () => {
@@ -335,18 +334,17 @@ describe('Guide', () => {
         expect(domWrapper).toHaveClass('t-button--theme-warning');
       });
 
-      test('showOverlay', async () => {
-        getCustomMultipleGuideStepMount({ showOverlay: true });
+      test('showOverlay[boolean]', async () => {
+        const { unmount } = getCustomMultipleGuideStepMount({
+          showOverlay: true,
+        });
         await mockDelay(60);
-        const tGuideHighlightMaskDom = document.querySelectorAll('.t-guide__highlight--mask');
-        expect(tGuideHighlightMaskDom.length).toBe(1);
-      });
+        expect(document.querySelectorAll('.t-guide__highlight--mask')).toHaveLength(1);
+        unmount();
 
-      test('showOverlay[false]', async () => {
         getCustomMultipleGuideStepMount({ showOverlay: false });
         await mockDelay(60);
-        const tGuideHighlightMaskDom = document.querySelector('.t-guide__highlight--mask');
-        expect(tGuideHighlightMaskDom).toBeFalsy();
+        expect(document.querySelector('.t-guide__highlight--mask')).toBeNull();
       });
 
       test('skipButtonProps[object]', async () => {
@@ -484,6 +482,75 @@ describe('Guide', () => {
       expect(onSkipFn.mock.calls[0][0].current).toBe(0);
       expect(onSkipFn.mock.calls[0][0].e.type).toBe('click');
       expect(onSkipFn.mock.calls[0][0].total).toBe(3);
+    });
+  });
+
+  describe('scenarios', () => {
+    describe('resize and deferred positioning', () => {
+      const advance = (ms: number) => {
+        act(() => {
+          vi.advanceTimersByTime(ms);
+        });
+      };
+
+      beforeEach(() => {
+        vi.useFakeTimers();
+      });
+
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      test('resolves the resize target only while the guide is open', () => {
+        const element = vi.fn(() => document.body);
+        const steps = [{ element }];
+        const { rerender, unmount } = render(<Guide current={-1} steps={steps} />);
+        fireEvent.resize(window);
+        advance(300);
+        expect(element).not.toHaveBeenCalled();
+
+        rerender(<Guide current={0} steps={steps} />);
+        advance(1);
+        element.mockClear();
+        fireEvent.resize(window);
+        advance(300);
+        expect(element).toHaveBeenCalledTimes(1);
+
+        fireEvent.resize(window);
+        unmount();
+        advance(300);
+        expect(element).toHaveBeenCalledTimes(1);
+      });
+
+      test('finishing a controlled dialog cancels a pending resize before current changes', () => {
+        getCustomGuideStepMount({ mode: 'dialog' });
+        advance(1);
+        fireEvent.resize(window);
+        fireEvent.click(document.querySelector('.t-guide__finish'));
+        advance(300);
+        expect(document.querySelector('.t-guide__dialog')).toBeNull();
+      });
+
+      test('cleans up when the parent unmounts the dialog before activation', () => {
+        function Parent() {
+          const [visible, setVisible] = React.useState(true);
+          React.useLayoutEffect(() => setVisible(false), []);
+          return visible ? <Guide mode="dialog" current={0} steps={STEPS} /> : null;
+        }
+
+        render(<Parent />);
+        advance(1);
+        expect(document.body).not.toHaveClass('t-guide--lock');
+      });
+
+      test('does not measure the popup target after an immediate unmount', () => {
+        const target = document.createElement('button');
+        const { unmount } = getCustomGuideStepMount({ element: () => target });
+        unmount();
+        const measure = vi.spyOn(target, 'getBoundingClientRect');
+        advance(1);
+        expect(measure).not.toHaveBeenCalled();
+      });
     });
   });
 });

@@ -50,6 +50,7 @@ const Guide: React.FC<GuideProps> = (originalProps) => {
   const referenceLayerRef = useRef<HTMLDivElement>(null);
   // 当前高亮的元素
   const currentHighlightLayerElm = useRef<HTMLElement>(null);
+  const positionTimer = useRef<ReturnType<typeof setTimeout>>(null);
   // dialog wrapper ref
   const dialogWrapperRef = useRef<HTMLDivElement>(null);
   // dialog ref
@@ -95,7 +96,7 @@ const Guide: React.FC<GuideProps> = (originalProps) => {
 
   const showPopupGuide = () => {
     currentHighlightLayerElm.current = getTargetElm(currentStepInfo.element);
-    setTimeout(() => {
+    positionTimer.current = setTimeout(() => {
       scrollToParentVisibleArea(currentHighlightLayerElm.current);
       setHighlightLayerPosition(highlightLayerRef.current);
       setHighlightLayerPosition(referenceLayerRef.current);
@@ -108,7 +109,7 @@ const Guide: React.FC<GuideProps> = (originalProps) => {
   };
 
   const showDialogGuide = () => {
-    setTimeout(() => {
+    positionTimer.current = setTimeout(() => {
       currentHighlightLayerElm.current = dialogTooltipRef.current;
 
       scrollToParentVisibleArea(currentHighlightLayerElm.current);
@@ -123,6 +124,8 @@ const Guide: React.FC<GuideProps> = (originalProps) => {
   };
 
   const showGuide = useEventCallback(() => {
+    if (!currentStepInfo) return;
+    clearTimeout(positionTimer.current);
     if (isPopup) {
       destroyDialogTooltipElm();
       showPopupGuide();
@@ -134,7 +137,14 @@ const Guide: React.FC<GuideProps> = (originalProps) => {
 
   const showGuideDebounce = useMemo(() => debounce(showGuide, 250), [showGuide]);
 
+  const stopPositioning = useEventCallback(() => {
+    window.removeEventListener('resize', showGuideDebounce);
+    showGuideDebounce.cancel();
+    clearTimeout(positionTimer.current);
+  });
+
   const destroyGuide = () => {
+    stopPositioning();
     destroyTooltipElm();
     destroyDialogTooltipElm();
     highlightLayerRef.current?.parentNode.removeChild(highlightLayerRef.current);
@@ -200,21 +210,18 @@ const Guide: React.FC<GuideProps> = (originalProps) => {
 
   useIsomorphicLayoutEffect(() => {
     initGuide();
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(
-    () => {
-      window.addEventListener('resize', showGuideDebounce);
-      return () => {
-        window.removeEventListener('resize', showGuideDebounce);
-        destroyGuide();
-      };
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
+  useIsomorphicLayoutEffect(() => {
+    if (!active) return;
+    window.addEventListener('resize', showGuideDebounce);
+    return stopPositioning;
+  }, [active, showGuideDebounce, stopPositioning]);
+
+  // 首次定位可能在 active 生效前就已排队，卸载时仍需清理
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => () => destroyGuide(), []);
 
   if (!canUseDocument) {
     return null;
@@ -398,7 +405,9 @@ const Guide: React.FC<GuideProps> = (originalProps) => {
     const style = { zIndex };
     const wrapperClasses = [
       `${prefixCls}__wrapper`,
-      { [`${prefixCls}__wrapper--center`]: currentStepInfo.placement === 'center' },
+      {
+        [`${prefixCls}__wrapper--center`]: currentStepInfo.placement === 'center',
+      },
     ];
     const dialogClasses = [
       `${prefixCls}__reference`,
