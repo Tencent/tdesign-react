@@ -46,11 +46,13 @@ export interface ActionContextValue {
 
 const ActionContext = createContext<ActionContextValue | null>(null);
 
+const EMPTY_HANDLERS: Record<string, ActionHandler> = {};
+
 /**
  * Props for ActionProvider
  */
 export interface ActionProviderProps {
-  /** Initial action handlers */
+  /** Action handlers */
   handlers?: Record<string, ActionHandler>;
   /** Navigation function */
   navigate?: (path: string) => void;
@@ -65,11 +67,13 @@ export interface ActionProviderProps {
  * - handlers 和 navigate 通过 ref 访问，保持 execute 引用稳定
  * - Context value 只在必要时更新
  */
-export function ActionProvider({ handlers: initialHandlers = {}, navigate, children }: ActionProviderProps) {
+export function ActionProvider({ handlers: propHandlers = EMPTY_HANDLERS, navigate, children }: ActionProviderProps) {
   // 获取 DataStore 实例，不订阅状态变化
   const dataStore = useDataStore();
 
-  const [handlers, setHandlers] = useState<Record<string, ActionHandler>>(initialHandlers);
+  // 通过 registerHandler 注册的处理器，优先级高于 props 传入的同名处理器
+  const [registeredHandlers, setRegisteredHandlers] = useState<Record<string, ActionHandler>>(EMPTY_HANDLERS);
+  const handlers = useMemo(() => ({ ...propHandlers, ...registeredHandlers }), [propHandlers, registeredHandlers]);
   const [loadingActions, setLoadingActions] = useState<Set<string>>(new Set());
   const [pendingConfirmation, setPendingConfirmation] = useState<PendingConfirmation | null>(null);
 
@@ -84,7 +88,7 @@ export function ActionProvider({ handlers: initialHandlers = {}, navigate, child
   navigateRef.current = navigate;
 
   const registerHandler = useCallback((name: string, handler: ActionHandler) => {
-    setHandlers((prev) => ({ ...prev, [name]: handler }));
+    setRegisteredHandlers((prev) => ({ ...prev, [name]: handler }));
   }, []);
 
   // executeRef 用于递归调用
