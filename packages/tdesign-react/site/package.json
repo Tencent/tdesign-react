@@ -4,9 +4,10 @@
   "type": "module",
   "scripts": {
     "start": "pnpm run dev",
-    "dev": "vite --configLoader runner",
-    "build": "vite build --configLoader runner",
-    "preview": "vite build --mode preview --configLoader runner && cp dist/index.html dist/404.html"
+    "dev": "pnpm run generate-js-examples && vite --configLoader runner",
+    "build": "pnpm run generate-js-examples && vite build --configLoader runner",
+    "preview": "pnpm run generate-js-examples && vite build --mode preview --configLoader runner && cp dist/index.html dist/404.html",
+    "generate-js-examples": "tsx ../../../script/generate-js-examples.ts"
   },
   "author": "tdesign",
   "license": "MIT",

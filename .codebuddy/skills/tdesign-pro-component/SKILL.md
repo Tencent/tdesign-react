@@ -173,7 +173,7 @@ const activityConfig = createJsonRenderActivityConfig({ registry });
 
 ```bash
 # 启动 AIGC 组件站点
-pnpm dev:aigc
+pnpm dev:chat
 
 # 组件开发目录
 packages/pro-components/chat/<component>/
@@ -186,7 +186,7 @@ packages/pro-components/chat/chat-engine/_example/
 
 ```bash
 # 构建 AIGC 包
-pnpm build:aigc
+pnpm build:chat
 
 # 产物目录
 packages/tdesign-react-aigc/es/

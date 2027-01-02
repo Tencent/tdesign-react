@@ -69,7 +69,8 @@
     "./packages/mobile-components",
     "./globals.d.ts",
     "./internal/tests",
-    "./internal/utils"
+    "./internal/utils",
+    "./internal/builds"
   ],
   "exclude": [
     "**/__tests__/**",

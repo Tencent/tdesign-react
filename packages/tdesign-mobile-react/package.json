@@ -31,16 +31,8 @@
     "dev": "pnpm -C site dev",
     "site": "pnpm -C site build",
     "site:preview": "pnpm -C site preview",
-    "api:css": "cd ../.. && node packages/common/scripts/generate-css-vars.mjs 'Mobile(React)'",
-    "prebuild": "rimraf es/* lib/* dist/* esm/* cjs/*",
-    "build": "pnpm run build:rollup && pnpm run build:override && pnpm run build:tsc",
-    "build:rollup": "cd ../.. && cross-env NODE_ENV=production rollup -c script/rollup.mobile.config.js",
-    "build:override": "cd ../.. && node script/utils/bundle-override.js tdesign-mobile-react",
-    "build:tsc": "run-p build:tsc-*",
-    "build:tsc-es": "tsc --emitDeclarationOnly -d -p ../../tsconfig.mobile.build.json --outDir es/",
-    "build:tsc-esm": "tsc --emitDeclarationOnly -d -p ../../tsconfig.mobile.build.json --outDir esm/",
-    "build:tsc-cjs": "tsc --emitDeclarationOnly -d -p ../../tsconfig.mobile.build.json --outDir cjs/",
-    "build:tsc-lib": "tsc --emitDeclarationOnly -d -p ../../tsconfig.mobile.build.json --outDir lib/"
+    "build": "pnpm -C ../../internal/builds build:mobile",
+    "api:css": "cd ../.. && node packages/common/scripts/generate-css-vars.mjs 'Mobile(React)'"
   },
   "keywords": [
     "tdesign",

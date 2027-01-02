@@ -92,7 +92,7 @@ packages/common/
 
 ```bash
 # 1. 启动站点开发服务
-pnpm dev
+pnpm dev:web
 
 # 2. 在 packages/components/<component>/ 下开发
 #    修改会自动热更新到站点
@@ -108,12 +108,12 @@ pnpm test:web
 
 ```bash
 # 1. 启动 AIGC 站点开发服务
-pnpm dev:aigc
+pnpm dev:chat
 
 # 2. 在 packages/pro-components/chat/ 下开发
 
 # 3. 构建 AIGC 包
-pnpm build:aigc
+pnpm build:chat
 ```
 
 ### 3.3 新建组件
@@ -131,13 +131,11 @@ pnpm run init:component
 
 ```bash
 # 完整构建（清理 → Rollup 打包 → TypeScript 声明）
-pnpm build
+pnpm build:web
 
-# 等同于执行：
-#   1. rimraf packages/tdesign-react/{es,lib,dist,esm,cjs}/*
-#   2. rollup -c script/rollup.config.js
-#   3. node script/utils/bundle-override.js
-#   4. tsc --outDir packages/tdesign-react/{es,esm,cjs,lib}/  (4 个并行)
+# 等同于执行（构建入口位于 internal/builds/web）：
+#   1. pnpm -C internal/builds build:web
+#   2. 清理产物 → rollup 程序化打包 → esm 路径重写 → tsc 生成 es/esm/cjs/lib 声明
 ```
 
 **产物目录**：`packages/tdesign-react/{es,esm,lib,cjs,dist}/`
@@ -145,11 +143,11 @@ pnpm build
 ### 4.2 AIGC 组件构建
 
 ```bash
-pnpm build:aigc
+pnpm build:chat
 
-# 等同于：
-#   1. rollup -c script/rollup.aigc.config.js
-#   2. tsc -p tsconfig.aigc.build.json --outDir packages/tdesign-react-aigc/es/
+# 等同于执行（构建入口位于 internal/builds/chat）：
+#   1. pnpm -C internal/builds build:chat
+#   2. rollup 程序化打包 es 产物 → tsc -p tsconfig.aigc.build.json 生成声明
 ```
 
 **产物目录**：`packages/tdesign-react-aigc/es/`
@@ -158,10 +156,10 @@ pnpm build:aigc
 
 ```bash
 # 基础组件官网
-pnpm site
+pnpm -C packages/tdesign-react/site build
 
-# AIGC 组件官网
-pnpm site:aigc
+# Chat 组件官网
+pnpm -C packages/tdesign-react-aigc/site build
 ```
 
 ## 5. 测试流程
