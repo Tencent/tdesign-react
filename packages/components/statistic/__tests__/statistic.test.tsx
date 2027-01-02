@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowTriangleDownFilledIcon, ArrowTriangleUpFilledIcon } from 'tdesign-icons-react';
 import { COLOR_MAP } from '@tdesign/common-js/statistic/utils';
-import { fireEvent, mockDelay, render } from '@tdesign/internal-tests';
+import { act, fireEvent, mockDelay, render, vi } from '@tdesign/internal-tests';
 
 import Statistic from '../index';
 
@@ -83,6 +83,39 @@ describe('Statistic', () => {
   });
 
   describe('scenarios', () => {
+    test('keeps the latest value when it returns to valueFrom during the initial animation', () => {
+      vi.useFakeTimers();
+      try {
+        const animation = { valueFrom: 0, duration: 200 };
+        const { container, rerender } = render(<Statistic value={100} animation={animation} animationStart />);
+        const content = container.querySelector('.t-statistic-content-value');
+
+        act(() => vi.advanceTimersByTime(64));
+        expect(Number(content.textContent)).toBeGreaterThan(0);
+
+        rerender(<Statistic value={0} animation={animation} animationStart />);
+        act(() => vi.advanceTimersByTime(300));
+        expect(content.textContent).toBe('0');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    test('stops the initial animation on unmount', () => {
+      vi.useFakeTimers();
+      try {
+        const { unmount } = render(
+          <Statistic value={100} animation={{ valueFrom: 0, duration: 200 }} animationStart />,
+        );
+        expect(vi.getTimerCount()).toBeGreaterThan(0);
+
+        unmount();
+        expect(vi.getTimerCount()).toBe(0);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     test('animation with animationStart delays transition until triggered', async () => {
       const TestDom = () => {
         const [start, setStart] = React.useState(false);
