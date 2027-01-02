@@ -65,7 +65,7 @@ export const createDateList = (
   const monthDaysCount = monthFirstDay.endOf('month').daysInMonth();
   for (let i = 0; i < monthDaysCount; i++) {
     const dayObj = monthFirstDay.add(i, 'day');
-    list.push(createCellData(0, currentValue.isSame(dayObj), dayObj.toDate(), weekCount));
+    list.push(createCellData(0, currentValue.isSame(dayObj, 'day'), dayObj.toDate(), weekCount));
     if (list.length === 7) {
       rowList.push(list);
       list = [];

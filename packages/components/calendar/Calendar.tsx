@@ -284,7 +284,7 @@ const Calendar = forwardRef<CalendarMethods, CalendarProps>((props, ref) => {
 
   // 单元格单击
   const clickCell = (event, calendarCell: CalendarCell) => {
-    setValue(dayjs(calendarCell.formattedDate));
+    setValue(dayjs(calendarCell.date));
     execCellEvent(event, calendarCell, onCellClick);
   };
 
@@ -334,8 +334,7 @@ const Calendar = forwardRef<CalendarMethods, CalendarProps>((props, ref) => {
   }, [controllerOptions, onControllerChange]);
 
   const prefixCls = usePrefixClass();
-  const currentDate = dayjs().format('YYYY-MM-DD');
-  const currentMonth = dayjs().format('YYYY-MM');
+  const now = dayjs();
   const controlSectionSize = theme === 'card' ? 'small' : 'medium';
 
   return (
@@ -461,7 +460,7 @@ const Calendar = forwardRef<CalendarMethods, CalendarProps>((props, ref) => {
                     // 若不显示周末，隐藏 day 为 6 或 7 的元素
                     if (!isShowWeekend && [6, 7].indexOf(dateCell.day) >= 0) return null;
                     // 其余日期正常显示
-                    const isNow = dateCell.formattedDate === currentDate;
+                    const isNow = now.isSame(dateCell.date, 'day');
                     return (
                       <CalendarCellComp
                         key={dateCellIndex}
@@ -491,7 +490,7 @@ const Calendar = forwardRef<CalendarMethods, CalendarProps>((props, ref) => {
               {monthList.map((monthRow, monthRowIndex) => (
                 <tr key={String(monthRowIndex)} className={prefixCls([blockName, 'table-body-row'])}>
                   {monthRow.map((monthCell, monthCellIndex) => {
-                    const isNow = monthCell.formattedDate.startsWith(currentMonth);
+                    const isNow = now.isSame(monthCell.date, 'month');
                     return (
                       <CalendarCellComp
                         key={monthCellIndex}
