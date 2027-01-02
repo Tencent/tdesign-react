@@ -41,33 +41,24 @@ export default function useOverlayInnerStyle(
   const isFirstRender = useIsFirstRender();
 
   const matchWidthFunc = (triggerElement: HTMLElement, popupElement: HTMLElement) => {
-    if (!triggerElement || !popupElement) return;
+    if (!triggerElement || !popupElement?.firstElementChild) return;
 
+    const content = popupElement.firstElementChild as HTMLElement;
+    const prevWidth = content.style.width;
     const prevDisplay = popupElement.style.display;
-    // 设置display来可以获取popupElement的宽度
+    // 浮层关闭后会复用内容节点，测量自然宽度时要排除上一次写入的宽度
+    content.style.width = '';
     // eslint-disable-next-line no-param-reassign
     popupElement.style.display = '';
-    // popupElement的scrollBar宽度
-    const overlayScrollWidth = popupElement.offsetWidth - popupElement.scrollWidth;
 
-    /**
-     * issue：https://github.com/Tencent/tdesign-react/issues/2642
-     *
-     * popupElement的内容宽度不超过triggerElement的宽度，就使用triggerElement的宽度减去popup的滚动条宽度，
-     * 让popupElement的宽度加上scrollBar的宽度等于triggerElement的宽度；
-     *
-     * popupElement的内容宽度超过triggerElement的宽度，就使用popupElement的scrollWidth，
-     * 不用offsetWidth是会包含scrollBar的宽度
-     */
-    const width =
-      popupElement.offsetWidth - overlayScrollWidth > triggerElement.offsetWidth
-        ? popupElement.scrollWidth
-        : triggerElement.offsetWidth - overlayScrollWidth;
+    const triggerWidth = triggerElement.offsetWidth;
+    const contentWidth = popupElement.scrollWidth;
+    const scrollbarWidth = popupElement.offsetWidth - contentWidth;
+    const width = contentWidth > triggerWidth ? contentWidth : triggerWidth - scrollbarWidth;
 
-    if (prevDisplay === 'none') {
-      // eslint-disable-next-line no-param-reassign
-      popupElement.style.display = 'none';
-    }
+    content.style.width = prevWidth;
+    // eslint-disable-next-line no-param-reassign
+    popupElement.style.display = prevDisplay;
     let otherOverlayInnerStyle: React.CSSProperties = {};
     if (popupProps && typeof popupProps.overlayInnerStyle === 'object' && !popupProps.overlayInnerStyle.width) {
       otherOverlayInnerStyle = popupProps.overlayInnerStyle;
