@@ -122,7 +122,7 @@ const Dialog = forwardRef<DialogInstance, DialogProps>((originalProps, ref) => {
   const [dialogAnimationVisible, setDialogAnimationVisible] = useState(false);
   const [dialogContainerVisible, setDialogContainerVisible] = useState(visible);
 
-  useLockStyle({ preventScrollThrough, visible, mode, showInAttachedElement });
+  const { releaseScrollLock } = useLockStyle({ preventScrollThrough, visible, mode, showInAttachedElement });
   const { isTopOverlay } = useOverlayManager('dialog', {
     visible,
     getElement: () => wrapRef.current,
@@ -223,6 +223,7 @@ const Dialog = forwardRef<DialogInstance, DialogProps>((originalProps, ref) => {
   };
 
   const onAnimateLeave = () => {
+    releaseScrollLock();
     restoreTriggerFocus();
     onClosed?.();
     setDialogContainerVisible(false);

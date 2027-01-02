@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { fireEvent, mockTimeout, render, vi } from '@tdesign/internal-tests';
+import { act, cleanup, fireEvent, mockTimeout, render, vi } from '@tdesign/internal-tests';
 import userEvent from '@testing-library/user-event';
 
 import { ConfigContext } from '../../config-provider';
@@ -447,6 +447,76 @@ describe('Dialog', () => {
       expect(document.querySelector('.t-dialog__modal')).toBeInTheDocument();
       fireEvent.click(document.querySelector('.t-dialog__close'));
       await mockTimeout(() => expect(document.querySelector('.t-dialog__modal')).not.toBeInTheDocument(), 400);
+    });
+
+    describe('scroll lock', () => {
+      const getLockStyles = () =>
+        Array.from(document.head.querySelectorAll<HTMLStyleElement>('style[data-id^="td_dialog_"]'));
+
+      const renderLockedDialog = () => {
+        const existingStyles = getLockStyles();
+        const { rerender, unmount } = render(<Dialog visible />);
+        const lockStyle = getLockStyles().find((style) => !existingStyles.includes(style));
+        return { rerender, unmount, lockStyle };
+      };
+
+      const advanceTime = (ms: number) => {
+        act(() => {
+          vi.advanceTimersByTime(ms);
+        });
+      };
+
+      beforeEach(() => {
+        vi.useFakeTimers();
+      });
+
+      afterEach(() => {
+        cleanup();
+        document.body.innerHTML = '';
+        act(() => {
+          vi.runOnlyPendingTimers();
+        });
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+      });
+
+      test('keeps the lock during exit and releases it before onClosed', () => {
+        const { rerender, lockStyle } = renderLockedDialog();
+        const onClosed = vi.fn(() => expect(lockStyle).not.toBeInTheDocument());
+
+        rerender(<Dialog visible={false} onClosed={onClosed} />);
+        advanceTime(200);
+        expect(lockStyle).toBeInTheDocument();
+        advanceTime(100);
+        expect(onClosed).toHaveBeenCalledTimes(1);
+      });
+
+      test('keeps the lock on quick reopen and releases it when preventScrollThrough is disabled', () => {
+        const { rerender, lockStyle } = renderLockedDialog();
+
+        rerender(<Dialog visible={false} />);
+        advanceTime(30);
+        rerender(<Dialog visible />);
+        advanceTime(300);
+        expect(lockStyle).toBeInTheDocument();
+
+        rerender(<Dialog visible preventScrollThrough={false} />);
+        expect(lockStyle).not.toBeInTheDocument();
+      });
+
+      test('adds the scrollbar width to the existing body padding on the right', () => {
+        vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(2000);
+        vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(window.innerWidth - 15);
+        render(<style>{'body { padding-right: 24px; }'}</style>);
+
+        const { lockStyle, unmount } = renderLockedDialog();
+        const rule = lockStyle.sheet.cssRules[0] as CSSStyleRule;
+        expect(rule.style.getPropertyValue('padding-right')).toBe('39px');
+        expect(rule.style.getPropertyValue('width')).toBe('');
+
+        unmount();
+        expect(lockStyle).not.toBeInTheDocument();
+      });
     });
 
     test('onConfirm uses the latest closure', async () => {
