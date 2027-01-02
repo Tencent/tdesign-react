@@ -34,7 +34,7 @@ export const useTreeSelectUtils = (
   const formatValue = usePersistFn((value: TreeNodeValue | null, label = String(value)) => {
     const valueKey = treeProps?.keys?.value ?? 'value';
     const labelKey = treeProps?.keys?.label ?? 'label';
-    return (value || value === 0 || typeof value === 'bigint') && valueType === 'object'
+    return (value || value === '' || value === 0 || typeof value === 'bigint') && valueType === 'object'
       ? { [valueKey]: value, [labelKey]: label }
       : value;
   });

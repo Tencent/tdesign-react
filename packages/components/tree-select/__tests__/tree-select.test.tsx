@@ -411,21 +411,78 @@ describe('TreeSelect', () => {
   });
 
   describe('events', () => {
-    test('onChange returns object values', async () => {
-      const checkValue = async (value: number | bigint) => {
-        const onChange = vi.fn();
-        const { container, unmount } = render(
-          <TreeSelect data={[{ value, label: 'target' }]} valueType="object" onChange={onChange} />,
+    test.each(['', 0, 0n, 42n])('onChange returns object values for %s', async (value) => {
+      const onChange = vi.fn();
+      const { container } = render(
+        <TreeSelect data={[{ value, label: 'target' }]} valueType="object" onChange={onChange} />,
+      );
+      fireEvent.click(container.querySelector('.t-input'));
+      await mockDelay(100);
+      fireEvent.click(document.querySelector('.t-tree__item'));
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange.mock.calls[0][0]).toEqual({ value, label: 'target' });
+    });
+
+    test.each([false, true])('selects an empty-string value (controlled: %s)', async (controlled) => {
+      const onChange = vi.fn();
+      const data = [
+        { value: '', label: 'All departments' },
+        { value: 'eng', label: 'Engineering' },
+      ];
+      function Wrapper() {
+        const [value, setValue] = React.useState<string | undefined>('eng');
+        return (
+          <TreeSelect
+            data={data}
+            {...(controlled ? { value } : { defaultValue: value })}
+            clearable
+            onChange={(newValue, context) => {
+              onChange(newValue, context);
+              if (controlled) setValue(newValue as string);
+            }}
+          />
         );
-        fireEvent.click(container.querySelector('.t-input'));
-        await mockDelay(100);
-        fireEvent.click(document.querySelector('.t-tree__item'));
-        expect(onChange.mock.calls[0][0]).toEqual({ value, label: 'target' });
-        unmount();
-      };
-      await checkValue(0);
-      await checkValue(0n);
-      await checkValue(42n);
+      }
+      const { container } = render(<Wrapper />);
+      const input = container.querySelector('input');
+
+      fireEvent.click(container.querySelector('.t-input'));
+      await mockDelay(100);
+      fireEvent.click(document.querySelector('.t-tree__item:first-child'));
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange.mock.calls[0][0]).toBe('');
+      expect(onChange.mock.calls[0][1].trigger).toBe('check');
+      expect(input.value).toBe('All departments');
+
+      fireEvent.click(container.querySelector('.t-input'));
+      await mockDelay(100);
+      fireEvent.click(document.querySelector('.t-tree__item:first-child'));
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(input.value).toBe('All departments');
+
+      fireEvent.mouseEnter(container.querySelector('.t-input'));
+      await mockDelay();
+      fireEvent.click(container.querySelector('.t-input__suffix-clear'));
+      expect(onChange).toHaveBeenCalledTimes(2);
+      expect(onChange.mock.calls[1][0]).toBeUndefined();
+      expect(onChange.mock.calls[1][1].trigger).toBe('clear');
+    });
+
+    test('includes an empty-string option as an object in multiple mode', async () => {
+      const onChange = vi.fn();
+      const data = [
+        { value: '', label: 'All departments' },
+        { value: 'eng', label: 'Engineering' },
+      ];
+      const { container } = render(
+        <TreeSelect data={data} defaultValue={[data[1]]} multiple valueType="object" onChange={onChange} />,
+      );
+      fireEvent.click(container.querySelector('.t-input'));
+      await mockDelay(100);
+      fireEvent.click(document.querySelector('.t-tree__item:first-child .t-checkbox__label'));
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange.mock.calls[0][0]).toEqual([data[1], data[0]]);
+      expect(onChange.mock.calls[0][1].trigger).toBe('check');
     });
 
     test('blur', async () => {
