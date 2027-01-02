@@ -143,7 +143,6 @@ const Dialog = forwardRef<DialogInstance, DialogProps>((originalProps, ref) => {
 
   useEffect(() => {
     if (!dialogCardRef.current) return;
-    dialogCardRef.current.style.display = dialogAnimationVisible ? 'block' : 'none';
 
     if (dialogAnimationVisible) {
       if (!isNormal) applyTransform();
@@ -274,6 +273,7 @@ const Dialog = forwardRef<DialogInstance, DialogProps>((originalProps, ref) => {
           ...style,
           ...(isFullScreen ? undefined : { width: pxCompat(width || style?.width) }),
           ...dialogStyle,
+          display: dialogAnimationVisible ? { ...style, ...dialogStyle }.display : 'none',
         }}
         onConfirm={onConfirm}
         onCancel={handleCancel}
