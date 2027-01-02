@@ -7,7 +7,7 @@ import type { BaseTableProps } from 'tdesign-mobile-react';
 const classStyles = `
 <style>
 .example-table .t-table .custom-third-class-name > td {
-  background-color: #f2f3ff;
+  background-color: var(--td-brand-color-light);
   font-weight: bold;
 }
 .example-table .t-table .custom-forth-class-name > td {
