@@ -71,6 +71,48 @@ describe('List', () => {
       expect(clickFn).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('scenarios', () => {
+    test('virtual scroll derives visibleData synchronously on first render frame when items change', () => {
+      let firstFrameText = '';
+      let capture = false;
+
+      function Wrapper({ prefix }: { prefix: string }) {
+        const ref = React.useRef<HTMLDivElement>(null);
+        React.useLayoutEffect(() => {
+          if (!capture || !ref.current) return;
+          capture = false;
+          firstFrameText = ref.current.textContent || '';
+        });
+        return (
+          <div ref={ref}>
+            <List
+              style={{ height: 300 }}
+              scroll={{
+                type: 'virtual',
+                rowHeight: 40,
+                bufferSize: 10,
+                threshold: 20,
+              }}
+            >
+              {Array.from({ length: 120 }, (_, i) => (
+                <ListItem key={`${prefix}-${i}`}>{`${prefix}-${i}`}</ListItem>
+              ))}
+            </List>
+          </div>
+        );
+      }
+
+      const { container, rerender } = render(<Wrapper prefix="ModeA" />);
+      expect(container.textContent).toContain('ModeA-0');
+
+      capture = true;
+      rerender(<Wrapper prefix="ModeB" />);
+
+      expect(firstFrameText).toContain('ModeB-0');
+      expect(firstFrameText).not.toContain('ModeA-0');
+    });
+  });
 });
 
 describe('ListItem', () => {

@@ -238,12 +238,19 @@ const BaseTable = forwardRef<BaseTableRef, BaseTableProps>((originalProps, ref) 
   }, [data, props.firstFullRow, props.lastFullRow, props.scroll, props.fixedRows]);
 
   const virtualConfig = useVirtualScroll(tableContentRef, virtualScrollParams);
+  const hadNonVirtualRowsRef = useRef(false);
 
   useEffect(() => {
-    // 仅处理「初始化 data 数量已达到虚拟滚动阈值」的场景（此时 visibleData 为 []）
+    if (!virtualConfig.isVirtualScroll) {
+      hadNonVirtualRowsRef.current = data.length > 0;
+    }
+  }, [virtualConfig.isVirtualScroll, data.length]);
+
+  useEffect(() => {
+    // 仅处理「初始化 data 数量已达到虚拟滚动阈值」（或由空数据直接加载超过阈值）的场景
     // 如果是通过滚动过程陆续新增数据，再触发虚拟滚动，不需要这一步，以避免卡顿
-    if (!virtualConfig.isVirtualScroll || virtualConfig.visibleData.length) return;
-    setTimeout(() => {
+    if (!virtualConfig.isVirtualScroll || hadNonVirtualRowsRef.current) return;
+    const timer = setTimeout(() => {
       if (!tableContentRef.current) return;
       // HACK：强制触发重绘，确保滚动条长度正确
       // 若未来有更优实现，可替换此方案
@@ -251,6 +258,9 @@ const BaseTable = forwardRef<BaseTableRef, BaseTableProps>((originalProps, ref) 
       tableContentRef.current.offsetHeight;
       tableContentRef.current.style.display = '';
     }, 0);
+    return () => {
+      clearTimeout(timer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tableContentRef, virtualConfig.isVirtualScroll]);
 

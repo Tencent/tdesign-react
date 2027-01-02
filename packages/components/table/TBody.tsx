@@ -185,8 +185,9 @@ export default function TBody(props: TableBodyProps) {
       if (row.__VIRTUAL_FAKE_DATA || (pageRows && !pageRows.has(row))) return;
 
       const getRowIndex = () => {
-        const virtualIndex = row.__VIRTUAL_SCROLL_INDEX;
-        if (isVirtualScroll && firstFullRow && virtualIndex) {
+        if (!isVirtualScroll) return rowIndex;
+        const virtualIndex = virtualConfig.getRowIndex?.(row) ?? row.__VIRTUAL_SCROLL_INDEX;
+        if (firstFullRow && virtualIndex) {
           // 确保 serial-number 索引不受到首行 FAKE 数据影响
           return virtualIndex - 1;
         }
