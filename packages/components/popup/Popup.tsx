@@ -11,6 +11,7 @@ import useAttach from '../hooks/useAttach';
 import useConfig from '../hooks/useConfig';
 import useControlled from '../hooks/useControlled';
 import useDefaultProps from '../hooks/useDefaultProps';
+import useEventCallback from '../hooks/useEventCallback';
 import useMutationObserver from '../hooks/useMutationObserver';
 import usePopper from '../hooks/usePopper';
 import useWindowSize from '../hooks/useWindowSize';
@@ -248,16 +249,19 @@ const Popup = forwardRef<PopupInstanceFunctions, PopupProps>((originalProps, ref
     setIsOverlayHover(true);
     !destroyOnClose && popupElement && (popupElement.style.display = 'block');
   }
+  const handleScrollBottom = useEventCallback((e: React.WheelEvent<HTMLDivElement>) => onScrollToBottom?.({ e }));
+  const debounceOnScrollBottom = useMemo(() => debounce(handleScrollBottom, 100), [handleScrollBottom]);
+  useEffect(() => () => debounceOnScrollBottom.cancel(), [debounceOnScrollBottom]);
+
   function handleScroll(e: React.WheelEvent<HTMLDivElement>) {
     onScroll?.({ e });
-
-    // 防止多次触发添加截流
-    const debounceOnScrollBottom = debounce((e) => onScrollToBottom?.({ e }), 100);
+    if (!onScrollToBottom) return;
 
     const { scrollTop, clientHeight, scrollHeight } = e.target as HTMLDivElement;
     // windows 下滚动会出现小数，所以这里取整
     if (clientHeight + Math.floor(scrollTop) === scrollHeight) {
-      // touch bottom
+      // React 16 会回收合成事件，延迟回调需要保留它。
+      e.persist();
       debounceOnScrollBottom(e);
     }
   }
