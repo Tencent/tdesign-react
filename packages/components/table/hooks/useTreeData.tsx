@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import classNames from 'classnames';
-import { get, isEqual } from 'lodash-es';
+import { get } from 'lodash-es';
 import {
   AddRectangleIcon as TdAddRectangleIcon,
   MinusRectangleIcon as TdMinusRectangleIcon,
@@ -30,16 +30,18 @@ export default function useTreeData(props: TdEnhancedTableProps) {
     MinusRectangleIcon: TdMinusRectangleIcon,
   });
 
-  const dataRef = useRef(data);
-  const isManuallyModified = useRef(false); // （节点）数据结构被更新，不包括展开状态
+  const dataRef = useRef<TdEnhancedTableProps['data']>(null);
+  const rowKeyRef = useRef(rowKey);
 
   const [store] = useState(() => new TableTreeStore() as InstanceType<typeof TableTreeStore>);
   const [treeNodeCol, setTreeNodeCol] = useState<PrimaryTableCol>(() => getTreeNodeColumnCol());
-  const [dataSource, setDataSource] = useState<TdEnhancedTableProps['data']>(data || []);
+  const [dataSource, setDataSourceState] = useState<TdEnhancedTableProps['data']>(data || []);
+  // 与 store 同步更新的最新数据；state 要等下一次渲染才更新，期间两者的行可能对不上
+  const dataSourceRef = useRef(dataSource);
 
-  const updateDataSourceManually = (newDataSource: TdEnhancedTableProps['data']) => {
-    setDataSource([...newDataSource]);
-    isManuallyModified.current = true;
+  const setDataSource = (newDataSource: TdEnhancedTableProps['data']) => {
+    dataSourceRef.current = [...newDataSource];
+    setDataSourceState(dataSourceRef.current);
   };
 
   const rowDataKeys = useMemo(
@@ -52,9 +54,11 @@ export default function useTreeData(props: TdEnhancedTableProps) {
 
   const { expandAll, foldAll, updateExpandOnDataChange, onExpandFoldIconClick } = useTreeDataExpand(props, {
     store,
-    dataSource,
+    dataSourceRef,
     rowDataKeys,
     setDataSource,
+    initTreeStore,
+    getTreeNode,
   });
 
   const checkedColumn = useMemo(() => columns.find((col) => col.colKey === 'row-select'), [columns]);
@@ -62,35 +66,31 @@ export default function useTreeData(props: TdEnhancedTableProps) {
   useEffect(() => {
     if (!store || !checkedColumn) return;
     // 第一次，不需要执行 updateDisabledState
-    const rowValue = get(dataSource[0], rowDataKeys.rowKey);
+    const rowValue = get(dataSourceRef.current[0], rowDataKeys.rowKey);
     if (!store.treeDataMap.get(rowValue)) return;
-    store.updateDisabledState(dataSource, checkedColumn, rowDataKeys);
+    store.updateDisabledState(dataSourceRef.current, checkedColumn, rowDataKeys);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [checkedColumn]);
 
   useEffect(() => {
     if (!data || !store) return;
-    dataRef.current = data;
 
     // 如果没有树形解构，则不需要相关逻辑
     if (!tree) {
-      setDataSource(data);
+      dataRef.current = null; // store 没有同步这份数据，开启 tree 后需重新初始化
+      dataSourceRef.current = data;
+      setDataSourceState(data);
       return;
     }
 
-    const dataChanged = !isEqual(dataRef.current, data);
-
-    if (dataChanged || !isManuallyModified.current) {
-      resetData(data);
-      if (dataChanged) {
-        isManuallyModified.current = false;
-      }
-    } else {
-      updateExpandOnDataChange([...dataSource]);
-      isManuallyModified.current = false;
-    }
+    // rowKey 变化后，store 中的 key 全部失效，同样需要重新初始化
+    const isDataChanged = dataRef.current !== data || rowKeyRef.current !== rowKey;
+    dataRef.current = data;
+    rowKeyRef.current = rowKey;
+    // 仅展开状态变化时，以当前数据为准，保留通过实例方法或拖拽做的修改
+    resetData(isDataChanged ? data : getTreeNode());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, expandedTreeNodes]);
+  }, [data, expandedTreeNodes, rowKey]);
 
   useEffect(
     () => {
@@ -101,9 +101,12 @@ export default function useTreeData(props: TdEnhancedTableProps) {
     [columns, props.tree?.treeNodeColumnIndex],
   );
 
+  function initTreeStore(data: TableRowData[]) {
+    store.initialTreeStore(data, props.columns, rowDataKeys);
+  }
+
   function resetData(data: TableRowData[]) {
-    const { columns } = props;
-    store.initialTreeStore(data, columns, rowDataKeys);
+    initTreeStore(data);
     updateExpandOnDataChange([...data]);
   }
 
@@ -125,7 +128,7 @@ export default function useTreeData(props: TdEnhancedTableProps) {
       // eslint-disable-next-line
       currentData.rowIndex = p.row.__VIRTUAL_SCROLL_INDEX;
     }
-    const newData = store.toggleExpandData(currentData, dataSource, rowDataKeys);
+    const newData = store.toggleExpandData(currentData, dataSourceRef.current, rowDataKeys);
     setDataSource([...newData]);
     const rowValue = get(p.row, rowDataKeys.rowKey);
     props.onTreeExpandChange?.({
@@ -209,10 +212,10 @@ export default function useTreeData(props: TdEnhancedTableProps) {
    * @param newRowData 新行数据
    */
   function setData<T>(key: TableRowValue, newRowData: T) {
-    const rowIndex = store.updateData(key, newRowData, dataSource, rowDataKeys);
-    const newData = [...dataSource];
+    const rowIndex = store.updateData(key, newRowData, dataSourceRef.current, rowDataKeys);
+    const newData = [...dataSourceRef.current];
     newData[rowIndex] = newRowData;
-    updateDataSourceManually(newData);
+    setDataSource(newData);
   }
 
   /**
@@ -230,8 +233,8 @@ export default function useTreeData(props: TdEnhancedTableProps) {
    */
   function remove(key: TableRowValue) {
     // 引用传值，可自动更新 dataSource。（dataSource 本是内部变量，可以在任何地方进行任何改变）
-    const newData = store.remove(key, dataSource, rowDataKeys);
-    updateDataSourceManually(newData);
+    const newData = store.remove(key, dataSourceRef.current, rowDataKeys);
+    setDataSource(newData);
   }
 
   /**
@@ -239,8 +242,8 @@ export default function useTreeData(props: TdEnhancedTableProps) {
    * @param key 行唯一标识
    */
   function removeChildren(key: TableRowValue) {
-    const newData = store.removeChildren(key, dataSource, rowDataKeys);
-    updateDataSourceManually(newData);
+    const newData = store.removeChildren(key, dataSourceRef.current, rowDataKeys);
+    setDataSource(newData);
   }
 
   /**
@@ -250,25 +253,25 @@ export default function useTreeData(props: TdEnhancedTableProps) {
    */
   function appendTo<T>(key: TableRowValue, newData: T | T[]) {
     if (!key) {
-      updateDataSourceManually([...store.appendToRoot(newData, dataSource, rowDataKeys)]);
+      setDataSource([...store.appendToRoot(newData, dataSourceRef.current, rowDataKeys)]);
       return;
     }
     // 引用传值，可自动更新 dataSource。（dataSource 本是内部变量，可以在任何地方进行任何改变）
-    updateDataSourceManually([...store.appendTo(key, newData, dataSource, rowDataKeys)]);
+    setDataSource([...store.appendTo(key, newData, dataSourceRef.current, rowDataKeys)]);
   }
 
   /**
    * 对外暴露的组件实例方法，当前节点之后，插入节点
    */
   function insertAfter<T>(rowValue: TableRowValue, newData: T) {
-    updateDataSourceManually([...store.insertAfter(rowValue, newData, dataSource, rowDataKeys)]);
+    setDataSource([...store.insertAfter(rowValue, newData, dataSourceRef.current, rowDataKeys)]);
   }
 
   /**
    * 对外暴露的组件实例方法，当前节点之后，插入节点
    */
   function insertBefore<T>(rowValue: TableRowValue, newData: T) {
-    updateDataSourceManually(store.insertBefore(rowValue, newData, dataSource, rowDataKeys));
+    setDataSource(store.insertBefore(rowValue, newData, dataSourceRef.current, rowDataKeys));
   }
 
   /**
@@ -277,7 +280,7 @@ export default function useTreeData(props: TdEnhancedTableProps) {
   function swapData(params: UseSwapParams<TableRowData>) {
     const r = store.swapData(params.data, params, rowDataKeys);
     if (r.result) {
-      updateDataSourceManually(r.dataSource);
+      setDataSource(r.dataSource);
     } else {
       const params = {
         code: r.code,
@@ -292,14 +295,18 @@ export default function useTreeData(props: TdEnhancedTableProps) {
    * @param key 节点唯一标识
    */
   function getTreeNode() {
-    return store.getTreeNode(dataSource, rowDataKeys);
+    // store 尚未初始化，数据均为根节点
+    if (!store.treeDataMap.size) return [...dataSourceRef.current];
+    // 节点重置为懒加载后，仍显示的旧子节点已不在 store 中，需忽略
+    const data = dataSourceRef.current.filter((row) => store.treeDataMap.has(get(row, rowDataKeys.rowKey)));
+    return store.getTreeNode(data, rowDataKeys);
   }
 
   /**
    * 对外暴露的组件实例方法，获取树形结构展开的节点
    */
   function getTreeExpandedRow(type: 'unique' | 'data' | 'all' = 'data') {
-    return store.getTreeExpandedRow(dataSource, rowDataKeys, type);
+    return store.getTreeExpandedRow(dataSourceRef.current, rowDataKeys, type);
   }
 
   return {

@@ -12,13 +12,15 @@ export function useTreeDataExpand(
   props: TdEnhancedTableProps,
   params: {
     store: InstanceType<typeof TableTreeStore>;
-    dataSource: TdEnhancedTableProps['data'];
-    setDataSource: React.Dispatch<React.SetStateAction<TableRowData[]>>;
+    dataSourceRef: React.MutableRefObject<TdEnhancedTableProps['data']>;
+    setDataSource: (data: TableRowData[]) => void;
     rowDataKeys: { rowKey: string; childrenKey: string };
+    initTreeStore: (data: TableRowData[]) => void;
+    getTreeNode: () => TableRowData[];
   },
 ) {
-  const { store, dataSource, rowDataKeys, setDataSource } = params;
-  const { data, tree } = props;
+  const { store, dataSourceRef, rowDataKeys, setDataSource, initTreeStore, getTreeNode } = params;
+  const { tree } = props;
 
   const [isDefaultExpandAllExecute, setIsDefaultExpandAllExecute] = useState(false);
   const [tExpandedTreeNode, setTExpandedTreeNode] = useControlled(
@@ -42,7 +44,9 @@ export function useTreeDataExpand(
    * 对外暴露的组件实例方法，展开所有节点
    */
   function expandAll(type: 'expand-all' | 'default-expand-all' = 'expand-all', list?: TableRowData[]) {
-    const newData = list || data;
+    const newData = list || getTreeNode();
+    // 通过实例方法新增的子孙节点可能不在 store 中，需先同步
+    if (!list) initTreeStore(newData);
     const expandedData = store.expandAll(newData, rowDataKeys);
     setDataSource(expandedData);
     const expandedNode = expandedData.map((t) => getUniqueRowValue(t, rowDataKeys.rowKey));
@@ -60,7 +64,10 @@ export function useTreeDataExpand(
    * 对外暴露的组件实例方法，收起所有节点
    */
   function foldAll() {
-    setDataSource([...store.foldAll(dataSource, rowDataKeys)]);
+    // 重新初始化后，所有节点均为收起状态
+    const newData = getTreeNode();
+    initTreeStore(newData);
+    setDataSource(newData);
     setTExpandedTreeNode([], {
       row: undefined,
       rowState: undefined,
@@ -132,14 +139,14 @@ export function useTreeDataExpand(
       if (currentRowState && currentRowState.expanded !== willExpand) {
         const newData = store.toggleExpandData(
           { row, rowIndex },
-          dataSource,
+          dataSourceRef.current,
           rowDataKeys,
           willExpand ? 'expand' : 'fold',
         );
         setDataSource([...newData]);
       }
     } else if (changedExpandTreeNode.type === 'props-change') {
-      updateExpandState([...dataSource], tExpandedTreeNode, oldExpandedTreeNode);
+      updateExpandState([...dataSourceRef.current], tExpandedTreeNode, oldExpandedTreeNode);
     }
     if (changedExpandTreeNode.type !== 'props-change') {
       setChangedExpandTreeNode({ type: 'props-change' });
