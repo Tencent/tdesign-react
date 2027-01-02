@@ -43,6 +43,23 @@ describe('stepper', () => {
       expect($stepperItem.getAttribute('value')).toBe('0.5');
     });
 
+    describe('integer', () => {
+      test.each([
+        { integer: true, inputValue: '-1.5', expectedValue: '-1', description: 'negative decimal input' },
+        { integer: true, inputValue: '1.5', expectedValue: '1', description: 'positive decimal input' },
+        { integer: false, inputValue: '-1.5', expectedValue: '-1.5', description: 'negative decimal input' },
+      ])('integer[boolean] normalizes $description', ({ integer, inputValue, expectedValue }) => {
+        const onChange = vi.fn();
+        const { container } = render(<Stepper integer={integer} min={-10} defaultValue={0} onChange={onChange} />);
+        const input = container.querySelector<HTMLInputElement>('.t-stepper__input');
+
+        fireEvent.change(input, { target: { value: inputValue } });
+
+        expect(onChange).toHaveBeenCalledWith(expectedValue);
+        expect(input.value).toBe(expectedValue);
+      });
+    });
+
     test(': max', () => {
       const { container } = render(<Stepper max={10} value={10}></Stepper>);
       const $stepperItem = container.querySelector('.t-stepper__plus') as HTMLElement;
