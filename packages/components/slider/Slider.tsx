@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import { isEqual, isFunction, isNumber, isString } from 'lodash-es';
 import { largeNumberToFixed } from '@tdesign/common-js/input-number/large-number';
 
-import { accAdd, numberToPercent } from '../_util/number';
+import { numberToPercent } from '../_util/number';
 import useConfig from '../hooks/useConfig';
 import useControlled from '../hooks/useControlled';
 import useDefaultProps from '../hooks/useDefaultProps';
@@ -20,6 +20,16 @@ export interface SliderProps<T extends SliderValue = SliderValue> extends TdSlid
 const LEFT_NODE = 0;
 const RIGHT_NODE = 1;
 type SliderHandleNode = typeof LEFT_NODE | typeof RIGHT_NODE;
+
+function decimalPlaces(value: number) {
+  const [coefficient, exponent = '0'] = String(value).split('e');
+  return Math.max(0, (coefficient.split('.')[1]?.length ?? 0) - Number(exponent));
+}
+
+function formatStep(value: number, precision: number) {
+  const text = String(value);
+  return largeNumberToFixed(text, precision, !text.includes('e'));
+}
 
 function resolveSliderValue(
   value: SliderValue,
@@ -73,10 +83,7 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>((originalProps, ref
   const width = (renderValue[RIGHT_NODE] - renderValue[LEFT_NODE]) / (max - min);
   const end = start + width;
 
-  const precision = useMemo(() => {
-    if (!Number.isInteger(step)) return step.toString().split('.')[1].length;
-    return undefined;
-  }, [step]);
+  const precision = Math.min(100, Math.max(decimalPlaces(min), decimalPlaces(step)));
 
   const dots = useMemo<{ value: number; label: TNode; position: number }[]>(() => {
     // 当 marks 为数字数组
@@ -111,17 +118,17 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>((originalProps, ref
     return [];
   }, [max, min, marks]);
 
-  const allDots = useMemo(() => {
-    // 默认
-    const result = [];
-    for (let i = min; i <= max; i = accAdd(i, step)) {
-      result.push({
-        value: i,
-        position: (i - min) / (max - min),
-      });
-    }
-    return result;
-  }, [max, min, step]);
+  const { allDots, stepAt, lastStep } = useMemo(() => {
+    const stepAt = (index: number) => {
+      const value = Number((min + index * step).toFixed(precision));
+      return { value, position: (value - min) / (max - min) };
+    };
+    // Round the candidate endpoint before deciding if the last step fits.
+    const count = step > 0 && max > min ? Math.ceil((max - min) / step) : 0;
+    const lastStep = count > 0 && stepAt(count).value > max ? count - 1 : count;
+    const allDots = showStep ? Array.from({ length: lastStep + 1 }, (_, index) => stepAt(index)) : [];
+    return { allDots, stepAt, lastStep };
+  }, [max, min, precision, showStep, step]);
 
   const startDirection = isVertical ? 'bottom' : 'left';
   const stepDirection = isVertical ? 'top' : 'left';
@@ -131,7 +138,7 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>((originalProps, ref
   const handleInputChange = (newValue: number, nodeIndex: SliderHandleNode, isEnd?: boolean) => {
     const safeValue = Number(newValue.toFixed(32));
     let resultValue = Math.max(Math.min(max, safeValue), min);
-    if (precision) resultValue = Number(largeNumberToFixed(String(resultValue), precision));
+    if (precision) resultValue = Number(formatStep(resultValue, precision));
     // 判断是否出现左值大于右值
     if (nodeIndex === LEFT_NODE && value && safeValue > value[RIGHT_NODE]) {
       resultValue = value[RIGHT_NODE];
@@ -193,16 +200,12 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>((originalProps, ref
   };
 
   const setPosition = (position: number, nodeIndex?: SliderHandleNode, isEnd?: boolean) => {
-    let index = 0;
-    let minDistance = 1;
-    for (let i = 0; i < allDots.length; i++) {
-      const diff = Math.abs(allDots[i].position - position);
-      if (minDistance > diff) {
-        index = i;
-        minDistance = diff;
-      }
-    }
-    const { value } = allDots[index];
+    // Compare just the two adjacent steps. Keep the lower one on a tie.
+    const rawIndex = Math.floor((position * (max - min)) / step);
+    const index = Number.isFinite(rawIndex) ? Math.max(0, Math.min(lastStep, rawIndex)) : 0;
+    const lower = stepAt(index);
+    const upper = stepAt(Math.min(index + 1, lastStep));
+    const { value } = Math.abs(upper.position - position) < Math.abs(lower.position - position) ? upper : lower;
     if (nodeIndex === undefined && range) {
       nearbyValueChange(value, isEnd);
     } else {
@@ -240,7 +243,7 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>((originalProps, ref
     if (isString(label)) {
       tipLabel = label.replace(/\$\{value\}/g, currentValue.toString());
     }
-    if (isNumber(tipLabel) && precision) tipLabel = largeNumberToFixed(String(tipLabel), precision);
+    if (isNumber(tipLabel) && precision) tipLabel = formatStep(tipLabel, precision);
 
     return (
       <SliderHandleButton
